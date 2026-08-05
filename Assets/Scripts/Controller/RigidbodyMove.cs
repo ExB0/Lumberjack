@@ -7,7 +7,7 @@ namespace Controller
         [Header("References")]
         [SerializeField] private Rigidbody _rigidbody;
         [SerializeField] private Joystick _joystick;
-        // [SerializeField] private Animator _animator;
+         [SerializeField] private Animator _animator;
 
         [Header("Movement")]
         [SerializeField] private float _baseSpeed = 5f;
@@ -28,10 +28,10 @@ namespace Controller
                 _moveInput = Vector2.zero;
             }
 
-            // if (_animator != null)
-            // {
-            //     _animator.SetBool("Run", _moveInput != Vector2.zero);
-            // }
+             if (_animator != null)
+             {
+                 _animator.SetBool("Run", _moveInput != Vector2.zero);
+             }
         }
 
         private void FixedUpdate()
@@ -62,10 +62,10 @@ namespace Controller
 
         private void OnDisable()
         {
-            // if (_animator != null)
-            // {
-            //     _animator.SetBool("Run", false);
-            // }
+             if (_animator != null)
+             {
+                 _animator.SetBool("Run", false);
+             }
 
             _moveInput = Vector2.zero;
         }
