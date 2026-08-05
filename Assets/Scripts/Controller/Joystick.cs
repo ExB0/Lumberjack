@@ -1,0 +1,52 @@
+using UnityEngine;
+using UnityEngine.EventSystems;
+
+namespace Controller
+{
+    public class Joystick : MonoBehaviour
+    {
+        [SerializeField] private RectTransform _joystickRect;
+        [SerializeField] private RectTransform _stickRect;
+
+        public Vector2 Value { get; private set; }
+
+        private Vector2 _startPosition;
+        private float _radius;
+
+        private void Awake()
+        {
+            _radius = (_joystickRect.sizeDelta.x * 0.5f) * _joystickRect.lossyScale.x;
+
+            _joystickRect.gameObject.SetActive(false);
+        }
+
+        public void OnDown(PointerEventData eventData)
+        {
+            _joystickRect.gameObject.SetActive(true);
+
+            _startPosition = eventData.position;
+
+            _joystickRect.position = _startPosition;
+            _stickRect.position = _startPosition;
+
+            Value = Vector2.zero;
+        }
+
+        public void OnDrag(PointerEventData eventData)
+        {
+            Vector2 delta = eventData.position - _startPosition;
+            Vector2 clamped = Vector2.ClampMagnitude(delta, _radius);
+
+            _stickRect.position = _startPosition + clamped;
+            Value = clamped / _radius;
+        }
+
+        public void OnUp(PointerEventData eventData)
+        {
+            _joystickRect.gameObject.SetActive(false);
+
+            _stickRect.localPosition = Vector3.zero;
+            Value = Vector2.zero;
+        }
+    }
+}
