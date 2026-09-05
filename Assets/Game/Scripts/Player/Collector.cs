@@ -1,7 +1,5 @@
-#if UNITY_EDITOR
-using UnityEditor;
-#endif
-
+using System.Collections;
+using System.Collections.Generic;
 using Loot;
 using UnityEngine;
 
@@ -9,40 +7,75 @@ namespace Player
 {
     public class Collector : MonoBehaviour
     {
-        [SerializeField] private float _distanceToCollect = 2f;
         [SerializeField] private LayerMask _layerMask;
 
-        private readonly Collider[] _colliders = new Collider[10];
+        [Header("Backpack")]
+        [SerializeField] private BackpackStacks _backpackStacks;
 
-        private void FixedUpdate()
+        [Header("Animation")]
+        [SerializeField] private float _collectDelay = 0.05f;
+        [SerializeField] private float _betweenItemsDelay = 0.1f;
+        [SerializeField] private float _jumpHeight = 2f;
+        [SerializeField] private float _duration = 0.6f;
+
+        private readonly Queue<LootItem> _collectionQueue = new();
+
+        private Coroutine _collectCoroutine;
+
+        public BackpackStacks BackpackStacks => _backpackStacks;
+
+        private void Awake()
         {
-            int numberOfColliders = Physics.OverlapSphereNonAlloc(
-                transform.position,
-                _distanceToCollect,
-                _colliders,
-                _layerMask,
-                QueryTriggerInteraction.Ignore
-            );
+            if (_backpackStacks == null)
+                _backpackStacks = GetComponentInChildren<BackpackStacks>();
+        }
 
-            for (int i = 0; i < numberOfColliders; i++)
+        private void OnTriggerEnter(Collider other)
+        {
+            if (other.TryGetComponent(out LootItem lootItem) == false)
+                return;
+
+            if (lootItem.IsCollecting)
+                return;
+
+            if (_collectionQueue.Contains(lootItem))
+                return;
+
+            _collectionQueue.Enqueue(lootItem);
+
+            _collectCoroutine ??= StartCoroutine(CollectRoutine());
+        }
+
+        private IEnumerator CollectRoutine()
+        {
+            yield return new WaitForSeconds(_collectDelay);
+
+            while (_collectionQueue.Count > 0)
             {
-                Collider detectedCollider = _colliders[i];
+                LootItem lootItem = _collectionQueue.Dequeue();
 
-                if (detectedCollider == null)
+                if (lootItem == null)
                     continue;
 
-                if (detectedCollider.TryGetComponent(out LootItem lootItem))
-                {
-                    lootItem.Collect(this);
-                }
+                ResourceStack stack = _backpackStacks.GetOrCreateStack(lootItem.LootType);
+
+                Vector3 targetLocalPosition = stack.GetNextLocalPosition(lootItem);
+
+                lootItem.CollectWithAnimation(stack.transform, targetLocalPosition, _jumpHeight, _duration, () =>
+                    {
+                        stack.Add(lootItem, targetLocalPosition);
+                        AddLoot(lootItem.LootType, lootItem.Amount);
+                    });
+
+                yield return new WaitForSeconds(_betweenItemsDelay);
             }
+
+            _collectCoroutine = null;
         }
 
-#if UNITY_EDITOR
-        private void OnDrawGizmosSelected()
+        private void AddLoot(LootType type, int amount)
         {
-            Handles.DrawWireDisc(transform.position, Vector3.up, _distanceToCollect);
+            BackpackStacks.NotifyResourceChanged(type);
         }
-#endif
     }
 }

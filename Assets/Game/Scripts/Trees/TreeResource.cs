@@ -3,6 +3,7 @@ using UnityEngine;
 
 namespace Trees
 {
+    [RequireComponent(typeof(TreeVisual))]
     public class TreeResource : MonoBehaviour
     {
         [Header("Health")]
@@ -15,17 +16,17 @@ namespace Trees
         [SerializeField] private int _amountPerLoot = 1;
         [SerializeField] private float _dropRadius = 1.5f;
         [SerializeField] private float _dropHeight = 0.2f;
-
-        [Header("References")]
-        [SerializeField] private TreeVisual _visual;
+        [SerializeField] private LootFactory _lootFactory;
 
         private int _health;
         private bool _isDestroyed;
+        private TreeVisual _visual;
 
         public bool IsDestroyed => _isDestroyed;
 
         private void Awake()
         {
+            _visual = GetComponent<TreeVisual>();
             _health = _maxHealth;
         }
 
@@ -69,7 +70,7 @@ namespace Trees
 
         private void SpawnLoot()
         {
-            if (LootFactory.Instance == null)
+            if (_lootFactory == null)
             {
                 Debug.LogWarning("LootFactory instance not found in scene.");
                 return;
@@ -77,7 +78,7 @@ namespace Trees
 
             int lootCount = Random.Range(_minLootCount, _maxLootCount + 1);
 
-            LootFactory.Instance.SpawnManyAround(
+            _lootFactory.SpawnManyAround(
                 _lootType,
                 transform.position,
                 lootCount,

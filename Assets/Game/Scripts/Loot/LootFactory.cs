@@ -27,11 +27,7 @@ namespace Loot
                 Instance = null;
         }
 
-        public LootItem Spawn(
-            LootType lootType,
-            Vector3 position,
-            int amount = 1
-        )
+        public LootItem Spawn(LootType lootType,Vector3 position,int amount = 1)
         {
             LootItem prefab = GetPrefab(lootType);
 
@@ -41,11 +37,7 @@ namespace Loot
                 return null;
             }
 
-            LootItem lootItem = Instantiate(
-                prefab,
-                position,
-                Quaternion.Euler(0f, Random.Range(0f, 360f), 0f)
-            );
+            LootItem lootItem = Instantiate(prefab,position,Quaternion.Euler(0f, Random.Range(0f, 360f), 0f));
 
             lootItem.Init(lootType, amount);
 
@@ -68,11 +60,7 @@ namespace Loot
             {
                 Vector3 position = GetRandomPositionAround(center, radius, height);
 
-                Spawn(
-                    lootType,
-                    position,
-                    amountPerItem
-                );
+                Spawn(lootType,position,amountPerItem);
             }
         }
 
@@ -99,11 +87,7 @@ namespace Loot
         {
             Vector2 randomCircle = Random.insideUnitCircle * radius;
 
-            return center + new Vector3(
-                randomCircle.x,
-                height,
-                randomCircle.y
-            );
+            return center + new Vector3(randomCircle.x,height,randomCircle.y);
         }
     }
 }
