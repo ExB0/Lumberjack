@@ -28,7 +28,7 @@ namespace Controller
 
             _joystickRect.position = _startPosition;
             _stickRect.position = _startPosition;
-
+            
             Value = Vector2.zero;
         }
 

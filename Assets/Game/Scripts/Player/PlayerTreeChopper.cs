@@ -4,12 +4,9 @@ using UnityEngine;
 
 namespace Player
 {
+    [RequireComponent(typeof(RigidbodyMove))]
     public class PlayerTreeChopper : MonoBehaviour
     {
-        [Header("References")]
-        [SerializeField] private Animator _animator;
-        [SerializeField] private RigidbodyMove _movement;
-
         [Header("Detection")]
         [SerializeField] private float _chopRadius = 2f;
         [SerializeField] private LayerMask _treeLayerMask;
@@ -19,10 +16,31 @@ namespace Player
 
         private readonly Collider[] _treeColliders = new Collider[10];
 
+        private Animator _animator;
+        private RigidbodyMove _movement;
         private TreeResource _currentTree;
         private bool _isChopping;
 
         public bool IsChopping => _isChopping;
+
+        private void Awake()
+        {
+            _movement = GetComponent<RigidbodyMove>();
+
+            _animator = _movement.Animator;
+
+            if (_movement == null)
+            {
+                Debug.LogWarning("RigidbodyMove == null");
+                return;
+            }
+
+            if (_animator == null)
+            {
+                Debug.LogWarning("Animator == null");
+                return;
+            }
+        }
 
         private void Update()
         {
@@ -49,8 +67,7 @@ namespace Player
             {
                 float distanceToCurrentTree = Vector3.Distance(
                     transform.position,
-                    _currentTree.transform.position
-                );
+                    _currentTree.transform.position);
 
                 if (distanceToCurrentTree <= _chopRadius)
                     return;
@@ -63,8 +80,7 @@ namespace Player
                 _chopRadius,
                 _treeColliders,
                 _treeLayerMask,
-                QueryTriggerInteraction.Collide
-            );
+                QueryTriggerInteraction.Collide);
 
             float closestDistanceSqr = float.MaxValue;
             TreeResource closestTree = null;
@@ -109,7 +125,7 @@ namespace Player
 
         private void StopChopping()
         {
-            if (!_isChopping)
+            if (_isChopping == false)
                 return;
 
             _isChopping = false;
@@ -120,7 +136,7 @@ namespace Player
 
         public void AnimationHitTree()
         {
-            if (!_isChopping)
+            if (_isChopping == false)
                 return;
 
             HitCurrentTree();

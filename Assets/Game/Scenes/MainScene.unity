@@ -510,6 +510,7 @@ GameObject:
   - component: {fileID: 963194228}
   - component: {fileID: 963194227}
   - component: {fileID: 963194226}
+  - component: {fileID: 963194229}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -584,13 +585,30 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 963194225}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 1, z: -10}
+  m_LocalRotation: {x: 0.38268343, y: 0, z: 0, w: 0.92387956}
+  m_LocalPosition: {x: 0, y: 12.57, z: -10.5}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 45, y: 0, z: 0}
+--- !u!114 &963194229
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 963194225}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ecd1cdb914eb08740a0466e18f3c84cf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _targetPlayer: {fileID: 1405451052}
+  _height: 20
+  _distance: 20
+  _smoothSpeed: 10
+  _yaw: 0
 --- !u!1001 &1113786730
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -940,6 +958,7 @@ GameObject:
   - component: {fileID: 1405451054}
   - component: {fileID: 1405451056}
   - component: {fileID: 1405451055}
+  - component: {fileID: 1405451057}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -975,10 +994,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fbb07b49009264b8687854a1c8ea37ec, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _rigidbody: {fileID: 1405451053}
   _joystick: {fileID: 273372152}
-  _animator: {fileID: 786103045}
-  _visualRoot: {fileID: 0}
+  _isJoystick: 1
   _baseSpeed: 5
   _inputThreshold: 0.1
 --- !u!54 &1405451053
@@ -1043,8 +1060,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 07c07b35061b14b208158743b1964d1b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _animator: {fileID: 786103045}
-  _movement: {fileID: 1405451052}
   _chopRadius: 2
   _treeLayerMask:
     serializedVersion: 2
@@ -1066,6 +1081,18 @@ MonoBehaviour:
   _layerMask:
     serializedVersion: 2
     m_Bits: 64
+--- !u!114 &1405451057
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1405451050}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3dfb4982a0c017044bc18a13506d2ba5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1001 &1030002746788357749
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1076,6 +1103,10 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1749314971104396872, guid: b27e1228f2a9245fe85345ceabdfccef, type: 3}
       propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6072980345736023125, guid: b27e1228f2a9245fe85345ceabdfccef, type: 3}
+      propertyPath: m_RenderMode
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6919910353566914360, guid: b27e1228f2a9245fe85345ceabdfccef, type: 3}

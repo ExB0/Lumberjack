@@ -9,7 +9,6 @@ namespace GameManagers
     {
         public static SoundManager Instance { get; private set; }
 
-
         [Header("Music Sources")]
         [SerializeField] private List<AudioSource> _musicSources;
 
