@@ -1,6 +1,8 @@
+using Animations;
 using Loot;
 using System.Collections;
 using UnityEngine;
+using UI;
 
 namespace Player
 {
@@ -17,8 +19,45 @@ namespace Player
 
         private Collector _collector;
         private Coroutine _coroutine;
-
+        private Placeholder _placeholder;
+        private RequirementText _requirementText;
         private int _unloadedAmount;
+        private int _unloadingAmount;
+        private float _multiplierPlaceholderDuration;
+
+        private void Awake()
+        {
+            _placeholder = GetComponentInChildren<Placeholder>();
+            _requirementText = GetComponentInChildren<RequirementText>();
+            _multiplierPlaceholderDuration = 0.75f;
+
+            if (_placeholder == null)
+            {
+                Debug.LogWarning("Placeholder == null");
+                return;
+            }
+
+            if (_requirementText == null)
+            {
+                Debug.LogWarning("RequirementText == null");
+                return;
+            }
+
+            _placeholder.SetMaxValue(_requiredAmount);
+        }
+
+        private void Start()
+        {
+            if (_requirementText == null)
+            {
+                Debug.LogWarning("RequirementText == null");
+                return;
+            }
+
+            _requirementText.SetResourceName(_lootType);
+            _requirementText.SetStartRequiredAmount(_requiredAmount);
+            _requirementText.UpdateDisplay(0);
+        }
 
         private void OnTriggerEnter(Collider other)
         {
@@ -83,19 +122,36 @@ namespace Player
                 yield return new WaitForSeconds(_betweenItemsDelay);
             }
 
+            while (_unloadingAmount > 0)
+                yield return null;
+
             CompleteUnload();
+
             _coroutine = null;
         }
 
         private bool CanUnload()
         {
-            return _collector != null && _unloadedAmount < _requiredAmount;
+            if (_collector == null)
+                return false;
+
+            int totalAmount = _unloadedAmount + _unloadingAmount;
+
+            if (totalAmount >= _requiredAmount)
+                return false;
+
+            var backpack = _collector.BackpackStacks;
+
+            if (backpack == null)
+                return false;
+
+            return backpack.TryGetStack(_lootType, out ResourceStack stack)
+                   && stack.Count > 0;
         }
 
         private LootItem GetItemFromStack()
         {
-            BackpackStacks backpack =
-                _collector.BackpackStacks;
+            BackpackStacks backpack = _collector.BackpackStacks;
 
             if (backpack == null)
                 return null;
@@ -108,6 +164,8 @@ namespace Player
             if (item == null)
                 return null;
 
+            item.transform.SetParent(null);
+
             backpack.NotifyResourceChanged(_lootType);
 
             if (stack.IsEmpty)
@@ -118,15 +176,25 @@ namespace Player
 
         private void StartItemUnloadAnimation(LootItem item)
         {
-            item.CollectWithAnimation(transform, Vector3.zero, _jumpHeight, _duration, () => 
+            _unloadingAmount += item.Amount;
+
+            item.CollectWithAnimation(transform, Vector3.zero, _jumpHeight, _duration, () =>
             OnItemUnloaded(item));
         }
 
         private void OnItemUnloaded(LootItem item)
         {
+            _unloadingAmount -= item.Amount;
             _unloadedAmount += item.Amount;
 
-            Debug.Log($"Unloaded {_lootType}: {_unloadedAmount}/{_requiredAmount}");
+            if (_unloadedAmount > _requiredAmount)
+                _unloadedAmount = _requiredAmount;
+
+            if (_requirementText != null)
+                _requirementText.UpdateDisplay(_unloadedAmount);
+
+            if (_placeholder != null)
+                _placeholder.AddAmountSmooth(item.Amount, _duration * _multiplierPlaceholderDuration);
 
             Destroy(item.gameObject);
         }
@@ -135,7 +203,9 @@ namespace Player
         {
             if (_unloadedAmount >= _requiredAmount)
             {
-                Debug.Log($"Unload complete: {_lootType} x{_requiredAmount}");
+                //Debug.Log($"Unload complete: {_lootType} x{_requiredAmount}");
+
+                gameObject.SetActive(false);
             }
         }
     }

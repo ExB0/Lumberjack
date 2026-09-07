@@ -34,12 +34,9 @@ namespace Player
             return stack;
         }
 
-        public void NotifyResourceChanged(
-            LootType lootType)
+        public void NotifyResourceChanged(LootType lootType)
         {
-            ResourceChanged?.Invoke(
-                lootType,
-                GetAmount(lootType));
+            ResourceChanged?.Invoke(lootType, GetAmount(lootType));
         }
 
         public int GetAmount(LootType lootType)
@@ -52,9 +49,7 @@ namespace Player
 
         public void RemoveStack(LootType lootType)
         {
-            if (_stacks.TryGetValue(
-                    lootType,
-                    out ResourceStack stack) == false)
+            if (_stacks.TryGetValue(lootType, out ResourceStack stack) == false)
                 return;
 
             _stacks.Remove(lootType);
@@ -64,26 +59,12 @@ namespace Player
 
             UpdateStackPositions();
 
-            ResourceChanged?.Invoke(
-                lootType,
-                0);
+            ResourceChanged?.Invoke(lootType, 0);
         }
 
         public bool TryGetStack(LootType lootType, out ResourceStack stack)
         {
             return _stacks.TryGetValue(lootType, out stack);
-        }
-
-        public bool HasStack(LootType lootType)
-        {
-            return _stacks.ContainsKey(lootType);
-        }
-
-        public ResourceStack GetStack(LootType lootType)
-        {
-            _stacks.TryGetValue(lootType, out ResourceStack stack);
-
-            return stack;
         }
 
         private ResourceStack CreateStack(LootType lootType)

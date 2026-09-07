@@ -64,7 +64,7 @@ namespace Player
                 lootItem.CollectWithAnimation(stack.transform, targetLocalPosition, _jumpHeight, _duration, () =>
                     {
                         stack.Add(lootItem, targetLocalPosition);
-                        AddLoot(lootItem.LootType, lootItem.Amount);
+                        AddLoot(lootItem.LootType);
                     });
 
                 yield return new WaitForSeconds(_betweenItemsDelay);
@@ -73,9 +73,9 @@ namespace Player
             _collectCoroutine = null;
         }
 
-        private void AddLoot(LootType type, int amount)
+        private void AddLoot(LootType type)
         {
-            BackpackStacks.NotifyResourceChanged(type);
+            _backpackStacks.NotifyResourceChanged(type);
         }
     }
 }
