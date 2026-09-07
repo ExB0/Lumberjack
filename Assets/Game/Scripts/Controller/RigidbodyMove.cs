@@ -45,8 +45,7 @@ namespace Controller
             {
                 input = _keyboardInput.GetMoveInput();
             }
-
-            // Обработка порога и нормализация
+            
             if (input.magnitude < _inputThreshold)
                 _moveInput = Vector2.zero;
             else
