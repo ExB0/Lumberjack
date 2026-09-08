@@ -1,13 +1,15 @@
-using Animations;
-using Loot;
 using System.Collections;
 using UnityEngine;
+using Animations;
+using Loot;
 using UI;
 
 namespace Player
 {
     public class UnloadZone : MonoBehaviour
     {
+        [SerializeField] private AppearEffect _appearEffect;
+        
         [Header("Unload Settings")]
         [SerializeField] private LootType _lootType;
         [SerializeField] private int _requiredAmount = 10;
@@ -203,7 +205,7 @@ namespace Player
         {
             if (_unloadedAmount >= _requiredAmount)
             {
-                //Debug.Log($"Unload complete: {_lootType} x{_requiredAmount}");
+                Instantiate(_appearEffect).Play(transform.position);
 
                 gameObject.SetActive(false);
             }
