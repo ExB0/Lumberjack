@@ -14,11 +14,11 @@ namespace Player
         [Header("Chop Settings")]
         [SerializeField] private int _damagePerHit = 1;
 
-        private readonly Collider[] _treeColliders = new Collider[10];
+        private readonly Collider[] _resourceColliders = new Collider[10];
 
         private Animator _animator;
         private RigidbodyMove _movement;
-        private TreeResource _currentTree;
+        private Resource _currentResource;
         private bool _isChopping;
 
         public bool IsChopping => _isChopping;
@@ -26,27 +26,20 @@ namespace Player
         private void Awake()
         {
             _movement = GetComponent<RigidbodyMove>();
-
             _animator = _movement.Animator;
 
-            if (_movement == null)
+            if (_movement == null || _animator == null)
             {
-                Debug.LogWarning("RigidbodyMove == null");
-                return;
-            }
-
-            if (_animator == null)
-            {
-                Debug.LogWarning("Animator == null");
-                return;
+                Debug.LogWarning("RigidbodyMove или Animator отсутствуют");
+                enabled = false;
             }
         }
 
         private void Update()
         {
-            FindCurrentTree();
+            FindCurrentResource(); 
 
-            if (_currentTree == null || _currentTree.IsDestroyed)
+            if (_currentResource == null || _currentResource.IsDestroyed)
             {
                 StopChopping();
                 return;
@@ -61,96 +54,72 @@ namespace Player
             StartChopping();
         }
 
-        private void FindCurrentTree()
+        private void FindCurrentResource() 
         {
-            if (_currentTree != null && !_currentTree.IsDestroyed)
+            if (_currentResource != null && !_currentResource.IsDestroyed)
             {
-                float distanceToCurrentTree = Vector3.Distance(
-                    transform.position,
-                    _currentTree.transform.position);
-
-                if (distanceToCurrentTree <= _chopRadius)
+                float distance = Vector3.Distance(transform.position, _currentResource.transform.position);
+                if (distance <= _chopRadius)
                     return;
             }
 
-            _currentTree = null;
+            _currentResource = null;
 
             int count = Physics.OverlapSphereNonAlloc(
                 transform.position,
                 _chopRadius,
-                _treeColliders,
+                _resourceColliders,
                 _treeLayerMask,
                 QueryTriggerInteraction.Collide);
 
             float closestDistanceSqr = float.MaxValue;
-            TreeResource closestTree = null;
+            Resource closestResource = null;
 
             for (int i = 0; i < count; i++)
             {
-                Collider treeCollider = _treeColliders[i];
+                Collider col = _resourceColliders[i];
+                if (col == null) continue;
 
-                if (treeCollider == null)
-                    continue;
+                Resource resource = col.GetComponentInParent<Resource>();
+                if (resource == null || resource.IsDestroyed) continue;
 
-                TreeResource tree = treeCollider.GetComponentInParent<TreeResource>();
-
-                if (tree == null)
-                    continue;
-
-                if (tree.IsDestroyed)
-                    continue;
-
-                float distanceSqr = (tree.transform.position - transform.position).sqrMagnitude;
-
+                float distanceSqr = (resource.transform.position - transform.position).sqrMagnitude;
                 if (distanceSqr < closestDistanceSqr)
                 {
                     closestDistanceSqr = distanceSqr;
-                    closestTree = tree;
+                    closestResource = resource;
                 }
             }
 
-            _currentTree = closestTree;
+            _currentResource = closestResource;
         }
 
         private void StartChopping()
         {
-            if (_isChopping)
-                return;
-
+            if (_isChopping) return;
             _isChopping = true;
-
             if (_animator != null)
                 _animator.SetBool("Chop", true);
         }
 
         private void StopChopping()
         {
-            if (_isChopping == false)
-                return;
-
+            if (!_isChopping) return;
             _isChopping = false;
-
             if (_animator != null)
                 _animator.SetBool("Chop", false);
         }
 
         public void AnimationHitTree()
         {
-            if (_isChopping == false)
-                return;
-
-            HitCurrentTree();
+            if (!_isChopping) return;
+            HitCurrentResource();
         }
 
-        private void HitCurrentTree()
+        private void HitCurrentResource()
         {
-            if (_currentTree == null)
-                return;
-
-            if (_currentTree.IsDestroyed)
-                return;
-
-            _currentTree.TakeDamage(_damagePerHit);
+            if (_currentResource == null || _currentResource.IsDestroyed) return;
+            _currentResource.TakeDamage(_damagePerHit);
         }
 
 #if UNITY_EDITOR

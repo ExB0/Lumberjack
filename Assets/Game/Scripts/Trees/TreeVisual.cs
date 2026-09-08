@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Trees
 {
-    public class TreeVisual : MonoBehaviour
+    public class TreeVisual : MonoBehaviour, IResourceVisual
     {
         [Header("References")]
         [SerializeField] private Transform _visualRoot;
@@ -17,9 +17,8 @@ namespace Trees
         [SerializeField] private float _fallAngle = 85f;
         [SerializeField] private float _fallDuration = 0.6f;
 
-        private Coroutine _shakeCoroutine;
-        private Coroutine _fallCoroutine;
-
+        private Coroutine _shakeRoutine;
+        private Coroutine _fallRoutine;
         private Quaternion _startLocalRotation;
 
         private void Awake()
@@ -30,81 +29,107 @@ namespace Trees
             _startLocalRotation = _visualRoot.localRotation;
         }
 
-        public void PlayHitShake()
+        public void PlayHit()
         {
-            if (_fallCoroutine != null)
+            if (_fallRoutine != null)
                 return;
 
-            if (_shakeCoroutine != null)
-                StopCoroutine(_shakeCoroutine);
+            if (_shakeRoutine != null)
+                StopCoroutine(_shakeRoutine);
 
-            _shakeCoroutine = StartCoroutine(ShakeRoutine());
+            _shakeRoutine = StartCoroutine(AnimateRoutine(_shakeDuration, onUpdate: t =>
+            Veer(t), onComplete: () =>
+            SetInitialRotation()));
         }
 
-        public void PlayFall(Action onComplete)
+        private float GetProgress(float wave)
         {
-            if (_fallCoroutine != null)
-                return;
-
-            if (_shakeCoroutine != null)
-                StopCoroutine(_shakeCoroutine);
-
-            _fallCoroutine = StartCoroutine(FallRoutine(onComplete));
+            return (wave + 1f) * 0.5f;
         }
 
-        private IEnumerator ShakeRoutine()
+        private float GetWave(float t)
         {
-            float timer = 0f;
+            return Mathf.Sin(t * Mathf.PI * 2f);
+        }
 
-            Quaternion left = _startLocalRotation * Quaternion.Euler(0f, 0f, _shakeAngle);
-            Quaternion right = _startLocalRotation * Quaternion.Euler(0f, 0f, -_shakeAngle);
+        private Quaternion GetQuaternionLeft()
+        {
+            return _startLocalRotation * Quaternion.Euler(0f, 0f, _shakeAngle);
+        }
 
-            while (timer < _shakeDuration)
-            {
-                timer += Time.deltaTime;
+        private Quaternion GetQuaternionRight()
+        {
+            return _startLocalRotation * Quaternion.Euler(0f, 0f, -_shakeAngle);
+        }
 
-                float t = timer / _shakeDuration;
-                float wave = Mathf.Sin(t * Mathf.PI * 2f);
+        private void Veer(float t)
+        {
+            _visualRoot.localRotation = Quaternion.Lerp(GetQuaternionLeft(), GetQuaternionRight(), GetProgress(GetWave(t)));
+        }
 
-                _visualRoot.localRotation = Quaternion.Lerp(
-                    left,
-                    right,
-                    (wave + 1f) * 0.5f
-                );
-
-                yield return null;
-            }
-
+        private void SetInitialRotation()
+        {
             _visualRoot.localRotation = _startLocalRotation;
-            _shakeCoroutine = null;
+            _shakeRoutine = null;
         }
 
-        private IEnumerator FallRoutine(Action onComplete)
+        public void PlayDestroy(Action onComplete)
+        {
+            if (_fallRoutine != null)
+                return;
+
+            if (_shakeRoutine != null)
+                StopCoroutine(_shakeRoutine);
+
+            Quaternion fromRotation = _visualRoot.rotation;
+
+            Vector3 randomDir = UnityEngine.Random.insideUnitSphere;
+
+            randomDir.y = 0f;
+
+            if (randomDir.sqrMagnitude < 0.01f)
+                randomDir = Vector3.forward;
+
+            randomDir.Normalize();
+
+            Quaternion toRotation = Quaternion.LookRotation(randomDir) * Quaternion.Euler(_fallAngle, 0f, 0f);
+
+            _fallRoutine = StartCoroutine(AnimateRoutine(_fallDuration, onUpdate: t =>
+            _visualRoot.rotation = Quaternion.Slerp(
+                fromRotation,
+                GetQuaternionToRotation(randomDir),
+                Getsmooth(t)),
+                onComplete: () =>
+            OnComplete(onComplete)));
+        }
+
+        private Quaternion GetQuaternionToRotation(Vector3 randomDirection)
+        {
+            return Quaternion.LookRotation(randomDirection) * Quaternion.Euler(_fallAngle, 0f, 0f);
+        }
+
+        private float Getsmooth(float t)
+        {
+            return Mathf.SmoothStep(0f, 1f, t);
+        }
+
+        private void OnComplete(Action onComplete)
+        {
+            _fallRoutine = null;
+            onComplete?.Invoke();
+        }
+
+        private IEnumerator AnimateRoutine(float duration, Action<float> onUpdate, Action onComplete)
         {
             float timer = 0f;
 
-            Quaternion from = _visualRoot.rotation;
-
-            Vector3 randomDirection = UnityEngine.Random.insideUnitSphere;
-            randomDirection.y = 0f;
-
-            if (randomDirection.sqrMagnitude < 0.01f)
-                randomDirection = Vector3.forward;
-
-            randomDirection.Normalize();
-
-            Quaternion to =
-                Quaternion.LookRotation(randomDirection) *
-                Quaternion.Euler(_fallAngle, 0f, 0f);
-
-            while (timer < _fallDuration)
+            while (timer < duration)
             {
                 timer += Time.deltaTime;
 
-                float t = timer / _fallDuration;
-                t = Mathf.SmoothStep(0f, 1f, t);
+                float progress = Mathf.Clamp01(timer / duration);
 
-                _visualRoot.rotation = Quaternion.Slerp(from, to, t);
+                onUpdate?.Invoke(progress);
 
                 yield return null;
             }
