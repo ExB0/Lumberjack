@@ -28,9 +28,6 @@ namespace Animations
         [SerializeField] private Vector3 _initialRotation = Vector3.zero;
         [SerializeField] private float _offsetY = 1;
 
-        [Header("Auto Play")]
-        [SerializeField] private bool _playOnStart = false;
-
         private Sequence _currentSequence;
         private UnitSwitcher _unitSwitcher;
         private SpawnPointer _spawnPointer;
@@ -49,7 +46,7 @@ namespace Animations
 
             if (_unitSwitcher == null)
             {
-                Debug.LogWarning($"На {name} отсутствует UnitSwitcher");
+                //Debug.LogWarning($"На {name} отсутствует UnitSwitcher");
                 return;
             }
 
@@ -83,13 +80,10 @@ namespace Animations
             _currentSequence.Join(GetJumpUpTween());
             _currentSequence.Append(GetJumpDownTween());
 
-            Vector3 spawnPos = _spawnPointer != null ? _spawnPointer.transform.position : Vector3.zero;
-            Transform parent = transform;
-
             _currentSequence.OnComplete(() =>
             {
-                if (_unitSwitcher != null && _spawnPointer != null)
-                    _unitSwitcher.Create(spawnPos, parent);
+                if (_unitSwitcher != null)
+                    _unitSwitcher.Create(_spawnPointer.transform.position, transform);
             });
         }
 
