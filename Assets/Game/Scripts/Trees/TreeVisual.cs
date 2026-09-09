@@ -1,140 +1,125 @@
 using System;
-using System.Collections;
+using DG.Tweening;
 using UnityEngine;
 
 namespace Trees
 {
     public class TreeVisual : MonoBehaviour, IResourceVisual
     {
-        [Header("References")]
-        [SerializeField] private Transform _visualRoot;
-
         [Header("Hit Shake")]
         [SerializeField] private float _shakeAngle = 8f;
         [SerializeField] private float _shakeDuration = 0.15f;
 
         [Header("Fall")]
-        [SerializeField] private float _fallAngle = 85f;
+        [SerializeField] private float _fallAngle = 90f;
         [SerializeField] private float _fallDuration = 0.6f;
 
-        private Coroutine _shakeRoutine;
-        private Coroutine _fallRoutine;
+        [Header("Destroy Delay")]
+        [SerializeField] private float _destroyDelay = 0.3f;
+
         private Quaternion _startLocalRotation;
+        private Transform _transform;
+        private Tween _shakeTween;
+        private Tween _fallTween;
 
         private void Awake()
         {
-            if (_visualRoot == null)
-                _visualRoot = transform;
+            _transform = transform;
 
-            _startLocalRotation = _visualRoot.localRotation;
+            _startLocalRotation = _transform.localRotation;
+        }
+
+        private void OnDestroy()
+        {
+            _shakeTween?.Kill();
+            _fallTween?.Kill();
         }
 
         public void PlayHit()
         {
-            if (_fallRoutine != null)
+            if (_fallTween != null && _fallTween.IsActive())
                 return;
 
-            if (_shakeRoutine != null)
-                StopCoroutine(_shakeRoutine);
-
-            _shakeRoutine = StartCoroutine(AnimateRoutine(_shakeDuration, onUpdate: t =>
-            Veer(t), onComplete: () =>
-            SetInitialRotation()));
-        }
-
-        private float GetProgress(float wave)
-        {
-            return (wave + 1f) * 0.5f;
-        }
-
-        private float GetWave(float t)
-        {
-            return Mathf.Sin(t * Mathf.PI * 2f);
-        }
-
-        private Quaternion GetQuaternionLeft()
-        {
-            return _startLocalRotation * Quaternion.Euler(0f, 0f, _shakeAngle);
-        }
-
-        private Quaternion GetQuaternionRight()
-        {
-            return _startLocalRotation * Quaternion.Euler(0f, 0f, -_shakeAngle);
-        }
-
-        private void Veer(float t)
-        {
-            _visualRoot.localRotation = Quaternion.Lerp(GetQuaternionLeft(), GetQuaternionRight(), GetProgress(GetWave(t)));
-        }
-
-        private void SetInitialRotation()
-        {
-            _visualRoot.localRotation = _startLocalRotation;
-            _shakeRoutine = null;
+            _shakeTween?.Kill();
+            _shakeTween = CreateShakeTween();
+            _shakeTween.Play();
         }
 
         public void PlayDestroy(Action onComplete)
         {
-            if (_fallRoutine != null)
+            if (_fallTween != null && _fallTween.IsActive())
                 return;
 
-            if (_shakeRoutine != null)
-                StopCoroutine(_shakeRoutine);
+            _shakeTween?.Kill();
+            _shakeTween = null;
 
-            Quaternion fromRotation = _visualRoot.rotation;
-
-            Vector3 randomDir = UnityEngine.Random.insideUnitSphere;
-
-            randomDir.y = 0f;
-
-            if (randomDir.sqrMagnitude < 0.01f)
-                randomDir = Vector3.forward;
-
-            randomDir.Normalize();
-
-            Quaternion toRotation = Quaternion.LookRotation(randomDir) * Quaternion.Euler(_fallAngle, 0f, 0f);
-
-            _fallRoutine = StartCoroutine(AnimateRoutine(_fallDuration, onUpdate: t =>
-            _visualRoot.rotation = Quaternion.Slerp(
-                fromRotation,
-                GetQuaternionToRotation(randomDir),
-                Getsmooth(t)),
-                onComplete: () =>
-            OnComplete(onComplete)));
+            _fallTween = CreateFallTween(onComplete);
+            _fallTween.Play();
         }
 
-        private Quaternion GetQuaternionToRotation(Vector3 randomDirection)
+        private Tween CreateShakeTween()
         {
-            return Quaternion.LookRotation(randomDirection) * Quaternion.Euler(_fallAngle, 0f, 0f);
+            return CreateTween(_shakeDuration, Ease.Linear, progress =>
+            _transform.localRotation = _startLocalRotation * Quaternion.Euler(0f, 0f, GetAngele(progress)), () =>
+             SetLocalRotation(_startLocalRotation));
         }
 
-        private float Getsmooth(float t)
+        private float GetAngele(float progress)
         {
-            return Mathf.SmoothStep(0f, 1f, t);
+            return Mathf.Sin(progress * Mathf.PI * 2f) * _shakeAngle;
         }
 
-        private void OnComplete(Action onComplete)
+        private Tween CreateFallTween(Action onComplete)
         {
-            _fallRoutine = null;
-            onComplete?.Invoke();
+            Vector3 direction = GetRandomHorizontalDirection();
+            Vector3 axis = Vector3.Cross(Vector3.up, direction).normalized;
+            Quaternion fromRotation = _transform.localRotation;
+            Quaternion toRotation = fromRotation * Quaternion.AngleAxis(_fallAngle, axis);
+
+            return CreateTween(_fallDuration, Ease.OutBounce, progress =>
+            _transform.localRotation = Quaternion.Slerp(fromRotation, toRotation, progress), () =>
+            FinalizeFall(toRotation, onComplete));
         }
 
-        private IEnumerator AnimateRoutine(float duration, Action<float> onUpdate, Action onComplete)
+        private void FinalizeFall(Quaternion toRotation, Action onComplete)
         {
-            float timer = 0f;
+            SetLocalRotation(toRotation);
 
-            while (timer < duration)
+            if (_destroyDelay > 0f)
             {
-                timer += Time.deltaTime;
-
-                float progress = Mathf.Clamp01(timer / duration);
-
-                onUpdate?.Invoke(progress);
-
-                yield return null;
+                DOVirtual.DelayedCall(_destroyDelay, () =>
+               onComplete?.Invoke());
             }
+            else
+            {
+                onComplete?.Invoke();
+            }
+        }
 
-            onComplete?.Invoke();
+        private void SetLocalRotation(Quaternion localRotation)
+        {
+            _transform.localRotation = localRotation;
+            _fallTween = null;
+        }
+
+        private Tween CreateTween(float duration, Ease ease, Action<float> onUpdate, Action onComplete)
+        {
+            return DOTween.To(() => 0f, value => onUpdate(value), 1f, duration)
+                .SetEase(ease)
+                .OnComplete(() => onComplete?.Invoke());
+        }
+
+        private Vector3 GetRandomHorizontalDirection()
+        {
+            Vector3 dir = UnityEngine.Random.insideUnitSphere;
+            dir.y = 0f;
+
+            if (dir.sqrMagnitude < 0.01f)
+                dir = Vector3.forward;
+
+            dir.Normalize();
+
+            return dir;
         }
     }
 }
