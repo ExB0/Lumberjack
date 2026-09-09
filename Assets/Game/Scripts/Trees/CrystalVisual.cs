@@ -14,9 +14,16 @@ namespace Trees
         [SerializeField] private float _fadeDuration = 0.5f;
         [SerializeField] private ParticleSystem _burstParticles;
 
+        Transform _transform;
+
+        private void Awake()
+        {
+            _transform = transform;
+        }
+
         public void PlayHit()
         {
-            transform.DOPunchScale(Vector3.one * _hitScalePunch, _hitDuration);
+            _transform.DOPunchScale(Vector3.one * _hitScalePunch, _hitDuration);
         }
 
         public void PlayDestroy(Action onComplete)
@@ -26,7 +33,7 @@ namespace Trees
 
             Sequence seq = DOTween.Sequence();
 
-            seq.Join(transform.DOScale(Vector3.zero, _fadeDuration).SetEase(Ease.InBack));
+            seq.Join(_transform.DOScale(Vector3.zero, _fadeDuration).SetEase(Ease.InBack));
 
             seq.OnComplete(() => 
             onComplete?.Invoke());

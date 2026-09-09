@@ -13,7 +13,6 @@ namespace Trees
         private IResourceVisual _visual;
 
         public bool IsDestroyed => _isDestroyed;
-        public ResourceConfig Config => _config;
 
         private void Awake()
         {
