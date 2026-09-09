@@ -56,7 +56,7 @@ namespace Player
 
                 if (lootItem == null)
                     continue;
-
+               
                 ResourceStack stack = _backpackStacks.GetOrCreateStack(lootItem.LootType);
 
                 Vector3 targetLocalPosition = stack.GetNextLocalPosition(lootItem);

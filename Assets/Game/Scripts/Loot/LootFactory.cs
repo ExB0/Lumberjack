@@ -37,7 +37,7 @@ namespace Loot
                 return null;
             }
 
-            LootItem lootItem = Instantiate(prefab,position,Quaternion.Euler(0f, Random.Range(0f, 360f), 0f));
+            LootItem lootItem = Instantiate(prefab,position,Quaternion.Euler(90, Random.Range(0f, 360f), 0f));
 
             lootItem.Init(lootType, amount);
 

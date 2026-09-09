@@ -7,17 +7,17 @@ namespace Player
 {
     public class BackpackStacks : MonoBehaviour
     {
-        [Header("Stack Settings")]
-        [SerializeField] private Transform _stacksRoot;
-
         private readonly Dictionary<LootType, ResourceStack> _stacks = new();
+
+        private Transform _stacksRoot;
 
         public event Action<LootType, int> ResourceChanged;
 
+        public Transform StacksRoot => _stacksRoot;
+
         private void Awake()
         {
-            if (_stacksRoot == null)
-                _stacksRoot = transform;
+            _stacksRoot = transform;
         }
 
         public ResourceStack GetOrCreateStack(LootType lootType)
