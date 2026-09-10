@@ -1,3 +1,4 @@
+using DG.Tweening;
 using UnityEngine;
 
 public class BackpackSway : MonoBehaviour
@@ -14,6 +15,19 @@ public class BackpackSway : MonoBehaviour
     [Header("Position")]
     [SerializeField] private float _sideOffset = 0.03f;
 
+    [Header("Lean")]
+    [Tooltip("Угол наклона вперёд вокруг локальной оси X")]
+    [SerializeField] private float _leanAngle = 6f;
+
+    [Tooltip("Длительность наклона вперёд")]
+    [SerializeField] private float _leanDuration = 0.15f;
+
+    [Tooltip("Длительность возврата (bounce)")]
+    [SerializeField] private float _returnDuration = 0.35f;
+
+    [SerializeField] private Ease _leanEase = Ease.OutQuad;
+    [SerializeField] private Ease _returnEase = Ease.OutBack;
+
     private Vector3 _startLocalPosition;
     private Quaternion _startLocalRotation;
 
@@ -23,6 +37,10 @@ public class BackpackSway : MonoBehaviour
     private float _currentAngle;
     private float _currentOffset;
 
+    private float _currentLeanAngle;
+    private bool _isMoving;
+    private Tween _leanTween;
+
     private void Awake()
     {
         _startLocalPosition = transform.localPosition;
@@ -31,21 +49,27 @@ public class BackpackSway : MonoBehaviour
         _player = transform.root;
     }
 
+    private void OnDestroy()
+    {
+        _leanTween?.Kill();
+    }
+
     private void Update()
     {
         if (_player == null)
             return;
 
-        UpdateSway();
-    }
-
-    private void UpdateSway()
-    {
         Vector3 velocity = GetPlayerVelocity();
-
         float movementAmount = CalculateMovementAmount(velocity);
+        bool isMovingNow = movementAmount > 0.01f;
 
-        if (movementAmount > 0.01f)
+        if (isMovingNow != _isMoving)
+        {
+            _isMoving = isMovingNow;
+            PlayLeanTween(_isMoving);
+        }
+
+        if (isMovingNow)
             UpdateMovingSway(movementAmount);
         else
             ResetSway();
@@ -53,11 +77,18 @@ public class BackpackSway : MonoBehaviour
         ApplySway();
     }
 
-    private float CalculateMovementAmount(Vector3 velocity)
+    private void PlayLeanTween(bool moving)
     {
-        float speed = velocity.magnitude;
+        _leanTween?.Kill();
 
-        return Mathf.InverseLerp(_minMovementSpeed, _maxMovementSpeed, speed);
+        float target = moving ? _leanAngle : 0f;
+        float duration = moving ? _leanDuration : _returnDuration;
+        Ease ease = moving ? _leanEase : _returnEase;
+
+        _leanTween = DOTween
+            .To(() => _currentLeanAngle, x => _currentLeanAngle = x, target, duration)
+            .SetEase(ease)
+            .SetLink(gameObject);
     }
 
     private void UpdateMovingSway(float movementAmount)
@@ -67,7 +98,6 @@ public class BackpackSway : MonoBehaviour
         float wave = CalculateWave();
 
         float targetAngle = CalculateTargetAngle(wave, movementAmount);
-
         float targetOffset = CalculateTargetOffset(wave, movementAmount);
 
         SmoothSway(targetAngle, targetOffset);
@@ -76,6 +106,12 @@ public class BackpackSway : MonoBehaviour
     private void UpdateSwayTime()
     {
         _swayTime += Time.deltaTime * _swaySpeed;
+    }
+
+    private float CalculateMovementAmount(Vector3 velocity)
+    {
+        float speed = velocity.magnitude;
+        return Mathf.InverseLerp(_minMovementSpeed, _maxMovementSpeed, speed);
     }
 
     private float CalculateWave()
@@ -98,7 +134,6 @@ public class BackpackSway : MonoBehaviour
         float smoothFactor = CalculateSmoothFactor();
 
         _currentAngle = Mathf.Lerp(_currentAngle, targetAngle, smoothFactor);
-
         _currentOffset = Mathf.Lerp(_currentOffset, targetOffset, smoothFactor);
     }
 
@@ -107,7 +142,6 @@ public class BackpackSway : MonoBehaviour
         float smoothFactor = CalculateSmoothFactor();
 
         _currentAngle = Mathf.Lerp(_currentAngle, 0f, smoothFactor);
-
         _currentOffset = Mathf.Lerp(_currentOffset, 0f, smoothFactor);
     }
 
@@ -118,33 +152,18 @@ public class BackpackSway : MonoBehaviour
 
     private void ApplySway()
     {
-        Vector3 position = CalculateSwayPosition();
-        Quaternion rotation = CalculateSwayRotation();
+        Vector3 position = _startLocalPosition;
+        position.x += _currentOffset;
+
+        Quaternion rotation = _startLocalRotation * Quaternion.Euler(_currentLeanAngle, 0f, _currentAngle);
 
         transform.SetLocalPositionAndRotation(position, rotation);
     }
 
-    private Vector3 CalculateSwayPosition()
-    {
-        Vector3 position = _startLocalPosition;
-
-        position.x += _currentOffset;
-
-        return position;
-    }
-
-    private Quaternion CalculateSwayRotation()
-    {
-        return _startLocalRotation *
-               Quaternion.Euler(0f, 0f, _currentAngle);
-    }
-
     private Vector3 GetPlayerVelocity()
     {
-
         if (_player.TryGetComponent<CharacterController>(out var controller))
             return controller.velocity;
-
 
         if (_player.TryGetComponent<Rigidbody>(out var rb))
             return rb.velocity;

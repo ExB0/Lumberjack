@@ -1,97 +1,138 @@
-using System.Collections;
+﻿using System.Collections;
 using UnityEngine;
 
 public class BackpackHitSway : MonoBehaviour
 {
+    private const float PositionTolerance = 0.001f;
+    private const float RotationTolerance = 0.1f;
+
     [SerializeField] private Transform _transform;
 
-    [Header("Rotation")]
+    [Header("Rotation (вокруг X)")]
+    [Tooltip("Максимальный угол наклона в градусах")]
     [SerializeField] private float _maxAngle = 12f;
 
-    [Header("Position")]
+    [Header("Position (по X)")]
+    [Tooltip("Максимальное смещение по X")]
     [SerializeField] private float _maxOffset = 0.04f;
 
-    [Header("Animation")]
-    [SerializeField] private float _duration = 0.3f;
+    [Header("Timing")]
+    [Tooltip("Длительность наклона назад (сек)")]
+    [SerializeField] private float _tiltBackDuration = 0.15f;
+
+    [Tooltip("Длительность наклона вперёд (сек)")]
+    [SerializeField] private float _tiltForwardDuration = 0.2f;
+
+    [Tooltip("Скорость плавного возврата в стартовую позу")]
     [SerializeField] private float _returnSpeed = 8f;
 
     private Vector3 _startLocalPosition;
     private Quaternion _startLocalRotation;
-
     private Coroutine _swayCoroutine;
 
     private void Awake()
     {
-        if (_transform == null)
-            return;
-        
-        SaveStartTransform();
-    }
+        if (_transform == null) _transform = transform;
 
-    private void SaveStartTransform()
-    {
         _startLocalPosition = _transform.localPosition;
         _startLocalRotation = _transform.localRotation;
     }
 
+
+    public void TiltBack()
+    {
+        PlayRoutine(TiltTo(-_maxAngle, -_maxOffset, _tiltBackDuration));
+    }
+
+    public void TiltForward()
+    {
+        PlayRoutine(TiltTo(_maxAngle, +_maxOffset, _tiltForwardDuration));
+    }
+
+    public void Restore()
+    {
+        PlayRoutine(ReturnToStart());
+    }
+
     public void PlayHitSway()
     {
-        if (_transform == null)
-            return;
+        PlayRoutine(FullSwayRoutine());
+    }
+
+    private void PlayRoutine(IEnumerator routine)
+    {
+        if (_transform == null) return;
 
         if (_swayCoroutine != null)
             StopCoroutine(_swayCoroutine);
 
-        _swayCoroutine = StartCoroutine(HitSwayRoutine());
+        _swayCoroutine = StartCoroutine(routine);
     }
 
-    private IEnumerator HitSwayRoutine()
+    private IEnumerator TiltTo(float angle, float xOffset, float duration)
     {
+        _transform.GetLocalPositionAndRotation(out Vector3 startPosition, out Quaternion startRotation);
+
+        Quaternion targetRotation = _startLocalRotation * Quaternion.Euler(angle, 0f, 0f);
+
+        Vector3 targetPosition = _startLocalPosition;
+        _startLocalPosition.x += xOffset;
+
+        if (duration <= 0f)
+        {
+            _transform.SetLocalPositionAndRotation(_startLocalPosition, targetRotation);
+            yield break;
+        }
+
         float elapsed = 0f;
 
-        while (elapsed < _duration)
+        while (elapsed < duration)
         {
             elapsed += Time.deltaTime;
 
-            float progress = Mathf.Clamp01(elapsed / _duration);
+            float progress = Mathf.Clamp01(elapsed / duration);
+            float easedProgress = 1f - (1f - progress) * (1f - progress);
 
-            ApplySway(CalculateSway(progress));
+            _transform.SetLocalPositionAndRotation(
+                Vector3.Lerp(startPosition, _startLocalPosition, easedProgress),
+                Quaternion.Slerp(startRotation, targetRotation, easedProgress));
 
             yield return null;
         }
 
+        _transform.SetLocalPositionAndRotation(_startLocalPosition, targetRotation);
+    }
+
+    private IEnumerator FullSwayRoutine()
+    {
+        yield return TiltTo(-_maxAngle, -_maxOffset, _tiltBackDuration);
+        yield return TiltTo(_maxAngle, +_maxOffset, _tiltForwardDuration);
         yield return ReturnToStart();
 
         _swayCoroutine = null;
     }
 
-    private float CalculateSway(float progress)
-    {
-        return Mathf.Sin(progress * Mathf.PI);
-    }
-
-    private void ApplySway(float sway)
-    {
-        Vector3 position = _startLocalPosition;
-
-        position.x += sway * _maxOffset;
-
-        Quaternion rotation = _startLocalRotation * Quaternion.Euler(0f, 0f, sway * _maxAngle);
-
-        transform.SetLocalPositionAndRotation(position, rotation);
-    }
-
     private IEnumerator ReturnToStart()
     {
-        while (Vector3.Distance(transform.localPosition, _startLocalPosition) > 0.001f || Quaternion.Angle(transform.localRotation, _startLocalRotation) > 0.1f)
+        while (IsAtStartTransform() == false)
         {
-            float t = 1f - Mathf.Exp(-_returnSpeed * Time.deltaTime);
+            float progress = 1f - Mathf.Exp(-_returnSpeed * Time.deltaTime);
 
-            transform.SetLocalPositionAndRotation(Vector3.Lerp(transform.localPosition, _startLocalPosition, t), Quaternion.Slerp(transform.localRotation, _startLocalRotation, t));
+            _transform.SetLocalPositionAndRotation(
+                Vector3.Lerp(_transform.localPosition, _startLocalPosition, progress),
+                Quaternion.Slerp(_transform.localRotation, _startLocalRotation, progress));
 
             yield return null;
         }
 
-        transform.SetLocalPositionAndRotation(_startLocalPosition, _startLocalRotation);
+        _transform.SetLocalPositionAndRotation(_startLocalPosition, _startLocalRotation);
+    }
+
+    private bool IsAtStartTransform()
+    {
+        bool positionOk = Vector3.Distance(_transform.localPosition, _startLocalPosition) <= PositionTolerance;
+        bool rotationOk = Quaternion.Angle(_transform.localRotation, _startLocalRotation) <= RotationTolerance;
+
+        return positionOk && rotationOk;
     }
 }

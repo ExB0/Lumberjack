@@ -521,6 +521,7 @@ GameObject:
   - component: {fileID: 486995293}
   - component: {fileID: 486995295}
   - component: {fileID: 486995296}
+  - component: {fileID: 486995297}
   m_Layer: 0
   m_Name: Backpack
   m_TagString: Untagged
@@ -652,10 +653,33 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _maxAngle: 8
   _swaySpeed: 8
-  _smooth: 8
+  _smooth: 1
   _minMovementSpeed: 0.1
   _maxMovementSpeed: 4
   _sideOffset: 0.03
+  _leanAngle: 6
+  _leanDuration: 0.15
+  _returnDuration: 1
+  _leanEase: 30
+  _returnEase: 30
+--- !u!114 &486995297
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 486995289}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 92f0480e5dc292649b45a0c8b3f489be, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _transform: {fileID: 0}
+  _maxAngle: 12
+  _maxOffset: 0.04
+  _tiltBackDuration: 0.4
+  _tiltForwardDuration: 0.8
+  _returnSpeed: 16
 --- !u!1 &705507993
 GameObject:
   m_ObjectHideFlags: 0
@@ -971,14 +995,10 @@ MonoBehaviour:
   m_GameObject: {fileID: 786103044}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 92f0480e5dc292649b45a0c8b3f489be, type: 3}
+  m_Script: {fileID: 11500000, guid: ebf103406f01add49a20746cf3bb8c75, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _transform: {fileID: 0}
-  _maxAngle: 12
-  _maxOffset: 0.04
-  _duration: 0.3
-  _returnSpeed: 8
+  _hitSway: {fileID: 486995297}
 --- !u!1 &887914443
 GameObject:
   m_ObjectHideFlags: 0
