@@ -4,22 +4,22 @@ using UnityEngine.UI;
 [RequireComponent(typeof(Image))]
 public class ImageAnimation : MonoBehaviour
 {
-    [Header("Спрайты для анимации")]
+    [Header("пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ")]
     [SerializeField] private Sprite[] frames;
 
-    [Header("Настройки")]
+    [Header("пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ")]
     [SerializeField] private float framesPerSecond = 12f;
     [SerializeField] private bool loop = true;
     [SerializeField] private bool playOnStart = true;
 
-    private Image image;
-    private int currentFrameIndex;
-    private float timer;
-    private bool isPlaying;
+    private Image _image;
+    private int _currentFrameIndex;
+    private float _timer;
+    private bool _isPlaying;
 
     private void Awake()
     {
-        image = GetComponent<Image>();
+        _image = GetComponent<Image>();
     }
 
     private void Start()
@@ -30,73 +30,73 @@ public class ImageAnimation : MonoBehaviour
 
     private void Update()
     {
-        if (isPlaying == false || frames == null || frames.Length == 0)
+        if (_isPlaying == false || frames == null || frames.Length == 0)
             return;
 
-        timer += Time.deltaTime;
+        _timer += Time.deltaTime;
         float frameDuration = 1f / framesPerSecond;
 
-        if (timer >= frameDuration)
+        if (_timer >= frameDuration)
         {
-            timer -= frameDuration;
+            _timer -= frameDuration;
             NextFrame();
         }
     }
 
     private void NextFrame()
     {
-        currentFrameIndex++;
-        if (currentFrameIndex >= frames.Length)
+        _currentFrameIndex++;
+        if (_currentFrameIndex >= frames.Length)
         {
             if (loop)
-                currentFrameIndex = 0;
+                _currentFrameIndex = 0;
             else
             {
-                isPlaying = false;
+                _isPlaying = false;
                 return;
             }
         }
-        image.sprite = frames[currentFrameIndex];
+        _image.sprite = frames[_currentFrameIndex];
     }
 
     public void Play()
     {
         if (frames == null || frames.Length == 0)
         {
-            Debug.LogWarning("Нет кадров для анимации!", this);
+            Debug.LogWarning("пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ!", this);
             return;
         }
-        currentFrameIndex = 0;
-        image.sprite = frames[0];
-        timer = 0f;
-        isPlaying = true;
+        _currentFrameIndex = 0;
+        _image.sprite = frames[0];
+        _timer = 0f;
+        _isPlaying = true;
     }
 
     public void Stop()
     {
-        isPlaying = false;
+        _isPlaying = false;
     }
 
     public void Pause()
     {
-        isPlaying = false;
+        _isPlaying = false;
     }
 
     public void Resume()
     {
         if (frames != null && frames.Length > 0)
-            isPlaying = true;
+            _isPlaying = true;
     }
 
     public void SetFrame(int index)
     {
         if (frames != null && index >= 0 && index < frames.Length)
         {
-            currentFrameIndex = index;
-            image.sprite = frames[index];
+            _currentFrameIndex = index;
+            _image.sprite = frames[index];
         }
     }
 
-    public int GetCurrentFrameIndex() => currentFrameIndex;
-    public bool IsPlaying() => isPlaying;
+    public int GetCurrentFrameIndex() => _currentFrameIndex;
+    public bool IsPlaying() => _isPlaying;
 }
