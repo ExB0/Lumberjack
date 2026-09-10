@@ -19,6 +19,8 @@ namespace Trees
         private void Awake()
         {
             _transform = transform;
+
+            _destroyParticles = Instantiate(_destroyParticles, transform, transform);
         }
 
         public void PlayHit()
