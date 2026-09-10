@@ -2,60 +2,88 @@ using UnityEngine;
 using UnityEngine.UI;
 using GameManagers;
 
-
 namespace GameUI
 {
     public class SoundSettingsUI : MonoBehaviour
     {
-        [SerializeField] private Slider _volumeSlider;
-        [SerializeField] private Toggle _musicToggle;
+        [SerializeField] private Slider _slider;
+        [SerializeField] private Toggle _toggle;
 
-
-
-        private void Start()
+        private void OnEnable()
         {
-            if (SoundManager.Instance == null)
+            if (_slider == null || _toggle == null)
+            {
+                Debug.LogError($"{name}: Slider or Toggle is null");
                 return;
+            }
 
+            _slider.onValueChanged.AddListener(OnSliderValueChanged);
+            _toggle.onValueChanged.AddListener(OnToggleValueChanged);
 
-            _volumeSlider.value =
-                SoundManager.Instance.GetVolume();
+            if (SoundManager.Instance != null)
+            {
+                SoundManager.Instance.VolumeChanged += OnVolumeChanged;
+                SoundManager.Instance.SoundEnabledChanged += OnSoundEnabledChanged;
+            }
 
-
-            _musicToggle.isOn =
-                SoundManager.Instance.IsMusicEnabled();
-
-
-
-            _volumeSlider.onValueChanged.AddListener(ChangeVolume);
-
-            _musicToggle.onValueChanged.AddListener(ChangeMusic);
+            UpdateUI();
         }
 
-
-
-        private void ChangeVolume(float value)
+        private void OnDisable()
         {
-            SoundManager.Instance.SetVolume(value);
+            if (_slider == null || _toggle == null)
+            {
+                return;
+            }
+
+            _slider.onValueChanged.RemoveListener(OnSliderValueChanged);
+            _toggle.onValueChanged.RemoveListener(OnToggleValueChanged);
+
+            if (SoundManager.Instance != null)
+            {
+                SoundManager.Instance.VolumeChanged -= OnVolumeChanged;
+                SoundManager.Instance.SoundEnabledChanged -= OnSoundEnabledChanged;
+            }
         }
 
-
-
-        private void ChangeMusic(bool value)
+        private void OnSliderValueChanged(float value)
         {
-            SoundManager.Instance.SetMusicEnabled(value);
+            SoundManager.Instance?.SetVolume(value);
         }
 
-
-
-        private void OnDestroy()
+        private void OnToggleValueChanged(bool value)
         {
-            if (_volumeSlider != null)
-                _volumeSlider.onValueChanged.RemoveListener(ChangeVolume);
+            SoundManager.Instance?.SetSoundEnabled(value);
+        }
 
+        private void OnVolumeChanged(float value)
+        {
+            if (_slider != null)
+            {
+                _slider.SetValueWithoutNotify(value);
+            }
+        }
 
-            if (_musicToggle != null)
-                _musicToggle.onValueChanged.RemoveListener(ChangeMusic);
+        private void OnSoundEnabledChanged(bool isEnabled)
+        {
+            if (_toggle != null)
+            {
+                _toggle.SetIsOnWithoutNotify(isEnabled);
+            }
+        }
+
+        private void UpdateUI()
+        {
+            if (_slider == null || _toggle == null || SoundManager.Instance == null)
+            {
+                return;
+            }
+            
+            float volume = SoundManager.Instance.CurrentVolume;
+            bool enabled = SoundManager.Instance.IsSoundEnabled;
+
+            _slider.SetValueWithoutNotify(volume);
+            _toggle.SetIsOnWithoutNotify(enabled);
         }
     }
 }

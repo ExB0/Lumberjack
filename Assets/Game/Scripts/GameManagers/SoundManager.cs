@@ -1,209 +1,155 @@
 using System;
-using System.Collections.Generic;
+
 using UnityEngine;
-using UnityEngine.Audio;
+
+using GameAudio;
 
 namespace GameManagers
 {
     public class SoundManager : MonoBehaviour
     {
+        private const int DefaultMusicIndex = 0;
+        
         public static SoundManager Instance { get; private set; }
 
-        [Header("Music Sources")]
-        [SerializeField] private List<AudioSource> _musicSources;
+        [Header("Services")]
+        [SerializeField] private AudioSettingsManager _audioSettings;
+        [SerializeField] private MusicPlayer _musicPlayer;
+        [SerializeField] private SoundEffectsPlayer _soundEffects;
+        
+        public float CurrentVolume => _audioSettings != null ? _audioSettings.CurrentVolume : 1f;
+        public bool IsSoundEnabled => _audioSettings != null ? _audioSettings.IsSoundEnabled : true;
 
-        [Header("Sounds")]
-        [SerializeField] private AudioSource _winSound;
-        [SerializeField] private AudioSource _loseSound;
+        public event Action<float> VolumeChanged
+        {
+            add
+            {
+                if (_audioSettings != null)
+                    _audioSettings.VolumeChanged += value;
+            }
+            remove
+            {
+                if (_audioSettings != null)
+                    _audioSettings.VolumeChanged -= value;
+            }
+        }
 
-        [Header("Mixer")]
-        [SerializeField] private AudioMixer _audioMixer;
-
-
-        private AudioSource _currentMusic;
-
-
-        public event Action<float> OnVolumeChanged;
-        public event Action<bool> OnMuteChanged;
-
-
-        private const string VolumeKey = "MusicVolume";
-        private const string EnabledKey = "MusicEnabled";
-
+        public event Action<bool> SoundEnabledChanged
+        {
+            add
+            {
+                if (_audioSettings != null)
+                    _audioSettings.SoundEnabledChanged += value;
+            }
+            remove
+            {
+                if (_audioSettings != null)
+                    _audioSettings.SoundEnabledChanged -= value;
+            }
+        }
 
         private void Awake()
         {
             if (Instance != null && Instance != this)
             {
+                Debug.LogWarning("SoundManager: дубликат уничтожен");
                 Destroy(gameObject);
                 return;
             }
 
-
             Instance = this;
-
-            DontDestroyOnLoad(gameObject);
+            ValidateServices();
         }
-
 
         private void Start()
         {
-            float volume = PlayerPrefs.GetFloat(VolumeKey, 1f);
-            bool enabled = PlayerPrefs.GetInt(EnabledKey, 1) == 1;
+            if (_audioSettings != null)
+                _audioSettings.LoadSettings();
 
-
-            ApplyVolume(volume);
-            ApplyMute(enabled);
-
-            PlayMusic(0);
+            if (_musicPlayer != null)
+                _musicPlayer.PlayMusic(DefaultMusicIndex);
         }
-
 
         public void PlayMusic(int index)
         {
-            if (index < 0 || index >= _musicSources.Count)
+            if (_musicPlayer == null)
             {
-                Debug.LogError("Wrong music index");
+                Debug.LogError("SoundManager: MusicPlayer не назначен!");
                 return;
             }
-
-
-            AudioSource target = _musicSources[index];
-
-
-            if (_currentMusic == target)
-                return;
-
-
-            foreach (AudioSource music in _musicSources)
-            {
-                if (music == null)
-                    continue;
-
-
-                if (music == target)
-                {
-                    music.Play();
-                    _currentMusic = music;
-                }
-                else
-                {
-                    music.Stop();
-                }
-            }
+            _musicPlayer.PlayMusic(index);
         }
-
-
 
         public void PauseMusic()
         {
-            if (_currentMusic != null)
-                _currentMusic.Pause();
+            if (_musicPlayer == null)
+            {
+                Debug.LogError("SoundManager: MusicPlayer не назначен!");
+                return;
+            }
+            _musicPlayer.PauseMusic();
         }
-
 
         public void ResumeMusic()
         {
-            if (_currentMusic != null)
-                _currentMusic.UnPause();
+            if (_musicPlayer == null)
+            {
+                Debug.LogError("SoundManager: MusicPlayer не назначен!");
+                return;
+            }
+            _musicPlayer.ResumeMusic();
         }
-
-
 
         public void SetVolume(float value)
         {
-            value = Mathf.Clamp01(value);
-
-
-            ApplyVolume(value);
-
-
-            PlayerPrefs.SetFloat(VolumeKey, value);
-            PlayerPrefs.Save();
-        }
-
-
-
-        public void SetMusicEnabled(bool value)
-        {
-            ApplyMute(value);
-
-
-            PlayerPrefs.SetInt(
-                EnabledKey,
-                value ? 1 : 0
-            );
-
-            PlayerPrefs.Save();
-        }
-
-
-
-        public float GetVolume()
-        {
-            return PlayerPrefs.GetFloat(VolumeKey, 1f);
-        }
-
-
-
-        public bool IsMusicEnabled()
-        {
-            return PlayerPrefs.GetInt(EnabledKey, 1) == 1;
-        }
-
-
-
-        private void ApplyVolume(float value)
-        {
-            if (_audioMixer == null)
+            if (_audioSettings == null)
+            {
+                Debug.LogError("SoundManager: AudioSettingsManager не назначен!");
                 return;
-
-
-            value = Mathf.Clamp(value, 0.0001f, 1f);
-
-
-            float db = Mathf.Log10(value) * 20f;
-
-
-            _audioMixer.SetFloat("MusicVolume", db);
-            _audioMixer.SetFloat("SFXVolume", db);
-
-
-            OnVolumeChanged?.Invoke(value);
+            }
+            _audioSettings.SetVolume(value);
         }
 
-
-
-        private void ApplyMute(bool enabled)
+        public void SetSoundEnabled(bool value)
         {
-            if (_audioMixer == null)
+            if (_audioSettings == null)
+            {
+                Debug.LogError("SoundManager: AudioSettingsManager не назначен!");
                 return;
-
-
-            float db = enabled ? 0f : -80f;
-
-
-            _audioMixer.SetFloat("MusicVolume", db);
-            _audioMixer.SetFloat("SFXVolume", db);
-
-
-            OnMuteChanged?.Invoke(enabled);
+            }
+            _audioSettings.SetSoundEnabled(value);
         }
-
-
 
         public void PlayWinSound()
         {
-            if (_winSound != null)
-                _winSound.Play();
+            if (_soundEffects == null)
+            {
+                Debug.LogError("SoundManager: SoundEffectsPlayer не назначен!");
+                return;
+            }
+            _soundEffects.PlayWinSound();
         }
-
-
 
         public void PlayLoseSound()
         {
-            if (_loseSound != null)
-                _loseSound.Play();
+            if (_soundEffects == null)
+            {
+                Debug.LogError("SoundManager: SoundEffectsPlayer не назначен!");
+                return;
+            }
+            _soundEffects.PlayLoseSound();
+        }
+
+        private void ValidateServices()
+        {
+            if (_audioSettings == null)
+                Debug.LogError("SoundManager: AudioSettingsManager не назначен в инспекторе!");
+
+            if (_musicPlayer == null)
+                Debug.LogError("SoundManager: MusicPlayer не назначен в инспекторе!");
+
+            if (_soundEffects == null)
+                Debug.LogError("SoundManager: SoundEffectsPlayer не назначен в инспекторе!");
         }
     }
 }
