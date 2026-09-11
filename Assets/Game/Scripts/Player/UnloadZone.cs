@@ -19,7 +19,11 @@ namespace Player
         [SerializeField] private float _duration = 0.3f;
         [SerializeField] private float _betweenItemsDelay = 0.1f;
 
-        private Collector _collector;
+        [Header("Filter")]
+        [SerializeField]
+        private LayerMask _collectorLayer;
+
+        private UnloadingAreaImpacter _unloadingAreaImpacter;
         private Coroutine _coroutine;
         private Placeholder _placeholder;
         private RequirementText _requirementText;
@@ -63,20 +67,20 @@ namespace Player
 
         private void OnTriggerEnter(Collider other)
         {
-            if (other.TryGetComponent(out Collector collector) == false)
+            if (TryGetUnloadingAreaImpacter(other, out UnloadingAreaImpacter unloadingAreaImpacter) == false)
                 return;
 
-            _collector = collector;
+            _unloadingAreaImpacter = unloadingAreaImpacter;
 
             StartUnload();
         }
 
         private void OnTriggerStay(Collider other)
         {
-            if (other.TryGetComponent(out Collector collector) == false)
+            if (TryGetUnloadingAreaImpacter(other, out UnloadingAreaImpacter _) == false)
                 return;
 
-            if (_collector == null)
+            if (_unloadingAreaImpacter == null)
                 return;
 
             StartUnload();
@@ -84,19 +88,32 @@ namespace Player
 
         private void OnTriggerExit(Collider other)
         {
-            if (other.TryGetComponent(out Collector collector) == false)
+            if (TryGetUnloadingAreaImpacter(other, out UnloadingAreaImpacter unloadingAreaImpacter) == false)
                 return;
 
-            if (collector != _collector)
+            if (unloadingAreaImpacter != _unloadingAreaImpacter)
                 return;
 
-            _collector = null;
+            _unloadingAreaImpacter = null;
 
             if (_coroutine != null)
             {
                 StopCoroutine(_coroutine);
                 _coroutine = null;
             }
+        }
+
+        private bool TryGetUnloadingAreaImpacter(Collider other, out UnloadingAreaImpacter unloadingAreaImpacter)
+        {
+            unloadingAreaImpacter = null;
+
+            if (((1 << other.gameObject.layer) & _collectorLayer) == 0)
+                return false;
+
+            if (other.TryGetComponent(out unloadingAreaImpacter) == false)
+                return false;
+
+            return true;
         }
 
         private void StartUnload()
@@ -134,7 +151,7 @@ namespace Player
 
         private bool CanUnload()
         {
-            if (_collector == null)
+            if (_unloadingAreaImpacter == null)
                 return false;
 
             int totalAmount = _unloadedAmount + _unloadingAmount;
@@ -142,7 +159,7 @@ namespace Player
             if (totalAmount >= _requiredAmount)
                 return false;
 
-            var backpack = _collector.BackpackStacks;
+            var backpack = _unloadingAreaImpacter.BackpackStacks;
 
             if (backpack == null)
                 return false;
@@ -153,7 +170,7 @@ namespace Player
 
         private LootItem GetItemFromStack()
         {
-            BackpackStacks backpack = _collector.BackpackStacks;
+            BackpackStacks backpack = _unloadingAreaImpacter.BackpackStacks;
 
             if (backpack == null)
                 return null;
