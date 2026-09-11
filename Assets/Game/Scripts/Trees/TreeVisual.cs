@@ -1,5 +1,6 @@
 using System;
 using DG.Tweening;
+using Effects;
 using UnityEngine;
 
 namespace Trees
@@ -21,9 +22,17 @@ namespace Trees
         private Transform _transform;
         private Tween _shakeTween;
         private Tween _fallTween;
+        private ParticleSpawner _hitParticlesSpawner;
 
         private void Awake()
         {
+            _hitParticlesSpawner = GetComponentInChildren<ParticleSpawner>();
+
+            if (_hitParticlesSpawner == null)
+            {
+                Debug.LogWarning($"на {name} нет ParticleSpawner");
+            }
+
             _transform = transform;
 
             _startLocalRotation = _transform.localRotation;
@@ -43,6 +52,9 @@ namespace Trees
             _shakeTween?.Kill();
             _shakeTween = CreateShakeTween();
             _shakeTween.Play();
+
+            if (_hitParticlesSpawner != null)
+                _hitParticlesSpawner.Play(_transform.position);
         }
 
         public void PlayDestroy(Action onComplete)

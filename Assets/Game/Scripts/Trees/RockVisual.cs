@@ -1,4 +1,5 @@
 using DG.Tweening;
+using Effects;
 using System;
 using UnityEngine;
 
@@ -11,31 +12,32 @@ namespace Trees
         [SerializeField] private float _shakeStrength = 0.2f;
         [SerializeField] private int _shakeVibrato = 10;
 
-        [Header("Destroy")]
-        [SerializeField] private ParticleSystem _destroyParticles;
-
+        private ParticleSpawner _hitParticlesSpawner;
         private Transform _transform;
 
         private void Awake()
         {
+            _hitParticlesSpawner = GetComponentInChildren<ParticleSpawner>();
             _transform = transform;
 
-            _destroyParticles = Instantiate(_destroyParticles, transform, transform);
+            if (_hitParticlesSpawner == null)
+            {
+                Debug.LogWarning($"на {name} нет ParticleSpawner");
+            }
         }
 
         public void PlayHit()
         {
             _transform.DOShakePosition(_shakeDuration, _shakeStrength, _shakeVibrato);
+
+            if (_hitParticlesSpawner != null)
+                _hitParticlesSpawner.Play(_transform.position);
         }
 
         public void PlayDestroy(Action onComplete)
         {
-            if (_destroyParticles != null)
-                _destroyParticles.Play();
-
             _transform.DOScale(Vector3.zero, 0.3f).SetEase(Ease.InBack)
-                .OnComplete(() => 
-                onComplete?.Invoke());
+                .OnComplete(() => onComplete?.Invoke());
         }
     }
 }
