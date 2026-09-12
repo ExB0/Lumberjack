@@ -515,6 +515,50 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 50, y: -30, z: 0}
+--- !u!1 &763380673
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 763380675}
+  - component: {fileID: 763380674}
+  m_Layer: 0
+  m_Name: SaveManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &763380674
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 763380673}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4545f4151a1da46b1bf385c6bd36046d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!4 &763380675
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 763380673}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -6.372204, y: 1.6180756, z: 3.5031292}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &825664816
 GameObject:
   m_ObjectHideFlags: 0
@@ -916,10 +960,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 697766cbf4c4b49f090e30d0b33689ab, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _musicSources: []
-  _winSound: {fileID: 0}
-  _loseSound: {fileID: 0}
-  _audioMixer: {fileID: 0}
+  _audioSettings: {fileID: 0}
+  _musicPlayer: {fileID: 0}
+  _soundEffects: {fileID: 0}
 --- !u!4 &1156749130
 Transform:
   m_ObjectHideFlags: 0
@@ -1658,3 +1701,4 @@ SceneRoots:
   - {fileID: 2038800358}
   - {fileID: 1156749130}
   - {fileID: 993000909}
+  - {fileID: 763380675}

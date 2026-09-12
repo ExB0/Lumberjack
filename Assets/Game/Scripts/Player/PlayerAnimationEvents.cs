@@ -4,12 +4,12 @@ namespace Player
 {
     public class PlayerAnimationEvents : MonoBehaviour
     {
-        [SerializeField] private PlayerTreeChopper _treeChopper;
+        [SerializeField] private Harvester _harvester;
 
-        public void AnimationHitTree()
+        public void AnimationHit()
         {
-            if (_treeChopper != null)
-                _treeChopper.AnimationHitTree();
+            if (_harvester != null)
+                _harvester.AnimationHit();
         }
     }
 }
