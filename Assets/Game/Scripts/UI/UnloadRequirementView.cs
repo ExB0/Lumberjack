@@ -1,0 +1,70 @@
+﻿using System.Collections.Generic;
+using Animations;
+using UnityEngine;
+using UnloadingArea;
+
+namespace UI
+{
+    public class UnloadRequirementView : MonoBehaviour
+    {
+        [SerializeField] private RequirementText _requirementText;
+        [SerializeField] private Placeholder _placeholder;
+        [SerializeField] private float _placeholderDuration = 0.75f;
+
+        private IReadOnlyList<UnloadRequirement> _requirements;
+        private int _totalRequired;
+        private int _totalUnloaded;
+
+        public void Bind(IReadOnlyList<UnloadRequirement> requirements)
+        {
+            if (requirements == null)
+            {
+                Debug.LogError($"[{nameof(UnloadRequirementView)}] requirements is null.", this);
+                return;
+            }
+
+            _requirements = requirements;
+
+            RecalculateTotals();
+            RefreshText();
+
+            if (_placeholder != null)
+                _placeholder.SetProgress(_totalUnloaded, _totalRequired);
+        }
+
+        public void OnItemUnloaded(int amount, float animationDuration)
+        {
+            _totalUnloaded += amount;
+            if (_totalUnloaded > _totalRequired)
+                _totalUnloaded = _totalRequired;
+
+            RefreshText();
+
+            if (_placeholder != null)
+                _placeholder.AddAmountSmooth(amount, animationDuration * _placeholderDuration);
+        }
+
+        private void RefreshText()
+        {
+            if (_requirementText == null || _requirements == null)
+                return;
+
+            _requirementText.SetData(_requirements);
+        }
+
+        private void RecalculateTotals()
+        {
+            _totalRequired = 0;
+            _totalUnloaded = 0;
+
+            foreach (var r in _requirements)
+            {
+                if (r == null)
+                    continue;
+
+                _totalRequired += r.RequiredAmount;
+                _totalUnloaded += r.UnloadedAmount;
+            }
+        }
+    }
+}

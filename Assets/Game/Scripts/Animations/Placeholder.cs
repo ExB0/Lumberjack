@@ -12,6 +12,7 @@ namespace Animations
         private float _currentValue = 0f;
         private float _originalWidth;
         private float _originalHeight;
+        private float _maxBarWidth;
         private float _maxValue;
         private float _animStartFill;
         private float _animTargetFill;
@@ -22,38 +23,35 @@ namespace Animations
 
         private void Awake()
         {
-            _spriteRenderer = GetComponent<SpriteRenderer>();
-
-            _spriteRenderer.drawMode = SpriteDrawMode.Sliced;
-            _originalWidth = _spriteRenderer.size.x;
-            _originalHeight = _spriteRenderer.size.y;
-
+            EnsureInitialized();
             UpdateBar(0f);
         }
 
-        public void Reset()
+        public void SetProgress(float current, float max)
         {
+            EnsureInitialized();
             KillTween();
 
-            _currentValue = 0f;
+            _maxValue = Mathf.Max(0f, max);
+            _currentValue = Mathf.Clamp(current, 0f, _maxValue);
+            _animTargetValue = _currentValue;
 
-            UpdateBar(0f);
+            float fill = _maxValue > 0f ? _currentValue / _maxValue : 0f;
+            UpdateBar(fill);
         }
-
-        public void SetMaxValue(float max)
-        {
-            _maxValue = max;
-
-            if (_currentValue > _maxValue) 
-                _currentValue = _maxValue;
-
-            UpdateBar(_currentValue / _maxValue);
-        }
-
 
         public void AddAmountSmooth(float amount, float duration)
         {
-            float targetValue = Mathf.Clamp(_currentValue + amount, 0f, _maxValue);
+            EnsureInitialized();
+
+            if (_maxValue <= 0f)
+                return;
+
+            float baseValue = (_currentTween != null && _currentTween.IsActive())
+                ? _animTargetValue
+                : _currentValue;
+
+            float targetValue = Mathf.Clamp(baseValue + amount, 0f, _maxValue);
 
             AnimateToValue(targetValue, duration);
         }
@@ -62,32 +60,14 @@ namespace Animations
         {
             KillTween();
 
-            _animStartFill = _currentValue / _maxValue;
-            _animTargetFill = targetValue / _maxValue;
+            _animStartFill = _maxValue > 0f ? _currentValue / _maxValue : 0f;
+            _animTargetFill = _maxValue > 0f ? targetValue / _maxValue : 0f;
             _animTargetValue = targetValue;
 
-            _currentTween = DOTween.To(GetStartFill, UpdateTween, 1f, duration)
-            .OnUpdate(OnTweenUpdate)
-            .OnComplete(OnTweenComplete);
-        }
-
-        private float GetStartFill() =>
-            _animStartFill;
-
-        private void UpdateTween(float progress)
-        {
-            float fill = Mathf.Lerp(_animStartFill, _animTargetFill, progress);
-            
-            UpdateBar(fill);
-        }
-
-        private void OnTweenUpdate()
-        {
-            float progress = _currentTween.ElapsedPercentage();
-
-            float currentFill = Mathf.Lerp(_animStartFill, _animTargetFill, progress);
-
-            _currentValue = currentFill * _maxValue;
+            _currentTween = DOTween.To(() => 
+            _animStartFill, fill => 
+            UpdateBar(fill), _animTargetFill, duration)
+                .OnComplete(OnTweenComplete);
         }
 
         private void OnTweenComplete()
@@ -100,12 +80,25 @@ namespace Animations
         private void UpdateBar(float fill)
         {
             fill = Mathf.Clamp01(fill);
-            float newWidth = Mathf.Lerp(_minWidth, _originalWidth * _maxWidth, fill);
+            float newWidth = Mathf.Lerp(_minWidth, _maxBarWidth, fill);
 
             if (_spriteRenderer != null)
-            {
                 _spriteRenderer.size = new Vector2(newWidth, _originalHeight);
-            }
+
+            _currentValue = fill * _maxValue;
+        }
+
+        private void EnsureInitialized()
+        {
+            if (_spriteRenderer != null)
+                return;
+
+            _spriteRenderer = GetComponent<SpriteRenderer>();
+            _spriteRenderer.drawMode = SpriteDrawMode.Sliced;
+
+            _originalWidth = _spriteRenderer.size.x;
+            _originalHeight = _spriteRenderer.size.y;
+            _maxBarWidth = _originalWidth * _maxWidth;
         }
 
         private void KillTween()

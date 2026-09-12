@@ -9,7 +9,7 @@ namespace Player
     {
         [Header("Detection")]
         [SerializeField] private float _detectRange = 2f;
-        [SerializeField] private float _detectRadius = 0.5f;
+        [SerializeField] private float _detectRadius = 0.2f;
         [SerializeField] private LayerMask _resourceLayerMask;
 
         [Header("Chop Settings")]
@@ -82,7 +82,9 @@ namespace Player
 
         private void BeginHarvesting()
         {
-            if (_isHarvesting) return;
+            if (_isHarvesting) 
+                return;
+
             _isHarvesting = true;
             if (_animator != null)
                 _animator.SetBool("Harvest", true);
@@ -112,7 +114,7 @@ namespace Player
         private void OnDrawGizmosSelected()
         {
             Gizmos.color = Color.yellow;
-            Vector3 origin = transform.position + Vector3.up * 0.5f;
+            Vector3 origin = transform.position + Vector3.up * 0.7f;
             Gizmos.DrawRay(origin, transform.forward * _detectRange);
             Gizmos.DrawWireSphere(origin + transform.forward * _detectRange, _detectRadius);
         }

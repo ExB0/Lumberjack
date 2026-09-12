@@ -1,50 +1,59 @@
+using System.Collections.Generic;
+using System.Text;
 using Loot;
 using TMPro;
 using UnityEngine;
+using UnloadingArea;
 
 namespace UI
 {
     public class RequirementText : MonoBehaviour
     {
-        private const string Wood = "Дерева";
-        private const string Stone = "Камня";
-        private const string Crystal = "Кристалла";
-
-        [Header("Настройки")]
-        [SerializeField] private string _resourceName = "дерева";
-        [SerializeField] private int _requiredAmount = 10;
-
+        private readonly StringBuilder _sb = new();
         private TextMeshPro _textMeshPro;
 
         private void Awake()
         {
             _textMeshPro = GetComponent<TextMeshPro>();
+
+            if (_textMeshPro == null)
+                Debug.LogError($"[{nameof(RequirementText)}] TextMeshPro not found.", this);
         }
 
-        public void SetResourceName(LootType type)
+        public void SetData(IReadOnlyList<UnloadRequirement> requirements)
         {
-            _resourceName = ToResourceName(type);
+            if (_textMeshPro == null || requirements == null)
+                return;
+
+            _sb.Clear();
+
+            for (int i = 0; i < requirements.Count; i++)
+            {
+                var r = requirements[i];
+
+                if (r == null)
+                    continue;
+
+                _sb.Append(GetResourceName(r.LootType));
+                _sb.Append(": ");
+                _sb.Append(r.UnloadedAmount);
+                _sb.Append('/');
+                _sb.Append(r.RequiredAmount);
+
+                if (i < requirements.Count - 1)
+                    _sb.Append("   ");
+            }
+
+            _textMeshPro.text = _sb.ToString();
         }
 
-        public void SetStartRequiredAmount(int requiredAmount)
-        {
-            _requiredAmount = requiredAmount;
-        }
-
-        public void UpdateDisplay(int currentAmount)
-        {
-            int remainingAmount = Mathf.Max(0, _requiredAmount - currentAmount);
-
-            _textMeshPro.text = $"Нужно {remainingAmount} {_resourceName}";
-        }
-
-        private string ToResourceName(LootType type)
+        private static string GetResourceName(LootType type)
         {
             return type switch
             {
-                LootType.Wood => Wood,
-                LootType.Stone => Stone,
-                LootType.Crystal => Crystal,
+                LootType.Wood => "Дерево",
+                LootType.Stone => "Камень",
+                LootType.Crystal => "Кристалл",
                 _ => type.ToString(),
             };
         }
