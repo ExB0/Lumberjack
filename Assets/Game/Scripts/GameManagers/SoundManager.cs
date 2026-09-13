@@ -15,7 +15,7 @@ namespace GameManagers
         [Header("Services")]
         [SerializeField] private AudioSettingsManager _audioSettings;
         [SerializeField] private MusicPlayer _musicPlayer;
-        [SerializeField] private SoundEffectsPlayer _soundEffects;
+        [SerializeField] private SoundEffects _soundEffects;
         
         public float CurrentVolume => _audioSettings != null ? _audioSettings.CurrentVolume : 1f;
         public bool IsSoundEnabled => _audioSettings != null ? _audioSettings.IsSoundEnabled : true;
@@ -129,16 +129,17 @@ namespace GameManagers
             }
             _soundEffects.PlayWinSound();
         }
-
-        public void PlayLoseSound()
+        
+        public void PlayHitSound(AudioClip clip)
         {
             if (_soundEffects == null)
             {
                 Debug.LogError("SoundManager: SoundEffectsPlayer не назначен!");
                 return;
             }
-            _soundEffects.PlayLoseSound();
+            _soundEffects.PlayHitSound(clip);
         }
+
 
         private void ValidateServices()
         {

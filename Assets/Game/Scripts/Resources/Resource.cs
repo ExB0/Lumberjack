@@ -1,5 +1,8 @@
 using Loot;
+
 using UnityEngine;
+
+using GameManagers;
 
 namespace Trees
 {
@@ -35,6 +38,9 @@ namespace Trees
             _health -= damage;
 
             _visual?.PlayHit();
+            
+            if (SoundManager.Instance != null)
+                SoundManager.Instance.PlayHitSound(_config.HitSound);
 
             if (_config.LootOnEachHit)
                 SpawnLoot(_config.LootPerHit);

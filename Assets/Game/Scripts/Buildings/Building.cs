@@ -1,11 +1,9 @@
+using System;
 using SaveSystem;
 using UnityEngine;
 
 namespace Buildings
 {
-    // Компонент на объекте-стройплощадке в сцене.
-    // _buildingId должен быть уникальным на уровне ВСЕЙ игры (не только сцены),
-    // поэтому проще всего задавать его как "ИмяСцены_НомерЗдания".
     public class Building : MonoBehaviour
     {
         [SerializeField] private string _buildingId;
@@ -20,25 +18,25 @@ namespace Buildings
 
         public bool IsBuilt => _isBuilt;
         public BuildingDefinition Definition => _definition;
+        
+        public event Action OnBuilt;
 
         private void Start()
         {
             if (string.IsNullOrEmpty(_buildingId))
                 Debug.LogError($"{name}: не задан _buildingId — сохранение не будет работать");
 
-            // Если здание уже было построено раньше — сразу показываем готовый вид,
-            // без прохождения анимации стройки заново
             if (SaveManager.Instance != null && BuildingSaveService.IsBuilt(_buildingId))
             {
-                ApplyBuiltState(instant: true);
+                _isBuilt = true;
+                SetVisual(built: true);
             }
             else
             {
                 SetVisual(built: false);
             }
         }
-
-        // Вызывай это из логики сдачи ресурсов (например, из UnloadZone или отдельной зоны стройки)
+        
         public void Contribute(int amount)
         {
             if (_isBuilt) return;
@@ -53,17 +51,11 @@ namespace Buildings
         {
             if (_isBuilt) return;
 
-            ApplyBuiltState(instant: false);
-            BuildingSaveService.MarkBuilt(_buildingId);
-        }
-
-        private void ApplyBuiltState(bool instant)
-        {
             _isBuilt = true;
             SetVisual(built: true);
+            BuildingSaveService.MarkBuilt(_buildingId);
 
-            // Место под анимацию/VFX постройки, если instant == false —
-            // сейчас переключаем мгновенно, при желании добавь сюда партиклы/твин
+            OnBuilt?.Invoke();
         }
 
         private void SetVisual(bool built)

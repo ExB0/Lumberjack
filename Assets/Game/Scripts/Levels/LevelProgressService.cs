@@ -15,9 +15,8 @@ namespace Levels
             return levelIndex == 1
                    || SaveManager.Instance.Data.Levels.Any(l => l.LevelIndex == levelIndex - 1 && l.Completed);
         }
-
-        // Вызывай это из своего LevelManager в момент победы на уровне
-        public static void CompleteLevel(int levelIndex, int score, float time)
+        
+        public static void CompleteLevel(int levelIndex, int score)
         {
             var levels = SaveManager.Instance.Data.Levels;
             var entry = levels.FirstOrDefault(l => l.LevelIndex == levelIndex);

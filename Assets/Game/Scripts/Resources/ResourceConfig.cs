@@ -12,6 +12,9 @@ namespace Trees
         [Header("Loot per hit")]
         [SerializeField] private int _lootPerHit = 1;
 
+        [Header("Hit Sound")] [SerializeField]
+        private AudioClip _hitSound;
+
         [Header("Loot on destroy")]
         [SerializeField] private int _destroyLootMin = 2;
         [SerializeField] private int _destroyLootMax = 5;
@@ -25,6 +28,8 @@ namespace Trees
         [SerializeField] private bool _destroyWithAnimation = true;
 
         public LootType LootType => _lootType;
+        
+        public AudioClip HitSound => _hitSound;
 
         public int MaxHealth => _maxHealth;
 

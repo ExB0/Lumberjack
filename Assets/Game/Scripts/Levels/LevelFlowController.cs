@@ -7,6 +7,12 @@ namespace Levels
     {
         [SerializeField] private LevelCatalog _catalog;
 
+        public void RestartCurrentLevel()
+        {
+            Time.timeScale = 1f;
+            SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+        }
+
         public void LoadNextLevel()
         {
             int currentIndex = LevelProgressService.GetCurrentLevelIndex();
@@ -18,19 +24,17 @@ namespace Levels
                 return;
             }
 
+            Time.timeScale = 1f;
             LevelProgressService.SetCurrentLevelIndex(next.Index);
             LevelSceneLoader.Load(next);
         }
 
-        public void RestartCurrentLevel()
+        public void LoadLevel(LevelDefinition level)
         {
-            SceneManager.LoadScene(SceneManager.GetActiveScene().name);
-        }
+            if (level == null) return;
 
-        public void ContinueCurrentLevel()
-        {
-            int currentIndex = LevelProgressService.GetCurrentLevelIndex();
-            var level = _catalog.GetByIndex(currentIndex) ?? _catalog.First;
+            Time.timeScale = 1f;
+            LevelProgressService.SetCurrentLevelIndex(level.Index);
             LevelSceneLoader.Load(level);
         }
     }
