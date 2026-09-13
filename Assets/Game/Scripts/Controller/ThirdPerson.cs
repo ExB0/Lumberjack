@@ -4,7 +4,7 @@ namespace Controller
 {
     public class ThirdPerson : MonoBehaviour
     {
-        [SerializeField] private RigidbodyMove _targetPlayer;
+        [SerializeField] private Mover _targetPlayer;
 
         [Header("Настройки камеры")] [SerializeField]
         private float _height = 20;

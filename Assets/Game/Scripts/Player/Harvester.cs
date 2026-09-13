@@ -1,14 +1,15 @@
 using Controller;
 using Trees;
+using Unity.Burst.CompilerServices;
 using UnityEngine;
 
 namespace Player
 {
-    [RequireComponent(typeof(RigidbodyMove))]
+    [RequireComponent(typeof(Mover))]
     public class Harvester : MonoBehaviour
     {
-        private const float RayHeight = 1.5f;
-
+        private const string Harvest = nameof(Harvest);
+        private const float RayHeight = 1;
 
         [Header("Detection")]
         [SerializeField] private float _detectRange = 2f;
@@ -18,15 +19,13 @@ namespace Player
         [SerializeField] private int _damagePerHit = 1;
 
         private Animator _animator;
-        private RigidbodyMove _movement;
+        private Mover _movement;
         private Resource _currentResource;
-        private bool _isHarvesting;
-
-        public bool IsHarvesting => _isHarvesting;
+        private bool _isGathering;
 
         private void Awake()
         {
-            _movement = GetComponent<RigidbodyMove>();
+            _movement = GetComponent<Mover>();
             _animator = GetComponentInChildren<Animator>();
 
             if (_movement == null || _animator == null)
@@ -40,35 +39,40 @@ namespace Player
         {
             FindCurrentResource();
 
-            if (_currentResource == null || _currentResource.IsDestroyed)
+            if (CanGather() == false)
             {
-                StopHarvesting();
+                Stop();
                 return;
             }
 
-            if (_movement.IsMoving)
-            {
-                StopHarvesting();
-                return;
-            }
+            Begin();
+        }
 
-            BeginHarvesting();
+        private bool CanGather()
+        {
+            return _currentResource != null && _movement.IsMoving == false;
         }
 
         private void FindCurrentResource()
         {
+            if (_isGathering)
+                return;
+
             if (Physics.Raycast(GetPointOriginRay(), transform.forward, out RaycastHit hit, _detectRange, _resourceLayerMask, QueryTriggerInteraction.Collide))
             {
-                Resource resource = hit.collider.GetComponentInParent<Resource>();
-
-                if (resource != null && !resource.IsDestroyed)
-                {
-                    _currentResource = resource;
+                if (TryGetResource(hit, out Resource resource) == false)
                     return;
-                }
+
+                _currentResource = resource;
+                return;
             }
 
             _currentResource = null;
+        }
+
+        private bool TryGetResource(RaycastHit hit, out Resource resource)
+        {
+            return hit.collider.TryGetComponent(out resource);
         }
 
         private Vector3 GetPointOriginRay()
@@ -76,27 +80,27 @@ namespace Player
             return transform.position + Vector3.up * RayHeight;
         }
 
-        private void BeginHarvesting()
+        private void Begin()
         {
-            if (_isHarvesting)
+            if (_isGathering)
                 return;
 
-            _isHarvesting = true;
-            _animator.SetBool("Harvest", true);
+            _isGathering = true;
+            _animator.SetBool(Harvest, true);
         }
 
-        private void StopHarvesting()
+        private void Stop()
         {
-            if (_isHarvesting == false)
+            if (_isGathering == false)
                 return;
 
-            _isHarvesting = false;
-            _animator.SetBool("Harvest", false);
+            _isGathering = false;
+            _animator.SetBool(Harvest, false);
         }
 
         public void AnimationHit()
         {
-            if (_isHarvesting == false)
+            if (_isGathering == false)
                 return;
 
             HitCurrentResource();
@@ -104,7 +108,7 @@ namespace Player
 
         private void HitCurrentResource()
         {
-            if (_currentResource == null || _currentResource.IsDestroyed)
+            if (_currentResource == null)
                 return;
 
             _currentResource.TakeDamage(_damagePerHit);

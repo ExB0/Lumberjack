@@ -15,8 +15,6 @@ namespace Trees
         private bool _isDestroyed;
         private IResourceVisual _visual;
 
-        public bool IsDestroyed => _isDestroyed;
-
         private void Awake()
         {
             _visual = GetComponent<IResourceVisual>();
