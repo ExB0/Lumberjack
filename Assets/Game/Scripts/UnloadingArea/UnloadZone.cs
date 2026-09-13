@@ -1,9 +1,13 @@
-using Animations;
-using Loot;
 using System.Collections;
 using System.Collections.Generic;
-using UI;
+
 using UnityEngine;
+
+using Animations;
+using Loot;
+using Levels;
+
+using UI;
 using Player;
 
 namespace UnloadingArea
@@ -11,6 +15,9 @@ namespace UnloadingArea
     public class UnloadZone : MonoBehaviour
     {
         [SerializeField] private AppearEffect _appearEffect;
+
+        [Header("Level")]
+        [SerializeField] private LevelCompletionTracker _levelCompletionTracker;
 
         [Header("Requirements")]
         [SerializeField]
@@ -31,7 +38,6 @@ namespace UnloadingArea
         private void Awake()
         {
             _requirementView = GetComponent<UnloadRequirementView>();
-
 
             if (_requirementView == null)
             {
@@ -159,6 +165,7 @@ namespace UnloadingArea
                 if (requirement.UnloadingAmount > 0)
                     return true;
             }
+
             return false;
         }
 
@@ -169,6 +176,7 @@ namespace UnloadingArea
                 if (!requirement.IsComplete)
                     return false;
             }
+
             return true;
         }
 
@@ -222,6 +230,9 @@ namespace UnloadingArea
 
             Instantiate(_appearEffect).Play(transform.position);
             gameObject.SetActive(false);
+
+            if (_levelCompletionTracker != null)
+                _levelCompletionTracker.NotifyZoneCompleted();
         }
     }
 }

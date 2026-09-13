@@ -9,14 +9,14 @@ namespace GameManagers
     public class SoundManager : MonoBehaviour
     {
         private const int DefaultMusicIndex = 0;
-        
+
         public static SoundManager Instance { get; private set; }
 
         [Header("Services")]
         [SerializeField] private AudioSettingsManager _audioSettings;
         [SerializeField] private MusicPlayer _musicPlayer;
         [SerializeField] private SoundEffects _soundEffects;
-        
+
         public float CurrentVolume => _audioSettings != null ? _audioSettings.CurrentVolume : 1f;
         public bool IsSoundEnabled => _audioSettings != null ? _audioSettings.IsSoundEnabled : true;
 
@@ -129,7 +129,17 @@ namespace GameManagers
             }
             _soundEffects.PlayWinSound();
         }
-        
+
+        public void PlayCollectSound()
+        {
+            if (_soundEffects == null)
+            {
+                Debug.LogError("SoundManager: SoundEffectsPlayer не назначен!");
+                return;
+            }
+            _soundEffects.PlayCollectSound();
+        }
+
         public void PlayHitSound(AudioClip clip)
         {
             if (_soundEffects == null)

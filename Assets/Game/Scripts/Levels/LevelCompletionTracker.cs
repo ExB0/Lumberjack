@@ -1,40 +1,26 @@
-using Buildings;
-using GameManagers; // добавить
 using UnityEngine;
+
+using GameManagers;
 
 namespace Levels
 {
     public class LevelCompletionTracker : MonoBehaviour
     {
         [SerializeField] private int _levelIndex;
-        [SerializeField] private Building[] _requiredBuildings;
+        [SerializeField] private int _requiredCount;
 
+        private int _completedCount;
         private bool _isCompleted;
 
-        private void Start()
+        public void NotifyZoneCompleted()
         {
+            if (_isCompleted)
+                return;
 
-            foreach (var building in _requiredBuildings)
-                if (building != null)
-                    building.OnBuilt += CheckCompletion;
-        }
+            _completedCount++;
 
-        private void OnDestroy()
-        {
-            foreach (var building in _requiredBuildings)
-                if (building != null)
-                    building.OnBuilt -= CheckCompletion;
-        }
-
-        private void CheckCompletion()
-        {
-            if (_isCompleted) return;
-
-            foreach (var building in _requiredBuildings)
-            {
-                if (building == null || !building.IsBuilt)
-                    return;
-            }
+            if (_completedCount < _requiredCount)
+                return;
 
             _isCompleted = true;
 
@@ -42,7 +28,7 @@ namespace Levels
 
             if (SoundManager.Instance != null)
                 SoundManager.Instance.PlayWinSound();
-            
+            Debug.Log(("ura pobeda"));
         }
     }
 }

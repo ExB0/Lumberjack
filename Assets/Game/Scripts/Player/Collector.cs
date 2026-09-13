@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using GameManagers;
 using Loot;
 using UnityEngine;
 
@@ -56,10 +57,13 @@ namespace Player
 
                 if (lootItem == null)
                     continue;
-               
+
                 ResourceStack stack = _backpackStacks.GetOrCreateStack(lootItem.LootType);
 
                 Vector3 targetLocalPosition = stack.GetNextLocalPosition(lootItem);
+
+                if (SoundManager.Instance != null)
+                    SoundManager.Instance.PlayCollectSound();
 
                 lootItem.CollectWithAnimation(stack.transform, targetLocalPosition, _jumpHeight, _duration, () =>
                     {

@@ -11,12 +11,18 @@ namespace GameAudio
 
         [SerializeField] private AudioSource _hitSound;
         [SerializeField] private AudioSource _winSound;
-        
+        [SerializeField] private AudioSource _collectSound;
+
         public void PlayWinSound()
         {
             PlayRandomized(_winSound);
         }
-        
+
+        public void PlayCollectSound()
+        {
+            PlayRandomized(_collectSound);
+        }
+
         public void PlayHitSound(AudioClip clip)
         {
             if (_hitSound == null || clip == null)
