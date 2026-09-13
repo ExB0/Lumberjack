@@ -7,9 +7,11 @@ namespace Player
     [RequireComponent(typeof(RigidbodyMove))]
     public class Harvester : MonoBehaviour
     {
+        private const float RayHeight = 1.5f;
+
+
         [Header("Detection")]
         [SerializeField] private float _detectRange = 2f;
-        [SerializeField] private float _detectRadius = 0.2f;
         [SerializeField] private LayerMask _resourceLayerMask;
 
         [Header("Chop Settings")]
@@ -44,7 +46,7 @@ namespace Player
                 return;
             }
 
-            if (_movement != null && _movement.IsMoving)
+            if (_movement.IsMoving)
             {
                 StopHarvesting();
                 return;
@@ -55,58 +57,56 @@ namespace Player
 
         private void FindCurrentResource()
         {
-            if (_currentResource != null && !_currentResource.IsDestroyed && IsInFront(_currentResource.transform))
-                return;
-
-            _currentResource = null;
-
-            Vector3 origin = transform.position + Vector3.up * 0.5f;
-            Ray ray = new Ray(origin, transform.forward);
-
-            if (Physics.SphereCast(ray, _detectRadius, out RaycastHit hit, _detectRange, _resourceLayerMask, QueryTriggerInteraction.Collide))
+            if (Physics.Raycast(GetPointOriginRay(), transform.forward, out RaycastHit hit, _detectRange, _resourceLayerMask, QueryTriggerInteraction.Collide))
             {
                 Resource resource = hit.collider.GetComponentInParent<Resource>();
-                if (resource != null && !resource.IsDestroyed)
-                    _currentResource = resource;
-            }
-        }
-        
-        private bool IsInFront(Transform target)
-        {
-            Vector3 toTarget = target.position - transform.position;
-            if (toTarget.magnitude > _detectRange)
-                return false;
 
-            return Vector3.Dot(transform.forward, toTarget.normalized) > 0.5f;
+                if (resource != null && !resource.IsDestroyed)
+                {
+                    _currentResource = resource;
+                    return;
+                }
+            }
+
+            _currentResource = null;
+        }
+
+        private Vector3 GetPointOriginRay()
+        {
+            return transform.position + Vector3.up * RayHeight;
         }
 
         private void BeginHarvesting()
         {
-            if (_isHarvesting) 
+            if (_isHarvesting)
                 return;
 
             _isHarvesting = true;
-            if (_animator != null)
-                _animator.SetBool("Harvest", true);
+            _animator.SetBool("Harvest", true);
         }
 
         private void StopHarvesting()
         {
-            if (!_isHarvesting) return;
+            if (_isHarvesting == false)
+                return;
+
             _isHarvesting = false;
-            if (_animator != null)
-                _animator.SetBool("Harvest", false);
+            _animator.SetBool("Harvest", false);
         }
 
         public void AnimationHit()
         {
-            if (!_isHarvesting) return;
+            if (_isHarvesting == false)
+                return;
+
             HitCurrentResource();
         }
 
         private void HitCurrentResource()
         {
-            if (_currentResource == null || _currentResource.IsDestroyed) return;
+            if (_currentResource == null || _currentResource.IsDestroyed)
+                return;
+
             _currentResource.TakeDamage(_damagePerHit);
         }
 
@@ -114,9 +114,13 @@ namespace Player
         private void OnDrawGizmosSelected()
         {
             Gizmos.color = Color.yellow;
-            Vector3 origin = transform.position + Vector3.up * 0.7f;
-            Gizmos.DrawRay(origin, transform.forward * _detectRange);
-            Gizmos.DrawWireSphere(origin + transform.forward * _detectRange, _detectRadius);
+
+            Vector3 origin = transform.position + Vector3.up * RayHeight;
+
+            Gizmos.DrawRay(
+                origin,
+                transform.forward * _detectRange
+            );
         }
 #endif
     }
