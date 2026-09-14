@@ -16,7 +16,7 @@ namespace UI
         [Tooltip("¬ертикальное смещение иконки в em. ќбычно небольшое отрицательное значение.")]
         [SerializeField] private float _spriteVerticalOffset = -0.05f;
 
-        [Tooltip("ќтступ между иконкой и числом в em.")]
+        [Tooltip("ќтступ между иконкой и числом в em (считаетс€ от размера спрайта).")]
         [SerializeField] private float _spriteTextGap = 0.3f;
 
         private readonly StringBuilder _sb = new();
@@ -37,7 +37,7 @@ namespace UI
 
             _sb.Clear();
 
-            int sizePercent = Mathf.Max(1, Mathf.RoundToInt(_spriteScale * 100f));
+            float sizePercent = Mathf.Max(1, Mathf.RoundToInt(_spriteScale * 100f));
 
             for (int i = 0; i < requirements.Count; i++)
             {
@@ -47,7 +47,6 @@ namespace UI
 
                 AppendIcon(r.LootType, sizePercent);
 
-                _sb.Append($"<space={_spriteTextGap}em>");
                 _sb.Append(r.UnloadedAmount);
                 _sb.Append('/');
                 _sb.Append(r.RequiredAmount);
@@ -59,7 +58,7 @@ namespace UI
             _textMeshPro.text = _sb.ToString();
         }
 
-        private void AppendIcon(LootType type, int sizePercent)
+        private void AppendIcon(LootType type, float sizePercent)
         {
             string spriteName = GetSpriteName(type);
 
@@ -69,13 +68,12 @@ namespace UI
                 return;
             }
 
-            // <size=NN%> Ч масштаб относительно размера шрифта
-            // <voffset=Xem> Ч вертикальное смещение иконки
-            _sb.Append($"<size={sizePercent}%>");
             _sb.Append($"<voffset={_spriteVerticalOffset}em>");
+            _sb.Append($"<size={sizePercent}%>");
             _sb.Append($"<sprite name=\"{spriteName}\">");
-            _sb.Append("</voffset>");
+            _sb.Append($"<space={_spriteTextGap}em>");
             _sb.Append("</size>");
+            _sb.Append("</voffset>");
         }
 
         private static string GetSpriteName(LootType type)
