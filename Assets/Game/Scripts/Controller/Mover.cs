@@ -1,8 +1,9 @@
+using System;
 using UnityEngine;
 
 namespace Controller
 {
-    [RequireComponent(typeof(Rigidbody))]
+    [RequireComponent(typeof(Rigidbody), typeof(KeyboardInput))]
     public class Mover : MonoBehaviour
     {
         private const string Run = nameof(Run);
@@ -21,6 +22,9 @@ namespace Controller
         private Vector2 _moveInput;
         private float _speedMultiplier = 1f;
         private KeyboardInput _keyboardInput;
+        private bool _wasMoving;
+
+        public event Action<bool> MovingChanged;
 
         public bool IsMoving => 
             _moveInput.sqrMagnitude > 0.01f;
@@ -37,6 +41,14 @@ namespace Controller
         {
             _moveInput = ReadMoveInput();
             UpdateAnimator();
+
+            bool isMoving = IsMoving;
+
+            if (isMoving != _wasMoving)
+            {
+                _wasMoving = isMoving;
+                MovingChanged?.Invoke(isMoving);
+            }
         }
 
         private void FixedUpdate()
@@ -49,6 +61,20 @@ namespace Controller
             if (_rigidbody.velocity.sqrMagnitude > 0.001f)
             {
                 GetRotationTarget().rotation = Quaternion.LookRotation(_rigidbody.velocity);
+            }
+        }
+
+        private void OnDisable()
+        {
+            if (_animator != null)
+                _animator.SetBool(Run, false);
+
+            _moveInput = Vector2.zero;
+
+            if (_wasMoving)
+            {
+                _wasMoving = false;
+                MovingChanged?.Invoke(false);
             }
         }
 
@@ -89,14 +115,6 @@ namespace Controller
         private Transform GetRotationTarget()
         {
             return _visualRoot != null ? _visualRoot : transform;
-        }
-
-        private void OnDisable()
-        {
-            if (_animator != null)
-                _animator.SetBool(Run, false);
-
-            _moveInput = Vector2.zero;
         }
     }
 }

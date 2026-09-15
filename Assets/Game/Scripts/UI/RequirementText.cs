@@ -60,11 +60,11 @@ namespace UI
 
         private void AppendIcon(LootType type, float sizePercent)
         {
-            string spriteName = GetSpriteName(type);
+            string spriteName = type.ToString();
 
             if (string.IsNullOrEmpty(spriteName))
             {
-                _sb.Append(type.ToString());
+                _sb.Append(spriteName);
                 return;
             }
 
@@ -74,17 +74,6 @@ namespace UI
             _sb.Append($"<space={_spriteTextGap}em>");
             _sb.Append("</size>");
             _sb.Append("</voffset>");
-        }
-
-        private static string GetSpriteName(LootType type)
-        {
-            return type switch
-            {
-                LootType.Wood => "wood",
-                LootType.Stone => "stone",
-                LootType.Crystal => "crystal",
-                _ => null,
-            };
         }
     }
 }

@@ -1,6 +1,5 @@
 using Controller;
 using Trees;
-using Unity.Burst.CompilerServices;
 using UnityEngine;
 
 namespace Player
@@ -30,48 +29,63 @@ namespace Player
 
             if (_movement == null || _animator == null)
             {
-                Debug.LogWarning("RigidbodyMove или Animator отсутствуют");
+                Debug.LogWarning("Mover или Animator отсутствуют");
                 enabled = false;
             }
         }
 
+        private void OnEnable()
+        {
+            if (_movement != null)
+                _movement.MovingChanged += OnMovingChanged;
+        }
+
+        private void OnDisable()
+        {
+            if (_movement != null)
+                _movement.MovingChanged -= OnMovingChanged;
+
+            Stop();
+        }
+
         private void Update()
         {
-            FindCurrentResource();
-
-            if (CanGather() == false)
+            if (_isGathering)
             {
-                Stop();
+                if (IsTargetStillValid() == false)
+                    Stop();
                 return;
             }
+
+            FindCurrentResource();
+
+            if (_currentResource == null)
+                return;
 
             Begin();
         }
 
-        private bool CanGather()
+        private bool IsTargetStillValid()
         {
-            return _currentResource != null && _movement.IsMoving == false;
+            if (_currentResource == null)
+                return false;
+
+            return TryGetResourceInFront(out Resource resource) && resource == _currentResource;
         }
 
         private void FindCurrentResource()
         {
-            if (_isGathering)
-                return;
-
-            if (Physics.Raycast(GetPointOriginRay(), transform.forward, out RaycastHit hit, _detectRange, _resourceLayerMask, QueryTriggerInteraction.Collide))
-            {
-                if (TryGetResource(hit, out Resource resource) == false)
-                    return;
-
-                _currentResource = resource;
-                return;
-            }
-
-            _currentResource = null;
+            _currentResource = TryGetResourceInFront(out Resource resource) ? resource : null;
         }
 
-        private bool TryGetResource(RaycastHit hit, out Resource resource)
+        private bool TryGetResourceInFront(out Resource resource)
         {
+            resource = null;
+
+            if (Physics.Raycast(GetPointOriginRay(), transform.forward, out RaycastHit hit,
+                    _detectRange, _resourceLayerMask, QueryTriggerInteraction.Collide) == false)
+                return false;
+
             return hit.collider.TryGetComponent(out resource);
         }
 
@@ -80,11 +94,14 @@ namespace Player
             return transform.position + Vector3.up * RayHeight;
         }
 
+        private void OnMovingChanged(bool isMoving)
+        {
+            if (isMoving)
+                Stop();
+        }
+
         private void Begin()
         {
-            if (_isGathering)
-                return;
-
             _isGathering = true;
             _animator.SetBool(Harvest, true);
         }
