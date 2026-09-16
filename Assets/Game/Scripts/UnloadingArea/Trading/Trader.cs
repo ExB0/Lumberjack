@@ -10,8 +10,7 @@ namespace UnloadingArea
     public class Trader : MonoBehaviour
     {
         [Header("Trade Requirements")]
-        [SerializeField]
-        private List<TraderRequirement> _requirements = new();
+        [SerializeField] private List<TraderRequirement> _requirements = new();
 
         [Header("Animation")]
         [SerializeField] private float _jumpHeight = 2f;
@@ -28,27 +27,25 @@ namespace UnloadingArea
         private TraderRequirementView _requirementView;
         private Coroutine _coroutine;
         private PlayerWallet _playerWallet;
+        private RewardPool _rewardPool;
 
         private void Awake()
         {
             _requirementView = GetComponent<TraderRequirementView>();
-
-            if (_requirementView == null)
-                _requirementView = GetComponentInChildren<TraderRequirementView>();
         }
 
-        public void SetPlayerWallet(PlayerWallet playerWallet)
-        {
-            _playerWallet = playerWallet;
-        }
-
-        /// <summary>
-        /// Вызывается игроком, когда он навёлся на торговца и начал взаимодействие.
-        /// </summary>
         public void StartInteraction(UnloadingAreaImpacter impacter)
         {
             if (impacter == null)
                 return;
+
+            if (_playerWallet == null && _rewardPool == null)
+            {
+                _playerWallet = impacter.PlayerWallet;
+                _rewardPool = impacter.RewardPool;
+
+                _requirementView.SetComponents(_playerWallet.RectTransform, _rewardPool);
+            }
 
             if (_unloadingAreaImpacter != null && _unloadingAreaImpacter != impacter)
                 StopInteraction();
@@ -57,18 +54,19 @@ namespace UnloadingArea
             StartTrade();
         }
 
-        /// <summary>
-        /// Вызывается игроком, когда взаимодействие прекращено (ушёл, отпустил кнопку и т.д.).
-        /// </summary>
         public void StopInteraction()
         {
             _unloadingAreaImpacter = null;
+            StopTradeCoroutine();
+        }
 
-            if (_coroutine != null)
-            {
-                StopCoroutine(_coroutine);
-                _coroutine = null;
-            }
+        public void ResetTrader()
+        {
+            foreach (var requirement in _requirements)
+                requirement.ResetState();
+
+            _unloadingAreaImpacter = null;
+            StopTradeCoroutine();
         }
 
         private void StartTrade()
@@ -76,7 +74,7 @@ namespace UnloadingArea
             if (_coroutine != null)
                 return;
 
-            if (!HasAnythingToSell())
+            if (TryFindNextAvailableRequirement(out _) == false)
                 return;
 
             _coroutine = StartCoroutine(TryTrade());
@@ -86,9 +84,7 @@ namespace UnloadingArea
         {
             while (true)
             {
-                TraderRequirement requirement = FindNextRequirement();
-
-                if (requirement == null)
+                if (TryFindNextAvailableRequirement(out TraderRequirement requirement) == false)
                     yield break;
 
                 LootItem item = GetItemFromStack(requirement.LootType);
@@ -101,7 +97,15 @@ namespace UnloadingArea
                 yield return new WaitForSeconds(_betweenItemsDelay);
             }
 
+            yield return WaitForItemsInFlight();
+
+            _coroutine = null;
+        }
+
+        private IEnumerator WaitForItemsInFlight()
+        {
             float timeout = 5f;
+
             while (AnyItemsInFlight() && timeout > 0f)
             {
                 timeout -= Time.deltaTime;
@@ -110,56 +114,46 @@ namespace UnloadingArea
 
             if (timeout <= 0f)
                 Debug.LogWarning("[Trader] Timeout waiting for items in flight!");
-
-            _coroutine = null;
         }
 
-        private TraderRequirement FindNextRequirement()
+        private bool TryFindNextAvailableRequirement(out TraderRequirement result)
         {
-            if (_unloadingAreaImpacter == null)
-                return null;
+            result = null;
 
-            foreach (var requirement in _requirements)
-            {
-                if (requirement.IsComplete)
-                    continue;
-
-                if (requirement.Remaining <= 0)
-                    continue;
-
-                if (HasItemsInBackpack(requirement.LootType))
-                    return requirement;
-            }
-
-            return null;
-        }
-
-        private bool HasAnythingToSell()
-        {
             if (_unloadingAreaImpacter == null)
                 return false;
 
             foreach (var requirement in _requirements)
             {
-                if (requirement.IsComplete)
+                if (IsRequirementAvailable(requirement) == false)
                     continue;
 
-                if (requirement.Remaining <= 0)
+                if (HasItemsInBackpack(requirement.LootType) == false)
                     continue;
 
-                if (HasItemsInBackpack(requirement.LootType))
-                    return true;
+                result = requirement;
+                return true;
             }
 
             return false;
         }
 
+        private static bool IsRequirementAvailable(TraderRequirement requirement)
+        {
+            if (requirement.IsComplete)
+                return false;
+
+            if (requirement.Remaining <= 0)
+                return false;
+
+            return true;
+        }
+
         private bool HasItemsInBackpack(LootType lootType)
         {
             var backpack = _unloadingAreaImpacter != null ? _unloadingAreaImpacter.BackpackStacks : null;
-            return backpack != null
-                   && backpack.TryGetStack(lootType, out ResourceStack stack)
-                   && stack.Count > 0;
+
+            return backpack != null && backpack.TryGetStack(lootType, out ResourceStack stack) && stack.Count > 0;
         }
 
         private bool AnyItemsInFlight()
@@ -180,7 +174,7 @@ namespace UnloadingArea
             if (backpack == null)
                 return null;
 
-            if (!backpack.TryGetStack(lootType, out ResourceStack stack))
+            if (backpack.TryGetStack(lootType, out ResourceStack stack) == false)
                 return null;
 
             LootItem item = stack.Remove();
@@ -213,22 +207,17 @@ namespace UnloadingArea
 
             int earned = item.Amount * requirement.PricePerUnit;
 
-            if (_playerWallet != null)
-                _playerWallet.AddMoney(earned);
-
             if (_requirementView != null)
-                _requirementView.OnItemTraded(item.Amount, earned, _duration);
+            {
+                _requirementView.OnItemTraded(() =>
+                    _playerWallet.AddMoney(earned));
+            }
 
             Destroy(item.gameObject);
         }
 
-        public void ResetTrader()
+        private void StopTradeCoroutine()
         {
-            foreach (var requirement in _requirements)
-                requirement.ResetState();
-
-            _unloadingAreaImpacter = null;
-
             if (_coroutine != null)
             {
                 StopCoroutine(_coroutine);

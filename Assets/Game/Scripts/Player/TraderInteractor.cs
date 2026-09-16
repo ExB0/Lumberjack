@@ -51,15 +51,12 @@ namespace Player
             Vector3 origin = GetRayOrigin();
             Vector3 direction = GetRayDirection();
 
-            if (Physics.Raycast(origin, direction, out RaycastHit hit,
-                                _rayDistance, _traderLayer, QueryTriggerInteraction.Ignore))
+            if (Physics.Raycast(origin, direction, out RaycastHit hit, _rayDistance, _traderLayer, QueryTriggerInteraction.Ignore))
             {
                 Trader trader = hit.collider.GetComponentInParent<Trader>();
 
                 if (trader != null)
                 {
-                    // Дистанция уже проверена рейкастом — _rayDistance.
-                    // Дополнительная проверка через trader.InteractDistance больше не нужна.
                     if (_currentTrader != trader)
                     {
                         ReleaseCurrent();

@@ -1,12 +1,9 @@
 using System.Collections;
 using System.Collections.Generic;
-
 using UnityEngine;
-
 using Animations;
 using Loot;
 using Levels;
-
 using UI;
 using Player;
 
@@ -15,20 +12,11 @@ namespace UnloadingArea
     public class UnloadZone : MonoBehaviour
     {
         [SerializeField] private AppearEffect _appearEffect;
-
-        [Header("Level")]
         [SerializeField] private LevelCompletionTracker _levelCompletionTracker;
-
-        [Header("Requirements")]
-        [SerializeField]
-        private List<UnloadRequirement> _requirements = new();
-
-        [Header("Animation")]
+        [SerializeField] private List<UnloadRequirement> _requirements = new();
         [SerializeField] private float _jumpHeight = 2f;
         [SerializeField] private float _duration = 0.3f;
         [SerializeField] private float _betweenItemsDelay = 0.1f;
-
-        [Header("Filter")]
         [SerializeField] private LayerMask _collectorLayer;
 
         private UnloadingAreaImpacter _unloadingAreaImpacter;
@@ -50,7 +38,7 @@ namespace UnloadingArea
 
         private void OnTriggerEnter(Collider other)
         {
-            if (!TryGetUnloadingAreaImpacter(other, out var impacter))
+            if (TryGetUnloadingAreaImpacter(other, out var impacter) == false)
                 return;
 
             _unloadingAreaImpacter = impacter;
@@ -59,7 +47,7 @@ namespace UnloadingArea
 
         private void OnTriggerStay(Collider other)
         {
-            if (!TryGetUnloadingAreaImpacter(other, out _))
+            if (TryGetUnloadingAreaImpacter(other, out _) == false)
                 return;
 
             if (_unloadingAreaImpacter == null)
@@ -70,7 +58,7 @@ namespace UnloadingArea
 
         private void OnTriggerExit(Collider other)
         {
-            if (!TryGetUnloadingAreaImpacter(other, out var impacter))
+            if (TryGetUnloadingAreaImpacter(other, out var impacter) == false)
                 return;
 
             if (impacter != _unloadingAreaImpacter)
@@ -209,8 +197,8 @@ namespace UnloadingArea
         {
             requirement.AddUnloading(item.Amount);
 
-            item.CollectWithAnimation(transform, Vector3.zero, _jumpHeight, _duration,
-                () => OnItemUnloaded(item, requirement));
+            item.CollectWithAnimation(transform, Vector3.zero, _jumpHeight, _duration,() => 
+            OnItemUnloaded(item, requirement));
         }
 
         private void OnItemUnloaded(LootItem item, UnloadRequirement requirement)
@@ -225,7 +213,7 @@ namespace UnloadingArea
 
         private void CompleteUnload()
         {
-            if (!AllRequirementsComplete())
+            if (AllRequirementsComplete() == false)
                 return;
 
             Instantiate(_appearEffect).Play(transform.position);

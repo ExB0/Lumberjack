@@ -1,4 +1,4 @@
-using System;
+using TMPro;
 using UnityEngine;
 
 namespace Player
@@ -6,22 +6,27 @@ namespace Player
     public class PlayerWallet : MonoBehaviour
     {
         [SerializeField] private int _money;
+        [SerializeField] private TextMeshProUGUI _text;
 
-        public int Money => _money;
-        public event Action<int> OnMoneyChanged;
+        public RectTransform RectTransform => _text.rectTransform;
 
         public void AddMoney(int amount)
         {
-            if (amount <= 0) return;
+            if (amount <= 0) 
+                return;
+
             _money += amount;
-            OnMoneyChanged?.Invoke(_money);
+
+            _text.text = _money.ToString();
         }
 
         public bool TrySpend(int amount)
         {
-            if (amount <= 0 || _money < amount) return false;
+            if (amount <= 0 || _money < amount) 
+                return false;
+
             _money -= amount;
-            OnMoneyChanged?.Invoke(_money);
+
             return true;
         }
     }
