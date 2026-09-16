@@ -1,0 +1,37 @@
+using System;
+using Loot;
+using UnityEngine;
+
+namespace UnloadingArea
+{
+    [Serializable]
+    public abstract class LootRequirementBase : ILootRequirement
+    {
+        [SerializeField] protected LootType _lootType;
+        [SerializeField] protected int _pendingAmount;
+
+        public abstract bool IsComplete { get; }
+
+        public abstract int Remaining { get; }
+
+        public LootType LootType => 
+            _lootType;
+
+        public int PendingAmount => _pendingAmount;
+
+        public virtual void AddPending(int amount)
+        {
+            _pendingAmount += amount;
+        }
+
+        public virtual void ConfirmPending(int amount)
+        {
+            _pendingAmount = Mathf.Max(0, _pendingAmount - amount);
+        }
+
+        public virtual void Reset()
+        {
+            _pendingAmount = 0;
+        }
+    }
+}

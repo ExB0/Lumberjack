@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using Loot;
 using UnityEngine;
 
@@ -66,8 +66,14 @@ namespace Player
             LootItem item = _items.Pop();
 
             _stackHeight -= item.Height + _itemSpacing;
-
             _stackHeight = Mathf.Max(0f, _stackHeight);
+
+            _reservedItemsCount = Mathf.Max(0, _reservedItemsCount - 1);
+
+            if (_reservedItemsCount < _maxVisibleItems)
+            {
+                _maxVisiblePosition = Vector3.zero;
+            }
 
             return item;
         }

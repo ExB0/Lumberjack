@@ -65,11 +65,8 @@ namespace Player
                 if (SoundManager.Instance != null)
                     SoundManager.Instance.PlayCollectSound();
 
-                lootItem.CollectWithAnimation(stack.transform, targetLocalPosition, _jumpHeight, _duration, () =>
-                    {
-                        stack.Add(lootItem, targetLocalPosition);
-                        AddLoot(lootItem.LootType);
-                    });
+                lootItem.CollectWithAnimation(stack.transform, targetLocalPosition, _jumpHeight, _duration, () => 
+                AddLoot(stack, lootItem, targetLocalPosition));
 
                 yield return new WaitForSeconds(_betweenItemsDelay);
             }
@@ -77,9 +74,10 @@ namespace Player
             _collectCoroutine = null;
         }
 
-        private void AddLoot(LootType type)
+        private void AddLoot(ResourceStack stack, LootItem lootItem, Vector3 targetLocalPosition)
         {
-            _backpackStacks.NotifyResourceChanged(type);
+            stack.Add(lootItem, targetLocalPosition);
+            _backpackStacks.NotifyResourceChanged(lootItem.LootType);
         }
     }
 }

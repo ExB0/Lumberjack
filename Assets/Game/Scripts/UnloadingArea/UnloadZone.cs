@@ -2,26 +2,24 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using Animations;
-using Loot;
 using Levels;
-using UI;
+using Loot;
 using Player;
+using UI;
 
 namespace UnloadingArea
 {
-    public class UnloadZone : MonoBehaviour
+    public class UnloadZone : LootInteractor
     {
         [SerializeField] private AppearEffect _appearEffect;
         [SerializeField] private LevelCompletionTracker _levelCompletionTracker;
         [SerializeField] private List<UnloadRequirement> _requirements = new();
-        [SerializeField] private float _jumpHeight = 2f;
-        [SerializeField] private float _duration = 0.3f;
-        [SerializeField] private float _betweenItemsDelay = 0.1f;
         [SerializeField] private LayerMask _collectorLayer;
 
-        private UnloadingAreaImpacter _unloadingAreaImpacter;
         private UnloadRequirementView _requirementView;
-        private Coroutine _coroutine;
+
+        protected override IReadOnlyList<ILootRequirement> Requirements => 
+            _requirements;
 
         private void Awake()
         {
@@ -65,12 +63,19 @@ namespace UnloadingArea
                 return;
 
             _unloadingAreaImpacter = null;
+            StopInteractionCoroutine();
+        }
 
-            if (_coroutine != null)
-            {
-                StopCoroutine(_coroutine);
-                _coroutine = null;
-            }
+        protected override void OnItemAnimationComplete(LootItem item, ILootRequirement requirement)
+        {
+            UnloadRequirement unloadRequirement = (UnloadRequirement)requirement;
+
+            unloadRequirement.ConfirmUnloaded(item.Amount);
+
+            if (_requirementView != null)
+                _requirementView.OnItemUnloaded(item.Amount, _duration);
+
+            Destroy(item.gameObject);
         }
 
         private bool TryGetUnloadingAreaImpacter(Collider other, out UnloadingAreaImpacter impacter)
@@ -108,13 +113,12 @@ namespace UnloadingArea
                 if (item == null)
                     break;
 
-                StartItemUnloadAnimation(item, requirement);
+                StartItemAnimation(item, requirement);
 
                 yield return new WaitForSeconds(_betweenItemsDelay);
             }
 
-            while (AnyItemsInFlight())
-                yield return null;
+            yield return WaitForItemsInFlight();
 
             CompleteUnload();
 
@@ -138,77 +142,15 @@ namespace UnloadingArea
             return null;
         }
 
-        private bool HasItemsInBackpack(LootType lootType)
-        {
-            var backpack = _unloadingAreaImpacter?.BackpackStacks;
-            return backpack != null
-                   && backpack.TryGetStack(lootType, out ResourceStack stack)
-                   && stack.Count > 0;
-        }
-
-        private bool AnyItemsInFlight()
-        {
-            foreach (var requirement in _requirements)
-            {
-                if (requirement.UnloadingAmount > 0)
-                    return true;
-            }
-
-            return false;
-        }
-
         private bool AllRequirementsComplete()
         {
             foreach (var requirement in _requirements)
             {
-                if (!requirement.IsComplete)
+                if (requirement.IsComplete == false)
                     return false;
             }
 
             return true;
-        }
-
-        private LootItem GetItemFromStack(LootType lootType)
-        {
-            BackpackStacks backpack = _unloadingAreaImpacter.BackpackStacks;
-
-            if (backpack == null)
-                return null;
-
-            if (!backpack.TryGetStack(lootType, out ResourceStack stack))
-                return null;
-
-            LootItem item = stack.Remove();
-
-            if (item == null)
-                return null;
-
-            item.transform.SetParent(null);
-
-            backpack.NotifyResourceChanged(lootType);
-
-            if (stack.IsEmpty)
-                backpack.RemoveStack(lootType);
-
-            return item;
-        }
-
-        private void StartItemUnloadAnimation(LootItem item, UnloadRequirement requirement)
-        {
-            requirement.AddUnloading(item.Amount);
-
-            item.CollectWithAnimation(transform, Vector3.zero, _jumpHeight, _duration,() => 
-            OnItemUnloaded(item, requirement));
-        }
-
-        private void OnItemUnloaded(LootItem item, UnloadRequirement requirement)
-        {
-            requirement.ConfirmUnloaded(item.Amount);
-
-            if (_requirementView != null)
-                _requirementView.OnItemUnloaded(item.Amount, _duration);
-
-            Destroy(item.gameObject);
         }
 
         private void CompleteUnload()

@@ -113,11 +113,9 @@ namespace Player
             Gizmos.color = Color.white;
             Gizmos.DrawRay(origin, direction * _rayDistance);
 
-            // Точка старта
             Gizmos.color = Color.cyan;
             Gizmos.DrawWireSphere(origin, 0.03f);
 
-            // Кончик луча — там, где заканчивается зона взаимодействия
             Gizmos.color = Color.yellow;
             Gizmos.DrawWireSphere(origin + direction * _rayDistance, 0.05f);
         }

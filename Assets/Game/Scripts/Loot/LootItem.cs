@@ -13,6 +13,7 @@ namespace Loot
 
         private Collider _collider;
         private CollectionAnimator _collectionAnimator;
+        private float _height;
 
         private bool _isCollecting;
 
@@ -22,15 +23,14 @@ namespace Loot
 
         public bool IsCollecting => _isCollecting;
 
-        public float Height =>
-            _collider != null
-                ? _collider.bounds.size.y
-                : 1f;
+        public float Height => _height;
 
         private void Awake()
         {
             _collider = GetComponent<Collider>();
             _collectionAnimator = GetComponent<CollectionAnimator>();
+
+            _height = _collider.bounds.size.y;
         }
 
         public void Init(LootType lootType, int amount)
@@ -61,12 +61,15 @@ namespace Loot
             if (_collider != null)
                 _collider.enabled = false;
 
-            _collectionAnimator.CollectWithAnimation(targetParent, finalLocalPosition, jumpHeight, duration, () =>
-             {
-                 _isCollecting = false;
+            _collectionAnimator.CollectWithAnimation(targetParent, finalLocalPosition, jumpHeight, duration, () => 
+            Complete(onComplete));
+        }
 
-                 onComplete?.Invoke();
-             });
+        private void Complete(System.Action onComplete)
+        {
+            _isCollecting = false;
+
+            onComplete?.Invoke();
         }
     }
 }
