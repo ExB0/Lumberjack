@@ -209,6 +209,8 @@ GameObject:
   - component: {fileID: 111781009}
   - component: {fileID: 111781008}
   - component: {fileID: 111781007}
+  - component: {fileID: 111781010}
+  - component: {fileID: 111781011}
   m_Layer: 5
   m_Name: Play
   m_TagString: Untagged
@@ -304,7 +306,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 2100000, guid: 522db997743872d458359f8a8713cda6, type: 2}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 10, y: 170, z: 10, w: 190}
@@ -330,6 +332,39 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 111781005}
   m_CullTransparentMesh: 1
+--- !u!114 &111781010
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 111781005}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fed4ed9361298f942b72c5fedbddb065, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _outlineColor: {r: 1, g: 0.84, b: 0, a: 1}
+  _outlineWidth: 20
+  _fadeSpeed: 10
+--- !u!114 &111781011
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 111781005}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5fea29bb7c508c244a1f805a5fd3fc4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  outlineMode: 0
+  outlineColor: {r: 1, g: 1, b: 1, a: 1}
+  outlineWidth: 2
+  precomputeOutline: 1
+  bakeKeys: []
+  bakeValues: []
 --- !u!1 &113136256
 GameObject:
   m_ObjectHideFlags: 0
@@ -3237,6 +3272,7 @@ GameObject:
   - component: {fileID: 1810031244}
   - component: {fileID: 1810031243}
   - component: {fileID: 1810031242}
+  - component: {fileID: 1810031245}
   m_Layer: 5
   m_Name: LeaderBoard
   m_TagString: Untagged
@@ -3320,7 +3356,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 2100000, guid: 522db997743872d458359f8a8713cda6, type: 2}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 10, y: 170, z: 10, w: 190}
@@ -3346,6 +3382,21 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1810031240}
   m_CullTransparentMesh: 1
+--- !u!114 &1810031245
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1810031240}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fed4ed9361298f942b72c5fedbddb065, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _outlineColor: {r: 1, g: 0.84, b: 0, a: 1}
+  _outlineWidth: 20
+  _fadeSpeed: 10
 --- !u!1 &2000593235
 GameObject:
   m_ObjectHideFlags: 0
@@ -3744,6 +3795,7 @@ GameObject:
   - component: {fileID: 2117650997}
   - component: {fileID: 2117650996}
   - component: {fileID: 2117650995}
+  - component: {fileID: 2117650998}
   m_Layer: 5
   m_Name: Settings
   m_TagString: Untagged
@@ -3851,7 +3903,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 2100000, guid: 522db997743872d458359f8a8713cda6, type: 2}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 10, y: 170, z: 10, w: 190}
@@ -3877,6 +3929,21 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2117650993}
   m_CullTransparentMesh: 1
+--- !u!114 &2117650998
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2117650993}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fed4ed9361298f942b72c5fedbddb065, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _outlineColor: {r: 1, g: 0.84, b: 0, a: 1}
+  _outlineWidth: 20
+  _fadeSpeed: 10
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
