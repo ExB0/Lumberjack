@@ -241,15 +241,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 82d019c08104fac4eae7c69dcf19a267, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _requirements:
+  - _lootType: 0
+    _pricePerUnit: 10
+    _maxAmount: 10000
+    _isComplete: 0
+  - _lootType: 1
+    _pricePerUnit: 10
+    _maxAmount: 10000
+    _isComplete: 0
   _jumpHeight: 2
   _duration: 0.3
   _betweenItemsDelay: 0.1
-  _requirements:
-  - _lootType: 0
-    _pendingAmount: 1
-    _pricePerUnit: 5
-    _maxAmount: 10000
-    _isComplete: 0
   _interactDistance: 1
 --- !u!54 &6281960381648480009
 Rigidbody:
