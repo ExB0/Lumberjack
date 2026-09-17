@@ -52,12 +52,13 @@ namespace GameManagers
         {
             if (Instance != null && Instance != this)
             {
-                Debug.LogWarning("SoundManager: дубликат уничтожен");
                 Destroy(gameObject);
                 return;
             }
 
             Instance = this;
+            DontDestroyOnLoad(gameObject);
+
             ValidateServices();
         }
 
@@ -68,6 +69,12 @@ namespace GameManagers
 
             if (_musicPlayer != null)
                 _musicPlayer.PlayMusic(DefaultMusicIndex);
+        }
+        
+        private void OnDestroy()
+        {
+            if (Instance == this)
+                Instance = null;
         }
 
         public void PlayMusic(int index)
