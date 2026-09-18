@@ -8,7 +8,7 @@ namespace UI
 {
     public class TraderRequirementView : MonoBehaviour
     {
-        [SerializeField] private RequirementText _requirementText;
+        [SerializeField] private RequirementText[] _requirementTexts;
 
         private IReadOnlyList<TraderRequirement> _requirements;
         private SpawnPointer _spawnPoint;
@@ -24,7 +24,10 @@ namespace UI
 
         private void Start()
         {
-            _requirementText.SetPrice(_requirements);
+            foreach (var requirementText in _requirementTexts)
+            {
+                requirementText.SetPrice(_requirements);
+            }
         }
 
         public void Bind(IReadOnlyList<TraderRequirement> requirements)
@@ -36,14 +39,6 @@ namespace UI
             }
 
             _requirements = requirements;
-
-            RefreshText();
-        }
-
-        private void RefreshText()
-        {
-            if (_requirementText == null || _requirements == null)
-                return;
         }
 
         public void SetComponents(RectTransform rectTransform, RewardPool rewardPool)
