@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+п»їusing System.Collections.Generic;
 using System.Text;
 using Loot;
 using TMPro;
@@ -10,16 +10,16 @@ namespace UI
     public class RequirementText : MonoBehaviour
     {
         [Header("Sprite Scale")]
-        [Tooltip("Множитель размера иконки относительно размера шрифта. 1 = 100%")]
+        [Tooltip("РњРЅРѕР¶РёС‚РµР»СЊ СЂР°Р·РјРµСЂР° РёРєРѕРЅРєРё РѕС‚РЅРѕСЃРёС‚РµР»СЊРЅРѕ СЂР°Р·РјРµСЂР° С€СЂРёС„С‚Р°. 1 = 100%")]
         [SerializeField] private float _spriteScale = 1.2f;
 
-        [Tooltip("Вертикальное смещение иконки в em. Обычно небольшое отрицательное значение.")]
+        [Tooltip("Р’РµСЂС‚РёРєР°Р»СЊРЅРѕРµ СЃРјРµС‰РµРЅРёРµ РёРєРѕРЅРєРё РІ em. РћР±С‹С‡РЅРѕ РЅРµР±РѕР»СЊС€РѕРµ РѕС‚СЂРёС†Р°С‚РµР»СЊРЅРѕРµ Р·РЅР°С‡РµРЅРёРµ.")]
         [SerializeField] private float _spriteVerticalOffset = -0.05f;
 
-        [Tooltip("Отступ между иконкой и числом в em (считается от размера спрайта).")]
+        [Tooltip("РћС‚СЃС‚СѓРї РјРµР¶РґСѓ РёРєРѕРЅРєРѕР№ Рё С‡РёСЃР»РѕРј РІ em (СЃС‡РёС‚Р°РµС‚СЃСЏ РѕС‚ СЂР°Р·РјРµСЂР° СЃРїСЂР°Р№С‚Р°).")]
         [SerializeField] private float _spriteTextGap = 0.3f;
 
-        private readonly StringBuilder _sb = new();
+        private readonly StringBuilder _stringBuilder = new();
         private TextMeshPro _textMeshPro;
 
         private void Awake()
@@ -30,32 +30,63 @@ namespace UI
                 Debug.LogError($"[{nameof(RequirementText)}] TextMeshPro not found.", this);
         }
 
-        public void SetData(IReadOnlyList<UnloadRequirement> requirements)
+        public void SetWhatNeed(IReadOnlyList<UnloadRequirement> requirements)
         {
             if (_textMeshPro == null || requirements == null)
                 return;
 
-            _sb.Clear();
-
-            float sizePercent = Mathf.Max(1, Mathf.RoundToInt(_spriteScale * 100f));
+            _stringBuilder.Clear();
 
             for (int i = 0; i < requirements.Count; i++)
             {
-                var r = requirements[i];
-                if (r == null)
+                UnloadRequirement unloadRequirement = requirements[i];
+                if (unloadRequirement == null)
                     continue;
 
-                AppendIcon(r.LootType, sizePercent);
+                AppendIcon(unloadRequirement.LootType, GetSizePercent());
 
-                _sb.Append(r.UnloadedAmount);
-                _sb.Append('/');
-                _sb.Append(r.RequiredAmount);
+                _stringBuilder.Append(unloadRequirement.UnloadedAmount);
+                _stringBuilder.Append('/');
+                _stringBuilder.Append(unloadRequirement.RequiredAmount);
 
                 if (i < requirements.Count - 1)
-                    _sb.Append('\n');
+                    _stringBuilder.Append('\n');
             }
 
-            _textMeshPro.text = _sb.ToString();
+            _textMeshPro.text = _stringBuilder.ToString();
+        }
+
+        public void SetPrice(IReadOnlyList<TraderRequirement> requirements)
+        {
+            if (_textMeshPro == null || requirements == null)
+                return;
+
+            _stringBuilder.Clear();
+
+            for (int i = 0; i < requirements.Count; i++)
+            {
+                TraderRequirement traderRequirement = requirements[i];
+                if (traderRequirement == null)
+                    continue;
+
+                AppendIcon(traderRequirement.LootType, GetSizePercent());
+
+                _stringBuilder.Append(1);
+                _stringBuilder.Append('=');
+                _stringBuilder.Append(traderRequirement.PricePerUnit);
+
+                if (i < requirements.Count - 1)
+                    _stringBuilder.Append('\n');
+            }
+
+            _textMeshPro.text = _stringBuilder.ToString();
+
+            _textMeshPro.ForceMeshUpdate();
+        }
+
+        private float GetSizePercent()
+        {
+            return Mathf.Max(1, Mathf.RoundToInt(_spriteScale * 100f));
         }
 
         private void AppendIcon(LootType type, float sizePercent)
@@ -64,16 +95,16 @@ namespace UI
 
             if (string.IsNullOrEmpty(spriteName))
             {
-                _sb.Append(spriteName);
+                _stringBuilder.Append(spriteName);
                 return;
             }
 
-            _sb.Append($"<voffset={_spriteVerticalOffset}em>");
-            _sb.Append($"<size={sizePercent}%>");
-            _sb.Append($"<sprite name=\"{spriteName}\">");
-            _sb.Append($"<space={_spriteTextGap}em>");
-            _sb.Append("</size>");
-            _sb.Append("</voffset>");
+            _stringBuilder.Append($"<voffset={_spriteVerticalOffset}em>");
+            _stringBuilder.Append($"<size={sizePercent}%>");
+            _stringBuilder.Append($"<sprite name=\"{spriteName}\">");
+            _stringBuilder.Append($"<space={_spriteTextGap}em>");
+            _stringBuilder.Append("</size>");
+            _stringBuilder.Append("</voffset>");
         }
     }
 }

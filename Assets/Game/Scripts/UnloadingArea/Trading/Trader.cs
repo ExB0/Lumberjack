@@ -27,6 +27,8 @@ namespace UnloadingArea
         private void Awake()
         {
             _requirementView = GetComponent<TraderRequirementView>();
+
+            _requirementView.Bind(_requirements);
         }
 
         public void StartInteraction(UnloadingAreaImpacter impacter)

@@ -1,11 +1,16 @@
-﻿using System;
+﻿using Animations;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnloadingArea;
 
 namespace UI
 {
     public class TraderRequirementView : MonoBehaviour
     {
+        [SerializeField] private RequirementText _requirementText;
+
+        private IReadOnlyList<TraderRequirement> _requirements;
         private SpawnPointer _spawnPoint;
         private RewardPool _rewardPool;
         private RectTransform _targetUiPoint;
@@ -17,9 +22,28 @@ namespace UI
             _camera = Camera.main;
         }
 
-        public void Bind(List<UnloadingArea.TraderRequirement> requirements)
+        private void Start()
         {
-            // Заглушка — при необходимости расширим.
+            _requirementText.SetPrice(_requirements);
+        }
+
+        public void Bind(IReadOnlyList<TraderRequirement> requirements)
+        {
+            if (requirements == null)
+            {
+                Debug.LogError($"[{nameof(UnloadRequirementView)}] requirements is null.", this);
+                return;
+            }
+
+            _requirements = requirements;
+
+            RefreshText();
+        }
+
+        private void RefreshText()
+        {
+            if (_requirementText == null || _requirements == null)
+                return;
         }
 
         public void SetComponents(RectTransform rectTransform, RewardPool rewardPool)

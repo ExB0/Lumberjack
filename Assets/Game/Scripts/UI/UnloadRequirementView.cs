@@ -49,7 +49,7 @@ namespace UI
             if (_requirementText == null || _requirements == null)
                 return;
 
-            _requirementText.SetData(_requirements);
+            _requirementText.SetWhatNeed(_requirements);
         }
 
         private void RecalculateTotals()
