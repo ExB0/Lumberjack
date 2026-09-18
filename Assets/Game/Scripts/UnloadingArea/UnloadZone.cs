@@ -63,7 +63,6 @@ namespace UnloadingArea
                 return;
 
             _unloadingAreaImpacter = null;
-            StopInteractionCoroutine();
         }
 
         protected override void OnItemAnimationComplete(LootItem item, ILootRequirement requirement)
