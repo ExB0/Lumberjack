@@ -80,6 +80,7 @@ namespace SaveSystem
             }
         }
 
+        [ContextMenu("Reset Progress")]
         public void ResetProgress()
         {
             _data = new GameSaveData();
@@ -87,6 +88,7 @@ namespace SaveSystem
             Save();
 
             Levels.LevelProgressService.NotifyProgressChanged();
+            Debug.Log("Прогресс полностью сброшен.");
         }
 
         private void Load()
