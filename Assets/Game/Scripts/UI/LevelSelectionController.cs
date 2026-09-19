@@ -2,13 +2,15 @@ using UnityEngine;
 
 namespace UI
 {
-    public class LevelSelectionScreen : MonoBehaviour
+    public class LevelSelectionController : MonoBehaviour
     {
         private void OnEnable()
         {
-            var buttons = GetComponentsInChildren<LevelButtonView>(includeInactive: true);
-            foreach (var button in buttons)
+            foreach (LevelButtonView button in
+                     GetComponentsInChildren<LevelButtonView>(true))
+            {
                 button.Refresh();
+            }
         }
     }
 }
