@@ -1,6 +1,6 @@
 using System;
 
-namespace Trees
+namespace GameResources
 {
     public interface IResourceVisual
     {

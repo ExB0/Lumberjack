@@ -1,25 +1,45 @@
-using System.Collections;
+using System;
+using System.Threading;
+using Cysharp.Threading.Tasks;
 using UnityEngine;
 
 namespace Effects
 {
     public class ParticleSpawner : MonoBehaviour
     {
-        [SerializeField] private ParticleSystem _prefab;
-        [SerializeField] private int _initialSize = 8;
-        [SerializeField] private int _maxSize = 32;
+        [SerializeField]
+        private ParticleSystem _prefab;
+        [SerializeField]
+        private int _initialSize = 8;
+        [SerializeField]
+        private int _maxSize = 32;
 
         private ParticlePool _pool;
+        private CancellationTokenSource _lifetime;
 
         private void Awake()
         {
             if (_prefab == null)
             {
-                Debug.LogError($"{nameof(_prefab)} is not assigned on {name}", this);
+                Debug.LogError("ParticleSpawner: Prefab is not assigned.", this);
+                enabled = false;
                 return;
             }
 
-            _pool = new ParticlePool(_prefab, transform, _initialSize, _maxSize);
+            _pool = new ParticlePool(_prefab, transform, Mathf.Max(1, _initialSize),
+                                     Mathf.Max(1, _maxSize));
+        }
+
+        private void OnEnable()
+        {
+            _lifetime = new CancellationTokenSource();
+        }
+
+        private void OnDisable()
+        {
+            _lifetime?.Cancel();
+            _lifetime?.Dispose();
+            _lifetime = null;
         }
 
         private void OnDestroy()
@@ -30,7 +50,7 @@ namespace Effects
 
         public ParticleSystem Play(Vector3 position, Quaternion rotation)
         {
-            if (_pool == null)
+            if (!CanPlay())
                 return null;
 
             ParticleSystem instance = _pool.Get();
@@ -38,19 +58,23 @@ namespace Effects
             if (instance == null)
                 return null;
 
-            instance.transform.SetPositionAndRotation(transform.position, rotation);
+            instance.transform.SetParent(transform, false);
+            instance.transform.SetPositionAndRotation(position, rotation);
             instance.Play(true);
 
-            StartCoroutine(ReleaseWhenDone(instance));
+            ReturnWhenFinishedAsync(instance, _pool, _lifetime.Token).Forget();
+
             return instance;
         }
 
-        public ParticleSystem Play(Vector3 position) =>
-            Play(position, Quaternion.identity);
+        public ParticleSystem Play(Vector3 position)
+        {
+            return Play(position, Quaternion.identity);
+        }
 
         public ParticleSystem PlayAttached(Transform parent, Vector3 localPosition)
         {
-            if (_pool == null)
+            if (!CanPlay() || parent == null)
                 return null;
 
             ParticleSystem instance = _pool.Get();
@@ -63,25 +87,45 @@ namespace Effects
             instance.transform.localRotation = Quaternion.identity;
             instance.Play(true);
 
-            StartCoroutine(ReleaseWhenDone(instance));
+            ReturnWhenFinishedAsync(instance, _pool, _lifetime.Token).Forget();
+
             return instance;
         }
 
-        private IEnumerator ReleaseWhenDone(ParticleSystem instance)
+        private bool CanPlay()
         {
-            if (instance == null)
-                yield break;
+            return isActiveAndEnabled && _pool != null && _lifetime != null;
+        }
 
-            var main = instance.main;
-            float lifetime = main.duration + main.startLifetime.constantMax;
-
-            yield return new WaitForSeconds(lifetime);
-
-            if (instance == null || _pool == null)
-                yield break;
-
-            instance.transform.SetParent(transform, false);
-            _pool.Release(instance);
+        private async UniTask ReturnWhenFinishedAsync(ParticleSystem instance, ParticlePool pool,
+                                                      CancellationToken token)
+        {
+            try
+            {
+                while (instance != null && instance.gameObject.activeInHierarchy &&
+                       instance.IsAlive(true))
+                {
+                    await UniTask.Delay(100, cancellationToken: token);
+                }
+            }
+            catch (OperationCanceledException) when (token.IsCancellationRequested)
+            {
+            }
+            finally
+            {
+                if (instance != null)
+                {
+                    if (this != null && _pool == pool)
+                    {
+                        instance.transform.SetParent(transform, false);
+                        pool.Release(instance);
+                    }
+                    else
+                    {
+                        Destroy(instance.gameObject);
+                    }
+                }
+            }
         }
     }
 }

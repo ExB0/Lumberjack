@@ -1,167 +1,138 @@
-using System.Collections;
+using System;
 using System.Collections.Generic;
-using UnityEngine;
+using System.Threading;
 using Animations;
+using Cysharp.Threading.Tasks;
 using Levels;
-using Loot;
 using Player;
 using UI;
-
+using UnityEngine;
 namespace UnloadingArea
 {
     public class UnloadZone : LootInteractor
     {
-        [SerializeField] private AppearEffect _appearEffect;
-        [SerializeField] private LevelCompletionTracker _levelCompletionTracker;
-        [SerializeField] private List<UnloadRequirement> _requirements = new();
-        [SerializeField] private LayerMask _collectorLayer;
-
-        private UnloadRequirementView _requirementView;
-
-        protected override IReadOnlyList<ILootRequirement> Requirements => 
-            _requirements;
-
+        [SerializeField]
+        private AppearEffect _appearEffect;
+        [SerializeField]
+        private LevelCompletionTracker _levelCompletionTracker;
+        [SerializeField]
+        private List<UnloadRequirement> _requirements = new();
+        [SerializeField]
+        private LayerMask _collectorLayer;
+        private UnloadRequirementView _view;
+        private UnloadingAreaImpacter _player;
+        private CancellationTokenSource _operation;
+        private bool _running;
+        private bool _completed;
+        public Trader BuiltTrader { get; private set; }
+        public event Action<Trader> TraderBuilt;
         private void Awake()
         {
-            _requirementView = GetComponent<UnloadRequirementView>();
-
-            if (_requirementView == null)
-            {
-                Debug.LogError($"[{nameof(UnloadZone)}] _requirementView is not assigned.", this);
-                return;
-            }
-
-            _requirementView.Bind(_requirements);
+            _view = GetComponent<UnloadRequirementView>();
+            if (_view != null)
+                _view.Bind(_requirements);
         }
-
-        private void OnTriggerEnter(Collider other)
+        protected override void OnDisable()
         {
-            if (TryGetUnloadingAreaImpacter(other, out var impacter) == false)
-                return;
-
-            _unloadingAreaImpacter = impacter;
-            StartUnload();
+            _operation?.Cancel();
+            _player = null;
+            base.OnDisable();
         }
-
-        private void OnTriggerStay(Collider other)
-        {
-            if (TryGetUnloadingAreaImpacter(other, out _) == false)
-                return;
-
-            if (_unloadingAreaImpacter == null)
-                return;
-
-            StartUnload();
-        }
-
+        private void OnTriggerEnter(Collider other) => TryStart(other);
+        private void OnTriggerStay(Collider other) => TryStart(other);
         private void OnTriggerExit(Collider other)
         {
-            if (TryGetUnloadingAreaImpacter(other, out var impacter) == false)
-                return;
-
-            if (impacter != _unloadingAreaImpacter)
-                return;
-
-            _unloadingAreaImpacter = null;
-        }
-
-        protected override void OnItemAnimationComplete(LootItem item, ILootRequirement requirement)
-        {
-            UnloadRequirement unloadRequirement = (UnloadRequirement)requirement;
-
-            unloadRequirement.ConfirmUnloaded(item.Amount);
-
-            if (_requirementView != null)
-                _requirementView.OnItemUnloaded(item.Amount, _duration);
-
-            Destroy(item.gameObject);
-        }
-
-        private bool TryGetUnloadingAreaImpacter(Collider other, out UnloadingAreaImpacter impacter)
-        {
-            impacter = null;
-
-            if (((1 << other.gameObject.layer) & _collectorLayer) == 0)
-                return false;
-
-            return other.TryGetComponent(out impacter);
-        }
-
-        private void StartUnload()
-        {
-            if (_coroutine != null)
-                return;
-
-            if (AllRequirementsComplete())
-                return;
-
-            _coroutine = StartCoroutine(TryUnload());
-        }
-
-        private IEnumerator TryUnload()
-        {
-            while (true)
+            if (other.TryGetComponent(out UnloadingAreaImpacter player) && player == _player)
             {
-                UnloadRequirement requirement = FindNextRequirement();
-
-                if (requirement == null)
-                    break;
-
-                LootItem item = GetItemFromStack(requirement.LootType);
-
-                if (item == null)
-                    break;
-
-                StartItemAnimation(item, requirement);
-
-                yield return new WaitForSeconds(_betweenItemsDelay);
+                _player = null;
+                _operation?.Cancel();
             }
-
-            yield return WaitForItemsInFlight();
-
-            CompleteUnload();
-
-            _coroutine = null;
         }
-
-        private UnloadRequirement FindNextRequirement()
+        private void TryStart(Collider other)
         {
-            if (_unloadingAreaImpacter == null)
-                return null;
-
-            foreach (var requirement in _requirements)
+            if (_completed || _running ||
+                ((_collectorLayer.value & (1 << other.gameObject.layer)) == 0))
+                return;
+            if (!other.TryGetComponent(out UnloadingAreaImpacter player))
+                return;
+            bool complete = true;
+            bool hasItems = false;
+            foreach (UnloadRequirement requirement in _requirements)
             {
-                if (requirement.IsComplete)
+                if (requirement == null || requirement.IsComplete)
                     continue;
-
-                if (HasItemsInBackpack(requirement.LootType))
-                    return requirement;
+                complete = false;
+                if (requirement.Remaining > 0 &&
+                    player.BackpackStacks.GetAmount(requirement.LootType) > 0)
+                    hasItems = true;
             }
-
-            return null;
-        }
-
-        private bool AllRequirementsComplete()
-        {
-            foreach (var requirement in _requirements)
-            {
-                if (requirement.IsComplete == false)
-                    return false;
-            }
-
-            return true;
-        }
-
-        private void CompleteUnload()
-        {
-            if (AllRequirementsComplete() == false)
+            if (!complete && !hasItems)
                 return;
-
-            Instantiate(_appearEffect).Play(transform.position);
-            gameObject.SetActive(false);
-
-            if (_levelCompletionTracker != null)
-                _levelCompletionTracker.NotifyZoneCompleted();
+            _player = player;
+            _operation = new CancellationTokenSource();
+            RunAsync(player, _operation).Forget();
+        }
+        private async UniTask RunAsync(UnloadingAreaImpacter player,
+                                       CancellationTokenSource operation)
+        {
+            _running = true;
+            try
+            {
+                await UniTask.Yield(PlayerLoopTiming.Update, operation.Token);
+                foreach (UnloadRequirement r in _requirements)
+                {
+                    while (r != null && r.Remaining > 0 && player != null)
+                    {
+                        if (!await TransferOneAsync(player.BackpackStacks, r, null,
+                                                    operation.Token))
+                            break;
+                        await UniTask.Delay(
+                            TimeSpan.FromSeconds(Mathf.Max(0.01f, _betweenItemsDelay)),
+                            cancellationToken: operation.Token);
+                    }
+                }
+                operation.Token.ThrowIfCancellationRequested();
+                foreach (UnloadRequirement r in _requirements)
+                    if (r != null && !r.IsComplete)
+                        return;
+                if (_appearEffect == null)
+                {
+                    Debug.LogError("UnloadZone: assign Appear Effect.", this);
+                    return;
+                }
+                _completed = true;
+                AppearEffect effect = Instantiate(_appearEffect);
+                effect.Play(transform.position, OnBuilt);
+                gameObject.SetActive(false);
+                if (_levelCompletionTracker != null)
+                    _levelCompletionTracker.NotifyZoneCompleted();
+            }
+            catch (OperationCanceledException) when (operation.IsCancellationRequested)
+            {
+            }
+            finally
+            {
+                if (_operation == operation)
+                    _operation = null;
+                operation.Dispose();
+                _running = false;
+            }
+        }
+        private void OnBuilt(GameObject instance)
+        {
+            if (this == null || instance == null)
+                return;
+            BuiltTrader = instance.GetComponentInChildren<Trader>(true);
+            if (BuiltTrader != null)
+                TraderBuilt?.Invoke(BuiltTrader);
+        }
+        protected override void OnAccepted(LootRequirementBase requirement, int amount,
+                                           PlayerWallet wallet)
+        {
+            // Base transfer already released the reservation.
+            ((UnloadRequirement)requirement).AddUnloaded(amount);
+            if (_view != null)
+                _view.OnItemUnloaded(amount, _duration);
         }
     }
 }

@@ -1,153 +1,146 @@
-using System.Collections;
+using System;
 using System.Collections.Generic;
-using UnityEngine;
+using System.Threading;
+using Cysharp.Threading.Tasks;
 using Loot;
-using UI;
 using Player;
-
+using UI;
+using UnityEngine;
 namespace UnloadingArea
 {
     public class Trader : LootInteractor
     {
-        [Header("Trade Requirements")]
-        [SerializeField] private List<TraderRequirement> _requirements = new();
-
-        [Header("Interaction")]
-        [Tooltip("Дистанция, с которой можно взаимодействовать (используется игроком).")]
-        [SerializeField] private float _interactDistance = 3f;
-
+        [SerializeField]
+        private List<TraderRequirement> _requirements = new();
+        [SerializeField]
+        private float _interactDistance = 3f;
+        [SerializeField]
+        private Transform _helperSpawnPoint;
+        [SerializeField]
+        private Transform _helperDeliveryPoint;
+        private TraderRequirementView _view;
+        private CancellationTokenSource _playerOperation;
+        private bool _playerRunning;
+        private bool _hasRewardView;
         public float InteractDistance => _interactDistance;
-
-        private TraderRequirementView _requirementView;
-        private PlayerWallet _playerWallet;
-        private RewardPool _rewardPool;
-
-        protected override IReadOnlyList<ILootRequirement> Requirements => _requirements;
-
+        public Transform HelperSpawnPoint => _helperSpawnPoint;
+        public Transform HelperDeliveryPoint => _helperDeliveryPoint;
         private void Awake()
         {
-            _requirementView = GetComponent<TraderRequirementView>();
-
-            _requirementView.Bind(_requirements);
+            _view = GetComponent<TraderRequirementView>();
+            if (_view != null)
+                _view.Bind(_requirements);
         }
-
+        protected override void OnDisable()
+        {
+            StopInteraction();
+            base.OnDisable();
+        }
+        public bool Supports(LootType type) => FindRequirement(type) != null;
+        private TraderRequirement FindRequirement(LootType type)
+        {
+            foreach (TraderRequirement r in _requirements)
+                if (r != null && r.LootType == type)
+                    return r;
+            return null;
+        }
+        public void ConfigureRewards(PlayerWallet wallet, RewardPool pool)
+        {
+            _hasRewardView =
+                _view != null && wallet != null && wallet.RectTransform != null && pool != null;
+            if (_hasRewardView)
+                _view.SetComponents(wallet.RectTransform, pool);
+        }
         public void StartInteraction(UnloadingAreaImpacter impacter)
         {
-            if (impacter == null)
+            if (!isActiveAndEnabled || _playerRunning || impacter == null ||
+                impacter.PlayerWallet == null)
                 return;
-
-            if (_playerWallet == null && _rewardPool == null)
-            {
-                _playerWallet = impacter.PlayerWallet;
-                _rewardPool = impacter.RewardPool;
-
-                _requirementView.SetComponents(_playerWallet.RectTransform, _rewardPool);
-            }
-
-            if (_unloadingAreaImpacter != null && _unloadingAreaImpacter != impacter)
-                StopInteraction();
-
-            _unloadingAreaImpacter = impacter;
-            StartTrade();
+            bool hasItems = false;
+            foreach (TraderRequirement r in _requirements)
+                if (r != null && r.Remaining > 0 &&
+                    impacter.BackpackStacks.GetAmount(r.LootType) > 0)
+                {
+                    hasItems = true;
+                    break;
+                }
+            if (!hasItems)
+                return;
+            ConfigureRewards(impacter.PlayerWallet, impacter.RewardPool);
+            _playerOperation = new CancellationTokenSource();
+            PlayerTradeAsync(impacter, _playerOperation).Forget();
         }
-
         public void StopInteraction()
         {
-            _unloadingAreaImpacter = null;
-            StopInteractionCoroutine();
+            _playerOperation?.Cancel();
         }
-
         public void ResetTrader()
         {
-            foreach (var requirement in _requirements)
-                requirement.Reset();
-
-            _unloadingAreaImpacter = null;
-            StopInteractionCoroutine();
+            StopInteraction();
+            foreach (TraderRequirement r in _requirements)
+                if (r != null && r.PendingAmount == 0)
+                    r.Reset();
         }
-
-        private void StartTrade()
+        private async UniTask PlayerTradeAsync(UnloadingAreaImpacter impacter,
+                                               CancellationTokenSource operation)
         {
-            if (_coroutine != null)
-                return;
-
-            if (TryFindNextAvailableRequirement(out _) == false)
-                return;
-
-            _coroutine = StartCoroutine(TryTrade());
-        }
-
-        private IEnumerator TryTrade()
-        {
-            while (true)
+            _playerRunning = true;
+            try
             {
-                if (TryFindNextAvailableRequirement(out TraderRequirement requirement) == false)
-                    yield break;
-
-                LootItem item = GetItemFromStack(requirement.LootType);
-
-                if (item == null)
+                // Yield once so an empty backpack does not create a fully synchronous loop.
+                await UniTask.Yield(PlayerLoopTiming.Update, operation.Token);
+                foreach (TraderRequirement r in _requirements)
+                {
+                    operation.Token.ThrowIfCancellationRequested();
+                    if (impacter == null)
+                        return;
+                    if (r != null)
+                        await SellAllAsync(impacter.BackpackStacks, impacter.PlayerWallet,
+                                           r.LootType, operation.Token);
+                }
+            }
+            catch (OperationCanceledException) when (operation.IsCancellationRequested)
+            {
+            }
+            finally
+            {
+                if (_playerOperation == operation)
+                    _playerOperation = null;
+                operation.Dispose();
+                _playerRunning = false;
+            }
+        }
+        public async UniTask<int> SellAllAsync(BackpackStacks backpack, PlayerWallet wallet,
+                                               LootType type, CancellationToken token)
+        {
+            int sold = 0;
+            TraderRequirement r = FindRequirement(type);
+            if (wallet == null || r == null || backpack == null)
+                return 0;
+            while (isActiveAndEnabled && r.Remaining > 0 && backpack.GetAmount(type) > 0)
+            {
+                token.ThrowIfCancellationRequested();
+                int before = backpack.GetAmount(type);
+                if (!await TransferOneAsync(backpack, r, wallet, token))
                     break;
-
-                StartItemAnimation(item, requirement);
-
-                yield return new WaitForSeconds(_betweenItemsDelay);
+                sold += Mathf.Max(0, before - backpack.GetAmount(type));
+                await UniTask.Delay(TimeSpan.FromSeconds(Mathf.Max(0.01f, _betweenItemsDelay)),
+                                    cancellationToken: token);
             }
-
-            yield return WaitForItemsInFlight();
-
-            _coroutine = null;
+            return sold;
         }
-
-        private bool TryFindNextAvailableRequirement(out TraderRequirement result)
+        protected override bool CanCommit(PlayerWallet wallet) => wallet != null;
+        protected override void OnAccepted(LootRequirementBase requirement, int amount,
+                                           PlayerWallet wallet)
         {
-            result = null;
-
-            if (_unloadingAreaImpacter == null)
-                return false;
-
-            foreach (var requirement in _requirements)
-            {
-                if (IsRequirementAvailable(requirement) == false)
-                    continue;
-
-                if (HasItemsInBackpack(requirement.LootType) == false)
-                    continue;
-
-                result = requirement;
-                return true;
-            }
-
-            return false;
-        }
-
-        private static bool IsRequirementAvailable(TraderRequirement requirement)
-        {
-            if (requirement.IsComplete)
-                return false;
-
-            if (requirement.Remaining <= 0)
-                return false;
-
-            return true;
-        }
-
-        protected override void OnItemAnimationComplete(LootItem item, ILootRequirement requirement)
-        {
-            TraderRequirement traderRequirement = (TraderRequirement)requirement;
-
-            traderRequirement.ConfirmPending(item.Amount);
-            traderRequirement.AddSold(item.Amount);
-
-            int earned = item.Amount * traderRequirement.PricePerUnit;
-
-            if (_requirementView != null)
-            {
-                _requirementView.OnItemTraded(() =>
-                    _playerWallet.AddMoney(earned));
-            }
-
-            Destroy(item.gameObject);
+            TraderRequirement r = (TraderRequirement)requirement;
+            r.AddSold(amount);
+            int earned = (int)Math.Min((long)amount * Mathf.Max(0, r.PricePerUnit), int.MaxValue);
+            if (wallet != null)
+                wallet.AddMoney(earned);
+            if (_hasRewardView && _view != null)
+                _view.OnItemTraded(() =>
+                                   {});
         }
     }
 }

@@ -1,5 +1,5 @@
 using Controller;
-using Trees;
+using GameResources;
 using UnityEngine;
 
 namespace Player
@@ -8,14 +8,17 @@ namespace Player
     public class Harvester : MonoBehaviour
     {
         private const string Harvest = nameof(Harvest);
-        private const float RayHeight = 1;
+        private const float RayHeight = 1f;
 
         [Header("Detection")]
-        [SerializeField] private float _detectRange = 2f;
-        [SerializeField] private LayerMask _resourceLayerMask;
+        [SerializeField]
+        private float _detectRange = 2f;
+        [SerializeField]
+        private LayerMask _resourceLayerMask;
 
         [Header("Chop Settings")]
-        [SerializeField] private int _damagePerHit = 1;
+        [SerializeField]
+        private int _damagePerHit = 1;
 
         private Animator _animator;
         private Mover _movement;
@@ -29,7 +32,7 @@ namespace Player
 
             if (_movement == null || _animator == null)
             {
-                Debug.LogWarning("Mover или Animator отсутствуют");
+                Debug.LogError("Harvester: Mover or Animator is missing.", this);
                 enabled = false;
             }
         }
@@ -50,46 +53,62 @@ namespace Player
 
         private void Update()
         {
-            if (_isGathering)
+            if (_movement.IsMoving)
             {
-                if (IsTargetStillValid() == false)
-                    Stop();
+                Stop();
                 return;
             }
 
-            FindCurrentResource();
+            if (_isGathering)
+            {
+                if (!IsTargetStillValid())
+                    Stop();
 
-            if (_currentResource == null)
+                return;
+            }
+
+            if (TryGetResourceInFront(out Resource resource))
+            {
+                _currentResource = resource;
+                _isGathering = true;
+                _animator.SetBool(Harvest, true);
+            }
+        }
+
+        public void AnimationHit()
+        {
+            if (!_isGathering || _movement.IsMoving)
                 return;
 
-            Begin();
+            if (!IsTargetStillValid())
+            {
+                Stop();
+                return;
+            }
+
+            _currentResource.TakeDamage(_damagePerHit);
         }
 
         private bool IsTargetStillValid()
         {
-            if (_currentResource == null)
-                return false;
-
-            return TryGetResourceInFront(out Resource resource) && resource == _currentResource;
-        }
-
-        private void FindCurrentResource()
-        {
-            _currentResource = TryGetResourceInFront(out Resource resource) ? resource : null;
+            return _currentResource != null && _currentResource.IsAvailable &&
+                   TryGetResourceInFront(out Resource resource) && resource == _currentResource;
         }
 
         private bool TryGetResourceInFront(out Resource resource)
         {
             resource = null;
 
-            if (Physics.Raycast(GetPointOriginRay(), transform.forward, out RaycastHit hit,
-                    _detectRange, _resourceLayerMask, QueryTriggerInteraction.Collide) == false)
+            if (!Physics.Raycast(GetRayOrigin(), transform.forward, out RaycastHit hit,
+                                 _detectRange, _resourceLayerMask, QueryTriggerInteraction.Collide))
+            {
                 return false;
+            }
 
-            return hit.collider.TryGetComponent(out resource);
+            return hit.collider.TryGetComponent(out resource) && resource.IsAvailable;
         }
 
-        private Vector3 GetPointOriginRay()
+        private Vector3 GetRayOrigin()
         {
             return transform.position + Vector3.up * RayHeight;
         }
@@ -100,48 +119,20 @@ namespace Player
                 Stop();
         }
 
-        private void Begin()
-        {
-            _isGathering = true;
-            _animator.SetBool(Harvest, true);
-        }
-
         private void Stop()
         {
-            if (_isGathering == false)
-                return;
-
             _isGathering = false;
-            _animator.SetBool(Harvest, false);
-        }
+            _currentResource = null;
 
-        public void AnimationHit()
-        {
-            if (_isGathering == false)
-                return;
-
-            HitCurrentResource();
-        }
-
-        private void HitCurrentResource()
-        {
-            if (_currentResource == null)
-                return;
-
-            _currentResource.TakeDamage(_damagePerHit);
+            if (_animator != null)
+                _animator.SetBool(Harvest, false);
         }
 
 #if UNITY_EDITOR
         private void OnDrawGizmosSelected()
         {
             Gizmos.color = Color.yellow;
-
-            Vector3 origin = transform.position + Vector3.up * RayHeight;
-
-            Gizmos.DrawRay(
-                origin,
-                transform.forward * _detectRange
-            );
+            Gizmos.DrawRay(GetRayOrigin(), transform.forward * _detectRange);
         }
 #endif
     }

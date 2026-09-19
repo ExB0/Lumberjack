@@ -1,18 +1,26 @@
-using GameManagers;
-using UnityEngine;
+using System;
 
+using GameManagers;
 using UI;
+
+using UnityEngine;
 
 namespace Levels
 {
     public class LevelCompletionTracker : MonoBehaviour
     {
         [SerializeField] private LevelCatalog _catalog;
+
         [SerializeField, Min(1)] private int _levelIndex = 1;
+
         [SerializeField, Min(1)] private int _requiredCount = 1;
 
         private int _completedCount;
         private bool _isCompleted;
+
+        public bool IsCompleted => _isCompleted;
+
+        public event Action Completed;
 
         public void NotifyZoneCompleted()
         {
@@ -55,17 +63,21 @@ namespace Levels
 
             _isCompleted = true;
 
+            Completed?.Invoke();
+
             LevelProgressService.CompleteLevel(
                 _levelIndex,
                 level.CompletionScore);
 
             if (SoundManager.Instance != null)
                 SoundManager.Instance.PlayWinSound();
-            
+
             if (WinWindowController.Instance != null)
                 WinWindowController.Instance.Show();
             else
-                Debug.LogError("WinWindowController отсутствует в игре.", this);
+                Debug.LogError(
+                    "WinWindowController отсутствует в игре.",
+                    this);
         }
     }
 }

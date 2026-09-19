@@ -1,81 +1,106 @@
 ﻿using System.Collections.Generic;
 using Loot;
 using UnityEngine;
-
 namespace Player
 {
     public class ResourceStack : MonoBehaviour
     {
-        [Header("Stack Settings")]
-        [SerializeField] private float _itemSpacing = 0.02f;
-        [SerializeField] private float _width = 0.5f;
-        [SerializeField] private int _maxVisibleItems = 10;
-
-        private readonly Stack<LootItem> _items = new();
-        private Vector3 _maxVisiblePosition;
-        private int _reservedItemsCount;
-        private float _stackHeight;
-
+        [SerializeField]
+        private float _itemSpacing = 0.02f;
+        [SerializeField]
+        private float _width = 0.5f;
+        [SerializeField]
+        private int _maxVisibleItems = 10;
+        private readonly List<LootItem> _items = new();
         public float Width => _width;
-
-        public bool IsEmpty => _items.Count == 0;
-
-        public int Count => _items.Count;
-
-        public void Initialize(LootType lootType)
+        public int Count
         {
-            name = $"{lootType} Stack";
+            get {
+                Clean();
+                return _items.Count;
+            }
         }
-
+        private int _incoming;
+        public void BeginCollection() => _incoming++;
+        public void EndCollection() => _incoming = Mathf.Max(0, _incoming - 1);
+        public bool IsEmpty => Count == 0 && _incoming == 0;
+        public int Amount
+        {
+            get {
+                Clean();
+                int total = 0;
+                foreach (LootItem item in _items)
+                    total += item.Amount;
+                return total;
+            }
+        }
+        public void Initialize(LootType type) => name = $"{type} Stack";
+        private void Clean()
+        {
+            for (int i = _items.Count - 1; i >= 0; i--)
+                if (_items[i] == null)
+                    _items.RemoveAt(i);
+        }
         public Vector3 GetNextLocalPosition(LootItem item)
         {
-            if (_reservedItemsCount >= _maxVisibleItems)
-                return _maxVisiblePosition;
-
-            float yPosition = _stackHeight + item.Height / 2f;
-
-            Vector3 position = new(0f, yPosition, 0f);
-
-            _stackHeight += item.Height + _itemSpacing;
-
-            _reservedItemsCount++;
-
-            if (_reservedItemsCount == _maxVisibleItems)
-                _maxVisiblePosition = position;
-
-            return position;
+            Clean();
+            float height = 0f;
+            int visible = Mathf.Max(1, _maxVisibleItems);
+            for (int i = 0; i < Mathf.Min(_items.Count, visible - 1); i++)
+                height += _items[i].Height + _itemSpacing;
+            return new Vector3(0f, height + item.Height * 0.5f, 0f);
         }
-
         public void Add(LootItem item, Vector3 localPosition)
         {
-            if (item == null)
+            if (item == null || _items.Contains(item))
                 return;
-
-            _items.Push(item);
-
-            item.transform.SetParent(transform, false);
-
+            _items.Add(item);
+            item.SetStack(this);
+            item.transform.SetParent(transform, true);
             item.transform.localPosition = localPosition;
         }
-
+        public LootItem PeekAvailable()
+        {
+            Clean();
+            for (int i = _items.Count - 1; i >= 0; i--)
+                if (_items[i].CanTransfer)
+                    return _items[i];
+            return null;
+        }
+        public bool Remove(LootItem item)
+        {
+            if (!_items.Remove(item))
+                return false;
+            if (item != null)
+                item.SetStack(null);
+            Reflow();
+            return true;
+        }
         public LootItem Remove()
         {
-            if (_items.Count == 0)
-                return null;
-
-            LootItem item = _items.Pop();
-
-            _stackHeight -= item.Height + _itemSpacing;
-            _stackHeight = Mathf.Max(0f, _stackHeight);
-
-            _reservedItemsCount = Mathf.Max(0, _reservedItemsCount - 1);
-
-            if (_reservedItemsCount < _maxVisibleItems)
-            {
-                _maxVisiblePosition = Vector3.zero;
-            }
-
+            LootItem item = PeekAvailable();
+            if (item != null)
+                Remove(item);
             return item;
+        }
+        public void Reflow()
+        {
+            Clean();
+            float height = 0f;
+            float lastY = 0f;
+            for (int i = 0; i < _items.Count; i++)
+            {
+                LootItem item = _items[i];
+                if (i < Mathf.Max(1, _maxVisibleItems))
+                {
+                    lastY = height + item.Height * 0.5f;
+                    height += item.Height + _itemSpacing;
+                }
+                if (item.IsCollecting)
+                    continue;
+                item.transform.SetParent(transform, true);
+                item.transform.localPosition = new Vector3(0f, lastY, 0f);
+            }
         }
     }
 }

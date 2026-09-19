@@ -44,12 +44,15 @@ namespace Player
             if (TryGetStack(lootType, out ResourceStack stack) == false)
                 return 0;
 
-            return stack.Count;
+            return stack.Amount;
         }
 
         public void RemoveStack(LootType lootType)
         {
             if (_stacks.TryGetValue(lootType, out ResourceStack stack) == false)
+                return;
+
+            if (stack != null && !stack.IsEmpty)
                 return;
 
             _stacks.Remove(lootType);

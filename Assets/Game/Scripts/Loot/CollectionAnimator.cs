@@ -1,70 +1,61 @@
-using DG.Tweening;
 using System;
-using TMPro;
-using Unity.VisualScripting;
-using UnityEditor;
+using System.Threading;
+using Cysharp.Threading.Tasks;
 using UnityEngine;
-using UnityEngine.UIElements;
 
 public class CollectionAnimator : MonoBehaviour
 {
-    private Tween _tween;
-    private Tween _scaleTween;
+    private int _version;
+    public void Cancel() => _version++;
+    private void OnDisable() => Cancel();
 
-    private void OnDestroy()
+    public async UniTask<bool> MoveAsync(Transform parent, Vector3 localPosition, float height,
+                                         float duration, CancellationToken token)
     {
-        _tween?.Kill();
-        _scaleTween?.Kill();
-    }
-
-    public void CollectWithAnimation(Transform targetParent, Vector3 finalLocalPosition, float jumpHeight = 2f, float duration = 0.6f, Action action = null, float punchScale = 1.3f, float punchDuration = 0.25f)
-    {
-        Vector3 startPosition = transform.position;
-        Vector3 startScale = transform.localScale;
-
-        float progress = 0f;
-
-        _tween?.Kill();
-        _scaleTween?.Kill();
-
-        _tween = DOTween.To(() => 
-        progress, value => 
-        progress = value, 1f, duration)
-            .SetEase(Ease.InOutQuad)
-            .OnUpdate(() =>
-            OnUpdate(targetParent, finalLocalPosition, startPosition, progress, jumpHeight))
-            .OnComplete(() =>
-            FinalInstallation(targetParent, finalLocalPosition, punchScale,  duration, startScale, action));
-    }
-
-    private void OnUpdate(Transform targetParent, Vector3 finalLocalPosition, Vector3 startPosition, float progress, float jumpHeight)
-    {
-        Vector3 targetPosition = targetParent.TransformPoint(finalLocalPosition);
-        transform.position = CalculateArcPosition(startPosition, targetPosition, progress, jumpHeight);
-    }
-
-    private Vector3 CalculateArcPosition(Vector3 startPosition, Vector3 targetPosition, float progress, float height)
-    {
-        Vector3 position = Vector3.Lerp(startPosition, targetPosition, progress);
-        position.y += Mathf.Sin(progress * Mathf.PI) * height;
-        return position;
-    }
-
-    private void FinalInstallation(Transform parent, Vector3 localPosition, float scale, float duration, Vector3 startScale, Action action)
-    {
+        int version = ++_version;
+        Vector3 start = transform.position;
+        float elapsed = 0f;
+        duration = Mathf.Max(0.01f, duration);
+        while (elapsed < duration)
+        {
+            token.ThrowIfCancellationRequested();
+            if (this == null || !isActiveAndEnabled || parent == null ||
+                !parent.gameObject.activeInHierarchy || version != _version)
+                return false;
+            elapsed += Time.deltaTime;
+            float t = Mathf.Clamp01(elapsed / duration);
+            float eased = t * t * (3f - 2f * t);
+            Vector3 position = Vector3.Lerp(start, parent.TransformPoint(localPosition), eased);
+            position.y += Mathf.Sin(t * Mathf.PI) * height;
+            transform.position = position;
+            await UniTask.Yield(PlayerLoopTiming.Update, token);
+        }
+        token.ThrowIfCancellationRequested();
+        if (this == null || parent == null || version != _version || !isActiveAndEnabled)
+            return false;
         transform.SetParent(parent, true);
         transform.localPosition = localPosition;
-
-        TurnOnPulsation(scale, duration, startScale, action);
+        return true;
     }
 
-    private void TurnOnPulsation(float scale, float duration, Vector3 startScale, Action action)
+    public void CollectWithAnimation(Transform targetParent, Vector3 finalLocalPosition,
+                                     float jumpHeight = 2f, float duration = 0.6f,
+                                     Action action = null, float punchScale = 1.3f,
+                                     float punchDuration = 0.25f)
     {
-        _scaleTween = transform.DOPunchScale(Vector3.one * (scale - 1f), duration, vibrato: 1, elasticity: 0.5f)
-           .OnComplete(() =>
-           {
-               transform.localScale = startScale;
-               action?.Invoke();
-           });
+        PlayLegacyAsync(targetParent, finalLocalPosition, jumpHeight, duration, action).Forget();
+    }
+    private async UniTask PlayLegacyAsync(Transform parent, Vector3 position, float height,
+                                          float duration, Action completed)
+    {
+        try
+        {
+            if (await MoveAsync(parent, position, height, duration,
+                                this.GetCancellationTokenOnDestroy()))
+                completed?.Invoke();
+        }
+        catch (OperationCanceledException)
+        {
+        }
     }
 }

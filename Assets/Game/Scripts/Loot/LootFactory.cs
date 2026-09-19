@@ -7,13 +7,14 @@ namespace Loot
         public static LootFactory Instance { get; private set; }
 
         [Header("Configs")]
-        [SerializeField] private LootSpawnConfig[] _configs;
+        [SerializeField]
+        private LootSpawnConfig[] _configs;
 
         private void Awake()
         {
             if (Instance != null && Instance != this)
             {
-                Debug.LogWarning("Duplicate LootFactory found. Destroying duplicate.");
+                Debug.LogWarning("Duplicate LootFactory found.", this);
                 Destroy(gameObject);
                 return;
             }
@@ -27,40 +28,45 @@ namespace Loot
                 Instance = null;
         }
 
-        public LootItem Spawn(LootType lootType,Vector3 position,int amount = 1)
+        public LootItem Spawn(LootType lootType, Vector3 position, int amount = 1)
         {
+            if (amount <= 0)
+                return null;
+
             LootItem prefab = GetPrefab(lootType);
 
             if (prefab == null)
             {
-                Debug.LogWarning($"No prefab found for loot type: {lootType}");
+                Debug.LogWarning($"No prefab for loot type: {lootType}", this);
                 return null;
             }
 
-            LootItem lootItem = Instantiate(prefab,position,Quaternion.Euler(90, Random.Range(0f, 360f), 0f));
+            LootItem item =
+                Instantiate(prefab, position, Quaternion.Euler(90f, Random.Range(0f, 360f), 0f));
 
-            lootItem.Init(lootType, amount);
-
-            return lootItem;
+            item.Init(lootType, amount);
+            return item;
         }
 
-        public void SpawnManyAround(
-            LootType lootType,
-            Vector3 center,
-            int count,
-            int amountPerItem,
-            float radius,
-            float height
-        )
+        public void SpawnManyAround(LootType lootType, Vector3 center, int count, int amountPerItem,
+                                    float radius, float height)
         {
-            if (count <= 0)
+            SpawnManyAround(lootType, center, count, amountPerItem, radius, height, null);
+        }
+
+        public void SpawnManyAround(LootType lootType, Vector3 center, int count, int amountPerItem,
+                                    float radius, float height, ResourceLootBatch batch)
+        {
+            if (count <= 0 || amountPerItem <= 0)
                 return;
 
             for (int i = 0; i < count; i++)
             {
-                Vector3 position = GetRandomPositionAround(center, radius, height);
+                Vector2 offset = Random.insideUnitCircle * Mathf.Max(0f, radius);
+                Vector3 position = center + new Vector3(offset.x, height, offset.y);
 
-                Spawn(lootType,position,amountPerItem);
+                LootItem item = Spawn(lootType, position, amountPerItem);
+                batch?.Add(item);
             }
         }
 
@@ -73,21 +79,11 @@ namespace Loot
             {
                 LootSpawnConfig config = _configs[i];
 
-                if (config == null)
-                    continue;
-
-                if (config.LootType == lootType)
+                if (config != null && config.LootType == lootType)
                     return config.Prefab;
             }
 
             return null;
-        }
-
-        private Vector3 GetRandomPositionAround(Vector3 center, float radius, float height)
-        {
-            Vector2 randomCircle = Random.insideUnitCircle * radius;
-
-            return center + new Vector3(randomCircle.x,height,randomCircle.y);
         }
     }
 }

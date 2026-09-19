@@ -3,10 +3,10 @@ using UnityEngine;
 [RequireComponent(typeof(SpriteRenderer))] 
 public class SpriteAnimation : MonoBehaviour
 {
-    [Header("Спрайты для анимации")]
+    [Header("Г‘ГЇГ°Г Г©ГІГ» Г¤Г«Гї Г Г­ГЁГ¬Г Г¶ГЁГЁ")]
     [SerializeField] private Sprite[] frames; 
 
-    [Header("Настройки")]
+    [Header("ГЌГ Г±ГІГ°Г®Г©ГЄГЁ")]
     [SerializeField] private float framesPerSecond = 12f; 
     [SerializeField] private bool loop = true;            
     [SerializeField] private bool playOnStart = true;     
@@ -66,7 +66,7 @@ public class SpriteAnimation : MonoBehaviour
     {
         if (frames == null || frames.Length == 0)
         {
-            Debug.LogWarning("Нет кадров для анимации!", this);
+            Debug.LogWarning("ГЌГҐГІ ГЄГ Г¤Г°Г®Гў Г¤Г«Гї Г Г­ГЁГ¬Г Г¶ГЁГЁ!", this);
             return;
         }
         currentFrameIndex = 0;

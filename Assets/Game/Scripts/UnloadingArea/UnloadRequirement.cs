@@ -6,7 +6,8 @@ namespace UnloadingArea
     [Serializable]
     public class UnloadRequirement : LootRequirementBase
     {
-        [SerializeField] private int _requiredAmount = 10;
+        [SerializeField]
+        private int _requiredAmount = 10;
 
         public int RequiredAmount => _requiredAmount;
 
@@ -19,6 +20,11 @@ namespace UnloadingArea
         public void ConfirmUnloaded(int amount)
         {
             base.ConfirmPending(amount);
+            UnloadedAmount = Mathf.Min(UnloadedAmount + amount, _requiredAmount);
+        }
+
+        public void AddUnloaded(int amount)
+        {
             UnloadedAmount = Mathf.Min(UnloadedAmount + amount, _requiredAmount);
         }
 
