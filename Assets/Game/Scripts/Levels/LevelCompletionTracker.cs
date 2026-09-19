@@ -1,6 +1,8 @@
 using GameManagers;
 using UnityEngine;
 
+using UI;
+
 namespace Levels
 {
     public class LevelCompletionTracker : MonoBehaviour
@@ -59,6 +61,11 @@ namespace Levels
 
             if (SoundManager.Instance != null)
                 SoundManager.Instance.PlayWinSound();
+            
+            if (WinWindowController.Instance != null)
+                WinWindowController.Instance.Show();
+            else
+                Debug.LogError("WinWindowController отсутствует в игре.", this);
         }
     }
 }
