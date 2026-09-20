@@ -28,7 +28,7 @@ Transform:
   m_GameObject: {fileID: 2335507812960148139}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: 0, z: -0.5}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -46,7 +46,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 92f0480e5dc292649b45a0c8b3f489be, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _transform: {fileID: 0}
+  _transform: {fileID: 5518818122372607349}
   _maxAngle: 12
   _maxOffset: 0.04
   _tiltBackDuration: 0.15
@@ -542,6 +542,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 379f725f2dbf74f59b1cddeefee4be0f, type: 3}
       insertIndex: -1
       addedObject: {fileID: 9136036317757515318}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 379f725f2dbf74f59b1cddeefee4be0f, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5075250107430050608}
   m_SourcePrefab: {fileID: 100100000, guid: 379f725f2dbf74f59b1cddeefee4be0f, type: 3}
 --- !u!1 &470813740952033929 stripped
 GameObject:
@@ -582,6 +585,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _helper: {fileID: 5613897560432563731}
+--- !u!114 &5075250107430050608
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 470813740952033929}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ebf103406f01add49a20746cf3bb8c75, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _hitSway: {fileID: 5700489182656305471}
 --- !u!4 &991770718559649843 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 379f725f2dbf74f59b1cddeefee4be0f, type: 3}
