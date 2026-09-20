@@ -20,6 +20,9 @@ namespace Helpers
         private Animator _animator;
         [SerializeField, Min(1)]
         private int _damagePerHit = 1;
+        [SerializeField, Min(1)]
+        [Tooltip("Deliver after collecting this many resource units, or sooner if no sources are available.")]
+        private int _minimumDeliveryAmount = 20;
         [SerializeField, Min(0.05f)]
         private float _approachDistance = 0.2f;
         [SerializeField, Min(0.1f)]
@@ -108,8 +111,8 @@ namespace Helpers
                         await RetryAsync(token);
                         continue;
                     }
-                    // Never start another source while carrying an unsold resource.
-                    if (_collector.BackpackStacks.GetAmount(_type) > 0)
+                    int carriedAmount = _collector.BackpackStacks.GetAmount(_type);
+                    if (carriedAmount >= Mathf.Max(1, _minimumDeliveryAmount))
                     {
                         await ReturnAndDeliverAsync(token);
                         continue;
@@ -123,8 +126,13 @@ namespace Helpers
                     if (!_registry.TryReserveNearest(_type, transform.position, this, _excluded,
                                                      out _target))
                     {
-                        SetState(HelperState.Idle);
-                        await RetryAsync(token);
+                        if (carriedAmount > 0)
+                            await ReturnAndDeliverAsync(token);
+                        else
+                        {
+                            SetState(HelperState.Idle);
+                            await RetryAsync(token);
+                        }
                         continue;
                     }
                     _batch = _target.LootBatch;
@@ -148,7 +156,6 @@ namespace Helpers
                             continue;
                         }
                         await CollectBatchAsync(token);
-                        await ReturnAndDeliverAsync(token);
                     }
                     finally
                     {
@@ -252,6 +259,10 @@ namespace Helpers
             while (true)
             {
                 token.ThrowIfCancellationRequested();
+                // Another collector may have taken all loot before we reached it.
+                if (_collector.BackpackStacks.GetAmount(_type) == 0)
+                    return;
+
                 if (_trader == null || !_trader.isActiveAndEnabled ||
                     _trader.HelperDeliveryPoint == null)
                 {
