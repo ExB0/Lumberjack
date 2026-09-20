@@ -6,18 +6,6 @@ using UnityEngine.AI;
 
 namespace Helpers
 {
-    public enum HelperMoveResult
-    {
-        Arrived,
-        TargetUnavailable,
-        PathUnavailable,
-        AgentUnavailable,
-        Stuck,
-        TimedOut,
-        Interrupted,
-        Busy
-    }
-
     [RequireComponent(typeof(NavMeshAgent))]
     public sealed class HelperMovement : MonoBehaviour
     {

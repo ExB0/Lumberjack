@@ -1,7 +1,6 @@
 using System;
 using System.Threading;
 using Cysharp.Threading.Tasks;
-using Effects;
 using Loot;
 using Levels;
 using UnityEngine;
@@ -24,9 +23,6 @@ namespace GameResources
         [SerializeField]
         private LootFactory _lootFactory;
         [SerializeField]
-        private ParticleSpawner _spawnParticles;
-
-        [SerializeField]
         private LevelCompletionTracker _levelTracker;
 
         [Header("Respawn")]
@@ -34,8 +30,6 @@ namespace GameResources
         private float _respawnDelay = 15f;
         [SerializeField, Min(0.1f)]
         private float _visualFinishTimeout = 5f;
-        [SerializeField]
-        private bool _playEffectOnFirstSpawn;
 
         private Resource _current;
         private CancellationTokenSource _lifetime;
@@ -207,16 +201,11 @@ namespace GameResources
 
         private void SpawnResource()
         {
-            bool playEffect = _spawnedOnce || _playEffectOnFirstSpawn;
-
             _current =
                 Instantiate(_resourcePrefab, transform.position, transform.rotation, transform);
 
             _spawnedOnce = true;
             ConfigureCurrent();
-
-            if (playEffect && _spawnParticles != null)
-                _spawnParticles.Play(transform.position);
         }
 
         private void Unsubscribe()

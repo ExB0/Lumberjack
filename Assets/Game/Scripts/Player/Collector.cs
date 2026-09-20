@@ -22,7 +22,7 @@ namespace Player
         [SerializeField]
         private float _jumpHeight = 2f;
         [SerializeField]
-        private float _duration = 0.6f;
+        private float _duration = 0.1f;
         private readonly Queue<LootItem> _queue = new();
         private CancellationTokenSource _life;
         private bool _processing;
