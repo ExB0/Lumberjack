@@ -1620,10 +1620,10 @@ MonoBehaviour:
     m_Bits: 64
   _automaticPickup: 1
   _backpackStacks: {fileID: 486995294}
-  _collectDelay: 0.05
-  _betweenItemsDelay: 0.05
+  _collectDelay: 1
+  _betweenItemsDelay: 1
   _jumpHeight: 2
-  _duration: 0.1
+  _duration: 1
 --- !u!135 &486995292
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -1657,8 +1657,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ddc64dc67ddc78e419b43f515dcce2c9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _itemSpacing: 0
-  _width: 0
+  _itemSpacing: 1
+  _width: 1
   _maxVisibleItems: 10
 --- !u!114 &486995294
 MonoBehaviour:
@@ -3835,6 +3835,10 @@ PrefabInstance:
     - target: {fileID: 3929385112014706486, guid: e274ba044880edb45aad267b7f149053, type: 3}
       propertyPath: _duration
       value: 0.1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3929385112014706486, guid: e274ba044880edb45aad267b7f149053, type: 3}
+      propertyPath: _jumpHeight
+      value: 3.34
       objectReference: {fileID: 0}
     - target: {fileID: 3929385112014706486, guid: e274ba044880edb45aad267b7f149053, type: 3}
       propertyPath: _appearEffect

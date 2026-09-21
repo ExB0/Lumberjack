@@ -19,12 +19,12 @@ namespace Effects
 
         private void Awake()
         {
-            if (_prefab == null)
-            {
-                Debug.LogError("ParticleSpawner: Prefab is not assigned.", this);
-                enabled = false;
-                return;
-            }
+            //if (_prefab == null)
+            //{
+            //    Debug.LogError("ParticleSpawner: Prefab is not assigned.", this);
+            //    enabled = false;
+            //    return;
+            //}
 
             _pool = new ParticlePool(_prefab, transform, Mathf.Max(1, _initialSize),
                                      Mathf.Max(1, _maxSize));
@@ -48,25 +48,6 @@ namespace Effects
             _pool = null;
         }
 
-        public ParticleSystem Play(Vector3 position, Quaternion rotation)
-        {
-            if (!CanPlay())
-                return null;
-
-            ParticleSystem instance = _pool.Get();
-
-            if (instance == null)
-                return null;
-
-            instance.transform.SetParent(transform, false);
-            instance.transform.SetPositionAndRotation(position, rotation);
-            instance.Play(true);
-
-            ReturnWhenFinishedAsync(instance, _pool, _lifetime.Token).Forget();
-
-            return instance;
-        }
-
         public ParticleSystem Play(Vector3 position)
         {
             return Play(position, Quaternion.identity);
@@ -85,6 +66,25 @@ namespace Effects
             instance.transform.SetParent(parent, false);
             instance.transform.localPosition = localPosition;
             instance.transform.localRotation = Quaternion.identity;
+            instance.Play(true);
+
+            ReturnWhenFinishedAsync(instance, _pool, _lifetime.Token).Forget();
+
+            return instance;
+        }
+
+        private ParticleSystem Play(Vector3 position, Quaternion rotation)
+        {
+            if (!CanPlay())
+                return null;
+
+            ParticleSystem instance = _pool.Get();
+
+            if (instance == null)
+                return null;
+
+            instance.transform.SetParent(transform, false);
+            instance.transform.SetPositionAndRotation(position, rotation);
             instance.Play(true);
 
             ReturnWhenFinishedAsync(instance, _pool, _lifetime.Token).Forget();
