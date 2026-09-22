@@ -142,7 +142,7 @@ NavMeshAgent:
   m_AutoTraverseOffMeshLink: 1
   m_AutoBraking: 1
   m_AutoRepath: 1
-  m_Height: 0.1
+  m_Height: 1.86
   m_BaseOffset: 0
   m_WalkableMask: 4294967295
   m_ObstacleAvoidanceType: 4
@@ -179,6 +179,7 @@ MonoBehaviour:
   _collector: {fileID: 4437460423802367228}
   _animator: {fileID: 6556894090487395950}
   _damagePerHit: 1
+  _minimumDeliveryAmount: 20
   _approachDistance: 0.2
   _harvestRange: 1.5
   _missingHitTimeout: 5
@@ -200,7 +201,7 @@ MonoBehaviour:
     m_Bits: 64
   _automaticPickup: 1
   _backpackStacks: {fileID: 8478941863208536408}
-  _collectDelay: 0.05
+  _collectDelay: 0.2
   _betweenItemsDelay: 0.1
   _jumpHeight: 2
   _duration: 0.1
