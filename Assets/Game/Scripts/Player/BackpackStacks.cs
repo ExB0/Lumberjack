@@ -9,14 +9,11 @@ namespace Player
 {
     public class BackpackStacks : MonoBehaviour
     {
-        private readonly Dictionary<LootType, ResourceStack> _stacks = new();
-        
+        private readonly Dictionary<LootType, ResourceStack> Stacks = new();
 
         private Transform _stacksRoot;
-        
 
         public event Action<LootType, int> ResourceChanged;
-        
 
         public Transform StacksRoot => _stacksRoot;
 
@@ -27,12 +24,14 @@ namespace Player
 
         public ResourceStack GetOrCreateStack(LootType lootType)
         {
-            if (_stacks.TryGetValue(lootType, out ResourceStack stack))
+            if (Stacks.TryGetValue(lootType, out ResourceStack stack))
+            {
                 return stack;
+            }
 
             stack = CreateStack(lootType);
 
-            _stacks.Add(lootType, stack);
+            Stacks.Add(lootType, stack);
 
             UpdateStackPositions();
 
@@ -41,47 +40,63 @@ namespace Player
 
         public void NotifyResourceChanged(LootType lootType)
         {
-            ResourceChanged?.Invoke(lootType, GetAmount(lootType));
+            ResourceChanged?.Invoke(
+                lootType,
+                GetAmount(lootType));
         }
 
         public int GetAmount(LootType lootType)
         {
-            if (TryGetStack(lootType, out ResourceStack stack) == false)
+            if (!TryGetStack(lootType, out ResourceStack stack))
+            {
                 return 0;
+            }
 
             return stack.Amount;
         }
 
         public void RemoveStack(LootType lootType)
         {
-            if (_stacks.TryGetValue(lootType, out ResourceStack stack) == false)
+            if (!Stacks.TryGetValue(lootType, out ResourceStack stack))
+            {
                 return;
+            }
 
             if (stack != null && !stack.IsEmpty)
+            {
                 return;
+            }
 
-            _stacks.Remove(lootType);
+            Stacks.Remove(lootType);
 
             if (stack != null)
+            {
                 Destroy(stack.gameObject);
+            }
 
             UpdateStackPositions();
 
             ResourceChanged?.Invoke(lootType, 0);
         }
 
-        public bool TryGetStack(LootType lootType, out ResourceStack stack)
+        public bool TryGetStack(
+            LootType lootType,
+            out ResourceStack stack)
         {
-            return _stacks.TryGetValue(lootType, out stack);
+            return Stacks.TryGetValue(lootType, out stack);
         }
 
         private ResourceStack CreateStack(LootType lootType)
         {
-            GameObject stackObject = new($"{lootType} Stack");
+            GameObject stackObject =
+                new GameObject($"{lootType} Stack");
 
-            stackObject.transform.SetParent(_stacksRoot, false);
+            stackObject.transform.SetParent(
+                _stacksRoot,
+                false);
 
-            ResourceStack stack = stackObject.AddComponent<ResourceStack>();
+            ResourceStack stack =
+                stackObject.AddComponent<ResourceStack>();
 
             stack.Initialize(lootType);
 
@@ -90,13 +105,14 @@ namespace Player
 
         private void UpdateStackPositions()
         {
-            float currentX = 0f;
+            float currentPosition = 0f;
 
-            foreach (ResourceStack stack in _stacks.Values)
+            foreach (ResourceStack stack in Stacks.Values)
             {
-                stack.transform.localPosition = new Vector3(0, 0f, currentX);
+                stack.transform.localPosition =
+                    new Vector3(0f, 0f, currentPosition);
 
-                currentX -= stack.Width;
+                currentPosition -= stack.Width;
             }
         }
     }

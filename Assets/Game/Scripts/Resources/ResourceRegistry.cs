@@ -1,89 +1,146 @@
 using System.Collections.Generic;
-using Loot;
+
 using UnityEngine;
 using UnityEngine.Scripting.APIUpdating;
+
+using Loot;
 
 namespace GameResources
 {
     [MovedFrom("Trees")]
     public sealed class ResourceRegistry : MonoBehaviour
     {
-        [SerializeField]
-        private Transform _resourcesRoot;
+        private readonly List<Resource> Resources = new();
 
-        private readonly List<Resource> _resources = new();
+        [SerializeField] private Transform _resourcesRoot;
 
-        public int Count => _resources.Count;
+        public int Count => Resources.Count;
 
         private void Awake()
         {
             if (_resourcesRoot == null)
             {
-                Debug.LogError("ResourceRegistry: assign Resources Root.", this);
+                Debug.LogError(
+                    "ResourceRegistry: Resources Root is not assigned.",
+                    this);
+
                 return;
             }
 
-            Resource[] resources = _resourcesRoot.GetComponentsInChildren<Resource>(true);
+            Resource[] resources =
+                _resourcesRoot.GetComponentsInChildren<Resource>(true);
 
             for (int i = 0; i < resources.Length; i++)
+            {
                 resources[i].BindRegistry(this);
+            }
         }
 
         public void Register(Resource resource)
         {
-            if (resource == null || !resource.IsAvailable ||
-                resource.gameObject.scene != gameObject.scene || _resources.Contains(resource))
+            if (resource == null)
             {
                 return;
             }
 
-            _resources.Add(resource);
+            if (!resource.IsAvailable)
+            {
+                return;
+            }
+
+            if (resource.gameObject.scene != gameObject.scene)
+            {
+                return;
+            }
+
+            if (Resources.Contains(resource))
+            {
+                return;
+            }
+
+            Resources.Add(resource);
         }
 
         public void Unregister(Resource resource)
         {
-            _resources.Remove(resource);
+            if (resource == null)
+            {
+                return;
+            }
+
+            Resources.Remove(resource);
         }
 
-        public bool TryReserveNearest(LootType lootType, Vector3 origin, MonoBehaviour owner,
-                                      ISet<Resource> excluded, out Resource result)
+        public bool TryReserveNearest(
+            LootType lootType,
+            Vector3 origin,
+            MonoBehaviour owner,
+            ISet<Resource> excludedResources,
+            out Resource result)
         {
             result = null;
 
             if (!isActiveAndEnabled || owner == null)
-                return false;
-
-            float nearestSqrDistance = float.PositiveInfinity;
-
-            for (int i = _resources.Count - 1; i >= 0; i--)
             {
-                Resource candidate = _resources[i];
+                return false;
+            }
+
+            float nearestSquaredDistance =
+                float.PositiveInfinity;
+
+            for (int i = Resources.Count - 1; i >= 0; i--)
+            {
+                Resource candidate = Resources[i];
 
                 if (candidate == null)
                 {
-                    _resources.RemoveAt(i);
+                    Resources.RemoveAt(i);
                     continue;
                 }
 
-                if (candidate.LootType != lootType || !candidate.CanReserve(owner) ||
-                    (excluded != null && excluded.Contains(candidate)))
+                if (candidate.LootType != lootType)
                 {
                     continue;
                 }
 
-                float sqrDistance = (candidate.InteractionPoint.position - origin).sqrMagnitude;
-
-                if (sqrDistance >= nearestSqrDistance)
+                if (!candidate.CanReserve(owner))
+                {
                     continue;
+                }
 
-                nearestSqrDistance = sqrDistance;
+                if (excludedResources != null &&
+                    excludedResources.Contains(candidate))
+                {
+                    continue;
+                }
+
+                Vector3 difference =
+                    candidate.transform.position - origin;
+
+                float squaredDistance =
+                    difference.sqrMagnitude;
+
+                if (squaredDistance >= nearestSquaredDistance)
+                {
+                    continue;
+                }
+
+                nearestSquaredDistance = squaredDistance;
                 result = candidate;
             }
 
-            if (result != null && result.TryReserve(owner))
+            if (result == null)
+            {
+                return false;
+            }
+
+            if (result.TryReserve(owner))
+            {
                 return true;
+            }
 
             result = null;
+
             return false;
         }
     }

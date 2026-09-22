@@ -1,131 +1,228 @@
-using System;
-using System.Threading;
-using Cysharp.Threading.Tasks;
+using System.Collections;
+using System.Collections.Generic;
+
 using UnityEngine;
 
 namespace Effects
 {
     public class ParticleSpawner : MonoBehaviour
     {
-        [SerializeField]
-        private ParticleSystem _prefab;
-        [SerializeField]
-        private int _initialSize = 8;
-        [SerializeField]
-        private int _maxSize = 32;
+        private const float ParticleCheckInterval = 0.1f;
+        private const int MinimumPoolSize = 1;
+
+        private readonly HashSet<ParticleSystem> ActiveParticles = new();
+
+        [Header("Particle")]
+        [SerializeField] private ParticleSystem _prefab;
+
+        [Header("Pool")]
+        [SerializeField, Min(MinimumPoolSize)] private int _initialSize = 8;
+        [SerializeField, Min(MinimumPoolSize)] private int _maxSize = 32;
 
         private ParticlePool _pool;
-        private CancellationTokenSource _lifetime;
+        private WaitForSeconds _particleCheckWait;
 
         private void Awake()
         {
-            //if (_prefab == null)
-            //{
-            //    Debug.LogError("ParticleSpawner: Prefab is not assigned.", this);
-            //    enabled = false;
-            //    return;
-            //}
+            if (_prefab == null)
+            {
+                Debug.LogError(
+                    "ParticleSpawner: Particle prefab is not assigned.",
+                    this);
 
-            _pool = new ParticlePool(_prefab, transform, Mathf.Max(1, _initialSize),
-                                     Mathf.Max(1, _maxSize));
-        }
+                enabled = false;
+                return;
+            }
 
-        private void OnEnable()
-        {
-            _lifetime = new CancellationTokenSource();
+            int initialSize = Mathf.Max(
+                MinimumPoolSize,
+                _initialSize);
+
+            int maxSize = Mathf.Max(
+                initialSize,
+                _maxSize);
+
+            _pool = new ParticlePool(
+                _prefab,
+                transform,
+                initialSize,
+                maxSize);
+
+            _particleCheckWait =
+                new WaitForSeconds(ParticleCheckInterval);
         }
 
         private void OnDisable()
         {
-            _lifetime?.Cancel();
-            _lifetime?.Dispose();
-            _lifetime = null;
+            StopAllCoroutines();
+            ReturnAllParticles();
         }
 
         private void OnDestroy()
         {
+            StopAllCoroutines();
+
             _pool?.Clear();
             _pool = null;
+
+            ActiveParticles.Clear();
         }
 
         public ParticleSystem Play(Vector3 position)
         {
-            return Play(position, Quaternion.identity);
+            return Play(
+                position,
+                Quaternion.identity);
         }
 
-        public ParticleSystem PlayAttached(Transform parent, Vector3 localPosition)
+        public ParticleSystem PlayAttached(
+            Transform parent,
+            Vector3 localPosition)
         {
             if (!CanPlay() || parent == null)
+            {
                 return null;
+            }
 
-            ParticleSystem instance = _pool.Get();
+            ParticleSystem particle =
+                GetParticle();
 
-            if (instance == null)
+            if (particle == null)
+            {
                 return null;
+            }
 
-            instance.transform.SetParent(parent, false);
-            instance.transform.localPosition = localPosition;
-            instance.transform.localRotation = Quaternion.identity;
-            instance.Play(true);
+            particle.transform.SetParent(
+                parent,
+                false);
 
-            ReturnWhenFinishedAsync(instance, _pool, _lifetime.Token).Forget();
+            particle.transform.localPosition =
+                localPosition;
 
-            return instance;
+            particle.transform.localRotation =
+                Quaternion.identity;
+
+            StartParticle(particle);
+
+            return particle;
         }
 
-        private ParticleSystem Play(Vector3 position, Quaternion rotation)
+        private ParticleSystem Play(
+            Vector3 position,
+            Quaternion rotation)
         {
             if (!CanPlay())
+            {
                 return null;
+            }
 
-            ParticleSystem instance = _pool.Get();
+            ParticleSystem particle =
+                GetParticle();
 
-            if (instance == null)
+            if (particle == null)
+            {
                 return null;
+            }
 
-            instance.transform.SetParent(transform, false);
-            instance.transform.SetPositionAndRotation(position, rotation);
-            instance.Play(true);
+            particle.transform.SetParent(
+                transform,
+                false);
 
-            ReturnWhenFinishedAsync(instance, _pool, _lifetime.Token).Forget();
+            particle.transform.SetPositionAndRotation(
+                position,
+                rotation);
 
-            return instance;
+            StartParticle(particle);
+
+            return particle;
+        }
+
+        private ParticleSystem GetParticle()
+        {
+            ParticleSystem particle =
+                _pool.Get();
+
+            if (particle == null)
+            {
+                return null;
+            }
+
+            ActiveParticles.Add(particle);
+
+            return particle;
+        }
+
+        private void StartParticle(
+            ParticleSystem particle)
+        {
+            particle.Play(true);
+
+            StartCoroutine(
+                ReturnWhenFinishedRoutine(particle));
+        }
+
+        private IEnumerator ReturnWhenFinishedRoutine(
+            ParticleSystem particle)
+        {
+            while (particle != null &&
+                   particle.gameObject.activeInHierarchy &&
+                   particle.IsAlive(true))
+            {
+                yield return _particleCheckWait;
+            }
+
+            if (particle != null)
+            {
+                ReleaseParticle(particle);
+            }
+        }
+
+        private void ReleaseParticle(
+            ParticleSystem particle)
+        {
+            if (particle == null ||
+                _pool == null ||
+                !ActiveParticles.Remove(particle))
+            {
+                return;
+            }
+
+            particle.transform.SetParent(
+                transform,
+                false);
+
+            _pool.Release(particle);
+        }
+
+        private void ReturnAllParticles()
+        {
+            if (_pool == null)
+            {
+                ActiveParticles.Clear();
+                return;
+            }
+
+            foreach (ParticleSystem particle in ActiveParticles)
+            {
+                if (particle == null)
+                {
+                    continue;
+                }
+
+                particle.transform.SetParent(
+                    transform,
+                    false);
+
+                _pool.Release(particle);
+            }
+
+            ActiveParticles.Clear();
         }
 
         private bool CanPlay()
         {
-            return isActiveAndEnabled && _pool != null && _lifetime != null;
-        }
-
-        private async UniTask ReturnWhenFinishedAsync(ParticleSystem instance, ParticlePool pool,
-                                                      CancellationToken token)
-        {
-            try
-            {
-                while (instance != null && instance.gameObject.activeInHierarchy &&
-                       instance.IsAlive(true))
-                {
-                    await UniTask.Delay(100, cancellationToken: token);
-                }
-            }
-            catch (OperationCanceledException) when (token.IsCancellationRequested)
-            {
-            }
-            finally
-            {
-                if (instance != null)
-                {
-                    if (this != null && _pool == pool)
-                    {
-                        instance.transform.SetParent(transform, false);
-                        pool.Release(instance);
-                    }
-                    else
-                    {
-                        Destroy(instance.gameObject);
-                    }
-                }
-            }
+            return isActiveAndEnabled &&
+                   _pool != null;
         }
     }
 }

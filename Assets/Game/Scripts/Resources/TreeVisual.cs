@@ -1,40 +1,43 @@
 using System;
-using DG.Tweening;
-using Effects;
+
 using UnityEngine;
 using UnityEngine.Scripting.APIUpdating;
 
+using DG.Tweening;
+
+using Effects;
+
 namespace GameResources
 {
-    [MovedFrom("Trees")]
     public class TreeVisual : MonoBehaviour, IResourceVisual
     {
+        private const float MinimumTweenDuration = 0.01f;
+        private const float MinimumDirectionSquaredMagnitude = 0.001f;
+        private const float FullCircleRadians = Mathf.PI * 2f;
+
         [Header("Hit Shake")]
-        [SerializeField]
-        private float _shakeAngle = 8f;
-        [SerializeField]
-        private float _shakeDuration = 0.15f;
+        [SerializeField, Min(0f)] private float _shakeAngle = 8f;
+        [SerializeField, Min(MinimumTweenDuration)] private float _shakeDuration = 0.15f;
 
         [Header("Fall")]
-        [SerializeField]
-        private float _fallAngle = 90f;
-        [SerializeField]
-        private float _fallDuration = 0.6f;
+        [SerializeField, Min(0f)] private float _fallAngle = 90f;
+        [SerializeField, Min(MinimumTweenDuration)] private float _fallDuration = 0.6f;
 
-        [Header("Destroy Delay")]
-        [SerializeField]
-        private float _destroyDelay = 0.3f;
+        [Header("Destroy")]
+        [SerializeField, Min(0f)] private float _destroyDelay = 0.3f;
 
         private Quaternion _startLocalRotation;
         private Tween _shakeTween;
         private Sequence _fallSequence;
-        private ParticleSpawner _hitParticlesSpawner;
+        private ParticleSpawner _hitParticleSpawner;
         private bool _isDestroying;
 
         private void Awake()
         {
             _startLocalRotation = transform.localRotation;
-            _hitParticlesSpawner = GetComponentInChildren<ParticleSpawner>();
+
+            _hitParticleSpawner =
+                GetComponentInChildren<ParticleSpawner>();
         }
 
         private void OnDisable()
@@ -50,65 +53,162 @@ namespace GameResources
         public void PlayHit()
         {
             if (_isDestroying)
+            {
                 return;
+            }
 
-            _shakeTween?.Kill();
+            StopShakeTween();
+
             transform.localRotation = _startLocalRotation;
 
+            float duration = Mathf.Max(
+                MinimumTweenDuration,
+                _shakeDuration);
+
             _shakeTween = DOVirtual
-                              .Float(0f, 1f, Mathf.Max(0.01f, _shakeDuration),
-                                     progress =>
-                                     {
-                                         float angle =
-                                             Mathf.Sin(progress * Mathf.PI * 2f) * _shakeAngle;
+                .Float(
+                    0f,
+                    1f,
+                    duration,
+                    UpdateHitRotation)
+                .SetEase(Ease.Linear)
+                .SetRecyclable(false)
+                .OnComplete(CompleteHitAnimation);
 
-                                         transform.localRotation =
-                                             _startLocalRotation * Quaternion.Euler(0f, 0f, angle);
-                                     })
-                              .SetEase(Ease.Linear)
-                              .SetRecyclable(false)
-                              .OnComplete(() => transform.localRotation = _startLocalRotation);
-
-            if (_hitParticlesSpawner != null)
-                _hitParticlesSpawner.Play(transform.position);
+            if (_hitParticleSpawner != null)
+            {
+                _hitParticleSpawner.Play(
+                    transform.position);
+            }
         }
 
         public void PlayDestroy(Action onComplete)
         {
             if (_isDestroying)
+            {
                 return;
+            }
 
             _isDestroying = true;
-            _shakeTween?.Kill();
-            _shakeTween = null;
 
-            Vector2 circle = UnityEngine.Random.insideUnitCircle;
-            Vector3 direction = new(circle.x, 0f, circle.y);
+            StopShakeTween();
 
-            if (direction.sqrMagnitude < 0.001f)
-                direction = Vector3.forward;
+            Quaternion startRotation =
+                transform.localRotation;
 
-            Vector3 axis = Vector3.Cross(Vector3.up, direction.normalized);
-            Quaternion from = transform.localRotation;
-            Quaternion to = from * Quaternion.AngleAxis(_fallAngle, axis);
+            Vector3 fallAxis =
+                GetRandomFallAxis();
+
+            Quaternion targetRotation =
+                startRotation *
+                Quaternion.AngleAxis(
+                    _fallAngle,
+                    fallAxis);
+
+            float fallDuration = Mathf.Max(
+                MinimumTweenDuration,
+                _fallDuration);
+
+            float destroyDelay =
+                Mathf.Max(0f, _destroyDelay);
 
             _fallSequence = DOTween.Sequence();
-            _fallSequence.SetRecyclable(false);
 
-            _fallSequence.Append(DOVirtual
-                                     .Float(0f, 1f, Mathf.Max(0.01f, _fallDuration),
-                                            progress => transform.localRotation =
-                                                Quaternion.Slerp(from, to, progress))
-                                     .SetEase(Ease.OutBounce));
+            _fallSequence
+                .Append(
+                    DOVirtual
+                        .Float(
+                            0f,
+                            1f,
+                            fallDuration,
+                            progress =>
+                                UpdateFallRotation(
+                                    startRotation,
+                                    targetRotation,
+                                    progress))
+                        .SetEase(Ease.OutBounce))
+                .AppendInterval(destroyDelay)
+                .SetRecyclable(false)
+                .OnComplete(() =>
+                    CompleteDestroyAnimation(onComplete));
+        }
 
-            _fallSequence.AppendInterval(Mathf.Max(0f, _destroyDelay));
-            _fallSequence.OnComplete(() => onComplete?.Invoke());
+        private void UpdateHitRotation(float progress)
+        {
+            float angle =
+                Mathf.Sin(
+                    progress * FullCircleRadians) *
+                _shakeAngle;
+
+            transform.localRotation =
+                _startLocalRotation *
+                Quaternion.Euler(
+                    0f,
+                    0f,
+                    angle);
+        }
+
+        private void UpdateFallRotation(
+            Quaternion startRotation,
+            Quaternion targetRotation,
+            float progress)
+        {
+            transform.localRotation =
+                Quaternion.Slerp(
+                    startRotation,
+                    targetRotation,
+                    progress);
+        }
+
+        private void CompleteHitAnimation()
+        {
+            _shakeTween = null;
+
+            transform.localRotation =
+                _startLocalRotation;
+        }
+
+        private void CompleteDestroyAnimation(
+            Action onComplete)
+        {
+            _fallSequence = null;
+
+            onComplete?.Invoke();
+        }
+
+        private Vector3 GetRandomFallAxis()
+        {
+            Vector2 randomCircle =
+                UnityEngine.Random.insideUnitCircle;
+
+            Vector3 direction = new Vector3(
+                randomCircle.x,
+                0f,
+                randomCircle.y);
+
+            if (direction.sqrMagnitude <
+                MinimumDirectionSquaredMagnitude)
+            {
+                direction = Vector3.forward;
+            }
+
+            return Vector3.Cross(
+                Vector3.up,
+                direction.normalized);
+        }
+
+        private void StopShakeTween()
+        {
+            _shakeTween?.Kill();
+
+            _shakeTween = null;
         }
 
         private void StopTweens()
         {
             _shakeTween?.Kill();
             _fallSequence?.Kill();
+
             _shakeTween = null;
             _fallSequence = null;
         }

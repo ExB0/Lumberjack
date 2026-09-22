@@ -1,217 +1,353 @@
-using System;
-using System.Threading;
-using Cysharp.Threading.Tasks;
-using Loot;
-using Levels;
 using UnityEngine;
+
+using DG.Tweening;
+
+using Levels;
+using Loot;
 
 namespace GameResources
 {
     public sealed class ResourceRespawnPoint : MonoBehaviour
     {
+        private const float MinimumAnimationDuration = 0.01f;
+
         [Header("Resource")]
-        [SerializeField]
-        private Resource _resourcePrefab;
-        [SerializeField]
-        private Resource _initialResource;
-        [SerializeField]
-        private Transform _harvestPoint;
+        [SerializeField] private Resource _resourcePrefab;
+        [SerializeField] private Resource _initialResource;
 
         [Header("Scene Dependencies")]
-        [SerializeField]
-        private ResourceRegistry _registry;
-        [SerializeField]
-        private LootFactory _lootFactory;
-        [SerializeField]
-        private LevelCompletionTracker _levelTracker;
+        [SerializeField] private ResourceRegistry _registry;
+        [SerializeField] private LootFactory _lootFactory;
+        [SerializeField] private LevelCompletionTracker _levelTracker;
 
         [Header("Respawn")]
-        [SerializeField, Min(0.1f)]
-        private float _respawnDelay = 15f;
-        [SerializeField, Min(0.1f)]
-        private float _visualFinishTimeout = 5f;
+        [SerializeField, Min(0f)] private float _respawnDelay = 15f;
+        [SerializeField, Min(0f)] private float _emergeDepth = 1.5f;
+        [SerializeField, Min(MinimumAnimationDuration)] private float _emergeDuration = 0.8f;
+        [SerializeField] private Ease _emergeEase = Ease.OutCubic;
 
-        private Resource _current;
-        private CancellationTokenSource _lifetime;
-        private bool _started;
-        private bool _spawnedOnce;
-        private bool _waiting;
-        private int _operationVersion;
+        [Header("Respawn Visual")]
+        [SerializeField] private GameObject _respawnVisualPrefab;
+
+        private Resource _currentResource;
+        private GameObject _respawnVisual;
+        private Tween _respawnDelayTween;
+        private Tween _emergeTween;
+        private bool _isStarted;
+
+        private void Awake()
+        {
+            CreateRespawnVisual();
+        }
 
         private void OnEnable()
         {
-            _lifetime = new CancellationTokenSource();
             if (_levelTracker != null)
-                _levelTracker.Completed += StopRespawning;
-            if (_levelTracker != null && _levelTracker.IsCompleted)
             {
-                StopRespawning();
-                return;
+                _levelTracker.Completed += OnLevelCompleted;
+
+                if (_levelTracker.IsCompleted)
+                {
+                    OnLevelCompleted();
+                    return;
+                }
             }
 
-            if (_started)
+            if (_isStarted)
+            {
                 Activate();
+            }
         }
 
         private void Start()
         {
-            if (_resourcePrefab == null || _resourcePrefab.Config == null ||
-                !_resourcePrefab.enabled || !_resourcePrefab.gameObject.activeSelf ||
-                _registry == null || _lootFactory == null)
+            if (!ValidateDependencies())
             {
-                Debug.LogError("ResourceRespawnPoint: assign an active Resource prefab " +
-                                   "with Config, Registry and LootFactory.",
-                               this);
                 enabled = false;
                 return;
             }
 
-            if (_initialResource != null && _initialResource.transform.parent != transform)
+            if (!ValidateInitialResource())
             {
-                Debug.LogError("Initial Resource must be a direct child of this point.", this);
                 enabled = false;
                 return;
             }
 
-            _current = _initialResource;
+            _currentResource = _initialResource;
             _initialResource = null;
-            _spawnedOnce = _current != null;
-            _started = true;
+
+            _isStarted = true;
+
             Activate();
         }
 
         private void OnDisable()
         {
             if (_levelTracker != null)
-                _levelTracker.Completed -= StopRespawning;
-            _operationVersion++;
-            Unsubscribe();
+            {
+                _levelTracker.Completed -= OnLevelCompleted;
+            }
 
-            _lifetime?.Cancel();
-            _lifetime?.Dispose();
-            _lifetime = null;
-            _waiting = false;
-        }
-
-        private void StopRespawning()
-        {
-            enabled = false;
+            KillTweens();
+            UnsubscribeFromCurrentResource();
+            HideRespawnVisual();
         }
 
         private void Activate()
         {
-            if (_current != null)
+            if (_currentResource != null)
             {
-                ConfigureCurrent();
+                ConfigureCurrentResource(true);
 
-                if (!_current.IsAvailable)
-                    ScheduleRespawn(_current);
+                if (!_currentResource.IsAvailable)
+                {
+                    ScheduleRespawn(_currentResource);
+                }
 
                 return;
             }
 
-            if (_spawnedOnce)
-                ScheduleRespawn(null);
-            else
-                SpawnResource();
+            SpawnResourceImmediately();
         }
 
-        private void ConfigureCurrent()
+        private void ConfigureCurrentResource(bool registerResource)
         {
-            _current.SetRuntimeDependencies(_lootFactory, _registry, _harvestPoint);
+            if (_currentResource == null)
+            {
+                return;
+            }
 
-            _current.Unavailable -= OnResourceUnavailable;
-            _current.Unavailable += OnResourceUnavailable;
+            ResourceRegistry registry =
+                registerResource ? _registry : null;
+
+            _currentResource.SetRuntimeDependencies(
+                _lootFactory,
+                registry);
+
+            _currentResource.Unavailable -= OnResourceUnavailable;
+            _currentResource.Unavailable += OnResourceUnavailable;
+        }
+
+        private void ScheduleRespawn(Resource previousResource)
+        {
+            if (!isActiveAndEnabled ||
+                _respawnDelayTween != null ||
+                _emergeTween != null)
+            {
+                return;
+            }
+
+            ShowRespawnVisual();
+
+            float delay = Mathf.Max(0f, _respawnDelay);
+
+            _respawnDelayTween = DOVirtual
+                .DelayedCall(
+                    delay,
+                    () => BeginRespawn(previousResource))
+                .SetRecyclable(false);
+        }
+
+        private void BeginRespawn(Resource previousResource)
+        {
+            _respawnDelayTween = null;
+
+            if (!isActiveAndEnabled ||
+                !gameObject.scene.isLoaded)
+            {
+                return;
+            }
+
+            UnsubscribeFromCurrentResource();
+
+            if (previousResource != null)
+            {
+                Destroy(previousResource.gameObject);
+            }
+
+            _currentResource = null;
+
+            HideRespawnVisual();
+            SpawnResourceWithAnimation();
+        }
+
+        private void SpawnResourceImmediately()
+        {
+            _currentResource = Instantiate(
+                _resourcePrefab,
+                transform.position,
+                transform.rotation,
+                transform);
+
+            ConfigureCurrentResource(true);
+        }
+
+        private void SpawnResourceWithAnimation()
+        {
+            Vector3 targetPosition = transform.position;
+
+            Vector3 startPosition =
+                targetPosition -
+                Vector3.up * Mathf.Max(0f, _emergeDepth);
+
+            _currentResource = Instantiate(
+                _resourcePrefab,
+                startPosition,
+                transform.rotation,
+                transform);
+
+            ConfigureCurrentResource(false);
+
+            float duration = Mathf.Max(
+                MinimumAnimationDuration,
+                _emergeDuration);
+
+            _emergeTween = _currentResource.transform
+                .DOMove(targetPosition, duration)
+                .SetEase(_emergeEase)
+                .SetRecyclable(false)
+                .OnComplete(CompleteRespawn);
+        }
+
+        private void CompleteRespawn()
+        {
+            _emergeTween = null;
+
+            if (_currentResource == null ||
+                !_currentResource.IsAvailable)
+            {
+                return;
+            }
+
+            _currentResource.BindRegistry(_registry);
+        }
+
+        private void CreateRespawnVisual()
+        {
+            if (_respawnVisualPrefab == null)
+            {
+                return;
+            }
+
+            _respawnVisual = Instantiate(
+                _respawnVisualPrefab,
+                transform);
+
+            _respawnVisual.transform.localPosition =
+                Vector3.zero;
+
+            _respawnVisual.transform.localRotation =
+                Quaternion.identity;
+
+            _respawnVisual.SetActive(false);
+        }
+
+        private void ShowRespawnVisual()
+        {
+            if (_respawnVisual == null)
+            {
+                return;
+            }
+
+            _respawnVisual.SetActive(true);
+        }
+
+        private void HideRespawnVisual()
+        {
+            if (_respawnVisual == null)
+            {
+                return;
+            }
+
+            _respawnVisual.SetActive(false);
+        }
+
+        private void KillTweens()
+        {
+            _respawnDelayTween?.Kill();
+            _emergeTween?.Kill();
+
+            _respawnDelayTween = null;
+            _emergeTween = null;
+        }
+
+        private void UnsubscribeFromCurrentResource()
+        {
+            if (_currentResource == null)
+            {
+                return;
+            }
+
+            _currentResource.Unavailable -= OnResourceUnavailable;
+        }
+
+        private bool ValidateDependencies()
+        {
+            if (_resourcePrefab == null ||
+                _resourcePrefab.Config == null)
+            {
+                Debug.LogError(
+                    "ResourceRespawnPoint: Resource prefab or ResourceConfig is missing.",
+                    this);
+
+                return false;
+            }
+
+            if (_registry == null)
+            {
+                Debug.LogError(
+                    "ResourceRespawnPoint: ResourceRegistry is not assigned.",
+                    this);
+
+                return false;
+            }
+
+            if (_lootFactory == null)
+            {
+                Debug.LogError(
+                    "ResourceRespawnPoint: LootFactory is not assigned.",
+                    this);
+
+                return false;
+            }
+
+            return true;
+        }
+
+        private bool ValidateInitialResource()
+        {
+            if (_initialResource == null)
+            {
+                return true;
+            }
+
+            if (_initialResource.transform.parent == transform)
+            {
+                return true;
+            }
+
+            Debug.LogError(
+                "ResourceRespawnPoint: Initial Resource must be a direct child.",
+                this);
+
+            return false;
+        }
+
+        private void OnLevelCompleted()
+        {
+            enabled = false;
         }
 
         private void OnResourceUnavailable(Resource resource)
         {
-            if (resource == _current)
-                ScheduleRespawn(resource);
-        }
-
-        private void ScheduleRespawn(Resource previous)
-        {
-            if (_waiting || !isActiveAndEnabled || _lifetime == null)
+            if (resource != _currentResource)
+            {
                 return;
-
-            _waiting = true;
-
-            RespawnAsync(previous, _operationVersion, _lifetime.Token).Forget();
-        }
-
-        private async UniTask RespawnAsync(Resource previous, int operationVersion,
-                                           CancellationToken token)
-        {
-            try
-            {
-                await UniTask.Delay(TimeSpan.FromSeconds(Mathf.Max(0.1f, _respawnDelay)),
-                                    cancellationToken: token);
-
-                float waited = 0f;
-
-                while (previous != null && previous.gameObject.activeInHierarchy &&
-                       waited < _visualFinishTimeout)
-                {
-                    await UniTask.Delay(100, cancellationToken: token);
-                    waited += 0.1f;
-                }
-
-                token.ThrowIfCancellationRequested();
-
-                Unsubscribe();
-
-                if (previous != null)
-                {
-                    if (previous.gameObject.activeInHierarchy)
-                    {
-                        Debug.LogWarning("Resource destruction animation did not finish. " +
-                                             "Removing the depleted instance.",
-                                         this);
-                    }
-
-                    Destroy(previous.gameObject);
-                    await UniTask.NextFrame(cancellationToken: token);
-                }
-
-                token.ThrowIfCancellationRequested();
-
-                if (!isActiveAndEnabled || !gameObject.scene.isLoaded ||
-                    operationVersion != _operationVersion)
-                {
-                    return;
-                }
-
-                _current = null;
-                SpawnResource();
             }
-            catch (OperationCanceledException) when (token.IsCancellationRequested)
-            {
-            }
-            catch (Exception exception)
-            {
-                Debug.LogException(exception, this);
-            }
-            finally
-            {
-                if (operationVersion == _operationVersion)
-                    _waiting = false;
-            }
-        }
 
-        private void SpawnResource()
-        {
-            _current =
-                Instantiate(_resourcePrefab, transform.position, transform.rotation, transform);
+            resource.Unavailable -= OnResourceUnavailable;
 
-            _spawnedOnce = true;
-            ConfigureCurrent();
-        }
-
-        private void Unsubscribe()
-        {
-            if (_current != null)
-                _current.Unavailable -= OnResourceUnavailable;
+            ScheduleRespawn(resource);
         }
     }
 }

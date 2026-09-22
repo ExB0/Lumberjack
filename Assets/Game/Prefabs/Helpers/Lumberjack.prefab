@@ -158,10 +158,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2252692fc402947acb99dce32f668e02, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _sampleRadius: 1
-  _arrivalTolerance: 0.1
+  _sampleRadius: 2
+  _arrivalTolerance: 1
   _repathInterval: 0.5
   _targetMoveThreshold: 0.25
+  _progressDistance: 0.05
   _stuckTimeout: 5
   _moveTimeout: 60
 --- !u!114 &5613897560432563731
@@ -180,10 +181,10 @@ MonoBehaviour:
   _animator: {fileID: 6556894090487395950}
   _damagePerHit: 1
   _minimumDeliveryAmount: 20
-  _approachDistance: 0.2
-  _harvestRange: 1.5
+  _approachDistance: 1
+  _harvestRange: 2
   _missingHitTimeout: 5
-  _retryDelay: 1
+  _retryDelay: 0.2
 --- !u!114 &4437460423802367228
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -200,9 +201,9 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 64
   _automaticPickup: 1
-  _backpackStacks: {fileID: 8478941863208536408}
   _collectDelay: 0.2
   _betweenItemsDelay: 0.1
+  _backpackStacks: {fileID: 8478941863208536408}
   _jumpHeight: 2
   _duration: 0.1
 --- !u!1001 &741338343737698264

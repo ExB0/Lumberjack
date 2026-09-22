@@ -1,64 +1,94 @@
 using System;
-using TMPro;
+
 using UnityEngine;
+
+using TMPro;
 
 namespace Player
 {
     public class PlayerWallet : MonoBehaviour
     {
-        [SerializeField, Min(0)]
-        private int _money;
-        [SerializeField]
-        private TextMeshProUGUI _text;
+        private const int MinimumMoney = 0;
+
+        [SerializeField, Min(MinimumMoney)] private int _money;
+        [SerializeField] private TextMeshProUGUI _moneyText;
 
         public event Action<int> MoneyChanged;
 
         public int Money => _money;
-        public RectTransform RectTransform => _text != null ? _text.rectTransform : null;
+
+        public RectTransform RectTransform =>
+            _moneyText != null
+                ? _moneyText.rectTransform
+                : null;
 
         private void Awake()
         {
-            _money = Mathf.Max(0, _money);
-            RefreshText();
+            _money = Mathf.Max(
+                MinimumMoney,
+                _money);
+
+            RefreshMoneyText();
         }
 
         public bool CanAfford(int amount)
         {
-            return amount >= 0 && _money >= amount;
+            return amount >= MinimumMoney &&
+                   _money >= amount;
         }
 
         public void AddMoney(int amount)
         {
-            if (amount <= 0)
+            if (amount <= MinimumMoney)
+            {
                 return;
+            }
 
-            _money = (int)Math.Min((long)_money + amount, int.MaxValue);
-            NotifyChanged();
+            long newAmount =
+                (long)_money + amount;
+
+            _money = (int)Math.Min(
+                newAmount,
+                int.MaxValue);
+
+            NotifyMoneyChanged();
         }
 
         public bool TrySpend(int amount)
         {
             if (!CanAfford(amount))
+            {
                 return false;
+            }
 
-            if (amount == 0)
+            if (amount == MinimumMoney)
+            {
                 return true;
+            }
 
             _money -= amount;
-            NotifyChanged();
+
+            NotifyMoneyChanged();
+
             return true;
         }
 
-        private void NotifyChanged()
+        private void NotifyMoneyChanged()
         {
-            RefreshText();
+            RefreshMoneyText();
+
             MoneyChanged?.Invoke(_money);
         }
 
-        private void RefreshText()
+        private void RefreshMoneyText()
         {
-            if (_text != null)
-                _text.text = _money.ToString();
+            if (_moneyText == null)
+            {
+                return;
+            }
+
+            _moneyText.text =
+                _money.ToString();
         }
     }
 }

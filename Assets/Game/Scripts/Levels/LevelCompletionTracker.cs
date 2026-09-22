@@ -1,52 +1,62 @@
 using System;
 
+using UnityEngine;
+
 using GameManagers;
 using UI;
-
-using UnityEngine;
 
 namespace Levels
 {
     public class LevelCompletionTracker : MonoBehaviour
     {
+        private const int MinimumLevelIndex = 1;
+        private const int MinimumRequiredCount = 1;
+
         [SerializeField] private LevelCatalog _catalog;
-
-        [SerializeField, Min(1)] private int _levelIndex = 1;
-
-        [SerializeField, Min(1)] private int _requiredCount = 1;
+        [SerializeField, Min(MinimumLevelIndex)] private int _levelIndex = MinimumLevelIndex;
+        [SerializeField, Min(MinimumRequiredCount)] private int _requiredCount = MinimumRequiredCount;
 
         private int _completedCount;
         private bool _isCompleted;
 
-        public bool IsCompleted => _isCompleted;
-
         public event Action Completed;
+
+        public bool IsCompleted => _isCompleted;
 
         public void NotifyZoneCompleted()
         {
             if (_isCompleted)
+            {
                 return;
+            }
 
             _completedCount++;
 
-            if (_completedCount < Mathf.Max(1, _requiredCount))
+            int requiredCount = Mathf.Max(
+                MinimumRequiredCount,
+                _requiredCount);
+
+            if (_completedCount < requiredCount)
+            {
                 return;
+            }
 
             if (_catalog == null)
             {
                 Debug.LogError(
-                    "Не назначен Catalog в LevelCompletionTracker.",
+                    "LevelCompletionTracker: LevelCatalog is not assigned.",
                     this);
 
                 return;
             }
 
-            LevelDefinition level = _catalog.GetByIndex(_levelIndex);
+            LevelDefinition level =
+                _catalog.GetByIndex(_levelIndex);
 
             if (level == null)
             {
                 Debug.LogError(
-                    $"В каталоге отсутствует уровень {_levelIndex}.",
+                    $"LevelCompletionTracker: level {_levelIndex} is missing in LevelCatalog.",
                     this);
 
                 return;
@@ -55,12 +65,17 @@ namespace Levels
             if (!LevelProgressService.IsUnlocked(_levelIndex))
             {
                 Debug.LogError(
-                    $"Уровень {_levelIndex} закрыт. Проверь Level Index.",
+                    $"LevelCompletionTracker: level {_levelIndex} is locked. Check Level Index.",
                     this);
 
                 return;
             }
 
+            CompleteLevel(level);
+        }
+
+        private void CompleteLevel(LevelDefinition level)
+        {
             _isCompleted = true;
 
             Completed?.Invoke();
@@ -69,15 +84,31 @@ namespace Levels
                 _levelIndex,
                 level.CompletionScore);
 
-            if (SoundManager.Instance != null)
-                SoundManager.Instance.PlayWinSound();
+            PlayWinSound();
+            ShowWinWindow();
+        }
 
+        private void PlayWinSound()
+        {
+            if (SoundManager.Instance == null)
+            {
+                return;
+            }
+
+            SoundManager.Instance.PlayWinSound();
+        }
+
+        private void ShowWinWindow()
+        {
             if (WinWindowController.Instance != null)
+            {
                 WinWindowController.Instance.Show();
-            else
-                Debug.LogError(
-                    "WinWindowController отсутствует в игре.",
-                    this);
+                return;
+            }
+
+            Debug.LogError(
+                "LevelCompletionTracker: WinWindowController is missing.",
+                this);
         }
     }
 }

@@ -1,215 +1,339 @@
 using System;
 using System.Collections.Generic;
 using System.Threading;
+
+using UnityEngine;
+using UnityEngine.AI;
+
 using Cysharp.Threading.Tasks;
+
 using GameResources;
 using Loot;
 using Player;
 using UnloadingArea;
-using UnityEngine;
-using UnityEngine.AI;
 
 namespace Helpers
 {
     [RequireComponent(typeof(HelperMovement), typeof(NavMeshAgent))]
     public sealed class Helper : MonoBehaviour
     {
-        [SerializeField]
-        private Collector _collector;
-        [SerializeField]
-        private Animator _animator;
-        [SerializeField, Min(1)]
-        private int _damagePerHit = 1;
-        [SerializeField, Min(1)]
-        [Tooltip("Deliver after collecting this many resource units, or sooner if no sources are available.")]
-        private int _minimumDeliveryAmount = 20;
-        [SerializeField, Min(0.05f)]
-        private float _approachDistance = 0.2f;
-        [SerializeField, Min(0.1f)]
-        private float _harvestRange = 1.5f;
-        [SerializeField, Min(1f)]
-        private float _missingHitTimeout = 5f;
-        [SerializeField, Min(0.1f)]
-        private float _retryDelay = 1f;
-        private static readonly int RunParameter = Animator.StringToHash("Run");
-        private static readonly int HarvestParameter = Animator.StringToHash("Harvest");
+        private const float ExcludedResetInterval = 10f;
+        private const float DirectionThresholdSquared = 0.001f;
+        private const float MinimumRetryDelay = 0.1f;
+        private const int PollingDelayMilliseconds = 100;
+
+        private static readonly int RunParameter =
+            Animator.StringToHash("Run");
+
+        private static readonly int HarvestParameter =
+            Animator.StringToHash("Harvest");
+
+        private readonly HashSet<Resource> ExcludedResources = new();
+        private readonly HashSet<LootItem> AttemptedLoot = new();
+
+        [Header("Components")]
+        [SerializeField] private Collector _collector;
+        [SerializeField] private Animator _animator;
+
+        [Header("Harvest")]
+        [SerializeField, Min(1)] private int _damagePerHit = 1;
+
+        [Tooltip("Return to the trader only after collecting at least this many resource units.")]
+        [SerializeField, Min(1)] private int _minimumDeliveryAmount = 20;
+
+        [SerializeField, Min(0.05f)] private float _approachDistance = 0.2f;
+        [SerializeField, Min(0.1f)] private float _harvestRange = 1.5f;
+        [SerializeField, Min(1f)] private float _missingHitTimeout = 5f;
+        [SerializeField, Min(MinimumRetryDelay)] private float _retryDelay = 0.2f;
+
         private HelperMovement _movement;
         private ResourceRegistry _registry;
         private Trader _trader;
         private PlayerWallet _wallet;
-        private LootType _type;
-        private Resource _target;
-        private ResourceLootBatch _batch;
+        private LootType _lootType;
+        private Resource _targetResource;
+        private ResourceLootBatch _lootBatch;
         private CancellationTokenSource _operation;
-        private bool _running;
+        private bool _isRunning;
         private float _lastHitTime;
-        private float _nextExcludedReset;
-        private readonly HashSet<Resource> _excluded = new();
-        private readonly HashSet<LootItem> _attemptedLoot = new();
-        private Func<bool> _targetIsAvailable;
+        private float _nextExcludedResetTime;
+
         public HelperState State { get; private set; }
+
         public Trader HomeTrader => _trader;
+
         private void Awake()
         {
             _movement = GetComponent<HelperMovement>();
-            _targetIsAvailable = () => _target != null && _target.IsAvailable;
         }
-        private void OnDisable() => StopWork();
-        public bool Initialize(ResourceRegistry registry, Trader trader, PlayerWallet wallet,
-                               LootType type)
+
+        private void OnDisable()
         {
-            if (_collector == null || !_collector.isActiveAndEnabled ||
-                _collector.BackpackStacks == null || _animator == null || registry == null ||
-                trader == null || wallet == null || trader.HelperDeliveryPoint == null)
+            StopWork();
+        }
+
+        public bool Initialize(
+            ResourceRegistry registry,
+            Trader trader,
+            PlayerWallet wallet,
+            LootType lootType)
+        {
+            if (_collector == null ||
+                !_collector.isActiveAndEnabled ||
+                _collector.BackpackStacks == null ||
+                _animator == null ||
+                _movement == null ||
+                registry == null ||
+                trader == null ||
+                wallet == null ||
+                trader.HelperDeliveryPoint == null)
+            {
                 return false;
+            }
+
             _registry = registry;
             _trader = trader;
             _wallet = wallet;
-            _type = type;
+            _lootType = lootType;
+
             _collector.SetAutomaticPickup(false);
+
             _animator.applyRootMotion = false;
+
             return true;
         }
+
         public void StartWork()
         {
-            if (_running || !isActiveAndEnabled || _trader == null)
+            if (_isRunning ||
+                !isActiveAndEnabled ||
+                _trader == null)
+            {
                 return;
+            }
+
             _operation = new CancellationTokenSource();
+
             RunAsync(_operation).Forget();
         }
+
         public void StopWork()
         {
             _operation?.Cancel();
+
             if (_movement != null)
+            {
                 _movement.Stop();
+            }
+
             SetState(HelperState.Stopped);
         }
+
         public void AnimationHit()
         {
-            if (State != HelperState.Harvesting || _operation == null ||
-                _operation.IsCancellationRequested || Time.timeScale <= 0f || _target == null ||
-                !_target.IsAvailable)
+            if (State != HelperState.Harvesting ||
+                _operation == null ||
+                _operation.IsCancellationRequested ||
+                Time.timeScale <= 0f ||
+                _targetResource == null ||
+                !_targetResource.IsAvailable)
+            {
                 return;
-            if (Vector3.Distance(transform.position, _target.InteractionPoint.position) >
-                _harvestRange)
+            }
+
+            float distance = Vector3.Distance(
+                transform.position,
+                _targetResource.transform.position);
+
+            if (distance > _harvestRange)
+            {
                 return;
+            }
+
             _lastHitTime = Time.time;
-            _target.TakeDamage(_damagePerHit);
+
+            _targetResource.TakeDamage(
+                _damagePerHit);
         }
-        private async UniTask RunAsync(CancellationTokenSource operation)
+
+        private async UniTask RunAsync(
+            CancellationTokenSource operation)
         {
-            _running = true;
-            CancellationToken token = operation.Token;
+            _isRunning = true;
+
+            CancellationToken token =
+                operation.Token;
+
             try
             {
-                while (true)
+                while (isActiveAndEnabled &&
+                       !token.IsCancellationRequested)
                 {
                     token.ThrowIfCancellationRequested();
-                    if (_trader == null || !_trader.isActiveAndEnabled)
+
+                    if (_trader == null ||
+                        !_trader.isActiveAndEnabled)
                     {
                         SetState(HelperState.Waiting);
+
                         await RetryAsync(token);
+
                         continue;
                     }
-                    int carriedAmount = _collector.BackpackStacks.GetAmount(_type);
-                    if (carriedAmount >= Mathf.Max(1, _minimumDeliveryAmount))
+
+                    int carriedAmount =
+                        _collector.BackpackStacks.GetAmount(
+                            _lootType);
+
+                    if (carriedAmount >=
+                        Mathf.Max(1, _minimumDeliveryAmount))
                     {
                         await ReturnAndDeliverAsync(token);
+
                         continue;
                     }
+
                     SetState(HelperState.Searching);
-                    if (Time.time >= _nextExcludedReset)
+
+                    ResetExcludedResourcesIfNeeded();
+
+                    bool resourceFound =
+                        _registry.TryReserveNearest(
+                            _lootType,
+                            transform.position,
+                            this,
+                            ExcludedResources,
+                            out _targetResource);
+
+                    if (!resourceFound)
                     {
-                        _excluded.Clear();
-                        _nextExcludedReset = Time.time + 10f;
-                    }
-                    if (!_registry.TryReserveNearest(_type, transform.position, this, _excluded,
-                                                     out _target))
-                    {
-                        if (carriedAmount > 0)
-                            await ReturnAndDeliverAsync(token);
-                        else
-                        {
-                            SetState(HelperState.Idle);
-                            await RetryAsync(token);
-                        }
+                        SetState(HelperState.Waiting);
+
+                        await RetryAsync(token);
+
                         continue;
                     }
-                    _batch = _target.LootBatch;
+
+                    _lootBatch =
+                        _targetResource.LootBatch;
+
                     try
                     {
-                        SetState(HelperState.Moving);
-                        HelperMoveResult result = await _movement.MoveToAsync(
-                            _target.InteractionPoint, _approachDistance, token, _targetIsAvailable);
-                        if (result == HelperMoveResult.Arrived && _target != null &&
-                            _target.IsAvailable)
-                        {
-                            bool harvested = await HarvestAsync(token);
-                            if (!harvested && _target != null)
-                                _excluded.Add(_target);
-                        }
-                        else if (_target != null && _target.IsAvailable)
-                        {
-                            _excluded.Add(_target);
-                            SetState(HelperState.Waiting);
-                            await RetryAsync(token);
-                            continue;
-                        }
-                        await CollectBatchAsync(token);
+                        await ProcessResourceAsync(token);
                     }
                     finally
                     {
-                        if (_target != null)
-                            _target.ReleaseReservation(this);
-                        _target = null;
-                        _batch = null;
-                        _attemptedLoot.Clear();
+                        ReleaseCurrentResource();
                     }
                 }
             }
-            catch (OperationCanceledException) when (token.IsCancellationRequested)
+            catch (OperationCanceledException)
+                when (token.IsCancellationRequested)
             {
             }
             catch (Exception exception)
             {
-                Debug.LogException(exception, this);
+                Debug.LogException(
+                    exception,
+                    this);
             }
             finally
             {
-                if (_target != null)
-                    _target.ReleaseReservation(this);
+                ReleaseCurrentResource();
+
                 if (_movement != null)
+                {
                     _movement.Stop();
+                }
+
                 SetState(HelperState.Stopped);
+
                 if (_operation == operation)
+                {
                     _operation = null;
+                }
+
                 operation.Dispose();
-                _running = false;
+
+                _isRunning = false;
             }
         }
-        private async UniTask<bool> HarvestAsync(CancellationToken token)
+
+        private async UniTask ProcessResourceAsync(
+            CancellationToken token)
+        {
+            SetState(HelperState.Moving);
+
+            HelperMoveResult moveResult =
+                await MoveToAsync(
+                    _targetResource.transform,
+                    _approachDistance,
+                    token,
+                    IsTargetResourceAvailable);
+
+            if (moveResult == HelperMoveResult.Arrived &&
+                _targetResource != null &&
+                _targetResource.IsAvailable)
+            {
+                bool harvested =
+                    await HarvestAsync(token);
+
+                if (!harvested &&
+                    _targetResource != null)
+                {
+                    ExcludedResources.Add(
+                        _targetResource);
+                }
+            }
+            else if (_targetResource != null &&
+                     _targetResource.IsAvailable)
+            {
+                ExcludedResources.Add(
+                    _targetResource);
+
+                SetState(HelperState.Waiting);
+
+                await RetryAsync(token);
+
+                return;
+            }
+
+            await CollectBatchAsync(token);
+        }
+
+        private async UniTask<bool> HarvestAsync(
+            CancellationToken token)
         {
             _movement.Stop();
-            // Facing the resource itself, not the standing point.
-            Vector3 direction = _target.transform.position - transform.position;
-            direction.y = 0f;
-            if (direction.sqrMagnitude > 0.001f)
-                transform.rotation = Quaternion.LookRotation(direction);
+
+            FaceTargetResource();
+
             _lastHitTime = Time.time;
+
             SetState(HelperState.Harvesting);
+
             try
             {
-                while (_target != null && _target.IsAvailable)
+                while (_targetResource != null &&
+                       _targetResource.IsAvailable)
                 {
-                    if (Time.time - _lastHitTime > _missingHitTimeout)
+                    token.ThrowIfCancellationRequested();
+
+                    if (Time.time - _lastHitTime >
+                        _missingHitTimeout)
                     {
                         Debug.LogWarning(
-                            "Helper: no harvest hit. Check AnimationHit event and Harvest Range.",
+                            "Helper: harvest AnimationHit was not received.",
                             this);
+
                         return false;
                     }
-                    await UniTask.Delay(100, cancellationToken: token);
+
+                    await UniTask.Delay(
+                        PollingDelayMilliseconds,
+                        cancellationToken: token);
                 }
+
                 return true;
             }
             finally
@@ -217,88 +341,312 @@ namespace Helpers
                 SetState(HelperState.Idle);
             }
         }
-        private async UniTask CollectBatchAsync(CancellationToken token)
+
+        private async UniTask CollectBatchAsync(
+            CancellationToken token)
         {
-            if (_batch == null)
+            if (_lootBatch == null)
+            {
                 return;
-            _attemptedLoot.Clear();
-            while (true)
+            }
+
+            AttemptedLoot.Clear();
+
+            while (!token.IsCancellationRequested)
             {
                 token.ThrowIfCancellationRequested();
-                LootItem next = null;
-                float distance = float.PositiveInfinity;
-                foreach (LootItem item in _batch.Items)
+
+                LootItem lootItem =
+                    FindNearestAvailableLoot();
+
+                if (lootItem == null)
                 {
-                    if (item == null || !item.IsAvailable || item.LootType != _type ||
-                        _attemptedLoot.Contains(item))
-                        continue;
-                    float candidate = (item.transform.position - transform.position).sqrMagnitude;
-                    if (candidate < distance)
-                    {
-                        next = item;
-                        distance = candidate;
-                    }
-                }
-                if (next == null)
                     return;
-                _attemptedLoot.Add(next);
-                SetState(HelperState.Collecting);
-                LootItem itemToCollect = next;
-                HelperMoveResult result = await _movement.MoveToAsync(
-                    next.transform, 0.2f, token,
-                    () => itemToCollect != null && itemToCollect.IsAvailable);
-                if (result == HelperMoveResult.Arrived)
-                {
-                    SetState(HelperState.Idle);
-                    await _collector.TryCollectAsync(next, token);
                 }
+
+                AttemptedLoot.Add(lootItem);
+
+                SetState(HelperState.Collecting);
+
+                LootItem targetLoot = lootItem;
+
+                HelperMoveResult moveResult =
+                    await MoveToAsync(
+                        targetLoot.transform,
+                        _approachDistance,
+                        token,
+                        () =>
+                            targetLoot != null &&
+                            targetLoot.IsAvailable);
+
+                if (moveResult !=
+                    HelperMoveResult.Arrived)
+                {
+                    continue;
+                }
+
+                SetState(HelperState.Idle);
+
+                await CollectLootAsync(
+                    targetLoot,
+                    token);
             }
         }
-        private async UniTask ReturnAndDeliverAsync(CancellationToken token)
+
+        private async UniTask ReturnAndDeliverAsync(
+            CancellationToken token)
         {
-            while (true)
+            while (!token.IsCancellationRequested)
             {
                 token.ThrowIfCancellationRequested();
-                // Another collector may have taken all loot before we reached it.
-                if (_collector.BackpackStacks.GetAmount(_type) == 0)
-                    return;
 
-                if (_trader == null || !_trader.isActiveAndEnabled ||
+                int carriedAmount =
+                    _collector.BackpackStacks.GetAmount(
+                        _lootType);
+
+                if (carriedAmount <= 0)
+                {
+                    return;
+                }
+
+                if (_trader == null ||
+                    !_trader.isActiveAndEnabled ||
                     _trader.HelperDeliveryPoint == null)
                 {
                     SetState(HelperState.Waiting);
+
                     await RetryAsync(token);
+
                     continue;
                 }
+
                 SetState(HelperState.Returning);
-                HelperMoveResult result = await _movement.MoveToAsync(
-                    _trader.HelperDeliveryPoint, 0.2f, token,
-                    () => _trader != null && _trader.isActiveAndEnabled);
-                if (result != HelperMoveResult.Arrived)
+
+                HelperMoveResult moveResult =
+                    await MoveToAsync(
+                        _trader.HelperDeliveryPoint,
+                        _approachDistance,
+                        token,
+                        () =>
+                            _trader != null &&
+                            _trader.isActiveAndEnabled);
+
+                if (moveResult !=
+                    HelperMoveResult.Arrived)
                 {
                     SetState(HelperState.Waiting);
+
                     await RetryAsync(token);
+
                     continue;
                 }
+
                 SetState(HelperState.Delivering);
-                await _trader.SellAllAsync(_collector.BackpackStacks, _wallet, _type, token);
-                if (_collector.BackpackStacks.GetAmount(_type) == 0)
+
+                await _trader.SellAllAsync(
+                    _collector.BackpackStacks,
+                    _wallet,
+                    _lootType,
+                    token);
+
+                if (_collector.BackpackStacks.GetAmount(
+                        _lootType) <= 0)
+                {
                     return;
+                }
+
                 SetState(HelperState.Waiting);
+
                 await RetryAsync(token);
             }
         }
-        private UniTask RetryAsync(CancellationToken token) => UniTask.Delay(
-            TimeSpan.FromSeconds(Mathf.Max(0.1f, _retryDelay)), cancellationToken: token);
-        private void SetState(HelperState state)
+
+        private async UniTask<bool> CollectLootAsync(
+            LootItem lootItem,
+            CancellationToken token)
+        {
+            token.ThrowIfCancellationRequested();
+
+            UniTaskCompletionSource<bool> completionSource =
+                new UniTaskCompletionSource<bool>();
+
+            using CancellationTokenRegistration registration =
+                token.Register(
+                    () =>
+                        completionSource.TrySetCanceled(token));
+
+            bool started =
+                _collector.TryCollect(
+                    lootItem,
+                    success =>
+                        completionSource.TrySetResult(success));
+
+            if (!started)
+            {
+                completionSource.TrySetResult(false);
+            }
+
+            return await completionSource.Task;
+        }
+
+        private async UniTask<HelperMoveResult> MoveToAsync(
+            Transform target,
+            float stoppingDistance,
+            CancellationToken token,
+            Func<bool> canContinue = null)
+        {
+            token.ThrowIfCancellationRequested();
+
+            UniTaskCompletionSource<HelperMoveResult> completionSource =
+                new UniTaskCompletionSource<HelperMoveResult>();
+
+            using CancellationTokenRegistration registration =
+                token.Register(
+                    () =>
+                    {
+                        completionSource.TrySetCanceled(token);
+
+                        _movement.Stop();
+                    });
+
+            _movement.MoveTo(
+                target,
+                stoppingDistance,
+                canContinue,
+                result =>
+                    completionSource.TrySetResult(result));
+
+            return await completionSource.Task;
+        }
+
+        private UniTask RetryAsync(
+            CancellationToken token)
+        {
+            float delay = Mathf.Max(
+                MinimumRetryDelay,
+                _retryDelay);
+
+            return UniTask.Delay(
+                TimeSpan.FromSeconds(delay),
+                cancellationToken: token);
+        }
+
+        private LootItem FindNearestAvailableLoot()
+        {
+            LootItem nearestLoot = null;
+
+            float nearestSquaredDistance =
+                float.PositiveInfinity;
+
+            foreach (LootItem lootItem
+                     in _lootBatch.Items)
+            {
+                if (lootItem == null ||
+                    !lootItem.IsAvailable ||
+                    lootItem.LootType != _lootType ||
+                    AttemptedLoot.Contains(lootItem))
+                {
+                    continue;
+                }
+
+                float squaredDistance =
+                    (lootItem.transform.position -
+                     transform.position).sqrMagnitude;
+
+                if (squaredDistance >=
+                    nearestSquaredDistance)
+                {
+                    continue;
+                }
+
+                nearestSquaredDistance =
+                    squaredDistance;
+
+                nearestLoot = lootItem;
+            }
+
+            return nearestLoot;
+        }
+
+        private void FaceTargetResource()
+        {
+            if (_targetResource == null)
+            {
+                return;
+            }
+
+            Vector3 direction =
+                _targetResource.transform.position -
+                transform.position;
+
+            direction.y = 0f;
+
+            if (direction.sqrMagnitude <=
+                DirectionThresholdSquared)
+            {
+                return;
+            }
+
+            transform.rotation =
+                Quaternion.LookRotation(direction);
+        }
+
+        private void ResetExcludedResourcesIfNeeded()
+        {
+            if (Time.time <
+                _nextExcludedResetTime)
+            {
+                return;
+            }
+
+            ExcludedResources.Clear();
+
+            _nextExcludedResetTime =
+                Time.time +
+                ExcludedResetInterval;
+        }
+
+        private void ReleaseCurrentResource()
+        {
+            if (_targetResource != null)
+            {
+                _targetResource.ReleaseReservation(this);
+            }
+
+            _targetResource = null;
+            _lootBatch = null;
+
+            AttemptedLoot.Clear();
+        }
+
+        private bool IsTargetResourceAvailable()
+        {
+            return _targetResource != null &&
+                   _targetResource.IsAvailable;
+        }
+
+        private void SetState(
+            HelperState state)
         {
             State = state;
+
             if (_animator == null)
+            {
                 return;
-            _animator.SetBool(RunParameter, state == HelperState.Moving ||
-                                                state == HelperState.Returning ||
-                                                state == HelperState.Collecting);
-            _animator.SetBool(HarvestParameter, state == HelperState.Harvesting);
+            }
+
+            bool isMoving =
+                state == HelperState.Moving ||
+                state == HelperState.Returning ||
+                state == HelperState.Collecting;
+
+            _animator.SetBool(
+                RunParameter,
+                isMoving);
+
+            _animator.SetBool(
+                HarvestParameter,
+                state == HelperState.Harvesting);
         }
     }
 }
