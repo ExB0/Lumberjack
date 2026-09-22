@@ -11,16 +11,12 @@ namespace Loot
     [RequireComponent(typeof(Collider), typeof(CollectionAnimator))]
     public class LootItem : MonoBehaviour
     {
-<<<<<<< Updated upstream
         private const float MinimumHeight = 0.02f;
 
-=======
->>>>>>> Stashed changes
         [SerializeField] private LootType _lootType;
         [SerializeField, Min(1)] private int _amount = 1;
 
         private Collider _collider;
-<<<<<<< Updated upstream
         private CollectionAnimator _collectionAnimator;
         private object _owner;
         private ResourceStack _stack;
@@ -61,63 +57,15 @@ namespace Loot
             Height = Mathf.Max(
                 MinimumHeight,
                 _collider.bounds.size.y);
-=======
-        private CollectionAnimator _animation;
-        private Rigidbody _body;
-
-        private object _owner;
-        private ResourceStack _stack;
-        private bool _moving;
-        private bool _worldKinematic;
-
-        public float Height { get; private set; }
-
-        public LootType LootType =>
-            _lootType;
-
-        public int Amount =>
-            _amount;
-
-        public bool IsCollecting =>
-            _owner != null || _moving;
-
-        public bool IsAvailable =>
-            IsFree && _stack == null;
-
-        public bool CanTransfer =>
-            IsFree && _stack != null;
-
-        private bool IsFree =>
-            isActiveAndEnabled && _amount > 0 && _owner == null && !_moving;
-
-        private void Awake()
-        {
-            _body = GetComponent<Rigidbody>();
-            _collider = GetComponent<Collider>();
-            _animation = GetComponent<CollectionAnimator>();
-
-            if (_body != null)
-                _worldKinematic = _body.isKinematic;
-
-            Height = Mathf.Max(0.02f, _collider.bounds.size.y);
->>>>>>> Stashed changes
         }
 
         private void OnDisable()
         {
-<<<<<<< Updated upstream
             _collectionAnimator?.Cancel();
             _isMoving = false;
         }
 
         public void Initialize(LootType type, int amount)
-=======
-            if (_animation != null)
-                _animation.Cancel();
-        }
-
-        public void Init(LootType type, int amount)
->>>>>>> Stashed changes
         {
             _lootType = type;
             _amount = Mathf.Max(1, amount);
@@ -126,7 +74,6 @@ namespace Loot
         public bool TryClaim(object owner, bool fromStack = false)
         {
             if (owner == null)
-<<<<<<< Updated upstream
             {
                 return false;
             }
@@ -151,17 +98,6 @@ namespace Loot
             {
                 _collider.enabled = false;
             }
-=======
-                return false;
-
-            bool canClaim = fromStack ? CanTransfer : IsAvailable;
-            if (!canClaim)
-                return false;
-
-            _owner = owner;
-            UpdateBody();
-            UpdateCollider();
->>>>>>> Stashed changes
 
             return true;
         }
@@ -171,7 +107,6 @@ namespace Loot
             if (!ReferenceEquals(_owner, owner))
             {
                 return;
-<<<<<<< Updated upstream
             }
 
             _owner = null;
@@ -189,18 +124,11 @@ namespace Loot
                     _stack == null &&
                     _amount > 0;
             }
-=======
-
-            _owner = null;
-            UpdateBody();
-            UpdateCollider();
->>>>>>> Stashed changes
         }
 
         public void SetStack(ResourceStack stack)
         {
             _stack = stack;
-<<<<<<< Updated upstream
 
             if (_collider != null)
             {
@@ -286,68 +214,6 @@ namespace Loot
             if (!TryClaim(owner, fromStack))
             {
                 return;
-=======
-            UpdateCollider();
-        }
-
-        public void Consume(int amount) =>
-            _amount = Mathf.Max(0, _amount - Mathf.Max(0, amount));
-
-        public async UniTask<bool> MoveAsync(
-            object owner, Transform target, Vector3 localPosition,
-            float height, float duration, CancellationToken token)
-        {
-            if (!ReferenceEquals(_owner, owner) || _moving)
-                return false;
-
-            _moving = true;
-            try
-            {
-                return await _animation.MoveAsync(target, localPosition, height, duration, token);
-            }
-            finally
-            {
-                _moving = false;
-            }
-        }
-
-        public void Collect(Collector collector) =>
-            collector?.RequestCollection(this);
-
-        public void CollectWithAnimation(
-            Transform parent, Vector3 position, float height,
-            float duration, Action onComplete = null)
-        {
-            AnimateToStackAsync(parent, position, height, duration, onComplete).Forget();
-        }
-
-        private async UniTask AnimateToStackAsync(
-            Transform parent, Vector3 position, float height,
-            float duration, Action callback)
-        {
-            object owner = new object();
-
-            if (!TryClaim(owner, fromStack: _stack != null))
-                return;
-
-            try
-            {
-                bool moved = await MoveAsync(
-                    owner, parent, position, height, duration,
-                    this.GetCancellationTokenOnDestroy());
-
-                if (moved)
-                    callback?.Invoke();
-            }
-            catch (OperationCanceledException)
-            {
-                // предмет уничтожен или отменЄн Ч молча выходим
-            }
-            finally
-            {
-                if (this != null)
-                    ReleaseClaim(owner);
->>>>>>> Stashed changes
             }
 
             Move(
@@ -368,27 +234,6 @@ namespace Loot
                         ReleaseClaim(owner);
                     }
                 });
-        }
-
-        // --- состо€ние ---
-
-        private void UpdateBody()
-        {
-            if (_body == null)
-                return;
-
-            bool inWorld = _stack == null && _amount > 0 && _owner == null;
-            _body.isKinematic = !inWorld || _owner != null
-                ? true
-                : _worldKinematic;
-        }
-
-        private void UpdateCollider()
-        {
-            if (_collider == null)
-                return;
-
-            _collider.enabled = _stack == null && _owner == null && _amount > 0;
         }
     }
 }
