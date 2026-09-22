@@ -88,8 +88,7 @@ namespace GameResources
 
         public void SetRuntimeDependencies(
             LootFactory lootFactory,
-            ResourceRegistry registry,
-            Transform interactionPoint = null)
+            ResourceRegistry registry)
         {
             _lootFactory = lootFactory;
 
