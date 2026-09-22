@@ -1,7 +1,6 @@
 using System;
 
 using UnityEngine;
-using UnityEngine.Scripting.APIUpdating;
 
 using DG.Tweening;
 
