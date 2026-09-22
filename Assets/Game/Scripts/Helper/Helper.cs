@@ -42,7 +42,6 @@ namespace Helpers
         [SerializeField, Min(1)] private int _minimumDeliveryAmount = 20;
 
         [SerializeField, Min(0.05f)] private float _approachDistance = 0.2f;
-        [SerializeField, Min(0.1f)] private float _harvestRange = 1.5f;
         [SerializeField, Min(1f)] private float _missingHitTimeout = 5f;
         [SerializeField, Min(MinimumRetryDelay)] private float _retryDelay = 0.2f;
 
@@ -128,7 +127,7 @@ namespace Helpers
 
             SetState(HelperState.Stopped);
         }
-
+        
         public void AnimationHit()
         {
             if (State != HelperState.Harvesting ||
@@ -141,20 +140,11 @@ namespace Helpers
                 return;
             }
 
-            float distance = Vector3.Distance(
-                transform.position,
-                _targetResource.transform.position);
-
-            if (distance > _harvestRange)
-            {
-                return;
-            }
-
             _lastHitTime = Time.time;
 
-            _targetResource.TakeDamage(
-                _damagePerHit);
+            _targetResource.TakeDamage(_damagePerHit);
         }
+        
 
         private async UniTask RunAsync(
             CancellationTokenSource operation)

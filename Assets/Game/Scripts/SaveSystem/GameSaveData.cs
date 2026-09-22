@@ -4,10 +4,11 @@ using System.Collections.Generic;
 namespace SaveSystem
 {
     [Serializable]
-    public class GameSaveData
+    public sealed class GameSaveData
     {
-        public List<LevelSaveEntry> Levels = new();
+        private const int FirstLevelIndex = 1;
 
-        public int CurrentLevelIndex = 1;
+        public List<LevelSaveEntry> Levels = new();
+        public int CurrentLevelIndex = FirstLevelIndex;
     }
 }

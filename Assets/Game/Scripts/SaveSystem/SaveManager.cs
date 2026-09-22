@@ -1,140 +1,78 @@
-using System;
-using System.Collections.Generic;
 using System.IO;
 
 using UnityEngine;
 
 namespace SaveSystem
 {
-    [DefaultExecutionOrder(-1000)]
-    public class SaveManager : MonoBehaviour
+    public sealed class SaveManager : MonoBehaviour
     {
-        private const string SaveKey = "Lumberjack.Progress.v1";
-
-        private static SaveManager _instance;
+        private const string SaveFileName = "save.json";
 
         private GameSaveData _data;
 
-        public static SaveManager Instance
-        {
-            get
-            {
-                if (_instance == null)
-                    _instance = FindObjectOfType<SaveManager>();
+        public static SaveManager Instance { get; private set; }
 
-                if (_instance == null)
-                {
-                    GameObject saveObject = new(nameof(SaveManager));
-                    _instance = saveObject.AddComponent<SaveManager>();
-                }
+        public GameSaveData Data => _data;
 
-                _instance.Load();
-
-                return _instance;
-            }
-        }
-
-        public GameSaveData Data
-        {
-            get
-            {
-                Load();
-                return _data;
-            }
-        }
+        private string FilePath =>
+            Path.Combine(
+                Application.persistentDataPath,
+                SaveFileName);
 
         private void Awake()
         {
-            if (_instance != null && _instance != this)
+            if (Instance != null &&
+                Instance != this)
             {
                 Destroy(gameObject);
+
                 return;
             }
 
-            _instance = this;
+            Instance = this;
 
-            DontDestroyOnLoad(gameObject);
+            DontDestroyOnLoad(
+                gameObject);
+
             Load();
-        }
-
-        private void OnDestroy()
-        {
-            if (_instance == this)
-                _instance = null;
         }
 
         public void Save()
         {
-            Load();
+            string json =
+                JsonUtility.ToJson(
+                    _data,
+                    prettyPrint: true);
 
-            try
-            {
-                string json = JsonUtility.ToJson(_data);
-
-                UnityEngine.PlayerPrefs.SetString(SaveKey, json);
-                UnityEngine.PlayerPrefs.Save();
-            }
-            catch (Exception exception)
-            {
-                Debug.LogError(
-                    $"Ошибка сохранения прогресса: {exception.Message}");
-            }
+            File.WriteAllText(
+                FilePath,
+                json);
         }
 
-        [ContextMenu("Reset Progress")]
+        [ContextMenu("ResetProgress")]
         public void ResetProgress()
         {
-            _data = new GameSaveData();
+            _data =
+                new GameSaveData();
 
             Save();
-
-            Levels.LevelProgressService.NotifyProgressChanged();
-            Debug.Log("Прогресс полностью сброшен.");
         }
 
         private void Load()
         {
-            if (_data != null)
-                return;
-
-            try
+            if (File.Exists(FilePath))
             {
-                string json = UnityEngine.PlayerPrefs.GetString(
-                    SaveKey, string.Empty);
+                string json =
+                    File.ReadAllText(
+                        FilePath);
 
-                if (string.IsNullOrWhiteSpace(json))
-                {
-                    string oldSavePath = Path.Combine(
-                        Application.persistentDataPath, "save.json");
-
-                    if (File.Exists(oldSavePath))
-                        json = File.ReadAllText(oldSavePath);
-                }
-
-                if (!string.IsNullOrWhiteSpace(json))
-                    _data = JsonUtility.FromJson<GameSaveData>(json);
-            }
-            catch (Exception exception)
-            {
-                Debug.LogWarning(
-                    $"Ошибка загрузки прогресса: {exception.Message}");
+                _data =
+                    JsonUtility.FromJson<GameSaveData>(
+                        json);
             }
 
-            _data ??= new GameSaveData();
-            _data.Levels ??= new List<LevelSaveEntry>();
-
-            _data.Levels.RemoveAll(entry =>
-                entry == null || entry.LevelIndex < 1);
-
-            _data.CurrentLevelIndex = Mathf.Max(
-                1, _data.CurrentLevelIndex);
-        }
-
-        [RuntimeInitializeOnLoadMethod(
-            RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetStatic()
-        {
-            _instance = null;
+            _data ??=
+                new GameSaveData();
         }
     }
 }
