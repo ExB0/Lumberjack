@@ -1,4 +1,5 @@
 using DG.Tweening;
+
 using UnityEngine;
 
 public class BackpackSway : MonoBehaviour
@@ -16,13 +17,13 @@ public class BackpackSway : MonoBehaviour
     [SerializeField] private float _sideOffset = 0.03f;
 
     [Header("Lean")]
-    [Tooltip("Угол наклона вперёд вокруг локальной оси X")]
+    [Tooltip("пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ X")]
     [SerializeField] private float _leanAngle = 6f;
 
-    [Tooltip("Длительность наклона вперёд")]
+    [Tooltip("пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ")]
     [SerializeField] private float _leanDuration = 0.15f;
 
-    [Tooltip("Длительность возврата (bounce)")]
+    [Tooltip("пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ (bounce)")]
     [SerializeField] private float _returnDuration = 0.35f;
 
     [SerializeField] private Ease _leanEase = Ease.OutQuad;

@@ -9,26 +9,24 @@ namespace Player
 {
     public class Collector : MonoBehaviour
     {
-        [SerializeField]
-        private LayerMask _layerMask = ~0;
-        [SerializeField]
-        private bool _automaticPickup = true;
-        [SerializeField]
-        private BackpackStacks _backpackStacks;
-        [SerializeField]
-        private float _collectDelay = 0.05f;
-        [SerializeField]
-        private float _betweenItemsDelay = 0.1f;
-        [SerializeField]
-        private float _jumpHeight = 2f;
-        [SerializeField]
-        private float _duration = 0.1f;
+        [SerializeField]  private LayerMask _layerMask = ~0;
+        [SerializeField]  private bool _automaticPickup = true; 
+        [SerializeField]  private BackpackStacks _backpackStacks;
+        [SerializeField]  private float _collectDelay = 0.05f;
+        [SerializeField]  private float _betweenItemsDelay = 0.1f;
+        [SerializeField]  private float _jumpHeight = 2f;
+        [SerializeField]  private float _duration = 0.1f;
+        
         private readonly Queue<LootItem> _queue = new();
+        
         private CancellationTokenSource _life;
         private bool _processing;
         private bool _collecting;
+        
         public BackpackStacks BackpackStacks => _backpackStacks;
+        
         public void SetAutomaticPickup(bool enabled) => _automaticPickup = enabled;
+        
         private void Awake()
         {
             if (_backpackStacks == null)
@@ -45,8 +43,10 @@ namespace Player
             _life = null;
             _queue.Clear();
         }
+        
         private void OnTriggerEnter(Collider other) => TryQueue(other);
         private void OnTriggerStay(Collider other) => TryQueue(other);
+        
         private void TryQueue(Collider other)
         {
             if (!_automaticPickup || ((_layerMask.value & (1 << other.gameObject.layer)) == 0))

@@ -11,14 +11,11 @@ namespace Player
         private const float RayHeight = 1f;
 
         [Header("Detection")]
-        [SerializeField]
-        private float _detectRange = 2f;
-        [SerializeField]
-        private LayerMask _resourceLayerMask;
+        [SerializeField]  private float _detectRange = 2f;
+        [SerializeField]  private LayerMask _resourceLayerMask;
 
         [Header("Chop Settings")]
-        [SerializeField]
-        private int _damagePerHit = 1;
+        [SerializeField]  private int _damagePerHit = 1;
 
         private Animator _animator;
         private Mover _movement;

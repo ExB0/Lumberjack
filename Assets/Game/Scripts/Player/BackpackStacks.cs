@@ -1,17 +1,22 @@
-using Loot;
 using System;
 using System.Collections.Generic;
+
 using UnityEngine;
+
+using Loot;
 
 namespace Player
 {
     public class BackpackStacks : MonoBehaviour
     {
         private readonly Dictionary<LootType, ResourceStack> _stacks = new();
+        
 
         private Transform _stacksRoot;
+        
 
         public event Action<LootType, int> ResourceChanged;
+        
 
         public Transform StacksRoot => _stacksRoot;
 
