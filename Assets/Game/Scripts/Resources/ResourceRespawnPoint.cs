@@ -18,7 +18,6 @@ namespace GameResources
         [Header("Scene Dependencies")]
         [SerializeField] private ResourceRegistry _registry;
         [SerializeField] private LootFactory _lootFactory;
-        [SerializeField] private LevelCompletionTracker _levelTracker;
 
         [Header("Respawn")]
         [SerializeField, Min(0f)] private float _respawnDelay = 15f;
@@ -42,17 +41,6 @@ namespace GameResources
 
         private void OnEnable()
         {
-            if (_levelTracker != null)
-            {
-                _levelTracker.Completed += OnLevelCompleted;
-
-                if (_levelTracker.IsCompleted)
-                {
-                    OnLevelCompleted();
-                    return;
-                }
-            }
-
             if (_isStarted)
             {
                 Activate();
@@ -83,11 +71,6 @@ namespace GameResources
 
         private void OnDisable()
         {
-            if (_levelTracker != null)
-            {
-                _levelTracker.Completed -= OnLevelCompleted;
-            }
-
             KillTweens();
             UnsubscribeFromCurrentResource();
             HideRespawnVisual();
@@ -192,9 +175,11 @@ namespace GameResources
 
             _currentResource = Instantiate(
                 _resourcePrefab,
-                startPosition,
+                targetPosition,
                 transform.rotation,
                 transform);
+
+            _currentResource.transform.position = startPosition;
 
             ConfigureCurrentResource(false);
 
@@ -331,11 +316,6 @@ namespace GameResources
                 this);
 
             return false;
-        }
-
-        private void OnLevelCompleted()
-        {
-            enabled = false;
         }
 
         private void OnResourceUnavailable(Resource resource)

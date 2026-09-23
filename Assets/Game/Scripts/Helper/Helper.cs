@@ -194,12 +194,21 @@ namespace Helpers
                             this,
                             ExcludedResources,
                             out _targetResource);
-
+                    
                     if (!resourceFound)
                     {
-                        SetState(HelperState.Waiting);
+                        int availableAmount =
+                            _collector.BackpackStacks.GetAmount(_lootType);
 
-                        await RetryAsync(token);
+                        if (availableAmount > 0)
+                        {
+                            await ReturnAndDeliverAsync(token);
+                        }
+                        else
+                        {
+                            SetState(HelperState.Waiting);
+                            await RetryAsync(token);
+                        }
 
                         continue;
                     }
