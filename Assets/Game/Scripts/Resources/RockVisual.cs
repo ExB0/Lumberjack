@@ -2,20 +2,15 @@ using System;
 using DG.Tweening;
 using Effects;
 using UnityEngine;
-using UnityEngine.Scripting.APIUpdating;
 
 namespace GameResources
 {
-    [MovedFrom("Trees")]
     public class RockVisual : MonoBehaviour, IResourceVisual
     {
         [Header("Shake")]
-        [SerializeField]
-        private float _shakeDuration = 0.1f;
-        [SerializeField]
-        private float _shakeStrength = 0.2f;
-        [SerializeField]
-        private int _shakeVibrato = 10;
+        [SerializeField] private float _shakeDuration = 0.1f;
+        [SerializeField] private float _shakeStrength = 0.2f;
+        [SerializeField] private int _shakeVibrato = 10;
 
         private ParticleSpawner _hitParticlesSpawner;
         private Vector3 _startLocalPosition;
