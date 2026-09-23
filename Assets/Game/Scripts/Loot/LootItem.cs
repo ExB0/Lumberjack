@@ -1,9 +1,6 @@
 using System;
-
 using UnityEngine;
-
 using Player;
-
 using UI;
 
 namespace Loot
@@ -54,9 +51,7 @@ namespace Loot
                 _initialKinematicState = _rigidbody.isKinematic;
             }
 
-            Height = Mathf.Max(
-                MinimumHeight,
-                _collider.bounds.size.y);
+            Height = Mathf.Max(MinimumHeight,_collider.bounds.size.y);
         }
 
         private void OnDisable()
@@ -78,9 +73,7 @@ namespace Loot
                 return false;
             }
 
-            bool canClaim = fromStack
-                ? CanTransfer
-                : IsAvailable;
+            bool canClaim = fromStack? CanTransfer : IsAvailable;
 
             if (!canClaim)
             {
@@ -111,18 +104,14 @@ namespace Loot
 
             _owner = null;
 
-            if (_stack == null &&
-                _amount > 0 &&
-                _rigidbody != null)
+            if (_stack == null &&_amount > 0 &&_rigidbody != null)
             {
                 _rigidbody.isKinematic = _initialKinematicState;
             }
 
             if (_collider != null)
             {
-                _collider.enabled =
-                    _stack == null &&
-                    _amount > 0;
+                _collider.enabled =_stack == null &&_amount > 0;
             }
         }
 
@@ -132,10 +121,7 @@ namespace Loot
 
             if (_collider != null)
             {
-                _collider.enabled =
-                    stack == null &&
-                    _owner == null &&
-                    _amount > 0;
+                _collider.enabled =stack == null &&_owner == null &&_amount > 0;
             }
         }
 
@@ -143,22 +129,12 @@ namespace Loot
         {
             int consumedAmount = Mathf.Max(0, amount);
 
-            _amount = Mathf.Max(
-                0,
-                _amount - consumedAmount);
+            _amount = Mathf.Max(0,_amount - consumedAmount);
         }
 
-        public void Move(
-            object owner,
-            Transform target,
-            Vector3 localPosition,
-            float height,
-            float duration,
-            Action<bool> onCompleted = null)
+        public void Move(object owner, Transform target, Vector3 localPosition, float height, float duration, Action<bool> onCompleted = null)
         {
-            if (!ReferenceEquals(_owner, owner) ||
-                _isMoving ||
-                _collectionAnimator == null)
+            if (!ReferenceEquals(_owner, owner) || _isMoving || _collectionAnimator == null)
             {
                 onCompleted?.Invoke(false);
                 return;
@@ -166,74 +142,22 @@ namespace Loot
 
             _isMoving = true;
 
-            _collectionAnimator.Move(
-                target,
-                localPosition,
-                height,
-                duration,
-                success =>
-                {
-                    _isMoving = false;
+            _collectionAnimator.CollectWithAnimation(target, localPosition, height, duration, () =>
+            {
+                _isMoving = false;
 
-                    onCompleted?.Invoke(success);
-                });
+                onCompleted?.Invoke(true);
+            });
         }
-        
+
         public void CancelMove(object owner)
         {
-            if (!ReferenceEquals(_owner, owner) ||
-                !_isMoving)
+            if (!ReferenceEquals(_owner, owner) || !_isMoving)
             {
                 return;
             }
 
             _collectionAnimator?.Cancel();
-        }
-
-        public void Collect(Collector collector)
-        {
-            if (collector == null)
-            {
-                return;
-            }
-
-            collector.RequestCollection(this);
-        }
-
-        public void CollectWithAnimation(
-            Transform parent,
-            Vector3 position,
-            float height,
-            float duration,
-            Action onCompleted = null)
-        {
-            object owner = new object();
-
-            bool fromStack = _stack != null;
-
-            if (!TryClaim(owner, fromStack))
-            {
-                return;
-            }
-
-            Move(
-                owner,
-                parent,
-                position,
-                height,
-                duration,
-                success =>
-                {
-                    if (success)
-                    {
-                        onCompleted?.Invoke();
-                    }
-
-                    if (this != null)
-                    {
-                        ReleaseClaim(owner);
-                    }
-                });
         }
     }
 }

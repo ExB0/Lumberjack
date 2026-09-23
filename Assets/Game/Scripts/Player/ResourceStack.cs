@@ -1,7 +1,5 @@
 ﻿using System.Collections.Generic;
-
 using UnityEngine;
-
 using Loot;
 
 namespace Player
@@ -9,12 +7,11 @@ namespace Player
     public class ResourceStack : MonoBehaviour
     {
         private readonly List<LootItem> Items = new();
+        private readonly List<LootItem> _incomingItems = new();
 
         [SerializeField] private float _itemSpacing = 0.02f;
         [SerializeField] private float _width = 0.5f;
         [SerializeField] private int _maxVisibleItems = 10;
-
-        private int _incoming;
 
         public float Width => _width;
 
@@ -23,12 +20,11 @@ namespace Player
             get
             {
                 RemoveMissingItems();
-
                 return Items.Count;
             }
         }
 
-        public bool IsEmpty => Count == 0 && _incoming == 0;
+        public bool IsEmpty => Count == 0 && _incomingItems.Count == 0;
 
         public int Amount
         {
@@ -52,14 +48,20 @@ namespace Player
             name = $"{type} Stack";
         }
 
-        public void BeginCollection()
+        public void BeginCollection(LootItem item)
         {
-            _incoming++;
+            if (item != null && !_incomingItems.Contains(item))
+            {
+                _incomingItems.Add(item);
+            }
         }
 
-        public void EndCollection()
+        public void EndCollection(LootItem item)
         {
-            _incoming = Mathf.Max(0, _incoming - 1);
+            if (item != null)
+            {
+                _incomingItems.Remove(item);
+            }
         }
 
         public Vector3 GetNextLocalPosition(LootItem item)
@@ -69,18 +71,31 @@ namespace Player
             float height = 0f;
             int visibleItemsCount = Mathf.Max(1, _maxVisibleItems);
 
-            for (int i = 0; i < Mathf.Min(Items.Count, visibleItemsCount - 1); i++)
+            int addedCount = Mathf.Min(Items.Count, visibleItemsCount - 1);
+
+            for (int i = 0; i < addedCount; i++)
             {
                 height += Items[i].Height + _itemSpacing;
             }
 
-            return new Vector3(
-                0f,
-                height + item.Height * 0.5f,
-                0f);
+            int incomingToCount = Mathf.Min(
+                _incomingItems.Count,
+                Mathf.Max(0, visibleItemsCount - 1 - addedCount));
+
+            for (int i = 0; i < incomingToCount; i++)
+            {
+                LootItem incoming = _incomingItems[i];
+
+                if (incoming != null && incoming != item)
+                {
+                    height += incoming.Height + _itemSpacing;
+                }
+            }
+
+            return new Vector3(0f, height + item.Height * 0.5f, 0f);
         }
 
-        public void Add(LootItem item, Vector3 localPosition)
+        public void Add(LootItem item)
         {
             if (item == null || Items.Contains(item))
             {
@@ -92,7 +107,7 @@ namespace Player
             item.SetStack(this);
 
             item.transform.SetParent(transform, true);
-            item.transform.localPosition = localPosition;
+            item.transform.localPosition = GetNextLocalPosition(item);
         }
 
         public LootItem PeekAvailable()
@@ -153,11 +168,9 @@ namespace Player
 
                 if (i < visibleItemsCount)
                 {
-                    lastPositionY =
-                        height + item.Height * 0.5f;
+                    lastPositionY = height + item.Height * 0.5f;
 
-                    height +=
-                        item.Height + _itemSpacing;
+                    height += item.Height + _itemSpacing;
                 }
 
                 if (item.IsCollecting)
@@ -166,9 +179,7 @@ namespace Player
                 }
 
                 item.transform.SetParent(transform, true);
-
-                item.transform.localPosition =
-                    new Vector3(0f, lastPositionY, 0f);
+                item.transform.localPosition = new Vector3(0f, lastPositionY, 0f);
             }
         }
 
@@ -179,6 +190,14 @@ namespace Player
                 if (Items[i] == null)
                 {
                     Items.RemoveAt(i);
+                }
+            }
+
+            for (int i = _incomingItems.Count - 1; i >= 0; i--)
+            {
+                if (_incomingItems[i] == null)
+                {
+                    _incomingItems.RemoveAt(i);
                 }
             }
         }

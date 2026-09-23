@@ -1,7 +1,5 @@
 using System;
-
 using UnityEngine;
-
 using DG.Tweening;
 
 namespace UI
@@ -57,60 +55,11 @@ namespace UI
             Tween movementTween = null;
 
             movementTween = DOTween
-                .To(
-                    () => progress,
-                    value => progress = value,
-                    1f,
-                    movementDuration)
+                .To(() => progress, value => progress = value, 1f, movementDuration)
                 .SetEase(Ease.InOutQuad)
-                .OnUpdate(() =>
-                {
-                    if (targetParent == null ||
-                        !targetParent.gameObject.activeInHierarchy)
-                    {
-                        movementTween?.Kill();
-                        return;
-                    }
-
-                    UpdatePosition(
-                        targetParent,
-                        finalLocalPosition,
-                        startPosition,
-                        progress,
-                        jumpHeight);
-                })
-                .OnComplete(() =>
-                {
-                    if (targetParent == null ||
-                        !targetParent.gameObject.activeInHierarchy)
-                    {
-                        return;
-                    }
-
-                    isCompleted = true;
-
-                    transform.SetParent(targetParent, true);
-                    transform.localPosition = finalLocalPosition;
-
-                    if (_movementTween == movementTween)
-                    {
-                        _movementTween = null;
-                    }
-
-                    onCompleted?.Invoke(true);
-                })
-                .OnKill(() =>
-                {
-                    if (_movementTween == movementTween)
-                    {
-                        _movementTween = null;
-                    }
-
-                    if (!isCompleted)
-                    {
-                        onCompleted?.Invoke(false);
-                    }
-                });
+                .OnUpdate(() => HandleMovementUpdate(ref movementTween, targetParent, finalLocalPosition, startPosition, progress, jumpHeight))
+                .OnComplete(() => HandleMovementComplete(ref movementTween, targetParent, finalLocalPosition, ref isCompleted, onCompleted))
+                .OnKill(() => HandleMovementKill(ref movementTween, isCompleted, onCompleted));
 
             _movementTween = movementTween;
         }
@@ -124,115 +73,140 @@ namespace UI
             float punchScale = DefaultPunchScale,
             float punchDuration = DefaultPunchDuration)
         {
-            Move(
-                targetParent,
-                finalLocalPosition,
-                jumpHeight,
-                duration,
-                success =>
+            Move(targetParent, finalLocalPosition, jumpHeight, duration, success =>
+            {
+                if (!success)
                 {
-                    if (!success)
-                    {
-                        return;
-                    }
+                    return;
+                }
 
-                    PlayPunchScale(
-                        punchScale,
-                        punchDuration,
-                        action);
-                });
+                PlayPunchScale(punchScale, punchDuration, action);
+            });
         }
 
-        private void UpdatePosition(
+        private void HandleMovementUpdate(
+            ref Tween movementTween,
             Transform targetParent,
             Vector3 finalLocalPosition,
             Vector3 startPosition,
             float progress,
             float jumpHeight)
         {
-            Vector3 targetPosition =
-                targetParent.TransformPoint(finalLocalPosition);
+            if (targetParent == null || !targetParent.gameObject.activeInHierarchy)
+            {
+                movementTween?.Kill();
+                return;
+            }
 
-            transform.position = CalculateArcPosition(
-                startPosition,
-                targetPosition,
-                progress,
-                jumpHeight);
+            UpdatePosition(targetParent, finalLocalPosition, startPosition, progress, jumpHeight);
         }
 
-        private Vector3 CalculateArcPosition(
-            Vector3 startPosition,
-            Vector3 targetPosition,
-            float progress,
-            float height)
+        private void HandleMovementComplete(ref Tween movementTween, Transform targetParent, Vector3 finalLocalPosition, ref bool isCompleted, Action<bool> onCompleted)
         {
-            Vector3 position =
-                Vector3.Lerp(startPosition, targetPosition, progress);
+            if (targetParent == null || !targetParent.gameObject.activeInHierarchy)
+            {
+                return;
+            }
 
-            float arc =
-                Mathf.Sin(progress * Mathf.PI) * height;
+            isCompleted = true;
+
+            transform.SetParent(targetParent, true);
+            transform.localPosition = finalLocalPosition;
+
+            if (_movementTween == movementTween)
+            {
+                _movementTween = null;
+            }
+
+            onCompleted?.Invoke(true);
+        }
+
+        private void HandleMovementKill(ref Tween movementTween, bool isCompleted, Action<bool> onCompleted)
+        {
+            if (_movementTween == movementTween)
+            {
+                _movementTween = null;
+            }
+
+            if (!isCompleted)
+            {
+                onCompleted?.Invoke(false);
+            }
+        }
+
+        private void UpdatePosition(Transform targetParent, Vector3 finalLocalPosition, Vector3 startPosition, float progress, float jumpHeight)
+        {
+            Vector3 targetPosition = targetParent.TransformPoint(finalLocalPosition);
+
+            transform.position = CalculateArcPosition(startPosition, targetPosition, progress, jumpHeight);
+        }
+
+        private Vector3 CalculateArcPosition(Vector3 startPosition, Vector3 targetPosition, float progress, float height)
+        {
+            Vector3 position = Vector3.Lerp(startPosition, targetPosition, progress);
+
+            float arc = Mathf.Sin(progress * Mathf.PI) * height;
 
             position.y += arc;
 
             return position;
         }
 
-        private void PlayPunchScale(
-            float punchScale,
-            float punchDuration,
-            Action onCompleted)
+        private void PlayPunchScale(float punchScale, float punchDuration, Action onCompleted)
         {
             _scaleTween?.Kill();
 
             Vector3 startScale = transform.localScale;
 
-            float scaleMultiplier =
-                Mathf.Max(MinimumPunchScale, punchScale) -
-                MinimumPunchScale;
+            float scaleMultiplier = Mathf.Max(MinimumPunchScale, punchScale) - MinimumPunchScale;
 
-            Vector3 punchStrength =
-                startScale * scaleMultiplier;
+            Vector3 punchStrength = startScale * scaleMultiplier;
 
-            float scaleDuration =
-                Mathf.Max(MinimumDuration, punchDuration);
+            float scaleDuration = Mathf.Max(MinimumDuration, punchDuration);
 
             bool isCompleted = false;
 
             Tween scaleTween = null;
 
             scaleTween = transform
-                .DOPunchScale(
-                    punchStrength,
-                    scaleDuration,
-                    PunchVibrato,
-                    PunchElasticity)
+                .DOPunchScale(punchStrength, scaleDuration, PunchVibrato, PunchElasticity)
                 .OnComplete(() =>
-                {
-                    isCompleted = true;
-
-                    transform.localScale = startScale;
-
-                    if (_scaleTween == scaleTween)
-                    {
-                        _scaleTween = null;
-                    }
-
-                    onCompleted?.Invoke();
-                })
+                HandlePunchScaleComplete(ref scaleTween, startScale, ref isCompleted, onCompleted))
                 .OnKill(() =>
-                {
-                    if (_scaleTween == scaleTween)
-                    {
-                        _scaleTween = null;
-                    }
-
-                    if (!isCompleted && transform != null)
-                    {
-                        transform.localScale = startScale;
-                    }
-                });
+                HandlePunchScaleKill(ref scaleTween, startScale, isCompleted));
 
             _scaleTween = scaleTween;
+        }
+
+        private void HandlePunchScaleComplete(
+            ref Tween scaleTween,
+            Vector3 startScale,
+            ref bool isCompleted,
+            Action onCompleted)
+        {
+            isCompleted = true;
+
+            transform.localScale = startScale;
+
+            if (_scaleTween == scaleTween)
+            {
+                _scaleTween = null;
+            }
+
+            onCompleted?.Invoke();
+        }
+
+        private void HandlePunchScaleKill(ref Tween scaleTween, Vector3 startScale, bool isCompleted)
+        {
+            if (_scaleTween == scaleTween)
+            {
+                _scaleTween = null;
+            }
+
+            if (!isCompleted && transform != null)
+            {
+                transform.localScale = startScale;
+            }
         }
     }
 }

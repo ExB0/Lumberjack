@@ -29,7 +29,7 @@ namespace Player
         private Coroutine _collectCoroutine;
         private WaitForSeconds _collectDelayWait;
         private WaitForSeconds _betweenItemsDelayWait;
-        private bool _isCollecting;
+        //private bool _isCollecting;
 
         public BackpackStacks BackpackStacks => _backpackStacks;
 
@@ -96,7 +96,7 @@ namespace Player
             Action<bool> onCompleted = null)
         {
             if (!isActiveAndEnabled ||
-                _isCollecting ||
+                //_isCollecting ||
                 _backpackStacks == null ||
                 item == null ||
                 !item.TryClaim(this))
@@ -105,16 +105,16 @@ namespace Player
                 return false;
             }
 
-            _isCollecting = true;
+            //_isCollecting = true;
 
             ResourceStack stack =
                 _backpackStacks.GetOrCreateStack(item.LootType);
 
-            stack.BeginCollection();
-
             Vector3 groundPosition = item.transform.position;
             Vector3 targetLocalPosition =
                 stack.GetNextLocalPosition(item);
+
+            stack.BeginCollection(item);
 
             item.Move(
                 this,
@@ -173,10 +173,10 @@ namespace Player
 
                 if (collectionStarted)
                 {
-                    while (_isCollecting)
-                    {
-                        yield return null;
-                    }
+                    //while (_isCollecting)
+                    //{
+                    //    yield return null;
+                    //}
 
                     yield return _betweenItemsDelayWait;
                 }
@@ -196,11 +196,11 @@ namespace Player
             {
                 if (stack != null)
                 {
-                    stack.EndCollection();
+                    stack.EndCollection(item);
                     stack.Reflow();
                 }
 
-                _isCollecting = false;
+                //_isCollecting = false;
                 onCompleted?.Invoke(false);
                 return;
             }
@@ -212,10 +212,11 @@ namespace Player
 
             if (isStored)
             {
-                Vector3 finalLocalPosition =
-                    stack.GetNextLocalPosition(item);
+                //Vector3 finalLocalPosition =
+                //    stack.GetNextLocalPosition(item);
 
-                stack.Add(item, finalLocalPosition);
+                //stack.Add(item, finalLocalPosition);
+                stack.Add(item);
 
                 _backpackStacks.NotifyResourceChanged(item.LootType);
 
@@ -234,11 +235,11 @@ namespace Player
 
             if (stack != null)
             {
-                stack.EndCollection();
+                stack.EndCollection(item);
                 stack.Reflow();
             }
 
-            _isCollecting = false;
+            //_isCollecting = false;
 
             onCompleted?.Invoke(isStored);
         }
