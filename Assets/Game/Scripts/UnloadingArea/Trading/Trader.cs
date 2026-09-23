@@ -1,11 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Threading;
-
 using UnityEngine;
-
 using Cysharp.Threading.Tasks;
-
 using Loot;
 using Player;
 using UI;
@@ -292,20 +289,11 @@ namespace UnloadingArea
             token.ThrowIfCancellationRequested();
 
             UniTaskCompletionSource<bool> completionSource =
-                new UniTaskCompletionSource<bool>();
+                new();
 
             using CancellationTokenRegistration registration =
                 token.Register(
-                    () =>
-                    {
-                        bool cancelled =
-                            completionSource.TrySetCanceled(token);
-
-                        if (cancelled)
-                        {
-                            CancelTransfer();
-                        }
-                    });
+                    () => completionSource.TrySetCanceled(token));
 
             bool started = TryTransferOne(
                 backpack,
@@ -319,7 +307,15 @@ namespace UnloadingArea
                 completionSource.TrySetResult(false);
             }
 
-            return await completionSource.Task;
+            try
+            {
+                return await completionSource.Task;
+            }
+            catch (OperationCanceledException)
+                when (token.IsCancellationRequested)
+            {
+                return false;
+            }
         }
 
         private TraderRequirement FindRequirement(

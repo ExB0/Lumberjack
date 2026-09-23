@@ -7,6 +7,11 @@ public class UnitSwitcher : MonoBehaviour
 
     public GameObject Create(Vector3 position, Transform parent)
     {
+        if (_unit == null)
+        {
+            return null;
+        }
+
         return Instantiate(_unit, position, Quaternion.identity, parent);
     }
 }

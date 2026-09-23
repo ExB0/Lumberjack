@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 using UnityEngine;
 
@@ -16,11 +17,13 @@ namespace UnloadingArea
         [SerializeField, Min(MinimumDuration)] private float _duration = 0.3f;
         [SerializeField, Min(MinimumDuration)] private float _betweenItemsDelay = 0.1f;
 
-        private LootItem _activeItem;
-        private bool _isTransferring;
+        private readonly List<LootItem> _activeItems = new();
+        private int _activeTransfers;
 
         protected float Duration => _duration;
         protected float BetweenItemsDelay => _betweenItemsDelay;
+
+        protected bool HasActiveTransfers => _activeTransfers > 0;
 
         protected virtual void OnDisable()
         {
@@ -33,8 +36,7 @@ namespace UnloadingArea
             PlayerWallet wallet,
             Action<bool> onCompleted = null)
         {
-            if (_isTransferring ||
-                !isActiveAndEnabled ||
+            if (!isActiveAndEnabled ||
                 backpack == null ||
                 requirement == null ||
                 requirement.Remaining <= 0)
@@ -74,8 +76,8 @@ namespace UnloadingArea
 
             requirement.AddPending(amount);
 
-            _activeItem = item;
-            _isTransferring = true;
+            _activeItems.Add(item);
+            _activeTransfers++;
 
             item.Move(
                 this,
@@ -101,13 +103,18 @@ namespace UnloadingArea
 
         protected void CancelTransfer()
         {
-            if (!_isTransferring ||
-                _activeItem == null)
+            for (int i = _activeItems.Count - 1; i >= 0; i--)
             {
-                return;
+                LootItem item = _activeItems[i];
+
+                if (item != null)
+                {
+                    item.CancelMove(this);
+                }
             }
 
-            _activeItem.CancelMove(this);
+            _activeItems.Clear();
+            _activeTransfers = 0;
         }
 
         protected virtual bool CanCommit(
@@ -192,8 +199,8 @@ namespace UnloadingArea
                     requirement.LootType);
             }
 
-            _activeItem = null;
-            _isTransferring = false;
+            _activeItems.Remove(item);
+            _activeTransfers = Mathf.Max(0, _activeTransfers - 1);
 
             onCompleted?.Invoke(isCommitted);
         }

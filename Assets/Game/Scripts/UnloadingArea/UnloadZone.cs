@@ -1,10 +1,7 @@
 using System;
 using System.Collections.Generic;
-
 using UnityEngine;
-
 using DG.Tweening;
-
 using Animations;
 using Levels;
 using Player;
@@ -154,8 +151,6 @@ namespace UnloadingArea
             _transferDelayTween?.Kill();
             _transferDelayTween = null;
 
-            CancelTransfer();
-
             _player = null;
             _requirementIndex = 0;
         }
@@ -192,13 +187,19 @@ namespace UnloadingArea
                     continue;
                 }
 
-                TryTransferOne(
+                bool started = TryTransferOne(
                     _player.BackpackStacks,
                     requirement,
                     null,
                     OnTransferCompleted);
 
-                return;
+                if (started)
+                {
+                    ScheduleNextTransfer();
+                    return;
+                }
+
+                _requirementIndex++;
             }
 
             FinishUnloading();
@@ -211,28 +212,11 @@ namespace UnloadingArea
                 return;
             }
 
-            if (!success)
+            if (!HasActiveTransfers &&
+                _requirementIndex >= _requirements.Count)
             {
-                _requirementIndex++;
-
-                ProcessNextTransfer();
-
-                return;
+                FinishUnloading();
             }
-
-            UnloadRequirement requirement =
-                GetCurrentRequirement();
-
-            if (requirement == null ||
-                requirement.IsComplete ||
-                _player == null ||
-                _player.BackpackStacks.GetAmount(
-                    requirement.LootType) <= 0)
-            {
-                _requirementIndex++;
-            }
-
-            ScheduleNextTransfer();
         }
 
         private void ScheduleNextTransfer()
@@ -255,6 +239,11 @@ namespace UnloadingArea
 
         private void FinishUnloading()
         {
+            if (HasActiveTransfers)
+            {
+                return;
+            }
+
             _isRunning = false;
 
             if (!AreRequirementsComplete())
@@ -350,17 +339,6 @@ namespace UnloadingArea
         {
             return (_collectorLayer.value &
                     (1 << layer)) != 0;
-        }
-
-        private UnloadRequirement GetCurrentRequirement()
-        {
-            if (_requirementIndex < 0 ||
-                _requirementIndex >= _requirements.Count)
-            {
-                return null;
-            }
-
-            return _requirements[_requirementIndex];
         }
 
         private void OnTraderCreated(GameObject instance)
