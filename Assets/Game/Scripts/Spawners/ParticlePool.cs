@@ -24,33 +24,57 @@ namespace Effects
                 maxSize: maxSize);
         }
 
-        public ParticleSystem Get() => _pool.Get();
+        public ParticleSystem Get()
+        {
+            ParticleSystem instance = _pool.Get();
 
-        public void Release(ParticleSystem instance) => _pool.Release(instance);
+            if (instance == null)
+            {
+                instance = CreateInstance();
+            }
 
-        public void Clear() => _pool.Clear();
+            return instance;
+        }
+
+        public void Release(ParticleSystem instance)
+        {
+            if (instance == null) 
+                return;
+
+            _pool.Release(instance);
+        }
+
+        public void Clear() => 
+            _pool.Clear();
 
         private ParticleSystem CreateInstance()
         {
             ParticleSystem instance = Object.Instantiate(_prefab, _parent);
             instance.gameObject.name = $"{_prefab.name}_Pooled";
+
             return instance;
         }
 
         private void OnGet(ParticleSystem instance)
         {
+            if (instance == null) 
+                return;
+
             instance.gameObject.SetActive(true);
         }
 
         private void OnRelease(ParticleSystem instance)
         {
+            if (instance == null) 
+                return;
+
             instance.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             instance.gameObject.SetActive(false);
         }
 
         private void OnDestroyInstance(ParticleSystem instance)
         {
-            if (instance == null)
+            if (instance == null) 
                 return;
 
             Object.Destroy(instance.gameObject);

@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Animations;
+using System;
 using UnityEngine;
 using UnityEngine.Pool;
 
@@ -12,7 +13,7 @@ namespace UI
         [SerializeField] private Canvas _canvas;
 
         [Header("Parent for spawned rewards (Canvas!)")]
-        [SerializeField] private RectTransform _container;
+        [SerializeField] private PunchScaleOnTarget _container;
 
         [Header("Pool Settings")]
         [SerializeField] private int _defaultCapacity = 10;
@@ -42,8 +43,11 @@ namespace UI
                 Debug.LogError("[RewardPool] _container не задан.");
                 return;
             }
-
-            _containerRect = _container;
+            if (_container.TryGetComponent(out RectTransform rectTransform))
+            {
+                _containerRect = rectTransform;
+            }
+            
             _uiCamera = _canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : _canvas.worldCamera;
 
             CreatePool();
@@ -93,6 +97,7 @@ namespace UI
             {
                 onComplete.Invoke();
                 _pool.Release(flyer);
+                _container.Play();
             });
 
             return flyer;

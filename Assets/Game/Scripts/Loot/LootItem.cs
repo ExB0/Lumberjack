@@ -2,10 +2,11 @@ using System;
 using UnityEngine;
 using Player;
 using UI;
+using Animations;
 
 namespace Loot
 {
-    [RequireComponent(typeof(Collider), typeof(CollectionAnimator))]
+    [RequireComponent(typeof(Collider), typeof(CollectionAnimator), typeof(LevitationAnimation))]
     public class LootItem : MonoBehaviour
     {
         private const float MinimumHeight = 0.02f;
@@ -15,43 +16,45 @@ namespace Loot
 
         private Collider _collider;
         private CollectionAnimator _collectionAnimator;
+        private LevitationAnimation _levitationAnimation;
+        private Rigidbody _rigidbody;
+
         private object _owner;
         private ResourceStack _stack;
-        private Rigidbody _rigidbody;
         private bool _isMoving;
         private bool _initialKinematicState;
+        private bool _isReady;
 
-        public LootType LootType => _lootType;
-        public int Amount => _amount;
         public float Height { get; private set; }
-        public bool IsCollecting => _owner != null || _isMoving;
 
-        public bool IsAvailable =>
-            isActiveAndEnabled &&
-            _amount > 0 &&
-            _stack == null &&
-            _owner == null &&
-            !_isMoving;
+        public LootType LootType => 
+            _lootType;
 
-        public bool CanTransfer =>
-            isActiveAndEnabled &&
-            _amount > 0 &&
-            _stack != null &&
-            _owner == null &&
-            !_isMoving;
+        public int Amount => 
+            _amount;
+
+        public bool IsCollecting => 
+            _owner != null || _isMoving;
+
+        public bool IsAvailable => 
+            IsReady() && _stack == null;
+
+        public bool CanTransfer => 
+            IsReady() && _stack != null;
 
         private void Awake()
         {
             _collider = GetComponent<Collider>();
-            _collectionAnimator = GetComponent<CollectionAnimator>();
             _rigidbody = GetComponent<Rigidbody>();
+            _collectionAnimator = GetComponent<CollectionAnimator>();
+            _levitationAnimation = GetComponent<LevitationAnimation>();
+
+            ValidateComponents();
 
             if (_rigidbody != null)
-            {
                 _initialKinematicState = _rigidbody.isKinematic;
-            }
 
-            Height = Mathf.Max(MinimumHeight,_collider.bounds.size.y);
+            Height = Mathf.Max(MinimumHeight, _collider.bounds.size.y);
         }
 
         private void OnDisable()
@@ -69,28 +72,17 @@ namespace Loot
         public bool TryClaim(object owner, bool fromStack = false)
         {
             if (owner == null)
-            {
                 return false;
-            }
 
-            bool canClaim = fromStack? CanTransfer : IsAvailable;
+            bool canClaim = fromStack ? CanTransfer : IsAvailable;
 
             if (!canClaim)
-            {
                 return false;
-            }
 
             _owner = owner;
 
-            if (_rigidbody != null)
-            {
-                _rigidbody.isKinematic = true;
-            }
-
-            if (_collider != null)
-            {
-                _collider.enabled = false;
-            }
+            SetKinematic(true);
+            SetColliderEnabled(false);
 
             return true;
         }
@@ -98,41 +90,32 @@ namespace Loot
         public void ReleaseClaim(object owner)
         {
             if (!ReferenceEquals(_owner, owner))
-            {
                 return;
-            }
 
             _owner = null;
 
-            if (_stack == null &&_amount > 0 &&_rigidbody != null)
-            {
-                _rigidbody.isKinematic = _initialKinematicState;
-            }
-
-            if (_collider != null)
-            {
-                _collider.enabled =_stack == null &&_amount > 0;
-            }
+            UpdateFreeState();
         }
 
         public void SetStack(ResourceStack stack)
         {
             _stack = stack;
 
-            if (_collider != null)
-            {
-                _collider.enabled =stack == null &&_owner == null &&_amount > 0;
-            }
+            UpdateFreeState();
         }
 
         public void Consume(int amount)
         {
-            int consumedAmount = Mathf.Max(0, amount);
-
-            _amount = Mathf.Max(0,_amount - consumedAmount);
+            _amount = Mathf.Max(0, _amount - Mathf.Max(0, amount));
         }
 
-        public void Move(object owner, Transform target, Vector3 localPosition, float height, float duration, Action<bool> onCompleted = null)
+        public void Move(
+            object owner,
+            Transform target,
+            Vector3 localPosition,
+            float height,
+            float duration,
+            Action<bool> onCompleted = null)
         {
             if (!ReferenceEquals(_owner, owner) || _isMoving || _collectionAnimator == null)
             {
@@ -153,11 +136,54 @@ namespace Loot
         public void CancelMove(object owner)
         {
             if (!ReferenceEquals(_owner, owner) || !_isMoving)
-            {
                 return;
-            }
 
-            _collectionAnimator?.Cancel();
+            _collectionAnimator.Cancel();
+        }
+
+        public void StopLevitating()
+        {
+            if(_levitationAnimation == null) 
+                return;
+            
+            _levitationAnimation.Stop();
+        }
+
+        private void UpdateFreeState()
+        {
+            bool isFree = _stack == null && _owner == null && _amount > 0;
+
+            SetKinematic(!isFree || _initialKinematicState);
+            SetColliderEnabled(isFree);
+        }
+
+        private void SetKinematic(bool value)
+        {
+            if (_rigidbody != null) 
+                _rigidbody.isKinematic = value;
+        }
+
+        private void SetColliderEnabled(bool value)
+        {
+            if (_collider != null) 
+                _collider.enabled = value;
+        }
+
+        private bool IsReady()
+        {
+            return isActiveAndEnabled && _amount > 0 && !IsCollecting;
+        }
+
+        private void ValidateComponents()
+        {
+            if (_collider == null) 
+                Debug.LogError($"{name}: Collider missing.", this);
+
+            if (_collectionAnimator == null) 
+                Debug.LogError($"{name}: CollectionAnimator missing.", this);
+
+            if (_levitationAnimation == null) 
+                Debug.LogError($"{name}: LevitationAnimation missing.", this);
         }
     }
 }

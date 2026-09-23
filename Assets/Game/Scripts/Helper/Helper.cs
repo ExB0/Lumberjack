@@ -1,16 +1,14 @@
-using System;
-using System.Collections.Generic;
-using System.Threading;
-
-using UnityEngine;
-using UnityEngine.AI;
-
 using Cysharp.Threading.Tasks;
-
 using GameResources;
 using Loot;
 using Player;
+using System;
+using System.Collections.Generic;
+using System.Threading;
+using UnityEngine;
+using UnityEngine.AI;
 using UnloadingArea;
+using static UnityEditor.Progress;
 
 namespace Helpers
 {
@@ -357,11 +355,13 @@ namespace Helpers
 
                 LootItem lootItem =
                     FindNearestAvailableLoot();
-
+               
                 if (lootItem == null)
                 {
                     return;
                 }
+
+                lootItem.StopLevitating();
 
                 AttemptedLoot.Add(lootItem);
 

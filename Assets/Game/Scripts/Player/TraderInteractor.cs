@@ -82,14 +82,14 @@ namespace Player
 
         private Vector3 GetRayOrigin()
         {
-            Transform t = _rayOrigin != null ? _rayOrigin : transform;
-            return t.position + Vector3.up * _rayHeight;
+            Transform transform = _rayOrigin != null ? _rayOrigin : base.transform;
+            return transform.position + Vector3.up * _rayHeight;
         }
 
         private Vector3 GetRayDirection()
         {
-            Transform t = _rayOrigin != null ? _rayOrigin : transform;
-            return t.forward;
+            Transform transform = _rayOrigin != null ? _rayOrigin : base.transform;
+            return transform.forward;
         }
 
 #if UNITY_EDITOR

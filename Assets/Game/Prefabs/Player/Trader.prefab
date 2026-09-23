@@ -622,7 +622,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _jumpHeight: 2
-  _duration: 0.3
+  _duration: 0.1
   _betweenItemsDelay: 0.1
   _requirements:
   - _lootType: 0
@@ -631,6 +631,8 @@ MonoBehaviour:
     _maxAmount: 10000
     _isComplete: 0
   _interactDistance: 1
+  _helperSpawnPoint: {fileID: 0}
+  _helperDeliveryPoint: {fileID: 0}
 --- !u!54 &6281960381648480009
 Rigidbody:
   m_ObjectHideFlags: 0

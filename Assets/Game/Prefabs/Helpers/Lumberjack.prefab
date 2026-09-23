@@ -12,6 +12,8 @@ GameObject:
   - component: {fileID: 5700489182656305471}
   - component: {fileID: 8141769058434182909}
   - component: {fileID: 8478941863208536408}
+  - component: {fileID: 1328220466277102864}
+  - component: {fileID: 6260175345634883008}
   m_Layer: 11
   m_Name: Backpack
   m_TagString: Untagged
@@ -28,7 +30,7 @@ Transform:
   m_GameObject: {fileID: 2335507812960148139}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: -0.5}
+  m_LocalPosition: {x: 0, y: 0.703, z: -0.5}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -87,6 +89,42 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ad6b07bd75a27be42ba77c553c53dc83, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!114 &1328220466277102864
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2335507812960148139}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ddc64dc67ddc78e419b43f515dcce2c9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _itemSpacing: 0.02
+  _width: 0.5
+  _maxVisibleItems: 10
+--- !u!114 &6260175345634883008
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2335507812960148139}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: de8b0ffdfe7c04c97aaa535bf287a420, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _layerMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  _automaticPickup: 1
+  _collectDelay: 0.05
+  _betweenItemsDelay: 0.1
+  _backpackStacks: {fileID: 8478941863208536408}
+  _jumpHeight: 2
+  _duration: 0.6
 --- !u!1 &5397364851568961269
 GameObject:
   m_ObjectHideFlags: 0
@@ -99,7 +137,6 @@ GameObject:
   - component: {fileID: 8403216680765111460}
   - component: {fileID: 3246805460908217412}
   - component: {fileID: 5613897560432563731}
-  - component: {fileID: 4437460423802367228}
   m_Layer: 11
   m_Name: Lumberjack
   m_TagString: Untagged
@@ -177,34 +214,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 401028ea41b4d4746aaaac7053ee6899, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _collector: {fileID: 4437460423802367228}
+  _collector: {fileID: 6260175345634883008}
   _animator: {fileID: 6556894090487395950}
   _damagePerHit: 1
   _minimumDeliveryAmount: 20
   _approachDistance: 1
   _missingHitTimeout: 5
   _retryDelay: 0.2
---- !u!114 &4437460423802367228
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5397364851568961269}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: de8b0ffdfe7c04c97aaa535bf287a420, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  _layerMask:
-    serializedVersion: 2
-    m_Bits: 64
-  _automaticPickup: 1
-  _collectDelay: 0.2
-  _betweenItemsDelay: 0.1
-  _backpackStacks: {fileID: 8478941863208536408}
-  _jumpHeight: 2
-  _duration: 0.1
 --- !u!1001 &741338343737698264
 PrefabInstance:
   m_ObjectHideFlags: 0

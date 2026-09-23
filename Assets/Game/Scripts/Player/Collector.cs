@@ -1,9 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-
 using UnityEngine;
-
 using GameManagers;
 using Loot;
 
@@ -102,6 +100,7 @@ namespace Player
                 !item.TryClaim(this))
             {
                 onCompleted?.Invoke(false);
+                
                 return false;
             }
 
@@ -152,6 +151,7 @@ namespace Player
 
             if (other.TryGetComponent(out LootItem item))
             {
+                item.StopLevitating();
                 RequestCollection(item);
             }
         }
