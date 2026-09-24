@@ -7,7 +7,7 @@ namespace UI
     [RequireComponent(typeof(Image))]
     public class UIOutlineController : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     {
-        [SerializeField] private Color _outlineColor = new Color(1f, 0.84f, 0f, 1f);
+        [SerializeField] private Color _outlineColor = new (1f, 0.84f, 0f, 1f);
         [SerializeField] private float _outlineWidth = 3f;
         [SerializeField] private float _fadeSpeed = 10f;
 
