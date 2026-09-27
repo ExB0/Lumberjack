@@ -70,8 +70,6 @@ namespace UI
 
             if (_lockedMessage != null)
             {
-                _lockedMessage.text = _lockedMessagetext;
-
                 _lockedMessage.gameObject.SetActive(locked);
             }
 

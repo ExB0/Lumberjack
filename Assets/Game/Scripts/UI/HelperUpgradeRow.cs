@@ -2,6 +2,8 @@ using UnityEngine;
 
 using TMPro;
 
+using YG;
+
 using Helpers;
 
 namespace UI
@@ -60,17 +62,6 @@ namespace UI
 
         private void Refresh()
         {
-            if (_titleText != null)
-            {
-                _titleText.text = _type switch
-                {
-                    HelperUpgradeType.Speed => "Скорость",
-                    HelperUpgradeType.Backpack => "Рюкзак",
-                    HelperUpgradeType.Damage => "Сила удара",
-                    _ => string.Empty
-                };
-            }
-
             bool configured =
                 _upgrades != null && _upgrades.IsConfigured;
 
@@ -80,9 +71,13 @@ namespace UI
 
             bool maximum =
                 configured && level >= _upgrades.MaximumLevel;
-
+            
             if (_levelText != null)
-                _levelText.text = $"Уровень {level}";
+            {
+                _levelText.text = YG2.lang == "ru"
+                    ? $"Уровень {level}"
+                    : $"Level {level}";
+            }
 
             if (_effectText != null)
             {

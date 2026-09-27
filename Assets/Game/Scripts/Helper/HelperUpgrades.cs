@@ -1,8 +1,12 @@
 using System;
 using System.Collections.Generic;
+
+using UnityEngine;
+
+using YG;
+
 using Levels;
 using Player;
-using UnityEngine;
 
 namespace Helpers
 {
@@ -186,16 +190,21 @@ namespace Helpers
 
         public string GetEffectText(HelperUpgradeType type)
         {
+            bool ru = YG2.lang == "ru";
+
             return type switch
             {
-                HelperUpgradeType.Speed =>
-                    $"Скорость бега: {Speed:0.0}",
+                HelperUpgradeType.Speed => ru
+                    ? $"Скорость бега: {Speed:0.0}"
+                    : $"Movement speed: {Speed:0.0}",
 
-                HelperUpgradeType.Backpack =>
-                    $"Вместимость: {Capacity}",
+                HelperUpgradeType.Backpack => ru
+                    ? $"Вместимость: {Capacity}"
+                    : $"Capacity: {Capacity}",
 
-                HelperUpgradeType.Damage =>
-                    $"Урон за удар: {Damage}",
+                HelperUpgradeType.Damage => ru
+                    ? $"Урон за удар: {Damage}"
+                    : $"Damage per hit: {Damage}",
 
                 _ => string.Empty
             };
