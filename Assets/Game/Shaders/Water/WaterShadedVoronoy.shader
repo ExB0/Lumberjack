@@ -6,16 +6,13 @@ Properties {
     _Shininess ("Shininess", Float) = 10
 	_ShoreTex ("Shore & Foam texture ", 2D) = "black" {} 
 	
-	// Текстура воды (ячейки)
 	_WaterTex ("Water Texture", 2D) = "white" {}
 	_WaterTexTiling ("Water Texture Tiling (XY scale, ZW offset)", Vector) = (3, 3, 0, 0)
 	_WaterTexColor ("Water Texture Brightness", Color) = (1,1,1,1)
 
-	// Цвета: линии и ячейки
 	_LineColor ("Line Color", Color) = (1,1,1,1)
 	_CellColor ("Cell Color (sea)", Color) = (0.1, 0.4, 0.7, 1)
 
-	// Освещение
 	_AmbientStrength ("Ambient Strength", Range(0,1)) = 0.35
 	_DiffuseStrength ("Diffuse Strength", Range(0,2)) = 0.65
 	_SpecularStrength ("Specular Strength", Range(0,2)) = 0.5
@@ -140,17 +137,17 @@ CGINCLUDE
             float3 lightDirection;
             float attenuation;
  
-            if (0.0 == _WorldSpaceLightPos0.w) // directional light?
+            if (0.0 == _WorldSpaceLightPos0.w) 
             {
-               attenuation = 1.0; // no attenuation
+               attenuation = 1.0; 
                lightDirection = normalize(_WorldSpaceLightPos0.xyz);
             } 
-            else // point or spot light
+            else 
             {
                float3 vertexToLightSource = 
                   _WorldSpaceLightPos0.xyz - input.posWorld.xyz;
                float distance = length(vertexToLightSource);
-               attenuation = 1.0 / distance; // linear attenuation 
+               attenuation = 1.0 / distance; 
                lightDirection = normalize(vertexToLightSource);
             }
  
@@ -187,25 +184,19 @@ CGINCLUDE
 		#endif
 
 
-		// Текстура воды
 		half4 waterTex = tex2D(_WaterTex, i.waterTexUV);
 
-		// mask = 1 там, где линии (в исходной текстуре линии чёрные, поэтому инвертируем)
 		half mask = 1.0 - waterTex.r;
 
-		// Цвет: линии → _LineColor (белый), ячейки → _CellColor (море)
 		half3 tintColor = lerp(_CellColor.rgb, _LineColor.rgb, mask);
 		tintColor *= _WaterTexColor.rgb;
 
-		// Освещение по нормали грани напрямую — грани лоу-поли видны
 		half3 N = normalize(i.normalDir);
 		half3 L = normalize(_WorldSpaceLightPos0.xyz);
 		half NdotL = saturate(dot(N, L));
 
-		// Ambient + diffuse
 		half lighting = _AmbientStrength + _DiffuseStrength * NdotL;
 
-		// Спекуляр
 		half3 V = normalize(_WorldSpaceCameraPos - i.posWorld.xyz);
 		half3 H = normalize(L + V);
 		half spec = pow(saturate(dot(N, H)), _Shininess) * _SpecularStrength;
@@ -214,7 +205,6 @@ CGINCLUDE
 		baseColor.rgb = tintColor * lighting + spec * _SpecColor.rgb;
 		baseColor.a = 1.0;
 
-		// Пена — не затрагивается текстурой воды
 		half4 foam = Foam(_ShoreTex, i.bumpCoords * 2.0);
 		baseColor.rgb += foam.rgb * _Foam.x * (edgeBlendFactors.y + saturate(i.viewInterpolator.w - _Foam.y));
 		if( _isInnerAlphaBlendOrColor==0)
