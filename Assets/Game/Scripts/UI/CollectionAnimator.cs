@@ -185,14 +185,15 @@ namespace UI
 
             _scaleTween = scaleTween;
         }
-
-        private void HandlePunchScaleComplete(
-            ref Tween scaleTween,
-            Vector3 startScale,
-            ref bool isCompleted,
-            Action onCompleted)
+        
+        private void HandlePunchScaleComplete(ref Tween scaleTween, Vector3 startScale, ref bool isCompleted, Action onCompleted)
         {
             isCompleted = true;
+
+            if (this == null)
+            {
+                return;
+            }
 
             transform.localScale = startScale;
 
@@ -203,7 +204,6 @@ namespace UI
 
             onCompleted?.Invoke();
         }
-
         private void HandlePunchScaleKill(ref Tween scaleTween, Vector3 startScale, bool isCompleted)
         {
             if (_scaleTween == scaleTween)
@@ -211,10 +211,13 @@ namespace UI
                 _scaleTween = null;
             }
 
-            if (!isCompleted && transform != null)
+            if (isCompleted ||
+                this == null)
             {
-                transform.localScale = startScale;
+                return;
             }
+
+            transform.localScale = startScale;
         }
     }
 }

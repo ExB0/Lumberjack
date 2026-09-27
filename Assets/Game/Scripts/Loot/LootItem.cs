@@ -134,12 +134,15 @@ namespace Loot
                 {
                     _isMoving = false;
 
-                    if (success && _collectionAnimator != null)
+                    onCompleted?.Invoke(success);
+
+                    if (!success ||
+                        _collectionAnimator == null)
                     {
-                        _collectionAnimator.PlayCollectionPulse();
+                        return;
                     }
 
-                    onCompleted?.Invoke(success);
+                    _collectionAnimator.PlayCollectionPulse();
                 });
         }
 

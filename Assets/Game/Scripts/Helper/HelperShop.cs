@@ -34,13 +34,6 @@ namespace Helpers
         private bool _isValid;
 
         public event Action Changed;
-        
-        public bool IsWoodTraderOpen =>
-            OffersByType.TryGetValue(
-                LootType.Wood,
-                out HelperOffer woodOffer) &&
-            woodOffer.Trader != null &&
-            woodOffer.Trader.isActiveAndEnabled;
 
         private void Awake()
         {
@@ -86,15 +79,29 @@ namespace Helpers
         
         public HelperPurchaseState GetState(LootType type)
         {
-            if (!OffersByType.TryGetValue(type, out HelperOffer offer))
+            if (!OffersByType.TryGetValue(
+                    type,
+                    out HelperOffer offer))
+            {
                 return HelperPurchaseState.Locked;
+            }
 
             if (offer.Purchased)
+            {
                 return HelperPurchaseState.Purchased;
+            }
 
-            return IsWoodTraderOpen
+            return IsTraderOpen(offer)
                 ? HelperPurchaseState.Available
                 : HelperPurchaseState.Locked;
+        }
+
+        private static bool IsTraderOpen(
+            HelperOffer offer)
+        {
+            return offer.Trader != null &&
+                   offer.Trader.isActiveAndEnabled &&
+                   offer.Trader.Supports(offer.Type);
         }
 
         public bool CanPurchase(LootType type)

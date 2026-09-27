@@ -96,7 +96,7 @@ namespace UI
                 _priceText.text = !configured
                     ? "—"
                     : maximum
-                        ? "МАКС."
+                        ? "MAX"
                         : _upgrades.GetPrice(_type).ToString();
             }
 
