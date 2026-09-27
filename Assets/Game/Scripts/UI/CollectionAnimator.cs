@@ -31,6 +31,14 @@ namespace UI
             _movementTween = null;
             _scaleTween = null;
         }
+        
+        public void PlayCollectionPulse()
+        {
+            PlayPunchScale(
+                DefaultPunchScale,
+                DefaultPunchDuration,
+                null);
+        }
 
         public void Move(
             Transform targetParent,

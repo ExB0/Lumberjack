@@ -1276,6 +1276,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 114346652}
+  - component: {fileID: 114346653}
   m_Layer: 0
   m_Name: SpeedUpgrader
   m_TagString: Untagged
@@ -1308,6 +1309,26 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 130}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &114346653
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 114346651}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50c6f5a955cd64299aa86275db1a9e57, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _upgrades: {fileID: 1182076362}
+  _type: 0
+  _titleText: {fileID: 921888492}
+  _levelText: {fileID: 1392552606}
+  _effectText: {fileID: 742101239}
+  _priceText: {fileID: 361867079}
+  _buyButton: {fileID: 1144610511}
+  _coinIcon: {fileID: 1700602170}
 --- !u!1001 &138704633
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2006,7 +2027,9 @@ MonoBehaviour:
   _priceText: {fileID: 955679205}
   _priceGroup: {fileID: 875250322}
   _lockedMessage: {fileID: 562090884}
-  _helperType: "\u043A\u0430\u043C\u043D\u044F"
+  _lockedMessagetext: "\u043E\u0442\u043A\u0440\u043E\u0439\u0442\u0435 \u043F\u0440\u043E\u0434\u0430\u0432\u0446\u0430
+    \u043A\u0430\u043C\u043D\u044F,\u0447\u0442\u043E\u0431\u044B \u0440\u0430\u0437\u0431\u043B\u043E\u043A\u0438\u0440\u043E\u0432\u0430\u0442\u044C
+    \u043F\u043E\u043C\u043E\u0449\u043D\u0438\u043A\u0430"
   _lockedIcon: {fileID: 1647954040}
   _purchasedLabel: {fileID: 1850521035}
 --- !u!114 &216541570
@@ -4730,6 +4753,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ad6b07bd75a27be42ba77c553c53dc83, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _capacity: 10
 --- !u!54 &486995295
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -10387,6 +10411,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 996932018}
+  - component: {fileID: 996932019}
   m_Layer: 0
   m_Name: HarvestUpgrader
   m_TagString: Untagged
@@ -10419,6 +10444,26 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: -370}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &996932019
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 996932017}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50c6f5a955cd64299aa86275db1a9e57, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _upgrades: {fileID: 1182076362}
+  _type: 2
+  _titleText: {fileID: 711584358}
+  _levelText: {fileID: 1006388562}
+  _effectText: {fileID: 166134886}
+  _priceText: {fileID: 1515557494}
+  _buyButton: {fileID: 251626662}
+  _coinIcon: {fileID: 1805678974}
 --- !u!1001 &997561271
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -12770,6 +12815,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1182076360}
   - component: {fileID: 1182076361}
+  - component: {fileID: 1182076362}
   m_Layer: 0
   m_Name: HelperShop
   m_TagString: Untagged
@@ -12808,6 +12854,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c4f96fb29778e43f898a529d932fd097, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _upgrades: {fileID: 1182076362}
   _wallet: {fileID: 1891864486}
   _registry: {fileID: 1608056845}
   _levelTracker: {fileID: 1425194741}
@@ -12830,6 +12877,30 @@ MonoBehaviour:
     _buildingZone: {fileID: 0}
     _alreadyBuiltTrader: {fileID: 0}
   _spawnSampleRadius: 0.5
+--- !u!114 &1182076362
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1182076359}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7c8967673552a4b2191e4f76e7bf1ba9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _wallet: {fileID: 1891864486}
+  _levelTracker: {fileID: 1425194741}
+  _baseSpeed: 3.5
+  _baseCapacity: 10
+  _baseDamage: 1
+  _speedPerLevel: 0.5
+  _capacityPerLevel: 1
+  _damagePerLevel: 1
+  _speedPrice: 50
+  _backpackPrice: 75
+  _damagePrice: 100
+  _maximumLevel: 3
 --- !u!1001 &1182805013
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -13870,6 +13941,8 @@ GameObject:
   - component: {fileID: 1315992702}
   - component: {fileID: 1315992701}
   - component: {fileID: 1315992700}
+  - component: {fileID: 1315992704}
+  - component: {fileID: 1315992703}
   m_Layer: 0
   m_Name: Stone
   m_TagString: Untagged
@@ -13911,6 +13984,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _lootType: 1
   _backpack: {fileID: 486995294}
+  _amountText: {fileID: 2020862901}
 --- !u!114 &1315992701
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -13949,6 +14023,38 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1315992698}
   m_CullTransparentMesh: 1
+--- !u!114 &1315992703
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1315992698}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 306cc8c2b49d7114eaa3623786fc2126, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_IgnoreLayout: 0
+  m_MinWidth: -1
+  m_MinHeight: -1
+  m_PreferredWidth: -1
+  m_PreferredHeight: -1
+  m_FlexibleWidth: -1
+  m_FlexibleHeight: -1
+  m_LayoutPriority: 1
+--- !u!225 &1315992704
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1315992698}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &1320666917
 GameObject:
   m_ObjectHideFlags: 0
@@ -16243,7 +16349,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &1628075635
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -16350,6 +16456,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1645516906}
+  - component: {fileID: 1645516907}
   m_Layer: 0
   m_Name: BackPackUpgrader
   m_TagString: Untagged
@@ -16382,6 +16489,26 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: -120}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1645516907
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1645516905}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50c6f5a955cd64299aa86275db1a9e57, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _upgrades: {fileID: 1182076362}
+  _type: 1
+  _titleText: {fileID: 1256167623}
+  _levelText: {fileID: 532508755}
+  _effectText: {fileID: 1753210838}
+  _priceText: {fileID: 2071966824}
+  _buyButton: {fileID: 1531437420}
+  _coinIcon: {fileID: 1843942818}
 --- !u!1 &1647954040
 GameObject:
   m_ObjectHideFlags: 0
@@ -18494,7 +18621,9 @@ MonoBehaviour:
   _priceText: {fileID: 772382288}
   _priceGroup: {fileID: 1007330740}
   _lockedMessage: {fileID: 464898449}
-  _helperType: "\u0434\u0435\u0440\u0435\u0432\u0430"
+  _lockedMessagetext: "\u043E\u0442\u043A\u0440\u043E\u0439\u0442\u0435 \u043F\u0440\u043E\u0434\u0430\u0432\u0446\u0430
+    \u0434\u0435\u0440\u0435\u0432\u0430,\u0447\u0442\u043E\u0431\u044B \u0440\u0430\u0437\u0431\u043B\u043E\u043A\u0438\u0440\u043E\u0432\u0430\u0442\u044C
+    \u043F\u043E\u043C\u043E\u0449\u043D\u0438\u043A\u0430"
   _lockedIcon: {fileID: 496719552}
   _purchasedLabel: {fileID: 789580982}
 --- !u!114 &1936620420
@@ -20455,6 +20584,8 @@ GameObject:
   - component: {fileID: 2081524891}
   - component: {fileID: 2081524890}
   - component: {fileID: 2081524889}
+  - component: {fileID: 2081524893}
+  - component: {fileID: 2081524892}
   m_Layer: 0
   m_Name: Wood
   m_TagString: Untagged
@@ -20496,6 +20627,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _lootType: 0
   _backpack: {fileID: 486995294}
+  _amountText: {fileID: 2546667}
 --- !u!114 &2081524890
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -20534,6 +20666,38 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2081524887}
   m_CullTransparentMesh: 1
+--- !u!114 &2081524892
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2081524887}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 306cc8c2b49d7114eaa3623786fc2126, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_IgnoreLayout: 0
+  m_MinWidth: -1
+  m_MinHeight: -1
+  m_PreferredWidth: -1
+  m_PreferredHeight: -1
+  m_FlexibleWidth: -1
+  m_FlexibleHeight: -1
+  m_LayoutPriority: 1
+--- !u!225 &2081524893
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2081524887}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!4 &2096843079 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6273993699802547533, guid: e274ba044880edb45aad267b7f149053, type: 3}

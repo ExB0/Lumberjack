@@ -124,13 +124,23 @@ namespace Loot
             }
 
             _isMoving = true;
+            
+            _collectionAnimator.Move(
+                target,
+                localPosition,
+                height,
+                duration,
+                success =>
+                {
+                    _isMoving = false;
 
-            _collectionAnimator.CollectWithAnimation(target, localPosition, height, duration, () =>
-            {
-                _isMoving = false;
+                    if (success && _collectionAnimator != null)
+                    {
+                        _collectionAnimator.PlayCollectionPulse();
+                    }
 
-                onCompleted?.Invoke(true);
-            });
+                    onCompleted?.Invoke(success);
+                });
         }
 
         public void CancelMove(object owner)

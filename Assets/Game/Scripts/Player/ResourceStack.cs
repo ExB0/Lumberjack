@@ -42,6 +42,27 @@ namespace Player
                 return totalAmount;
             }
         }
+        
+        public int OccupiedAmount
+        {
+            get
+            {
+                RemoveMissingItems();
+        
+                long amount = 0;
+        
+                foreach (LootItem item in Items)
+                    amount += item.Amount;
+        
+                foreach (LootItem item in _incomingItems)
+                {
+                    if (!Items.Contains(item))
+                        amount += item.Amount;
+                }
+        
+                return (int)System.Math.Min(amount, int.MaxValue);
+            }
+        }
 
         public void Initialize(LootType type)
         {
@@ -61,6 +82,7 @@ namespace Player
             if (item != null)
             {
                 _incomingItems.Remove(item);
+                RemoveMissingItems();
             }
         }
 

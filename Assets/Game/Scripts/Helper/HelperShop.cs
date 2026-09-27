@@ -19,6 +19,8 @@ namespace Helpers
 
         private readonly Dictionary<LootType, HelperOffer> OffersByType = new();
         private readonly List<Helper> Helpers = new();
+        
+        [SerializeField] private HelperUpgrades _upgrades;
 
         [SerializeField] private PlayerWallet _wallet;
         [SerializeField] private ResourceRegistry _registry;
@@ -32,6 +34,13 @@ namespace Helpers
         private bool _isValid;
 
         public event Action Changed;
+        
+        public bool IsWoodTraderOpen =>
+            OffersByType.TryGetValue(
+                LootType.Wood,
+                out HelperOffer woodOffer) &&
+            woodOffer.Trader != null &&
+            woodOffer.Trader.isActiveAndEnabled;
 
         private void Awake()
         {
@@ -74,28 +83,18 @@ namespace Helpers
                 ? offer.Price
                 : 0;
         }
-
+        
         public HelperPurchaseState GetState(LootType type)
         {
-            if (!OffersByType.TryGetValue(
-                    type,
-                    out HelperOffer offer))
-            {
+            if (!OffersByType.TryGetValue(type, out HelperOffer offer))
                 return HelperPurchaseState.Locked;
-            }
 
             if (offer.Purchased)
-            {
                 return HelperPurchaseState.Purchased;
-            }
 
-            if (offer.Trader != null &&
-                offer.Trader.isActiveAndEnabled)
-            {
-                return HelperPurchaseState.Available;
-            }
-
-            return HelperPurchaseState.Locked;
+            return IsWoodTraderOpen
+                ? HelperPurchaseState.Available
+                : HelperPurchaseState.Locked;
         }
 
         public bool CanPurchase(LootType type)
@@ -118,7 +117,8 @@ namespace Helpers
             HelperOffer offer = OffersByType[type];
 
             if (offer.Prefab == null ||
-                offer.Trader == null)
+                offer.Trader == null ||
+                !offer.Trader.isActiveAndEnabled)
             {
                 return false;
             }
@@ -180,7 +180,9 @@ namespace Helpers
                 offer.Purchased = true;
 
                 Helpers.Add(helper);
-
+                
+                _upgrades.Register(helper);
+                
                 helper.StartWork();
 
                 isSuccessful = true;
@@ -210,12 +212,14 @@ namespace Helpers
                 Changed?.Invoke();
             }
         }
-
+        
         private bool ValidateDependencies()
         {
             return _wallet != null &&
                    _registry != null &&
-                   _levelTracker != null;
+                   _levelTracker != null &&
+                   _upgrades != null &&
+                   _upgrades.IsConfigured;
         }
 
         private bool BuildOfferLookup()
@@ -414,6 +418,11 @@ namespace Helpers
         {
             if (helper != null)
             {
+                if (_upgrades != null)
+                {
+                    _upgrades.Unregister(helper);
+                }
+
                 Helpers.Remove(helper);
 
                 Destroy(

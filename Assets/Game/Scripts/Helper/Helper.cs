@@ -8,7 +8,6 @@ using System.Threading;
 using UnityEngine;
 using UnityEngine.AI;
 using UnloadingArea;
-using static UnityEditor.Progress;
 
 namespace Helpers
 {
@@ -35,9 +34,6 @@ namespace Helpers
 
         [Header("Harvest")]
         [SerializeField, Min(1)] private int _damagePerHit = 1;
-
-        [Tooltip("Return to the trader only after collecting at least this many resource units.")]
-        [SerializeField, Min(1)] private int _minimumDeliveryAmount = 20;
 
         [SerializeField, Min(0.05f)] private float _approachDistance = 0.2f;
         [SerializeField, Min(1f)] private float _missingHitTimeout = 5f;
@@ -113,15 +109,16 @@ namespace Helpers
 
             RunAsync(_operation).Forget();
         }
-
+        
         public void StopWork()
         {
             _operation?.Cancel();
 
+            if (_collector != null)
+                _collector.CancelPendingCollections();
+
             if (_movement != null)
-            {
                 _movement.Stop();
-            }
 
             SetState(HelperState.Stopped);
         }
@@ -141,6 +138,25 @@ namespace Helpers
             _lastHitTime = Time.time;
 
             _targetResource.TakeDamage(_damagePerHit);
+        }
+        
+        public void ApplyUpgrades(
+            float speed,
+            int capacity,
+            int damage)
+        {
+            NavMeshAgent agent = GetComponent<NavMeshAgent>();
+
+            if (agent != null)
+                agent.speed = Mathf.Max(0.1f, speed);
+
+            _damagePerHit = Mathf.Max(1, damage);
+
+            if (_collector != null &&
+                _collector.BackpackStacks != null)
+            {
+                _collector.BackpackStacks.SetCapacity(capacity);
+            }
         }
         
 
@@ -172,9 +188,9 @@ namespace Helpers
                     int carriedAmount =
                         _collector.BackpackStacks.GetAmount(
                             _lootType);
-
+                    
                     if (carriedAmount >=
-                        Mathf.Max(1, _minimumDeliveryAmount))
+                        _collector.BackpackStacks.Capacity)
                     {
                         await ReturnAndDeliverAsync(token);
 
@@ -338,30 +354,45 @@ namespace Helpers
                 SetState(HelperState.Idle);
             }
         }
-
+        
         private async UniTask CollectBatchAsync(
             CancellationToken token)
         {
             if (_lootBatch == null)
-            {
                 return;
-            }
 
             AttemptedLoot.Clear();
 
-            while (!token.IsCancellationRequested)
+            BackpackStacks backpack = _collector.BackpackStacks;
+
+            while (true)
             {
                 token.ThrowIfCancellationRequested();
 
-                LootItem lootItem =
-                    FindNearestAvailableLoot();
-               
+                LootItem lootItem = FindNearestAvailableLoot();
+
                 if (lootItem == null)
-                {
                     return;
+
+                if (lootItem.Amount > backpack.Capacity)
+                {
+                    AttemptedLoot.Add(lootItem);
+                    continue;
                 }
 
-                lootItem.StopLevitating();
+                if (!backpack.CanFit(lootItem.Amount))
+                {
+                    if (backpack.GetAmount(_lootType) > 0)
+                    {
+                        await ReturnAndDeliverAsync(token);
+                    }
+                    else
+                    {
+                        await RetryAsync(token);
+                    }
+
+                    continue;
+                }
 
                 AttemptedLoot.Add(lootItem);
 
@@ -369,26 +400,18 @@ namespace Helpers
 
                 LootItem targetLoot = lootItem;
 
-                HelperMoveResult moveResult =
-                    await MoveToAsync(
-                        targetLoot.transform,
-                        _approachDistance,
-                        token,
-                        () =>
-                            targetLoot != null &&
-                            targetLoot.IsAvailable);
+                HelperMoveResult moveResult = await MoveToAsync(
+                    targetLoot.transform,
+                    _approachDistance,
+                    token,
+                    () => targetLoot != null && targetLoot.IsAvailable);
 
-                if (moveResult !=
-                    HelperMoveResult.Arrived)
-                {
+                if (moveResult != HelperMoveResult.Arrived)
                     continue;
-                }
 
                 SetState(HelperState.Idle);
 
-                await CollectLootAsync(
-                    targetLoot,
-                    token);
+                await CollectLootAsync(targetLoot, token);
             }
         }
 

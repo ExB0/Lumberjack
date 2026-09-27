@@ -17,11 +17,12 @@ namespace UI
         [SerializeField] private TMP_Text _priceText;
         [SerializeField] private GameObject _priceGroup;
         [SerializeField] private TMP_Text _lockedMessage;
-        [SerializeField] private string _helperType;
+        [SerializeField] private string _lockedMessagetext;
 
         [Header("Card")]
         [SerializeField] private GameObject _lockedIcon;
         [SerializeField] private GameObject _purchasedLabel;
+        
 
         private void Awake()
         {
@@ -69,8 +70,7 @@ namespace UI
 
             if (_lockedMessage != null)
             {
-                _lockedMessage.text =
-                    "Откройте продавца "+ _helperType +", чтобы разблокировать помощника";
+                _lockedMessage.text = _lockedMessagetext;
 
                 _lockedMessage.gameObject.SetActive(locked);
             }

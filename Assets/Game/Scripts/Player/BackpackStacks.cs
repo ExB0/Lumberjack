@@ -9,6 +9,8 @@ namespace Player
 {
     public class BackpackStacks : MonoBehaviour
     {
+        [SerializeField, Min(1)] private int _capacity = 2;
+        
         private readonly Dictionary<LootType, ResourceStack> Stacks = new();
 
         private Transform _stacksRoot;
@@ -16,10 +18,47 @@ namespace Player
         public event Action<LootType, int> ResourceChanged;
 
         public Transform StacksRoot => _stacksRoot;
+        
+        private int _runtimeCapacity;
+        
+        public int Capacity =>
+            _runtimeCapacity > 0
+                ? _runtimeCapacity
+                : Mathf.Max(1, _capacity);
+        
+        public int FreeCapacity
+        {
+            get
+            {
+                int remaining = Capacity;
+
+                foreach (ResourceStack stack in Stacks.Values)
+                {
+                    if (stack == null)
+                        continue;
+
+                    remaining = Mathf.Max(
+                        0,
+                        remaining - stack.OccupiedAmount);
+                }
+
+                return remaining;
+            }
+        }
 
         private void Awake()
         {
             _stacksRoot = transform;
+        }
+        
+        public bool CanFit(int amount)
+        {
+            return amount > 0 && amount <= FreeCapacity;
+        }
+
+        public void SetCapacity(int capacity)
+        {
+            _runtimeCapacity = Mathf.Max(1, capacity);
         }
 
         public ResourceStack GetOrCreateStack(LootType lootType)
