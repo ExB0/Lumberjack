@@ -89,6 +89,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ad6b07bd75a27be42ba77c553c53dc83, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _capacity: 2
+  _maxResourceTypes: 1
 --- !u!114 &1328220466277102864
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -217,7 +219,6 @@ MonoBehaviour:
   _collector: {fileID: 6260175345634883008}
   _animator: {fileID: 6556894090487395950}
   _damagePerHit: 1
-  _minimumDeliveryAmount: 20
   _approachDistance: 1
   _missingHitTimeout: 5
   _retryDelay: 0.2

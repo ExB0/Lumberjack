@@ -82,36 +82,44 @@ namespace Player
                 _collectCoroutine = StartCoroutine(CollectRoutine());
             }
         }
-
+        
         public bool TryCollect(
             LootItem item,
-            Action<bool> onCompleted = null) 
-        {    
+            Action<bool> onCompleted = null)
+        {
             if (!isActiveAndEnabled ||
-                 _isCancelling ||
-                 _backpackStacks == null ||
-                 item == null ||
-                 !_backpackStacks.CanFit(item.Amount) ||
-                 !item.TryClaim(this))
+                _isCancelling ||
+                _backpackStacks == null ||
+                item == null)
             {
                 onCompleted?.Invoke(false);
                 return false;
             }
-            
+
             LootType lootType = item.LootType;
 
+            if (!_backpackStacks.CanFit(
+                    lootType,
+                    item.Amount) ||
+                !item.TryClaim(this))
+            {
+                onCompleted?.Invoke(false);
+                return false;
+            }
+
             ResourceStack stack =
-                _backpackStacks.GetOrCreateStack(item.LootType);
+                _backpackStacks.GetOrCreateStack(lootType);
 
             Vector3 groundPosition = item.transform.position;
+
             Vector3 targetLocalPosition =
                 stack.GetNextLocalPosition(item);
 
             stack.BeginCollection(item);
             _activeCollections.Add(item);
-            
+
             item.StopLevitating();
-            
+
             item.Move(
                 this,
                 stack.transform,
@@ -128,6 +136,7 @@ namespace Player
 
             return true;
         }
+        
         public void CancelPendingCollections()
         {
             if (_isCancelling)

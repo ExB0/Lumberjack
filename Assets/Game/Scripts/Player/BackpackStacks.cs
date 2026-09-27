@@ -9,9 +9,10 @@ namespace Player
 {
     public class BackpackStacks : MonoBehaviour
     {
-        [SerializeField, Min(1)] private int _capacity = 2;
-        
         private readonly Dictionary<LootType, ResourceStack> Stacks = new();
+        
+        [SerializeField, Min(1)] private int _capacity = 2;
+        [SerializeField, Min(1)] private int _maxResourceTypes = 2;
 
         private Transform _stacksRoot;
 
@@ -25,6 +26,25 @@ namespace Player
             _runtimeCapacity > 0
                 ? _runtimeCapacity
                 : Mathf.Max(1, _capacity);
+        
+        public int MaxResourceTypes =>
+            Mathf.Max(1, _maxResourceTypes);
+
+        public int ResourceTypeCount
+        {
+            get
+            {
+                int count = 0;
+
+                foreach (ResourceStack stack in Stacks.Values)
+                {
+                    if (stack != null && !stack.IsEmpty)
+                        count++;
+                }
+
+                return count;
+            }
+        }
         
         public int FreeCapacity
         {
@@ -55,6 +75,26 @@ namespace Player
         {
             return amount > 0 && amount <= FreeCapacity;
         }
+
+        public bool CanFit(
+            LootType lootType,
+            int amount)
+        {
+            if (!CanFit(amount))
+                return false;
+
+            if (Stacks.TryGetValue(
+                    lootType,
+                    out ResourceStack existingStack) &&
+                existingStack != null &&
+                !existingStack.IsEmpty)
+            {
+                return true;
+            }
+
+            return ResourceTypeCount < MaxResourceTypes;
+        }
+        
 
         public void SetCapacity(int capacity)
         {
