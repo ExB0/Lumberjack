@@ -984,6 +984,8 @@ GameObject:
   - component: {fileID: 221217165}
   - component: {fileID: 221217164}
   - component: {fileID: 221217163}
+  - component: {fileID: 221217167}
+  - component: {fileID: 221217166}
   m_Layer: 0
   m_Name: Crystal
   m_TagString: Untagged
@@ -1025,6 +1027,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _lootType: 2
   _backpack: {fileID: 486995294}
+  _amountText: {fileID: 0}
 --- !u!114 &221217164
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1063,6 +1066,38 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 221217161}
   m_CullTransparentMesh: 1
+--- !u!114 &221217166
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 221217161}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 306cc8c2b49d7114eaa3623786fc2126, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_IgnoreLayout: 0
+  m_MinWidth: -1
+  m_MinHeight: -1
+  m_PreferredWidth: -1
+  m_PreferredHeight: -1
+  m_FlexibleWidth: -1
+  m_FlexibleHeight: -1
+  m_LayoutPriority: 1
+--- !u!225 &221217167
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 221217161}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!4 &231959153 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 7683557337596549965, guid: 07cae3ab7dea4dd449d9c9eff90ddda8, type: 3}
@@ -1312,6 +1347,9 @@ MonoBehaviour:
   _type: 1
   _buyButton: {fileID: 270210617}
   _priceText: {fileID: 1381673732}
+  _priceGroup: {fileID: 0}
+  _lockedMessage: {fileID: 0}
+  _lockedMessagetext: 
   _lockedIcon: {fileID: 1740338479}
   _purchasedLabel: {fileID: 190005791}
 --- !u!114 &270210617
@@ -2429,6 +2467,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ad6b07bd75a27be42ba77c553c53dc83, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _capacity: 2
+  _maxResourceTypes: 2
 --- !u!54 &486995295
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -6453,6 +6493,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c4f96fb29778e43f898a529d932fd097, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _upgrades: {fileID: 0}
   _wallet: {fileID: 1891864486}
   _registry: {fileID: 1608056845}
   _levelTracker: {fileID: 1425194741}
@@ -6977,6 +7018,8 @@ GameObject:
   - component: {fileID: 1315992702}
   - component: {fileID: 1315992701}
   - component: {fileID: 1315992700}
+  - component: {fileID: 1315992704}
+  - component: {fileID: 1315992703}
   m_Layer: 0
   m_Name: Stone
   m_TagString: Untagged
@@ -7018,6 +7061,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _lootType: 1
   _backpack: {fileID: 486995294}
+  _amountText: {fileID: 0}
 --- !u!114 &1315992701
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7056,6 +7100,38 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1315992698}
   m_CullTransparentMesh: 1
+--- !u!114 &1315992703
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1315992698}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 306cc8c2b49d7114eaa3623786fc2126, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_IgnoreLayout: 0
+  m_MinWidth: -1
+  m_MinHeight: -1
+  m_PreferredWidth: -1
+  m_PreferredHeight: -1
+  m_FlexibleWidth: -1
+  m_FlexibleHeight: -1
+  m_LayoutPriority: 1
+--- !u!225 &1315992704
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1315992698}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &1320666917
 GameObject:
   m_ObjectHideFlags: 0
@@ -10005,6 +10081,9 @@ MonoBehaviour:
   _type: 0
   _buyButton: {fileID: 1936620420}
   _priceText: {fileID: 772382288}
+  _priceGroup: {fileID: 0}
+  _lockedMessage: {fileID: 0}
+  _lockedMessagetext: 
   _lockedIcon: {fileID: 496719552}
   _purchasedLabel: {fileID: 789580982}
 --- !u!114 &1936620420
@@ -10424,7 +10503,8 @@ Transform:
   m_LocalPosition: {x: 50.6, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 2050700307}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2020862899
@@ -10954,13 +11034,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2050700303}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.7337892, z: 0, w: 0.6793773}
-  m_LocalPosition: {x: -18.41, y: 0.56, z: 0.06}
-  m_LocalScale: {x: 2.59, y: 1, z: 1}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 15.15, y: 0.26, z: 15.3}
+  m_LocalScale: {x: 3, y: 1, z: 3}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: -94.41, z: 0}
+  m_Father: {fileID: 1996439227}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2069144316
 GameObject:
   m_ObjectHideFlags: 0
@@ -11053,6 +11133,8 @@ GameObject:
   - component: {fileID: 2081524891}
   - component: {fileID: 2081524890}
   - component: {fileID: 2081524889}
+  - component: {fileID: 2081524893}
+  - component: {fileID: 2081524892}
   m_Layer: 0
   m_Name: Wood
   m_TagString: Untagged
@@ -11094,6 +11176,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _lootType: 0
   _backpack: {fileID: 486995294}
+  _amountText: {fileID: 0}
 --- !u!114 &2081524890
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11132,6 +11215,38 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2081524887}
   m_CullTransparentMesh: 1
+--- !u!114 &2081524892
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2081524887}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 306cc8c2b49d7114eaa3623786fc2126, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_IgnoreLayout: 0
+  m_MinWidth: -1
+  m_MinHeight: -1
+  m_PreferredWidth: -1
+  m_PreferredHeight: -1
+  m_FlexibleWidth: -1
+  m_FlexibleHeight: -1
+  m_LayoutPriority: 1
+--- !u!225 &2081524893
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2081524887}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &2084496413
 GameObject:
   m_ObjectHideFlags: 0
@@ -11150,7 +11265,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!64 &2084496414
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -11307,6 +11422,9 @@ MonoBehaviour:
   _type: 2
   _buyButton: {fileID: 2140215497}
   _priceText: {fileID: 548518638}
+  _priceGroup: {fileID: 0}
+  _lockedMessage: {fileID: 0}
+  _lockedMessagetext: 
   _lockedIcon: {fileID: 1469543016}
   _purchasedLabel: {fileID: 93031285}
 --- !u!114 &2140215497
@@ -11856,7 +11974,6 @@ SceneRoots:
   - {fileID: 1885871023}
   - {fileID: 686112695}
   - {fileID: 1793178024}
-  - {fileID: 2050700307}
   - {fileID: 2084496417}
   - {fileID: 1996439227}
   - {fileID: 1834150847}

@@ -1,9 +1,8 @@
-﻿using TMPro;
-using UnityEngine;
+﻿using UnityEngine;
 
 namespace LowPolyWater
 {
-    public class LowPolyWater : MonoBehaviour
+    public class LowPolyOcean : MonoBehaviour
     {
         public float waveHeight = 0.5f;
         public float waveFrequency = 0.5f;

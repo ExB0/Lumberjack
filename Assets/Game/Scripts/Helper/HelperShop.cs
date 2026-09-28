@@ -1,9 +1,7 @@
 using System;
 using System.Collections.Generic;
-
 using UnityEngine;
 using UnityEngine.AI;
-
 using GameResources;
 using Levels;
 using Loot;
@@ -187,8 +185,11 @@ namespace Helpers
                 offer.Purchased = true;
 
                 Helpers.Add(helper);
-                
-                _upgrades.Register(helper);
+
+                if (_upgrades != null)
+                {
+                    _upgrades.Register(helper);
+                }
                 
                 helper.StartWork();
 
