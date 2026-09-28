@@ -21,6 +21,15 @@ namespace UI.LanguageSelection
                 OnToggleChanged(toggle, isOn)));
         }
 
+        private void Start()
+        {
+            ForEachPair((toggle, lang) =>
+            {
+                if (lang == YG2.lang)
+                    toggle.SetIsOnWithoutNotify(true);
+            });
+        }
+
         private void OnEnable()
         {
             ForEachPair((toggle, lang) =>

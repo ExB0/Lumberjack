@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
+using DG.Tweening;
 
 namespace UI.LanguageSelection
 {
@@ -10,40 +11,39 @@ namespace UI.LanguageSelection
         [SerializeField] private float _normalScale = 1f;
         [SerializeField] private float _selectedScale = 1.15f;
 
-        [Header("Плавность")]
-        [Tooltip("0 = мгновенно, 1 = без анимации, >1 = быстрее")]
-        [SerializeField] private float _lerpSpeed = 10f;
+        [Header("Анимация")]
+        [SerializeField] private float _duration = 0.2f;
+        [SerializeField] private Ease _selectEase = Ease.OutBack;
+        [SerializeField] private Ease _deselectEase = Ease.OutQuad;
 
         private Toggle _toggle;
-        private Vector3 _targetScale;
+        private Tween _scaleTween;
 
         private void Awake()
         {
             _toggle = GetComponent<Toggle>();
-
-            _targetScale = Vector3.one * _normalScale;
-
             _toggle.onValueChanged.AddListener(OnValueChanged);
 
-            OnValueChanged(_toggle.isOn);
+            transform.localScale = Vector3.one * (_toggle.isOn ? _selectedScale : _normalScale);
         }
 
         private void OnValueChanged(bool isOn)
         {
-            _targetScale = Vector3.one * (isOn ? _selectedScale : _normalScale);
-        }
+            float targetScale = isOn ? _selectedScale : _normalScale;
+            Ease ease = isOn ? _selectEase : _deselectEase;
 
-        private void Update()
-        {
-            transform.localScale = Vector3.Lerp(
-                transform.localScale,
-                _targetScale,
-                Time.unscaledDeltaTime * _lerpSpeed);
+            _scaleTween?.Kill();
+
+            _scaleTween = transform
+                .DOScale(targetScale, _duration)
+                .SetEase(ease)
+                .SetUpdate(true);
         }
 
         private void OnDestroy()
         {
             _toggle.onValueChanged.RemoveListener(OnValueChanged);
+            _scaleTween?.Kill();
         }
     }
 }
