@@ -6768,7 +6768,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 2100000, guid: 11e85f5852268a0408b7ad109c910d47, type: 2}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
@@ -14623,10 +14623,14 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 5749572494346132361, guid: dd7325279495a1948a726cbe1777d6b4, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 4689327298697070338, guid: dd7325279495a1948a726cbe1777d6b4, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1300832542}
   m_SourcePrefab: {fileID: 100100000, guid: dd7325279495a1948a726cbe1777d6b4, type: 3}
 --- !u!4 &1197884243 stripped
 Transform:
@@ -15416,6 +15420,27 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 6990568670526907943, guid: de5927ec6d3ff4bd19587a32e5b1cfdf, type: 3}
   m_PrefabInstance: {fileID: 894533351}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1300832541 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4689327298697070338, guid: dd7325279495a1948a726cbe1777d6b4, type: 3}
+  m_PrefabInstance: {fileID: 1197439778}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1300832542
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1300832541}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 209f9bd404b6adc4589044c945949657, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  waveHeight: 0.5
+  waveFrequency: 0.5
+  waveLength: 0.75
+  waveOriginPosition: {x: 0, y: 0, z: 0}
 --- !u!1001 &1307355869
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -23439,6 +23464,7 @@ SceneRoots:
   m_Roots:
   - {fileID: 963194228}
   - {fileID: 705507995}
+  - {fileID: 1851781281}
   - {fileID: 1168063186}
   - {fileID: 1861047164}
   - {fileID: 1869759067}
@@ -23449,7 +23475,6 @@ SceneRoots:
   - {fileID: 1405451051}
   - {fileID: 1030002746788357749}
   - {fileID: 1148788933}
-  - {fileID: 1851781281}
   - {fileID: 1885871023}
   - {fileID: 686112695}
   - {fileID: 1976451224}
