@@ -9,14 +9,14 @@ namespace UI
     public class LevelButtonView : MonoBehaviour
     {
         [SerializeField] private LevelDefinition _level;
-        [SerializeField] private Button _button;
         [SerializeField] private TMP_Text _numberText;
         [SerializeField] private GameObject _lockIcon;
 
+        private Button _button;
+
         private void Awake()
         {
-            if (_button == null)
-                _button = GetComponent<Button>();
+            _button = GetComponent<Button>();
 
             _button.onClick.AddListener(OnClick);
         }

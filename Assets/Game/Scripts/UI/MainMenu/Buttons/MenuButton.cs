@@ -7,8 +7,6 @@ namespace UI.MainMenu.Buttons
     {
         private Button _button;
 
-        public Button Button => _button;
-
         protected virtual void Awake()
         {
             _button = GetComponent<Button>();

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class Configurater : MonoBehaviour
+namespace UI.MainMenu.Buttons
 {
-    
+    public class Configurater : MonoBehaviour { }
 }

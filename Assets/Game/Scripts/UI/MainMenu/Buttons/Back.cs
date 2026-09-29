@@ -1,35 +1,36 @@
-using UI;
-using UI.MainMenu.Buttons;
 using UnityEngine;
 
-public class Back : MenuButton
+namespace UI.MainMenu.Buttons
 {
-    [SerializeField] private MenuController _menuController;
-
-    private SmoothCanvas _smoothCanvas;
-
-    protected override void Awake()
+    public class Back : MenuButton
     {
-        base.Awake();
+        [SerializeField] private MenuController _menuController;
 
-        _smoothCanvas = GetComponentInParent<SmoothCanvas>();
+        private SmoothCanvas _smoothCanvas;
 
-        if (_menuController == null)
-            Debug.LogError($"[{name}] MenuController не назначен в инспекторе!", this);
-
-        if (_smoothCanvas == null)
-            Debug.LogError($"[{name}] SmoothCanvas не найден в родителях!", this);
-    }
-
-    public override void OnClick()
-    {
-        if (_menuController == null || _smoothCanvas == null)
+        protected override void Awake()
         {
-            Debug.LogError($"[{name}] Невозможно выполнить OnClick — не хватает ссылок!", this);
-            return;
+            base.Awake();
+
+            _smoothCanvas = GetComponentInParent<SmoothCanvas>();
+
+            if (_menuController == null)
+                Debug.LogError($"[{name}] MenuController не назначен в инспекторе!", this);
+
+            if (_smoothCanvas == null)
+                Debug.LogError($"[{name}] SmoothCanvas не найден в родителях!", this);
         }
 
-        _menuController.Show();
-        _smoothCanvas.HideImmediate();
+        public override void OnClick()
+        {
+            if (_menuController == null || _smoothCanvas == null)
+            {
+                Debug.LogError($"[{name}] Невозможно выполнить OnClick — не хватает ссылок!", this);
+                return;
+            }
+
+            _menuController.Show();
+            _smoothCanvas.HideImmediate();
+        }
     }
 }

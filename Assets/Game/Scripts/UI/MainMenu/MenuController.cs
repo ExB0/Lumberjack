@@ -1,25 +1,22 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace UI
+namespace UI.MainMenu
 {
     public class MenuController : MonoBehaviour
     {
+        [SerializeField] private Image _gameName;
+
         private SmoothCanvas _canvas;
         private Button[] _buttons;
-
-        public SmoothCanvas SmoothCanvas => _canvas;
 
         private void Awake()
         {
             _canvas = GetComponentInParent<SmoothCanvas>();
             _buttons = GetComponentsInChildren<Button>();
 
-            if (_canvas == null)
-            {
-                Debug.LogWarning("в MenuController SmoothCanvas == null");
+            if (TryGetCanvas("Awake") == false)
                 return;
-            }
 
             if (_buttons == null || _buttons.Length == 0)
             {
@@ -27,52 +24,67 @@ namespace UI
                 return;
             }
 
-            foreach (var button in _buttons)
-            {
-                if (button == null)
-                {
-                    Debug.LogWarning($"[{name}] В массиве _buttons есть null-элемент, пропускаю");
-                    continue;
-                }
-
-                button.onClick.AddListener(Hide);
-            }
+            SubscribeToButtons(add: true);
         }
 
         private void OnDestroy()
         {
-            if (_buttons == null) 
+            SubscribeToButtons(add: false);
+        }
+
+        public void Show() =>
+            SetVisibility(show: true, callerName: nameof(Show));
+
+        private void Hide() =>
+            SetVisibility(show: false, callerName: nameof(Hide));
+
+        private void SetVisibility(bool show, string callerName)
+        {
+            if (TryGetCanvas(callerName) == false)
+                return;
+
+            if (show)
+            {
+                _gameName.gameObject.SetActive(true);
+                _canvas.ShowImmediate();
+            }
+            else
+            {
+                _gameName.gameObject.SetActive(false);
+                _canvas.HideImmediate();
+            }
+        }
+
+        private void SubscribeToButtons(bool add)
+        {
+            if (_buttons == null)
                 return;
 
             foreach (var button in _buttons)
             {
-                if (button == null) 
+                if (button == null)
+                {
+                    if (add)
+                        Debug.LogWarning($"[{name}] В массиве _buttons есть null-элемент, пропускаю");
                     continue;
+                }
 
-                button.onClick.RemoveListener(Hide);
+                if (add)
+                    button.onClick.AddListener(Hide);
+                else
+                    button.onClick.RemoveListener(Hide);
             }
         }
 
-        public void Show()
+        private bool TryGetCanvas(string callerName)
         {
             if (_canvas == null)
             {
-                Debug.LogWarning($"[{name}] Show вызван, но _canvas == null");
-                return;
+                Debug.LogWarning($"[{name}] {callerName} вызван, но _canvas == null");
+                return false;
             }
 
-            _canvas.ShowImmediate();
-        }
-
-        private void Hide()
-        {
-            if (_canvas == null)
-            {
-                Debug.LogWarning($"[{name}] Hide вызван, но _canvas == null");
-                return;
-            }
-
-            _canvas.HideImmediate();
+            return true;
         }
     }
 }
