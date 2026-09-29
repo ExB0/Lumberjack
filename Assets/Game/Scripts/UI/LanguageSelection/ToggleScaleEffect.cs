@@ -22,6 +22,7 @@ namespace UI.LanguageSelection
         private void Awake()
         {
             _toggle = GetComponent<Toggle>();
+
             _toggle.onValueChanged.AddListener(OnValueChanged);
 
             transform.localScale = Vector3.one * (_toggle.isOn ? _selectedScale : _normalScale);
@@ -29,15 +30,22 @@ namespace UI.LanguageSelection
 
         private void OnValueChanged(bool isOn)
         {
-            float targetScale = isOn ? _selectedScale : _normalScale;
-            Ease ease = isOn ? _selectEase : _deselectEase;
-
             _scaleTween?.Kill();
 
             _scaleTween = transform
-                .DOScale(targetScale, _duration)
-                .SetEase(ease)
+                .DOScale(GetTargetScale(isOn), _duration)
+                .SetEase(GetEase(isOn))
                 .SetUpdate(true);
+        }
+
+        private float GetTargetScale(bool isOn)
+        {
+            return isOn ? _selectedScale : _normalScale;
+        }
+
+        private Ease GetEase(bool isOn)
+        {
+            return isOn ? _selectEase : _deselectEase;
         }
 
         private void OnDestroy()
