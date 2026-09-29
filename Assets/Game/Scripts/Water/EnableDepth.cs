@@ -1,10 +1,13 @@
 using UnityEngine;
 
-[RequireComponent(typeof(Camera))]
-public class EnableDepth : MonoBehaviour
+namespace Water
 {
-    void OnEnable()
+    [RequireComponent(typeof(Camera))]
+    public class EnableDepth : MonoBehaviour
     {
-        GetComponent<Camera>().depthTextureMode |= DepthTextureMode.Depth;
+        void OnEnable()
+        {
+            GetComponent<Camera>().depthTextureMode |= DepthTextureMode.Depth;
+        }
     }
 }

@@ -2,14 +2,13 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
-using GameResources;
 using Levels;
 using Loot;
 using Player;
-using UI;
-using UnloadingArea;
+using Spawners;
+using GameResources;
 
-namespace Helpers
+namespace Helper
 {
     public sealed class HelperShop : MonoBehaviour
     {

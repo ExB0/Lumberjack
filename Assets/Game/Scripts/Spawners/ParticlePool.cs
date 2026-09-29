@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.Pool;
 
-namespace Effects
+namespace Spawners
 {
     public class ParticlePool
     {

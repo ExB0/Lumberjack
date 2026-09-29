@@ -1,20 +1,23 @@
 using UnityEngine;
 
-public class UnloadZonePit : MonoBehaviour
+namespace UnloadingArea
 {
-    public float fillSpeed = 0.1f;
-    private Material _material;
-    private float _currentFill = 0f;
-
-    void Start()
+    public class UnloadZonePit : MonoBehaviour
     {
-        _material = GetComponent<Renderer>().material;
-    }
+        public float fillSpeed = 0.1f;
+        private Material _material;
+        private float _currentFill = 0f;
 
-    public void AddResource()
-    {
-        _currentFill += fillSpeed;
-        _currentFill = Mathf.Clamp01(_currentFill);
-        _material.SetFloat("_FillAmount", _currentFill);
+        void Start()
+        {
+            _material = GetComponent<Renderer>().material;
+        }
+
+        public void AddResource()
+        {
+            _currentFill += fillSpeed;
+            _currentFill = Mathf.Clamp01(_currentFill);
+            _material.SetFloat("_FillAmount", _currentFill);
+        }
     }
 }

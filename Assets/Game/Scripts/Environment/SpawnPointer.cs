@@ -1,5 +1,6 @@
 using UnityEngine;
 
-public class SpawnPointer : MonoBehaviour
+namespace Environment
 {
+    public class SpawnPointer : MonoBehaviour { }
 }

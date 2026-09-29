@@ -1,13 +1,10 @@
 using System;
-
 using UnityEngine;
-
 using YG;
 using YG.Utils.LB;
-
 using Levels;
 
-namespace Leaderboards
+namespace LeaderBoard
 {
     public class LevelLeaderboardSync : MonoBehaviour
     {

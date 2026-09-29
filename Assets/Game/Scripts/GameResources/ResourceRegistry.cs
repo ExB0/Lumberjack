@@ -1,8 +1,6 @@
 using System.Collections.Generic;
-
 using UnityEngine;
 using UnityEngine.Scripting.APIUpdating;
-
 using Loot;
 
 namespace GameResources

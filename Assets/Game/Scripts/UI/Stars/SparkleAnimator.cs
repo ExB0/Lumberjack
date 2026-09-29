@@ -1,49 +1,50 @@
 ﻿using UnityEngine;
 
-[RequireComponent(typeof(SpriteRenderer))] // или MeshRenderer с материалом
-public class SparkleAnimator : MonoBehaviour
+namespace UI.Stars
 {
-    private SpriteRenderer _sr;
-    private float _life;
-    private float _t;
-
-    public AnimationCurve fadeIn = AnimationCurve.EaseInOut(0, 0, 0.35f, 1);
-    public AnimationCurve fadeOut = AnimationCurve.EaseInOut(0.7f, 1, 1f, 0);
-
-    public void Play(float lifetime)
+    [RequireComponent(typeof(SpriteRenderer))]
+    public class SparkleAnimator : MonoBehaviour
     {
-        _sr = GetComponent<SpriteRenderer>();
-        _life = lifetime;
-        _t = 0f;
-    }
+        private SpriteRenderer _sr;
+        private float _life;
+        private float _t;
 
-    void Update()
-    {
-        if (_life <= 0f) return;
+        public AnimationCurve fadeIn = AnimationCurve.EaseInOut(0, 0, 0.35f, 1);
+        public AnimationCurve fadeOut = AnimationCurve.EaseInOut(0.7f, 1, 1f, 0);
 
-        _t += Time.deltaTime;
-        float p = Mathf.Clamp01(_t / _life);
-
-        float alpha = fadeIn.Evaluate(p) * fadeOut.Evaluate(p);
-
-        // Масштаб "пульсации": резко появляется, плавно растёт
-        float scalePulse = Mathf.Sin(p * Mathf.PI); // 0 → 1 → 0
-
-        if (_sr != null)
+        public void Play(float lifetime)
         {
-            var c = _sr.color;
-            c.a = alpha;
-            _sr.color = c;
-
-            // Лёгкое "раздувание" при появлении
-            transform.localScale = Vector3.one * (0.5f + scalePulse * 0.5f)
-                                 * transform.localScale.magnitude / Mathf.Sqrt(3);
+            _sr = GetComponent<SpriteRenderer>();
+            _life = lifetime;
+            _t = 0f;
         }
 
-        if (p >= 1f)
+        void Update()
         {
-            Destroy(gameObject);
-            _life = 0f;
+            if (_life <= 0f) return;
+
+            _t += Time.deltaTime;
+            float p = Mathf.Clamp01(_t / _life);
+
+            float alpha = fadeIn.Evaluate(p) * fadeOut.Evaluate(p);
+
+            float scalePulse = Mathf.Sin(p * Mathf.PI);
+
+            if (_sr != null)
+            {
+                var c = _sr.color;
+                c.a = alpha;
+                _sr.color = c;
+
+                transform.localScale = Vector3.one * (0.5f + scalePulse * 0.5f)
+                                     * transform.localScale.magnitude / Mathf.Sqrt(3);
+            }
+
+            if (p >= 1f)
+            {
+                Destroy(gameObject);
+                _life = 0f;
+            }
         }
     }
 }

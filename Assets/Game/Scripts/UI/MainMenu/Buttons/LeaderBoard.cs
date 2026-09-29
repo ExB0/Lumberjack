@@ -1,4 +1,4 @@
-using Leaderboards;
+using LeaderBoard;
 using UnityEngine;
 
 namespace UI.MainMenu.Buttons

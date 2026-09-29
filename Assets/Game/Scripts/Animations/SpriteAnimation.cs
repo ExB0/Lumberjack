@@ -1,106 +1,110 @@
 using UnityEngine;
 
-[RequireComponent(typeof(SpriteRenderer))] 
-public class SpriteAnimation : MonoBehaviour
+
+namespace Animations
 {
-    [Header("Ñïðàéòû äëÿ àíèìàöèè")]
-    [SerializeField] private Sprite[] frames; 
-
-    [Header("Íàñòðîéêè")]
-    [SerializeField] private float framesPerSecond = 12f; 
-    [SerializeField] private bool loop = true;            
-    [SerializeField] private bool playOnStart = true;     
-
-    private SpriteRenderer spriteRenderer;
-    private int currentFrameIndex = 0;
-    private float timer = 0f;
-    private bool isPlaying = false;
-
-    void Awake()
+    [RequireComponent(typeof(SpriteRenderer))]
+    public class SpriteAnimation : MonoBehaviour
     {
-        spriteRenderer = GetComponent<SpriteRenderer>();
-    }
+        [Header("Ñïðàéòû äëÿ àíèìàöèè")]
+        [SerializeField] private Sprite[] frames;
 
-    void Start()
-    {
-        if (playOnStart && frames != null && frames.Length > 0)
+        [Header("Íàñòðîéêè")]
+        [SerializeField] private float framesPerSecond = 12f;
+        [SerializeField] private bool loop = true;
+        [SerializeField] private bool playOnStart = true;
+
+        private SpriteRenderer spriteRenderer;
+        private int currentFrameIndex = 0;
+        private float timer = 0f;
+        private bool isPlaying = false;
+
+        void Awake()
         {
-            Play();
+            spriteRenderer = GetComponent<SpriteRenderer>();
         }
-    }
 
-    void Update()
-    {
-        if (!isPlaying || frames == null || frames.Length == 0)
-            return;
-
-        timer += Time.deltaTime;
-        float frameDuration = 1f / framesPerSecond;
-
-        if (timer >= frameDuration)
+        void Start()
         {
-            timer -= frameDuration;
-            NextFrame();
-        }
-    }
-
-    private void NextFrame()
-    {
-        currentFrameIndex++;
-        if (currentFrameIndex >= frames.Length)
-        {
-            if (loop)
+            if (playOnStart && frames != null && frames.Length > 0)
             {
-                currentFrameIndex = 0;
+                Play();
             }
-            else
+        }
+
+        void Update()
+        {
+            if (!isPlaying || frames == null || frames.Length == 0)
+                return;
+
+            timer += Time.deltaTime;
+            float frameDuration = 1f / framesPerSecond;
+
+            if (timer >= frameDuration)
             {
-                isPlaying = false;
+                timer -= frameDuration;
+                NextFrame();
+            }
+        }
+
+        private void NextFrame()
+        {
+            currentFrameIndex++;
+            if (currentFrameIndex >= frames.Length)
+            {
+                if (loop)
+                {
+                    currentFrameIndex = 0;
+                }
+                else
+                {
+                    isPlaying = false;
+                    return;
+                }
+            }
+            spriteRenderer.sprite = frames[currentFrameIndex];
+        }
+
+        public void Play()
+        {
+            if (frames == null || frames.Length == 0)
+            {
+                Debug.LogWarning("Íåò êàäðîâ äëÿ àíèìàöèè!", this);
                 return;
             }
-        }
-        spriteRenderer.sprite = frames[currentFrameIndex];
-    }
-
-    public void Play()
-    {
-        if (frames == null || frames.Length == 0)
-        {
-            Debug.LogWarning("Íåò êàäðîâ äëÿ àíèìàöèè!", this);
-            return;
-        }
-        currentFrameIndex = 0;
-        spriteRenderer.sprite = frames[0];
-        timer = 0f;
-        isPlaying = true;
-    }
-
-    public void Stop()
-    {
-        isPlaying = false;
-    }
-
-    public void Pause()
-    {
-        isPlaying = false;
-    }
-
-    public void Resume()
-    {
-        if (frames != null && frames.Length > 0)
+            currentFrameIndex = 0;
+            spriteRenderer.sprite = frames[0];
+            timer = 0f;
             isPlaying = true;
-    }
-
-    public void SetFrame(int index)
-    {
-        if (frames != null && index >= 0 && index < frames.Length)
-        {
-            currentFrameIndex = index;
-            spriteRenderer.sprite = frames[index];
         }
+
+        public void Stop()
+        {
+            isPlaying = false;
+        }
+
+        public void Pause()
+        {
+            isPlaying = false;
+        }
+
+        public void Resume()
+        {
+            if (frames != null && frames.Length > 0)
+                isPlaying = true;
+        }
+
+        public void SetFrame(int index)
+        {
+            if (frames != null && index >= 0 && index < frames.Length)
+            {
+                currentFrameIndex = index;
+                spriteRenderer.sprite = frames[index];
+            }
+        }
+
+        public int GetCurrentFrameIndex() => currentFrameIndex;
+
+        public bool IsPlaying() => isPlaying;
     }
-
-    public int GetCurrentFrameIndex() => currentFrameIndex;
-
-    public bool IsPlaying() => isPlaying;
 }

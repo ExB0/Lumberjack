@@ -1,11 +1,10 @@
 using System;
-
 using UnityEngine;
-
 using Loot;
 using UnloadingArea;
+using UnloadingArea.Trading;
 
-namespace Helpers
+namespace Helper
 {
     [Serializable]
     public sealed class HelperOffer

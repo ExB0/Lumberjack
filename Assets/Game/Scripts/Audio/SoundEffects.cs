@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace GameAudio
+namespace Audio
 {
     public class SoundEffects : MonoBehaviour
     {

@@ -1,9 +1,8 @@
 using System;
-
 using UnityEngine;
 using UnityEngine.AI;
 
-namespace Helpers
+namespace Helper
 {
     [RequireComponent(typeof(NavMeshAgent))]
     public sealed class HelperMovement : MonoBehaviour

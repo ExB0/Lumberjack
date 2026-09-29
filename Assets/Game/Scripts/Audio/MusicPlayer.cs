@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 using UnityEngine;
 
-namespace GameAudio
+namespace Audio
 {
     public class MusicPlayer : MonoBehaviour
     {

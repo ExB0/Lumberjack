@@ -6,6 +6,7 @@ using Animations;
 using Levels;
 using Player;
 using UI;
+using UnloadingArea.Trading;
 
 namespace UnloadingArea
 {

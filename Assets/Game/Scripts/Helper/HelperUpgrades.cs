@@ -1,14 +1,11 @@
 using System;
 using System.Collections.Generic;
-
 using UnityEngine;
-
 using YG;
-
 using Levels;
 using Player;
 
-namespace Helpers
+namespace Helper
 {
     public enum HelperUpgradeType
     {

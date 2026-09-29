@@ -4,7 +4,7 @@ using UnityEngine;
 
 using UnityEngine.Audio;
 
-namespace GameAudio
+namespace Audio
 {
     public class AudioSettingsManager : MonoBehaviour
     {

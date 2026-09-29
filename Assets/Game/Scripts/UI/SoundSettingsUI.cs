@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using GameManagers;
 
-namespace GameUI
+namespace UI
 {
     public class SoundSettingsUI : MonoBehaviour
     {

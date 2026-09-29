@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 using YG;
-using Helpers;
+using Helper;
 
 namespace UI
 {
