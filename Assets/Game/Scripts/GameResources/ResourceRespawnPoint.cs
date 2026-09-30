@@ -1,8 +1,5 @@
 using UnityEngine;
-
 using DG.Tweening;
-
-using Levels;
 using Loot;
 
 namespace GameResources
