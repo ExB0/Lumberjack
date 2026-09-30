@@ -6,6 +6,7 @@ namespace UI.MainMenu.Buttons
     public abstract class MenuButton : MonoBehaviour
     {
         private Button _button;
+        private SmoothCanvas _smoothCanvas;
 
         protected virtual void Awake()
         {
@@ -27,6 +28,30 @@ namespace UI.MainMenu.Buttons
                 _button.onClick.RemoveListener(OnClick);
         }
 
-        public virtual void OnClick() { }
+        public virtual void OnClick()
+        {
+            _smoothCanvas.Hide();
+        }
+
+        protected void SwitchTo(SmoothCanvas target)
+        {
+            if (target == null)
+            {
+                Debug.LogError($"[{name}] SwitchTo: target == null", this);
+                return;
+            }
+
+            var own = _smoothCanvas;
+
+            if (own == null || own == target)
+            {
+                target.Show();
+                return;
+            }
+
+            own.Hide(onComplete: () => target.Show());
+        }
+
+        public void SetOwnCanvas(SmoothCanvas smoothCanvas) => _smoothCanvas = smoothCanvas;
     }
 }

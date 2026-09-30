@@ -6,7 +6,7 @@ namespace UI.MainMenu.Buttons
     {
         [SerializeField] private LevelSelectionController _levelSelectionController;
 
-        private SmoothCanvas _smoothCanvas;
+        private SmoothCanvas _targetCanvas;
 
         protected override void Awake()
         {
@@ -18,19 +18,13 @@ namespace UI.MainMenu.Buttons
                 return;
             }
 
-            if (!_levelSelectionController.TryGetComponent(out _smoothCanvas))
+            if (!_levelSelectionController.TryGetComponent(out _targetCanvas))
                 Debug.LogError($"[{name}] На LevelSelectionController нет SmoothCanvas!", this);
         }
 
         public override void OnClick()
         {
-            if (_smoothCanvas == null)
-            {
-                Debug.LogError($"[{name}] _smoothCanvas == null, показывать нечего", this);
-                return;
-            }
-
-            _smoothCanvas.ShowImmediate();
+            SwitchTo(_targetCanvas);
         }
     }
 }

@@ -6,7 +6,7 @@ namespace UI.MainMenu.Buttons
     {
         [SerializeField] private Configurater _configurater;
 
-        private SmoothCanvas _smoothCanvas;
+        private SmoothCanvas _targetCanvas;
 
         protected override void Awake()
         {
@@ -18,19 +18,13 @@ namespace UI.MainMenu.Buttons
                 return;
             }
 
-            if (!_configurater.TryGetComponent(out _smoothCanvas))
+            if (!_configurater.TryGetComponent(out _targetCanvas))
                 Debug.LogError($"[{name}] На Configurater нет SmoothCanvas!", this);
         }
 
         public override void OnClick()
         {
-            if (_smoothCanvas == null)
-            {
-                Debug.LogError($"[{name}] _smoothCanvas == null", this);
-                return;
-            }
-
-            _smoothCanvas.ShowImmediate();
+            SwitchTo(_targetCanvas);
         }
     }
 }

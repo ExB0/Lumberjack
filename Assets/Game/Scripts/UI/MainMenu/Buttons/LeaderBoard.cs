@@ -7,7 +7,7 @@ namespace UI.MainMenu.Buttons
     {
         [SerializeField] private LevelLeaderboardSync _levelLeaderboardSync;
 
-        private SmoothCanvas _smoothCanvas;
+        private SmoothCanvas _targetCanvas;
 
         protected override void Awake()
         {
@@ -19,19 +19,13 @@ namespace UI.MainMenu.Buttons
                 return;
             }
 
-            if (!_levelLeaderboardSync.TryGetComponent(out _smoothCanvas))
+            if (!_levelLeaderboardSync.TryGetComponent(out _targetCanvas))
                 Debug.LogError($"[{name}] На LevelLeaderboardSync нет SmoothCanvas!", this);
         }
 
         public override void OnClick()
         {
-            if (_smoothCanvas == null)
-            {
-                Debug.LogError($"[{name}] _smoothCanvas == null", this);
-                return;
-            }
-
-            _smoothCanvas.ShowImmediate();
+            SwitchTo(_targetCanvas);
         }
     }
 }

@@ -1,3 +1,4 @@
+п»їusing UI.MainMenu.Buttons;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -8,21 +9,21 @@ namespace UI.MainMenu
         [SerializeField] private Image _gameName;
 
         private SmoothCanvas _canvas;
-        private Button[] _buttons;
+        private CanvasGroup _canvasGroup;
+        private MenuButton[] _menuButtons;
 
         private void Awake()
         {
             _canvas = GetComponentInParent<SmoothCanvas>();
-            _buttons = GetComponentsInChildren<Button>();
+            _menuButtons = GetComponentsInChildren<MenuButton>();
 
             if (TryGetCanvas("Awake") == false)
                 return;
 
-            if (_buttons == null || _buttons.Length == 0)
-            {
-                Debug.LogWarning($"[{name}] MenuController не нашёл ни одной Button в детях");
-                return;
-            }
+            if (_canvas.TryGetComponent(out CanvasGroup canvasGroup))
+                _canvasGroup = canvasGroup;
+            else
+                Debug.LogWarning($"[{name}] РќР° SmoothCanvas РЅРµС‚ CanvasGroup!");
 
             SubscribeToButtons(add: true);
         }
@@ -32,47 +33,39 @@ namespace UI.MainMenu
             SubscribeToButtons(add: false);
         }
 
+        private void Update() =>
+            SyncGameNameAlpha();
+
         public void Show() =>
-            SetVisibility(show: true, callerName: nameof(Show));
+           _canvas.ShowImmediate();
 
-        private void Hide() =>
-            SetVisibility(show: false, callerName: nameof(Hide));
-
-        private void SetVisibility(bool show, string callerName)
+        private void SyncGameNameAlpha()
         {
-            if (TryGetCanvas(callerName) == false)
+            if (_gameName == null || _canvasGroup == null)
                 return;
 
-            if (show)
+            var alpha = _canvasGroup.alpha;
+            var color = _gameName.color;
+
+            if (Mathf.Approximately(color.a, alpha) == false)
             {
-                _gameName.gameObject.SetActive(true);
-                _canvas.ShowImmediate();
-            }
-            else
-            {
-                _gameName.gameObject.SetActive(false);
-                _canvas.HideImmediate();
+                color.a = alpha;
+                _gameName.color = color;
             }
         }
 
         private void SubscribeToButtons(bool add)
         {
-            if (_buttons == null)
-                return;
-
-            foreach (var button in _buttons)
+            foreach (var button in _menuButtons)
             {
                 if (button == null)
                 {
                     if (add)
-                        Debug.LogWarning($"[{name}] В массиве _buttons есть null-элемент, пропускаю");
+                        Debug.LogWarning($"[{name}] Р’ РјР°СЃСЃРёРІРµ _menuButtons РµСЃС‚СЊ null-СЌР»РµРјРµРЅС‚, РїСЂРѕРїСѓСЃРєР°СЋ");
                     continue;
                 }
 
-                if (add)
-                    button.onClick.AddListener(Hide);
-                else
-                    button.onClick.RemoveListener(Hide);
+                button.SetOwnCanvas(_canvas);
             }
         }
 
@@ -80,7 +73,7 @@ namespace UI.MainMenu
         {
             if (_canvas == null)
             {
-                Debug.LogWarning($"[{name}] {callerName} вызван, но _canvas == null");
+                Debug.LogWarning($"[{name}] {callerName} РІС‹Р·РІР°РЅ, РЅРѕ _canvas == null");
                 return false;
             }
 
