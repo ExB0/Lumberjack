@@ -2792,6 +2792,7 @@ GameObject:
   m_Component:
   - component: {fileID: 831679652}
   - component: {fileID: 831679653}
+  - component: {fileID: 831679654}
   m_Layer: 0
   m_Name: Toggle
   m_TagString: Untagged
@@ -2867,6 +2868,22 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_IsOn: 1
+--- !u!114 &831679654
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 831679651}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6cf4a93ef69ca9643adfb64052b95c9c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _hoverScale: 1.1
+  _animationDuration: 0.2
+  _easeIn: 27
+  _easeOut: 6
 --- !u!1 &846993791
 GameObject:
   m_ObjectHideFlags: 0
