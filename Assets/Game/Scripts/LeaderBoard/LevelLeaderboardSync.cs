@@ -113,7 +113,7 @@ namespace LeaderBoard
             }
 
             _playerId = YG2.player.id;
-
+            
             _isWaitingForResponse = false;
             _isSyncRequired = true;
         }
