@@ -4,26 +4,32 @@ using UnityEngine;
 public class ArrowLine : MonoBehaviour
 {
     [SerializeField] private Transform _to;
+    [SerializeField] private float scrollSpeed = 2f;
 
     private LineRenderer line;
+    private Material mat;
+    private float uvOffset;
+    private Vector3 _offsetY;
 
     void Awake()
     {
         line = GetComponent<LineRenderer>();
         line.textureMode = LineTextureMode.Tile;
-        
-        line.textureScale = new Vector2(3f, 1f);
+        line.textureScale = new Vector2(1f, 1f);
+        mat = line.material;
+
+        _offsetY = _to.position;
+        _offsetY.y = 1f;
     }
 
-    private void Update()
-    {
-        UpdateLine(_to.position);
-    }
-
-    public void UpdateLine(Vector3 to)
+    void Update()
     {
         line.positionCount = 2;
         line.SetPosition(0, transform.position);
-        line.SetPosition(1, to);
+
+        line.SetPosition(1, _offsetY);
+
+        uvOffset += scrollSpeed * Time.deltaTime;
+        mat.mainTextureOffset = new Vector2(-uvOffset, 0f);
     }
 }
