@@ -5,28 +5,16 @@ using Loot;
 
 namespace GameResources
 {
-    [MovedFrom("Trees")]
     public sealed class ResourceRegistry : MonoBehaviour
     {
         private readonly List<Resource> Resources = new();
-
-        [SerializeField] private Transform _resourcesRoot;
 
         public int Count => Resources.Count;
 
         private void Awake()
         {
-            if (_resourcesRoot == null)
-            {
-                Debug.LogError(
-                    "ResourceRegistry: Resources Root is not assigned.",
-                    this);
-
-                return;
-            }
-
             Resource[] resources =
-                _resourcesRoot.GetComponentsInChildren<Resource>(true);
+                GetComponentsInChildren<Resource>(true);
 
             for (int i = 0; i < resources.Length; i++)
             {
