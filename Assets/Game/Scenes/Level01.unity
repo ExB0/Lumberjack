@@ -3217,7 +3217,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &294573582
 Transform:
   m_ObjectHideFlags: 0
@@ -3245,8 +3245,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e5173a2514bd07b4c88c8af0b6efae58, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _to: {fileID: 784058346}
+  _from: {fileID: 0}
   scrollSpeed: 2
+  heightOffset: 1
 --- !u!120 &294573584
 LineRenderer:
   serializedVersion: 2
@@ -15078,11 +15079,17 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _panel: {fileID: 523184218}
-  _instructionText: {fileID: 1127275456}
-  _arrow: {fileID: 0}
+  _instructionText: {fileID: 0}
+  _arrow: {fileID: 294573583}
   _steps:
   - instruction: "\u043F\u0435\u0440\u0432\u044B\u0439 \u0448\u0430\u0433"
-    target: {fileID: 2107784856}
+    target: {fileID: 1674112833}
+  - instruction: "\u043F\u0435\u0440\u0432\u044B\u0439 \u0448\u0430\u0433"
+    target: {fileID: 1788727565}
+  - instruction: "\u043F\u0435\u0440\u0432\u044B\u0439 \u0448\u0430\u0433"
+    target: {fileID: 1484642821}
+  - instruction: "\u043F\u0435\u0440\u0432\u044B\u0439 \u0448\u0430\u0433"
+    target: {fileID: 1982050281}
   _startOnAwake: 1
 --- !u!114 &1220769554
 MonoBehaviour:
@@ -15142,7 +15149,7 @@ Canvas:
   m_OverridePixelPerfect: 0
   m_SortingBucketNormalizedSize: 0
   m_VertexColorAlwaysGammaSpace: 0
-  m_AdditionalShaderChannelsFlag: 0
+  m_AdditionalShaderChannelsFlag: 25
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
   m_SortingOrder: 0

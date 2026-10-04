@@ -10,9 +10,9 @@ namespace Tutorial
         [SerializeField] private int _requiredStepIndex;
         [SerializeField] private bool _disableAfterUse = true;
 
-        private void OnTriggerEnter(Collider other)
+        private void OnCollisionEnter(Collision collision)
         {
-            if (_tutorial == null || other.TryGetComponent(out Harvester _) == false)
+            if (_tutorial == null || collision.collider.TryGetComponent(out Harvester _) == false)
                 return;
 
             if (_tutorial.CurrentStepIndex != _requiredStepIndex)
