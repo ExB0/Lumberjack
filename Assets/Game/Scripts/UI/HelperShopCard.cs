@@ -1,8 +1,7 @@
 using UnityEngine;
-
+using UnityEngine.UI;
 using TMPro;
-
-using Helpers;
+using Helper;
 using Loot;
 
 namespace UI
@@ -13,7 +12,7 @@ namespace UI
         [SerializeField] private LootType _type;
 
         [Header("Information frame")]
-        [SerializeField] private UnityEngine.UI.Button _buyButton;
+        [SerializeField] private Button _buyButton;
         [SerializeField] private TMP_Text _priceText;
         [SerializeField] private GameObject _priceGroup;
         [SerializeField] private TMP_Text _lockedMessage;

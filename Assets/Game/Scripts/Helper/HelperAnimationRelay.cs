@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Helpers
+namespace Helper
 {
     public sealed class HelperAnimationRelay : MonoBehaviour
     {

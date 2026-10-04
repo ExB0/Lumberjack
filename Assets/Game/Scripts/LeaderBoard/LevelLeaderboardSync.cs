@@ -1,13 +1,10 @@
 using System;
-
 using UnityEngine;
-
 using YG;
 using YG.Utils.LB;
-
 using Levels;
 
-namespace Leaderboards
+namespace LeaderBoard
 {
     public class LevelLeaderboardSync : MonoBehaviour
     {
@@ -116,7 +113,7 @@ namespace Leaderboards
             }
 
             _playerId = YG2.player.id;
-
+            
             _isWaitingForResponse = false;
             _isSyncRequired = true;
         }

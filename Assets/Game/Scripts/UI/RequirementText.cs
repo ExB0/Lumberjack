@@ -4,6 +4,7 @@ using Loot;
 using TMPro;
 using UnityEngine;
 using UnloadingArea;
+using UnloadingArea.Trading;
 
 namespace UI
 {

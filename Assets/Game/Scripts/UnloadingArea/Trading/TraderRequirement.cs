@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace UnloadingArea
+namespace UnloadingArea.Trading
 {
     [Serializable]
     public class TraderRequirement : LootRequirementBase

@@ -1,12 +1,13 @@
-using UnityEngine;
+ï»¿using UnityEngine;
 using DG.Tweening;
+using System;
 
 namespace UI
 {
     [RequireComponent(typeof(CanvasGroup))]
     public class SmoothCanvas : MonoBehaviour
     {
-        [Header("Íàñòðîéêè àíèìàöèè")]
+        [Header("ÐÐ°ÑÑ‚Ñ€Ð¾Ð¹ÐºÐ¸ Ð°Ð½Ð¸Ð¼Ð°Ñ†Ð¸Ð¸")]
         [SerializeField] private float _fadeDuration = 0.3f;
         [SerializeField] private Ease _showEase = Ease.OutQuad;
         [SerializeField] private Ease _hideEase = Ease.InQuad;
@@ -26,38 +27,44 @@ namespace UI
                 _canvasGroup.alpha = 0f;
         }
 
-        private void OnDisable() => KillTween();
+        private void OnDisable() =>
+            KillTween();
 
-        private void OnDestroy() => KillTween();
+        private void OnDestroy() =>
+            KillTween();
 
         public void Show() => 
-            Show(_fadeDuration);
+            Show(_fadeDuration, null);
+
         public void Hide() => 
-            Hide(_fadeDuration);
+            Hide(_fadeDuration, null);
+
+        public void Hide(Action onComplete) => 
+            Hide(_fadeDuration, onComplete);
 
         public void ShowImmediate() => 
             SetImmediate(visible: true);
-        public void HideImmediate() => 
-            SetImmediate(visible: false);
 
-        private void Show(float duration)
+        private void Show(float duration, Action onComplete)
         {
             KillTween();
 
             TurnOn();
             IsVisible = true;
 
-            SetInteraction(false);
-
+            SetInteraction(true);
             _fadeTween = _canvasGroup
                 .DOFade(1f, duration)
                 .SetEase(_showEase)
                 .SetUpdate(_useUnscaledTime)
-                .OnComplete(() => 
-                SetInteraction(true));
+                .OnComplete(() =>
+                {
+                    SetInteraction(true);
+                    onComplete?.Invoke();
+                });
         }
 
-        private void Hide(float duration)
+        private void Hide(float duration, Action onComplete)
         {
             KillTween();
 
@@ -71,7 +78,11 @@ namespace UI
                 .DOFade(0f, duration)
                 .SetEase(_hideEase)
                 .SetUpdate(_useUnscaledTime)
-                .OnComplete(DisableIfNeeded);
+                .OnComplete(() =>
+                {
+                    DisableIfNeeded();
+                    onComplete?.Invoke();
+                });
         }
 
         private void SetImmediate(bool visible)
@@ -107,14 +118,10 @@ namespace UI
                 TurnOff();
         }
 
-        private void TurnOn()
-        {
+        private void TurnOn() =>
             gameObject.SetActive(true);
-        }
 
-        private void TurnOff()
-        {
+        private void TurnOff() =>
             gameObject.SetActive(false);
-        }
     }
 }

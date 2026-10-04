@@ -1,10 +1,8 @@
 using UnityEngine;
-
+using UnityEngine.UI;
 using TMPro;
-
 using YG;
-
-using Helpers;
+using Helper;
 
 namespace UI
 {
@@ -20,7 +18,7 @@ namespace UI
         [SerializeField] private TMP_Text _priceText;
 
         [Header("Purchase")]
-        [SerializeField] private UnityEngine.UI.Button _buyButton;
+        [SerializeField] private Button _buyButton;
         [SerializeField] private GameObject _coinIcon;
 
         private void Awake()

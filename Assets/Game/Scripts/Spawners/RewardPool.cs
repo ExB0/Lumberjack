@@ -2,8 +2,9 @@
 using System;
 using UnityEngine;
 using UnityEngine.Pool;
+using UI;
 
-namespace UI
+namespace Spawners
 {
     public class RewardPool : MonoBehaviour
     {

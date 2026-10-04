@@ -1,4 +1,4 @@
-using UI;
+using Spawners;
 using UnityEngine;
 
 namespace Player

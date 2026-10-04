@@ -1,96 +1,99 @@
 using UnityEngine;
 
-[ExecuteAlways]
-public class FoamTextureBaker : MonoBehaviour
+namespace Water
 {
-    [Header("–азмер текстуры")]
-    [Range(64, 2048)] public int resolution = 512;
-
-    [Header("ячейки")]
-    [Range(4, 64)] public int cellCount = 10;
-    [Range(0f, 1f)] public float randomness = 0.8f;
-
-    [Header("–Єбра")]
-    [Range(0.001f, 0.2f)] public float edgeWidth = 0.06f;
-    [Range(0.001f, 0.2f)] public float edgeSoftness = 0.04f;
-
-    [Header("ћир (границы)")]
-    public Vector2 worldMin = new Vector2(-50, -50);
-    public Vector2 worldMax = new Vector2(50, 50);
-
-    [Header("–езультат")]
-    public Texture2D foamTexture;
-
-    private static readonly int FoamTexID = Shader.PropertyToID("_FoamTex");
-    private static readonly int FoamTexMinID = Shader.PropertyToID("_FoamTexMin");
-    private static readonly int FoamTexSizeID = Shader.PropertyToID("_FoamTexSize");
-
-    void OnEnable() => Bake();
-    void OnValidate()
+    [ExecuteAlways]
+    public class FoamTextureBaker : MonoBehaviour
     {
-        if (isActiveAndEnabled && !Application.isPlaying) Bake();
-    }
+        [Header("–азмер текстуры")]
+        [Range(64, 2048)] public int resolution = 512;
 
-    [ContextMenu("Bake")]
-    public void Bake()
-    {
-        foamTexture = new Texture2D(resolution, resolution, TextureFormat.R8, false);
-        foamTexture.wrapMode = TextureWrapMode.Clamp;
-        foamTexture.filterMode = FilterMode.Bilinear;
+        [Header("ячейки")]
+        [Range(4, 64)] public int cellCount = 10;
+        [Range(0f, 1f)] public float randomness = 0.8f;
 
-        var pixels = new Color32[resolution * resolution];
-        for (int i = 0; i < pixels.Length; i++) pixels[i] = new Color32(255, 255, 255, 255);
+        [Header("–Єбра")]
+        [Range(0.001f, 0.2f)] public float edgeWidth = 0.06f;
+        [Range(0.001f, 0.2f)] public float edgeSoftness = 0.04f;
 
-        // √енерируем случайные точки €чеек
-        var points = new Vector2[cellCount * cellCount];
-        var rng = new System.Random(12345);
-        for (int y = 0; y < cellCount; y++)
+        [Header("ћир (границы)")]
+        public Vector2 worldMin = new Vector2(-50, -50);
+        public Vector2 worldMax = new Vector2(50, 50);
+
+        [Header("–езультат")]
+        public Texture2D foamTexture;
+
+        private static readonly int FoamTexID = Shader.PropertyToID("_FoamTex");
+        private static readonly int FoamTexMinID = Shader.PropertyToID("_FoamTexMin");
+        private static readonly int FoamTexSizeID = Shader.PropertyToID("_FoamTexSize");
+
+        void OnEnable() => Bake();
+        void OnValidate()
         {
-            for (int x = 0; x < cellCount; x++)
-            {
-                float cx = (x + 0.5f) / cellCount;
-                float cy = (y + 0.5f) / cellCount;
-                cx += ((float)rng.NextDouble() - 0.5f) / cellCount * randomness;
-                cy += ((float)rng.NextDouble() - 0.5f) / cellCount * randomness;
-                points[y * cellCount + x] = new Vector2(cx, cy);
-            }
+            if (isActiveAndEnabled && !Application.isPlaying) Bake();
         }
 
-        // ƒл€ каждого пиксел€ Ч рассто€ние до 2 ближайших €чеек
-        for (int py = 0; py < resolution; py++)
+        [ContextMenu("Bake")]
+        public void Bake()
         {
-            for (int px = 0; px < resolution; px++)
-            {
-                float u = (px + 0.5f) / resolution;
-                float v = (py + 0.5f) / resolution;
+            foamTexture = new Texture2D(resolution, resolution, TextureFormat.R8, false);
+            foamTexture.wrapMode = TextureWrapMode.Clamp;
+            foamTexture.filterMode = FilterMode.Bilinear;
 
-                float f1 = 999f, f2 = 999f;
-                for (int k = 0; k < points.Length; k++)
+            var pixels = new Color32[resolution * resolution];
+            for (int i = 0; i < pixels.Length; i++) pixels[i] = new Color32(255, 255, 255, 255);
+
+            // √енерируем случайные точки €чеек
+            var points = new Vector2[cellCount * cellCount];
+            var rng = new System.Random(12345);
+            for (int y = 0; y < cellCount; y++)
+            {
+                for (int x = 0; x < cellCount; x++)
                 {
-                    float dx = u - points[k].x;
-                    float dy = v - points[k].y;
-                    float d = Mathf.Sqrt(dx * dx + dy * dy);
-                    if (d < f1) { f2 = f1; f1 = d; }
-                    else if (d < f2) { f2 = d; }
+                    float cx = (x + 0.5f) / cellCount;
+                    float cy = (y + 0.5f) / cellCount;
+                    cx += ((float)rng.NextDouble() - 0.5f) / cellCount * randomness;
+                    cy += ((float)rng.NextDouble() - 0.5f) / cellCount * randomness;
+                    points[y * cellCount + x] = new Vector2(cx, cy);
                 }
-
-                float edge = f2 - f1;
-                float t = Mathf.InverseLerp(edgeWidth, edgeWidth + edgeSoftness, edge);
-                float foam = 1f - t;  // 1 на ребре, 0 внутри €чейки
-
-                byte value = (byte)(Mathf.Clamp01(foam) * 255);
-                pixels[py * resolution + px] = new Color32(value, value, value, 255);
             }
+
+            // ƒл€ каждого пиксел€ Ч рассто€ние до 2 ближайших €чеек
+            for (int py = 0; py < resolution; py++)
+            {
+                for (int px = 0; px < resolution; px++)
+                {
+                    float u = (px + 0.5f) / resolution;
+                    float v = (py + 0.5f) / resolution;
+
+                    float f1 = 999f, f2 = 999f;
+                    for (int k = 0; k < points.Length; k++)
+                    {
+                        float dx = u - points[k].x;
+                        float dy = v - points[k].y;
+                        float d = Mathf.Sqrt(dx * dx + dy * dy);
+                        if (d < f1) { f2 = f1; f1 = d; }
+                        else if (d < f2) { f2 = d; }
+                    }
+
+                    float edge = f2 - f1;
+                    float t = Mathf.InverseLerp(edgeWidth, edgeWidth + edgeSoftness, edge);
+                    float foam = 1f - t;  // 1 на ребре, 0 внутри €чейки
+
+                    byte value = (byte)(Mathf.Clamp01(foam) * 255);
+                    pixels[py * resolution + px] = new Color32(value, value, value, 255);
+                }
+            }
+
+            foamTexture.SetPixels32(pixels);
+            foamTexture.Apply();
+
+            // ѕередаЄм в шейдер глобально
+            Shader.SetGlobalTexture(FoamTexID, foamTexture);
+            Shader.SetGlobalVector(FoamTexMinID, new Vector4(worldMin.x, worldMin.y, 0, 0));
+            Shader.SetGlobalVector(FoamTexSizeID, new Vector4(
+                worldMax.x - worldMin.x,
+                worldMax.y - worldMin.y, 0, 0));
         }
-
-        foamTexture.SetPixels32(pixels);
-        foamTexture.Apply();
-
-        // ѕередаЄм в шейдер глобально
-        Shader.SetGlobalTexture(FoamTexID, foamTexture);
-        Shader.SetGlobalVector(FoamTexMinID, new Vector4(worldMin.x, worldMin.y, 0, 0));
-        Shader.SetGlobalVector(FoamTexSizeID, new Vector4(
-            worldMax.x - worldMin.x,
-            worldMax.y - worldMin.y, 0, 0));
     }
 }

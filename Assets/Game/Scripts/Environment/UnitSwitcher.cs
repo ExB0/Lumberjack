@@ -1,17 +1,20 @@
 using UnityEngine;
 
-public class UnitSwitcher : MonoBehaviour
+namespace Environment
 {
-    [SerializeField]
-    private GameObject _unit;
-
-    public GameObject Create(Vector3 position, Transform parent)
+    public class UnitSwitcher : MonoBehaviour
     {
-        if (_unit == null)
-        {
-            return null;
-        }
+        [SerializeField]
+        private GameObject _unit;
 
-        return Instantiate(_unit, position, Quaternion.identity, parent);
+        public GameObject Create(Vector3 position, Transform parent)
+        {
+            if (_unit == null)
+            {
+                return null;
+            }
+
+            return Instantiate(_unit, position, Quaternion.identity, parent);
+        }
     }
 }

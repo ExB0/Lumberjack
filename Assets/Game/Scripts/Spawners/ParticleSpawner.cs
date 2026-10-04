@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 using UnityEngine;
 
-namespace Effects
+namespace Spawners
 {
     public class ParticleSpawner : MonoBehaviour
     {

@@ -1,8 +1,7 @@
 using System;
-
 using UnityEngine;
-
 using DG.Tweening;
+using Environment;
 
 namespace Animations
 {

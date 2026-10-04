@@ -1,8 +1,6 @@
 using System;
-
 using UnityEngine;
-
-using GameAudio;
+using Audio;
 
 namespace GameManagers
 {

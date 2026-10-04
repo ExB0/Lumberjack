@@ -6,8 +6,9 @@ using Cysharp.Threading.Tasks;
 using Loot;
 using Player;
 using UI;
+using Spawners;
 
-namespace UnloadingArea
+namespace UnloadingArea.Trading
 {
     public class Trader : LootInteractor
     {

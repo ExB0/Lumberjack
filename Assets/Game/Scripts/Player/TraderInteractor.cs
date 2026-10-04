@@ -1,5 +1,5 @@
 using UnityEngine;
-using UnloadingArea;
+using UnloadingArea.Trading;
 
 namespace Player
 {

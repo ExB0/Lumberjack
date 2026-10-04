@@ -1,9 +1,12 @@
 using UnityEngine;
 
-public class Switcher : MonoBehaviour
+namespace UI
 {
-    private void Start()
+    public class Switcher : MonoBehaviour
     {
-        gameObject.SetActive(false);
+        private void Start()
+        {
+            gameObject.SetActive(false);
+        }
     }
 }

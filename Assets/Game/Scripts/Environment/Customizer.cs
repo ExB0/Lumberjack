@@ -1,12 +1,15 @@
 using Loot;
 using UnityEngine;
 
-public class Customizer : MonoBehaviour
+namespace Environment
 {
-    [Header("Unload Settings")]
-    [SerializeField] private LootType _lootType;
-    [SerializeField] private int _requiredAmount = 10;
+    public class Customizer : MonoBehaviour
+    {
+        [Header("Unload Settings")]
+        [SerializeField] private LootType _lootType;
+        [SerializeField] private int _requiredAmount = 10;
 
-    public LootType LootType => _lootType;
-    public int RequiredAmount => _requiredAmount;
+        public LootType LootType => _lootType;
+        public int RequiredAmount => _requiredAmount;
+    }
 }

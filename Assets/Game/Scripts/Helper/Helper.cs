@@ -1,5 +1,4 @@
 using Cysharp.Threading.Tasks;
-using GameResources;
 using Loot;
 using Player;
 using System;
@@ -7,9 +6,10 @@ using System.Collections.Generic;
 using System.Threading;
 using UnityEngine;
 using UnityEngine.AI;
-using UnloadingArea;
+using UnloadingArea.Trading;
+using GameResources;
 
-namespace Helpers
+namespace Helper
 {
     [RequireComponent(typeof(HelperMovement), typeof(NavMeshAgent))]
     public sealed class Helper : MonoBehaviour

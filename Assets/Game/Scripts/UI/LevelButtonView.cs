@@ -17,6 +17,10 @@ namespace UI
         private void Awake()
         {
             _button = GetComponent<Button>();
+<<<<<<< HEAD
+=======
+
+>>>>>>> cc3be8eaaeda628e807a2a274085b50aa769e32e
             _button.onClick.AddListener(OnClick);
         }
 
