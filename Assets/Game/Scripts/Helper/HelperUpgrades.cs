@@ -188,28 +188,6 @@ namespace Helpers
             }
         }
 
-        public string GetEffectText(HelperUpgradeType type)
-        {
-            bool ru = YG2.lang == "ru";
-
-            return type switch
-            {
-                HelperUpgradeType.Speed => ru
-                    ? $"Скорость бега: {Speed:0.0}"
-                    : $"Movement speed: {Speed:0.0}",
-
-                HelperUpgradeType.Backpack => ru
-                    ? $"Вместимость: {Capacity}"
-                    : $"Capacity: {Capacity}",
-
-                HelperUpgradeType.Damage => ru
-                    ? $"Урон за удар: {Damage}"
-                    : $"Damage per hit: {Damage}",
-
-                _ => string.Empty
-            };
-        }
-
         private void ApplyTo(Helper helper)
         {
             helper.ApplyUpgrades(Speed, Capacity, Damage);

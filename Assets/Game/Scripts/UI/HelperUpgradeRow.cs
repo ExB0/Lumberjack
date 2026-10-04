@@ -71,20 +71,6 @@ namespace UI
 
             bool maximum =
                 configured && level >= _upgrades.MaximumLevel;
-            
-            if (_levelText != null)
-            {
-                _levelText.text = YG2.lang == "ru"
-                    ? $"Уровень {level}"
-                    : $"Level {level}";
-            }
-
-            if (_effectText != null)
-            {
-                _effectText.text = configured
-                    ? _upgrades.GetEffectText(_type)
-                    : string.Empty;
-            }
 
             if (_priceText != null)
             {
