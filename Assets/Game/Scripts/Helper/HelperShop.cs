@@ -3,22 +3,11 @@ using System.Collections.Generic;
 
 using UnityEngine;
 using UnityEngine.AI;
-<<<<<<< HEAD
-
 using GameResources;
-using Levels;
-using Loot;
-using Player;
-using UI;
-
-using UnloadingArea;
-=======
 using Levels;
 using Loot;
 using Player;
 using Spawners;
-using GameResources;
->>>>>>> cc3be8eaaeda628e807a2a274085b50aa769e32e
 
 namespace Helper
 {

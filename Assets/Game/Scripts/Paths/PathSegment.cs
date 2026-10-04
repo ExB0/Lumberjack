@@ -2,7 +2,7 @@ using DG.Tweening;
 using Unity.AI.Navigation;
 using UnityEngine;
 
-using Effects;
+using Spawners;
 
 namespace Paths
 {
