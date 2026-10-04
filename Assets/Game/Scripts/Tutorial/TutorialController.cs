@@ -16,7 +16,7 @@ namespace Tutorial
 
         [SerializeField] private GameObject _panel;
         [SerializeField] private TMP_Text _instructionText;
-        [SerializeField] private TutorialArrow _arrow;
+        [SerializeField] private ArrowLine _arrow;
         [SerializeField] private Step[] _steps;
         [SerializeField] private bool _startOnAwake = true;
 
@@ -59,6 +59,7 @@ namespace Tutorial
                 return;
 
             int nextIndex = _currentStepIndex + 1;
+
             if (nextIndex >= _steps.Length)
                 Finish();
             else
