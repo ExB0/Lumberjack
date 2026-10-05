@@ -1,6 +1,6 @@
 using UnityEngine;
-using Controller;
 using GameResources;
+using Controller;
 
 namespace Player
 {

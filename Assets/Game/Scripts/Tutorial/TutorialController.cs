@@ -1,45 +1,43 @@
 using System;
-using TMPro;
 using UnityEngine;
+using GameResources;
+using Player;
+using UnloadingArea;
 
 namespace Tutorial
 {
     public class TutorialController : MonoBehaviour
     {
-        [Serializable]
-        private class Step
-        {
-            [TextArea]
-            public string instruction;
-            public Transform target;
-        }
-
-        [SerializeField] private GameObject _panel;
-        [SerializeField] private TMP_Text _instructionText;
+        [SerializeField] private Harvester _harvester;
         [SerializeField] private ArrowLine _arrow;
-        [SerializeField] private Step[] _steps;
+        [SerializeField] private TutorialStep[] _steps;
         [SerializeField] private bool _startOnAwake = true;
 
         private int _currentStepIndex = -1;
+        private ITutorialStepCondition _currentCondition;
 
-        public event Action<int> StepStarted;
         public event Action Completed;
 
-        public int CurrentStepIndex => _currentStepIndex;
         public bool IsRunning => _steps != null &&
                                  _currentStepIndex >= 0 &&
                                  _currentStepIndex < _steps.Length;
 
         private void Awake()
         {
-            if (_panel != null)
-                _panel.SetActive(false);
-
             if (_arrow != null)
                 _arrow.Hide();
 
             if (_startOnAwake)
                 Begin();
+        }
+
+        private void Update()
+        {
+            if (IsRunning == false)
+                return;
+
+            if (_currentCondition != null && _currentCondition.IsComplete)
+                CompleteCurrentStep();
         }
 
         public void Begin()
@@ -74,32 +72,61 @@ namespace Tutorial
 
         private void ShowStep(int index)
         {
+            DisposeCurrentCondition();
+
             _currentStepIndex = index;
-            Step step = _steps[index];
-
-            if (_panel != null)
-                _panel.SetActive(true);
-
-            if (_instructionText != null)
-                _instructionText.text = step.instruction;
+            TutorialStep step = _steps[index];
+            _currentCondition = CreateCondition(step);
 
             if (_arrow != null)
-                _arrow.SetTarget(step.target);
-
-            StepStarted?.Invoke(index);
+                _arrow.SetTarget(step.Target);
         }
 
         private void Finish()
         {
-            _currentStepIndex = -1;
+            DisposeCurrentCondition();
 
-            if (_panel != null)
-                _panel.SetActive(false);
+            _currentStepIndex = -1;
+            enabled = false;
 
             if (_arrow != null)
-                _arrow.Hide();
+                _arrow.gameObject.SetActive(false);
 
             Completed?.Invoke();
+        }
+
+        private ITutorialStepCondition CreateCondition(TutorialStep step)
+        {
+            Resource resource = FindTargetComponent<Resource>(step.Target);
+
+            if (resource != null)
+            {
+                return new TutorialResourceDestroyedCondition(resource);
+            }
+
+            UnloadZone unloadZone = FindTargetComponent<UnloadZone>(step.Target);
+
+            if (unloadZone != null)
+                return new TutorialUnloadZoneBuiltCondition(unloadZone);
+
+            return new TutorialDistanceCondition(
+                step.Target,
+                step.completionDistance,
+                _harvester);
+        }
+
+        private void DisposeCurrentCondition()
+        {
+            _currentCondition?.Dispose();
+            _currentCondition = null;
+        }
+
+        private static T FindTargetComponent<T>(Transform target) where T : Component
+        {
+            if (target == null)
+                return null;
+
+            return target.GetComponentInChildren<T>();
         }
     }
 }

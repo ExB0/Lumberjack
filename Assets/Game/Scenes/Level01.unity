@@ -3217,7 +3217,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &294573582
 Transform:
   m_ObjectHideFlags: 0
@@ -5713,11 +5713,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 496719552}
   m_CullTransparentMesh: 1
---- !u!1 &523184218 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: -4113344133188320417, guid: 379f725f2dbf74f59b1cddeefee4be0f, type: 3}
-  m_PrefabInstance: {fileID: 1113786730}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &527735440
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -15078,18 +15073,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 99b867fd37daaa14d8174b1f5f49029e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _panel: {fileID: 523184218}
-  _instructionText: {fileID: 0}
+  _harvester: {fileID: 1405451059}
   _arrow: {fileID: 294573583}
   _steps:
-  - instruction: "\u043F\u0435\u0440\u0432\u044B\u0439 \u0448\u0430\u0433"
-    target: {fileID: 1674112833}
-  - instruction: "\u043F\u0435\u0440\u0432\u044B\u0439 \u0448\u0430\u0433"
-    target: {fileID: 1788727565}
-  - instruction: "\u043F\u0435\u0440\u0432\u044B\u0439 \u0448\u0430\u0433"
-    target: {fileID: 1484642821}
-  - instruction: "\u043F\u0435\u0440\u0432\u044B\u0439 \u0448\u0430\u0433"
-    target: {fileID: 1982050281}
+  - _target: {fileID: 1674112833}
+    completionDistance: 1
+  - _target: {fileID: 1788727565}
+    completionDistance: 1
+  - _target: {fileID: 1484642821}
+    completionDistance: 1
+  - _target: {fileID: 1982050281}
+    completionDistance: 1
   _startOnAwake: 1
 --- !u!114 &1220769554
 MonoBehaviour:
