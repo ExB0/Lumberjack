@@ -3,6 +3,7 @@ using Unity.AI.Navigation;
 using UnityEngine;
 
 using Spawners;
+using GameManagers;
 
 namespace Paths
 {
@@ -12,6 +13,7 @@ namespace Paths
         private const int BounceLoopCount = 2;
 
         [SerializeField] private Collider _surface;
+        [SerializeField] private AudioClip _landingClip;
         [SerializeField, Min(0f)] private float _bounceHeight = 0.15f;
         [SerializeField, Min(0.01f)] private float _bounceDuration = 0.1f;
 
@@ -19,6 +21,12 @@ namespace Paths
             _surface != null &&
             _surface.enabled &&
             !_surface.isTrigger;
+        
+        public bool HasCenteredBoxSurface =>
+            _surface is BoxCollider box && box.transform == transform &&
+            box.size.x > 0.01f && box.size.y > 0f && box.size.z > 0f &&
+            Mathf.Abs(box.center.x) < 0.001f && Mathf.Abs(box.center.z) < 0.001f &&
+            Mathf.Abs(box.center.y + box.size.y * 0.5f) < 0.001f;
 
         private void Reset()
         {
@@ -28,7 +36,8 @@ namespace Paths
         public Sequence CreateAnimation(
             Vector3 target,
             float fallDuration,
-            ParticleSpawner landingEffect)
+            ParticleSpawner landingEffect,
+            bool softLanding = false)
         {
             GetComponent<NavMeshModifier>().ignoreFromBuild = true;
 
@@ -41,10 +50,16 @@ namespace Paths
 
             sequence.Append(
                 transform.DOMove(target, fallDuration)
-                    .SetEase(Ease.InQuad));
+                    .SetEase(softLanding ? Ease.OutCubic : Ease.InQuad));
 
             sequence.AppendCallback(
                 () => SpawnEffect(landingEffect, target));
+
+            if (softLanding)
+            {
+                sequence.AppendCallback(OnLanded);
+                return sequence;
+            }
 
             Vector3 bounceTarget = target + Vector3.up * _bounceHeight;
 
@@ -72,6 +87,8 @@ namespace Paths
         private void OnLanded()
         {
             _surface.enabled = true;
+            if (_landingClip != null && SoundManager.Instance != null)
+                SoundManager.Instance.PlayHitSound(_landingClip);
         }
     }
 }

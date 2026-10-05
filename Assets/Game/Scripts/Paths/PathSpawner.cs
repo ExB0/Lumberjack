@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using DG.Tweening;
 using UnityEngine;
@@ -23,6 +23,11 @@ namespace Paths
         [SerializeField, Min(0f)] private float _spawnHeight = 3f;
         [SerializeField, Min(0.01f)] private float _fallDuration = 0.35f;
         [SerializeField, Min(0f)] private float _spawnInterval = 0.15f;
+
+        [Header("Fitted bridge (local X is the span axis)")]
+        [SerializeField] private bool _fitToSpan;
+        [SerializeField] private GameObject _endCapPrefab;
+        [SerializeField] private bool _sequentialPlacement;
 
         private Sequence _sequence;
         private bool _isConfigured;
@@ -84,22 +89,19 @@ namespace Paths
                 _sequence = DOTween.Sequence();
                 _sequence.Pause();
 
-                for (int index = 0; index < _segmentCount; index++)
+                if (_fitToSpan)
                 {
-                    float progress =
-                        (index + SegmentCenterOffset) / _segmentCount;
-
-                    Vector3 target = Vector3.Lerp(
-                        _startPoint.position,
-                        _endPoint.position,
-                        progress);
-
-                    PathSegment segment = CreateSegment(target);
-
-                    Sequence animation = segment.CreateAnimation(
-                        target, _fallDuration, _landingEffect);
-
-                    _sequence.Insert(index * _spawnInterval, animation);
+                    BuildFittedSpan();
+                }
+                else
+                {
+                    for (int index = 0; index < _segmentCount; index++)
+                    {
+                        float progress = (index + SegmentCenterOffset) / _segmentCount;
+                        Vector3 target = Vector3.Lerp(_startPoint.position, _endPoint.position, progress);
+                        AddSegment(_segmentPrefab, target, _segmentPrefab.transform.rotation,
+                            _segmentPrefab.transform.localScale, index);
+                    }
                 }
 
                 _sequence.OnComplete(OnBuilt);
@@ -116,26 +118,88 @@ namespace Paths
             }
         }
 
-        private PathSegment CreateSegment(Vector3 target)
+        private void BuildFittedSpan()
         {
-            Vector3 position = target + Vector3.up * _spawnHeight;
+            Vector3 span = _endPoint.position - _startPoint.position;
+            float length = span.magnitude;
+            Vector3 direction = span / length;
+            Vector3 forward = Vector3.Cross(direction, Vector3.up).normalized;
+            Quaternion rotation = Quaternion.LookRotation(forward, Vector3.Cross(forward, direction));
+            float capLength = _endCapPrefab != null ? GetLength(_endCapPrefab) : 0f;
+            float remaining = length - 2f * capLength;
+            int count = Mathf.Max(1, Mathf.RoundToInt(remaining / GetLength(_segmentPrefab)));
+            float step = remaining / count;
+            float offset = 0f;
+            int index = 0;
 
-            GameObject instance = Instantiate(
-                _segmentPrefab,
-                position,
-                _segmentPrefab.transform.rotation,
-                transform);
+            if (_endCapPrefab != null)
+            {
+                AddFittedSegment(_endCapPrefab, capLength, offset, direction, rotation, index++);
+                offset += capLength;
+            }
 
+            for (int i = 0; i < count; i++)
+            {
+                AddFittedSegment(_segmentPrefab, step, offset, direction, rotation, index++);
+                offset += step;
+            }
+
+            if (_endCapPrefab != null)
+                AddFittedSegment(_endCapPrefab, capLength, offset, direction, rotation, index);
+        }
+
+        private void AddFittedSegment(GameObject prefab, float length, float offset,
+            Vector3 direction, Quaternion rotation, int index)
+        {
+            Vector3 scale = prefab.transform.localScale;
+            scale.x *= length / GetLength(prefab);
+            Vector3 target = _startPoint.position + direction * (offset + length * 0.5f);
+            AddSegment(prefab, target, rotation, scale, index);
+        }
+
+        private void AddSegment(GameObject prefab, Vector3 target, Quaternion rotation,
+            Vector3 scale, int index)
+        {
+            GameObject instance = Instantiate(prefab, target + Vector3.up * _spawnHeight,
+                rotation, transform);
+            instance.name = prefab.name + " " + (index + 1);
+            instance.transform.localScale = scale;
             Segments.Add(instance);
+            Sequence animation = instance.GetComponent<PathSegment>().CreateAnimation(
+                target, _fallDuration, _landingEffect, _sequentialPlacement);
 
-            return instance.GetComponent<PathSegment>();
+            if (_sequentialPlacement)
+            {
+                if (index > 0)
+                    _sequence.AppendInterval(_spawnInterval);
+                _sequence.Append(animation);
+            }
+            else
+            {
+                _sequence.Insert(index * _spawnInterval, animation);
+            }
+        }
+
+        private static float GetLength(GameObject prefab)
+        {
+            return prefab.GetComponent<BoxCollider>().size.x * prefab.transform.localScale.x;
+        }
+
+        private static bool IsFittedPrefab(GameObject prefab)
+        {
+            if (prefab == null || !prefab.TryGetComponent(out PathSegment segment) ||
+                !segment.HasSurface || !segment.HasCenteredBoxSurface)
+                return false;
+
+            Vector3 scale = prefab.transform.localScale;
+            return scale.x > 0f && scale.y > 0f && scale.z > 0f;
         }
 
         private bool ValidateConfiguration()
         {
             if (_startPoint == null || _endPoint == null ||
                 _segmentPrefab == null ||
-                _segmentCount < 1 || _fallDuration <= 0f ||
+                (!_fitToSpan && _segmentCount < 1) || _fallDuration <= 0f || _spawnHeight < 0f ||
                 _spawnInterval < 0f ||
                 _startPoint.position == _endPoint.position)
             {
@@ -148,7 +212,33 @@ namespace Paths
                 return false;
             }
 
+            if (_fitToSpan)
+            {
+                if (!IsFittedPrefab(_segmentPrefab) ||
+                    (_endCapPrefab != null && !IsFittedPrefab(_endCapPrefab)) ||
+                    (transform.lossyScale - Vector3.one).sqrMagnitude > 0.0001f)
+                    return false;
+
+                Vector3 span = _endPoint.position - _startPoint.position;
+                if (Vector3.Cross(span.normalized, Vector3.up).sqrMagnitude < 0.0001f)
+                    return false;
+
+                float capLength = _endCapPrefab != null ? GetLength(_endCapPrefab) : 0f;
+                if (Vector3.Distance(_startPoint.position, _endPoint.position) <= 2f * capLength + 0.01f)
+                    return false;
+            }
+
             return true;
+        }
+
+        private void OnDrawGizmosSelected()
+        {
+            if (_startPoint == null || _endPoint == null)
+                return;
+            Gizmos.color = Color.cyan;
+            Gizmos.DrawLine(_startPoint.position, _endPoint.position);
+            Gizmos.DrawWireSphere(_startPoint.position, 0.15f);
+            Gizmos.DrawWireSphere(_endPoint.position, 0.15f);
         }
 
         private void ClearFailedBuild()

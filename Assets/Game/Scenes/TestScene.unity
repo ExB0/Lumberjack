@@ -1115,12 +1115,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _startPoint: {fileID: 1223788181}
   _endPoint: {fileID: 632022492}
-  _segmentPrefab: {fileID: 1240066901670736, guid: 3c3791d604bc6104fa09b77432654cb6, type: 3}
+  _segmentPrefab: {fileID: 8779784536205614580, guid: 254479611000a4a76a003a789bd66d53, type: 3}
   _landingEffect: {fileID: 1893825831}
-  _segmentCount: 10
-  _spawnHeight: 3
-  _fallDuration: 0.35
-  _spawnInterval: 0.15
+  _segmentCount: 20
+  _spawnHeight: 0.65
+  _fallDuration: 0.18
+  _spawnInterval: 0.025
+  _fitToSpan: 1
+  _endCapPrefab: {fileID: 1164846859488157857, guid: 53125149f98984d4782884144abc655f, type: 3}
+  _sequentialPlacement: 1
 --- !u!1001 &77905774
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2892,13 +2895,11 @@ Transform:
   m_Children:
   - {fileID: 1124424106}
   - {fileID: 231012020}
-  - {fileID: 2031442099}
   - {fileID: 1366277606}
   - {fileID: 1489455375}
   - {fileID: 1371843640}
   - {fileID: 1224480216}
   - {fileID: 210810414}
-  - {fileID: 656786917}
   - {fileID: 1848570367}
   - {fileID: 477829731}
   - {fileID: 768657861}
@@ -5236,7 +5237,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _wallet: {fileID: 1891864486}
   _path: {fileID: 75294542}
-  _price: 10
+  _price: 0
   _passageBlockersRoot: {fileID: 1574775842}
   _sinkDistance: 2
   _sinkDuration: 0.7
@@ -7360,7 +7361,7 @@ Transform:
   m_GameObject: {fileID: 632022491}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 30, y: 0, z: 0}
+  m_LocalPosition: {x: 30, y: 0.515, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -11806,7 +11807,7 @@ PrefabInstance:
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 277236148}
+    m_TransformParent: {fileID: 1574775842}
     m_Modifications:
     - target: {fileID: 1421067982400138, guid: 56f5a6de40a6f8f4d9078f2e524efd73, type: 3}
       propertyPath: m_Name
@@ -15248,7 +15249,7 @@ Transform:
   m_GameObject: {fileID: 1223788180}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 20, y: 0, z: 0}
+  m_LocalPosition: {x: 19.6, y: 0.515, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -18680,6 +18681,8 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1864978749}
+  - {fileID: 656786917}
+  - {fileID: 2031442099}
   m_Father: {fileID: 277236148}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1605724338
@@ -18802,7 +18805,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ad61f403feba240539f387c062700fcd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _resourcesRoot: {fileID: 1865886223}
 --- !u!4 &1620524600 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4427966255054658, guid: 5e35c1135652c0341a813bd21f4869c3, type: 3}
@@ -19823,7 +19825,7 @@ PrefabInstance:
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 277236148}
+    m_TransformParent: {fileID: 1574775842}
     m_Modifications:
     - target: {fileID: 1421067982400138, guid: 56f5a6de40a6f8f4d9078f2e524efd73, type: 3}
       propertyPath: m_Name
