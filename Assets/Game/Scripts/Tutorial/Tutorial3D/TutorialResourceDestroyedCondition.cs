@@ -1,6 +1,6 @@
 using GameResources;
 
-namespace Tutorial
+namespace Tutorial.Tutorial3D
 {
     public class TutorialResourceDestroyedCondition : ITutorialStepCondition
     {

@@ -4,7 +4,7 @@ using GameResources;
 using Player;
 using UnloadingArea;
 
-namespace Tutorial
+namespace Tutorial.Tutorial3D
 {
     public class TutorialController : MonoBehaviour
     {

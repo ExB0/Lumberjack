@@ -1,7 +1,7 @@
 using Player;
 using UnityEngine;
 
-namespace Tutorial
+namespace Tutorial.Tutorial3D
 {
     public class TutorialDistanceCondition : ITutorialStepCondition
     {

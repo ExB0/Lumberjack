@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace Tutorial
+namespace Tutorial.Tutorial3D
 {
     [Serializable]
     public class TutorialStep

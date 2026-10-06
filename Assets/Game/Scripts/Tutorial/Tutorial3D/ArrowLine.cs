@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Tutorial
+namespace Tutorial.Tutorial3D
 {
     [RequireComponent(typeof(LineRenderer))]
     public class ArrowLine : MonoBehaviour

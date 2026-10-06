@@ -1,4 +1,4 @@
-namespace Tutorial
+namespace Tutorial.Tutorial3D
 {
     public interface ITutorialStepCondition
     {
