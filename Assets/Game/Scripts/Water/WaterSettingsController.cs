@@ -1,5 +1,4 @@
 using UnityEngine;
-using LowPolyWater;
 
 namespace Water
 {
@@ -142,13 +141,13 @@ namespace Water
             if (_mat != null)
                 ApplyAll();
 
-            if (_lowPolyWater != null)
-            {
-                _lowPolyWater.waveHeight = waveHeight;
-                _lowPolyWater.waveFrequency = waveFrequency;
-                _lowPolyWater.waveLength = waveLength;
-                _lowPolyWater.waveOriginPosition = waveOriginPosition;
-            }
+            //if (_lowPolyWater != null)
+            //{
+            //    _lowPolyWater.WaveHeight = waveHeight;
+            //    _lowPolyWater.WaveFrequency = waveFrequency;
+            //    _lowPolyWater.WaveLength = waveLength;
+            //    _lowPolyWater.WaveOriginPosition = waveOriginPosition;
+            //}
         }
 
         public void ApplyAll()
