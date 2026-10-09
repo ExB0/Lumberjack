@@ -22,6 +22,7 @@ GameObject:
   - component: {fileID: 33822531808687584}
   - component: {fileID: 23338143946805996}
   - component: {fileID: 64490854117093780}
+  - component: {fileID: 730000000000000012}
   m_Layer: 0
   m_Name: SM_Item_Pickaxe_01
   m_TagString: Untagged
@@ -88,10 +89,22 @@ MeshCollider:
   m_PrefabInternal: {fileID: 100100000}
   m_GameObject: {fileID: 1382259999290068}
   m_Material: {fileID: 0}
-  m_IsTrigger: 0
+  m_IsTrigger: 1
   m_Enabled: 1
   serializedVersion: 2
   m_Convex: 1
   m_InflateMesh: 0
   m_SkinWidth: 0.01
   m_Mesh: {fileID: 43599767922317914, guid: 5a92d4034d82ce14eb93902f2fcf8b35, type: 2}
+--- !u!114 &730000000000000012
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_PrefabParentObject: {fileID: 0}
+  m_PrefabInternal: {fileID: 100100000}
+  m_GameObject: {fileID: 1382259999290068}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e93b062ef37a4cf0a4d2c34521f60972, type: 3}
+  m_Name: ''
+  m_EditorClassIdentifier: ''
+  _hitCollider: {fileID: 64490854117093780}

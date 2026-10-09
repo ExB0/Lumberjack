@@ -31,6 +31,14 @@ namespace GameResources
         private Tween _emergeTween;
         private bool _isStarted;
 
+        public Transform GetExtractionPoint()
+        {
+            ResourceExtractionPoint point =
+                GetComponentInChildren<ResourceExtractionPoint>(true);
+
+            return point != null ? point.transform : null;
+        }
+
         private void Awake()
         {
             CreateRespawnVisual();

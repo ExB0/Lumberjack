@@ -1,5 +1,7 @@
+using System.Collections;
 using Controller;
 using GameResources;
+using Player.Toolkit;
 using UnityEngine;
 
 namespace Player
@@ -18,16 +20,23 @@ namespace Player
 
         [Header("Harvest")]
         [SerializeField, Min(1)] private int _damagePerHit = 1;
+        [SerializeField] private bool _logHarvestIssues = true;
+        [SerializeField, Min(0.01f)] private float _hitWindowDuration = 0.15f;
 
         private Animator _animator;
         private Mover _mover;
+        private ResourceToolSelector _toolSelector;
         private Resource _currentResource;
+        private Coroutine _hitWindowCoroutine;
         private bool _isHarvesting;
+        private bool _isHitWindowOpen;
+        private bool _hasHitThisWindow;
 
         private void Awake()
         {
             _mover = GetComponent<Mover>();
             _animator = GetComponentInChildren<Animator>();
+            _toolSelector = GetComponentInChildren<ResourceToolSelector>(true);
 
             if (_mover == null)
             {
@@ -117,32 +126,93 @@ namespace Player
                 return;
             }
 
-            _currentResource.TakeDamage(
-                _damagePerHit);
+            CloseHitWindow();
+            if (_toolSelector == null || !_toolSelector.SetHitWindow(true))
+            {
+                LogHarvestIssue("Could not open tool hit window: selected tool or its hitbox is missing.", this);
+                return;
+            }
+
+            _isHitWindowOpen = true;
+            _hasHitThisWindow = false;
+            _hitWindowCoroutine = StartCoroutine(CloseHitWindowAfterDelay());
+        }
+
+        public void TryApplyToolDamage(ToolDamageHitbox hitbox, Resource resource)
+        {
+            if (!_isHarvesting ||
+                !_isHitWindowOpen ||
+                _hasHitThisWindow ||
+                _mover == null ||
+                _mover.IsMoving ||
+                hitbox == null ||
+                _toolSelector == null ||
+                !_toolSelector.IsSelected(hitbox) ||
+                resource == null ||
+                resource != _currentResource ||
+                !resource.IsAvailable)
+            {
+                return;
+            }
+
+            _hasHitThisWindow = true;
+            resource.TakeDamage(_damagePerHit);
         }
 
         private void StartHarvesting(Resource resource)
         {
-            if (resource == null)
+            if (!ValidateHarvestStart(resource))
             {
                 return;
             }
+
             resource.ShowOutline();
             _currentResource = resource;
             _isHarvesting = true;
+
+            if (_toolSelector != null && !_toolSelector.ShowFor(resource.LootType))
+            {
+                LogHarvestIssue($"No tool configured for {resource.LootType}; harvesting will continue without showing a tool.", resource);
+            }
 
             _animator.SetBool(
                 HarvestParameter,
                 true);
         }
 
+        private bool ValidateHarvestStart(Resource resource)
+        {
+            if (resource == null)
+            {
+                LogHarvestIssue("Could not start harvesting: resource reference is null.", this);
+                return false;
+            }
+
+            if (!resource.IsAvailable)
+            {
+                LogHarvestIssue("Could not start harvesting: resource is unavailable.", resource);
+                return false;
+            }
+
+            return true;
+        }
+
         private void StopHarvesting()
         {
+            if (!_isHarvesting && _currentResource == null)
+                return;
+
+            CloseHitWindow();
             _isHarvesting = false;
 
             if (_currentResource != null)
             {
                 _currentResource.HideOutline();
+            }
+
+            if (_toolSelector != null)
+            {
+                _toolSelector.Hide();
             }
             
             _currentResource = null;
@@ -213,6 +283,35 @@ namespace Player
             }
 
             StopHarvesting();
+        }
+
+        private void LogHarvestIssue(string message, UnityEngine.Object context)
+        {
+            if (_logHarvestIssues)
+                Debug.LogWarning($"{nameof(Harvester)}: {message}", context);
+        }
+
+        private IEnumerator CloseHitWindowAfterDelay()
+        {
+            yield return new WaitForSeconds(_hitWindowDuration);
+
+            _hitWindowCoroutine = null;
+            _isHitWindowOpen = false;
+            if (_toolSelector != null)
+                _toolSelector.SetHitWindow(false);
+        }
+
+        private void CloseHitWindow()
+        {
+            if (_hitWindowCoroutine != null)
+            {
+                StopCoroutine(_hitWindowCoroutine);
+                _hitWindowCoroutine = null;
+            }
+
+            _isHitWindowOpen = false;
+            if (_toolSelector != null)
+                _toolSelector.SetHitWindow(false);
         }
     }
 }

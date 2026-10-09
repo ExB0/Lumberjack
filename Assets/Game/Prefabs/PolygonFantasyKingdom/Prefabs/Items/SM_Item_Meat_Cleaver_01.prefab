@@ -22,6 +22,7 @@ GameObject:
   - component: {fileID: 33235866021975444}
   - component: {fileID: 23567734155213536}
   - component: {fileID: 64760595461608260}
+  - component: {fileID: 730000000000000013}
   m_Layer: 0
   m_Name: SM_Item_Meat_Cleaver_01
   m_TagString: Untagged
@@ -88,10 +89,22 @@ MeshCollider:
   m_PrefabInternal: {fileID: 100100000}
   m_GameObject: {fileID: 1221400188544438}
   m_Material: {fileID: 0}
-  m_IsTrigger: 0
+  m_IsTrigger: 1
   m_Enabled: 1
   serializedVersion: 2
   m_Convex: 1
   m_InflateMesh: 0
   m_SkinWidth: 0.01
   m_Mesh: {fileID: 43766458136192926, guid: f14977215fccf024892ed16bef0b57ae, type: 2}
+--- !u!114 &730000000000000013
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_PrefabParentObject: {fileID: 0}
+  m_PrefabInternal: {fileID: 100100000}
+  m_GameObject: {fileID: 1221400188544438}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e93b062ef37a4cf0a4d2c34521f60972, type: 3}
+  m_Name: ''
+  m_EditorClassIdentifier: ''
+  _hitCollider: {fileID: 64760595461608260}

@@ -8,6 +8,8 @@ using UnityEngine;
 using UnityEngine.AI;
 using UnloadingArea.Trading;
 using GameResources;
+using Player.Toolkit;
+using System.Collections;
 
 namespace Helper
 {
@@ -37,6 +39,7 @@ namespace Helper
 
         [SerializeField, Min(0.05f)] private float _approachDistance = 0.2f;
         [SerializeField, Min(1f)] private float _missingHitTimeout = 5f;
+        [SerializeField, Min(0.01f)] private float _hitWindowDuration = 0.15f;
         [SerializeField, Min(MinimumRetryDelay)] private float _retryDelay = 0.2f;
 
         private HelperMovement _movement;
@@ -45,9 +48,14 @@ namespace Helper
         private PlayerWallet _wallet;
         private LootType _lootType;
         private Resource _targetResource;
+        private Transform _targetExtractionPoint;
+        private ResourceToolSelector _toolSelector;
+        private Coroutine _hitWindowCoroutine;
         private ResourceLootBatch _lootBatch;
         private CancellationTokenSource _operation;
         private bool _isRunning;
+        private bool _isHitWindowOpen;
+        private bool _hasHitThisWindow;
         private float _lastHitTime;
         private float _nextExcludedResetTime;
 
@@ -58,6 +66,12 @@ namespace Helper
         private void Awake()
         {
             _movement = GetComponent<HelperMovement>();
+            HelperToolHolder toolHolder = GetComponentInChildren<HelperToolHolder>(true);
+            if (toolHolder != null)
+            {
+                toolHolder.InitializeHolder();
+                _toolSelector = toolHolder.Selector;
+            }
         }
 
         private void OnDisable()
@@ -71,10 +85,21 @@ namespace Helper
             PlayerWallet wallet,
             LootType lootType)
         {
+            if (_toolSelector == null)
+            {
+                HelperToolHolder toolHolder = GetComponentInChildren<HelperToolHolder>(true);
+                if (toolHolder != null)
+                {
+                    toolHolder.InitializeHolder();
+                    _toolSelector = toolHolder.Selector;
+                }
+            }
+
             if (_collector == null ||
                 !_collector.isActiveAndEnabled ||
                 _collector.BackpackStacks == null ||
                 _animator == null ||
+                _toolSelector == null ||
                 _movement == null ||
                 registry == null ||
                 trader == null ||
@@ -113,6 +138,10 @@ namespace Helper
         public void StopWork()
         {
             _operation?.Cancel();
+            CloseHitWindow();
+
+            if (_toolSelector != null)
+                _toolSelector.Hide();
 
             if (_collector != null)
                 _collector.CancelPendingCollections();
@@ -135,9 +164,33 @@ namespace Helper
                 return;
             }
 
-            _lastHitTime = Time.time;
+            CloseHitWindow();
+            if (_toolSelector == null || !_toolSelector.SetHitWindow(true))
+                return;
 
-            _targetResource.TakeDamage(_damagePerHit);
+            _isHitWindowOpen = true;
+            _hasHitThisWindow = false;
+            _hitWindowCoroutine = StartCoroutine(CloseHitWindowAfterDelay());
+        }
+
+        public void TryApplyToolDamage(ToolDamageHitbox hitbox, Resource resource)
+        {
+            if (State != HelperState.Harvesting ||
+                !_isHitWindowOpen ||
+                _hasHitThisWindow ||
+                hitbox == null ||
+                _toolSelector == null ||
+                !_toolSelector.IsSelected(hitbox) ||
+                resource == null ||
+                resource != _targetResource ||
+                !resource.IsAvailable)
+            {
+                return;
+            }
+
+            _hasHitThisWindow = true;
+            _lastHitTime = Time.time;
+            resource.TakeDamage(_damagePerHit);
         }
         
         public void ApplyUpgrades(
@@ -230,6 +283,21 @@ namespace Helper
                     _lootBatch =
                         _targetResource.LootBatch;
 
+                    _targetExtractionPoint =
+                        _targetResource.ExtractionPoint;
+
+                    if (_targetExtractionPoint == null)
+                    {
+                        Debug.LogWarning(
+                            $"{nameof(Helper)}: resource '{_targetResource.name}' has no {nameof(ResourceExtractionPoint)}.",
+                            _targetResource);
+
+                        ExcludedResources.Add(_targetResource);
+                        ReleaseCurrentResource();
+                        await RetryAsync(token);
+                        continue;
+                    }
+
                     try
                     {
                         await ProcessResourceAsync(token);
@@ -279,8 +347,8 @@ namespace Helper
 
             HelperMoveResult moveResult =
                 await MoveToAsync(
-                    _targetResource.transform,
-                    _approachDistance,
+                    _targetExtractionPoint,
+                    0f,
                     token,
                     IsTargetResourceAvailable);
 
@@ -323,6 +391,12 @@ namespace Helper
 
             _lastHitTime = Time.time;
 
+            if (_toolSelector == null || !_toolSelector.ShowFor(_lootType))
+            {
+                Debug.LogWarning($"{nameof(Helper)}: no tool configured for {_lootType}.", this);
+                return false;
+            }
+
             SetState(HelperState.Harvesting);
 
             try
@@ -351,8 +425,34 @@ namespace Helper
             }
             finally
             {
+                CloseHitWindow();
+                if (_toolSelector != null)
+                    _toolSelector.Hide();
                 SetState(HelperState.Idle);
             }
+        }
+
+        private IEnumerator CloseHitWindowAfterDelay()
+        {
+            yield return new WaitForSeconds(_hitWindowDuration);
+
+            _hitWindowCoroutine = null;
+            _isHitWindowOpen = false;
+            if (_toolSelector != null)
+                _toolSelector.SetHitWindow(false);
+        }
+
+        private void CloseHitWindow()
+        {
+            if (_hitWindowCoroutine != null)
+            {
+                StopCoroutine(_hitWindowCoroutine);
+                _hitWindowCoroutine = null;
+            }
+
+            _isHitWindowOpen = false;
+            if (_toolSelector != null)
+                _toolSelector.SetHitWindow(false);
         }
         
         private async UniTask CollectBatchAsync(
@@ -636,6 +736,7 @@ namespace Helper
             }
 
             _targetResource = null;
+            _targetExtractionPoint = null;
             _lootBatch = null;
 
             AttemptedLoot.Clear();

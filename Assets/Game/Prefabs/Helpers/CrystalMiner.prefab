@@ -68,14 +68,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _maxAngle: 8
   _swaySpeed: 8
-  _smooth: 8
-  _minMovementSpeed: 0.1
-  _maxMovementSpeed: 4
-  _sideOffset: 0.03
-  _leanAngle: 6
-  _leanDuration: 0.15
   _returnDuration: 0.35
-  _leanEase: 6
   _returnEase: 27
 --- !u!114 &8478941863208536408
 MonoBehaviour:
@@ -127,6 +120,53 @@ MonoBehaviour:
   _backpackStacks: {fileID: 8478941863208536408}
   _jumpHeight: 2
   _duration: 0.1
+--- !u!1 &3205901201997323989
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1417415805008408751}
+  - component: {fileID: 8431122166728314483}
+  m_Layer: 9
+  m_Name: ToolHolder (1)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1417415805008408751
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3205901201997323989}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.5208503, y: -0.51496464, z: 0.33719486, w: 0.5914609}
+  m_LocalPosition: {x: -0.121189564, y: -0.037741974, z: 0.020796634}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2787445445937405074}
+  m_LocalEulerAnglesHint: {x: -15.595, y: -94.343, z: 76.183}
+--- !u!114 &8431122166728314483
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3205901201997323989}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 903b9f7f197a4ee497227c9e12bb88f4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _woodToolPrefab: {fileID: 4437375644826915074, guid: 6e87b060e5a030243a2717c91240f3b7, type: 3}
+  _stoneToolPrefab: {fileID: 3366454003196846597, guid: bcc030f822a3f0c4da313ab294860eb4, type: 3}
+  _crystalToolPrefab: {fileID: 3366454003196846597, guid: bcc030f822a3f0c4da313ab294860eb4, type: 3}
 --- !u!1 &5397364851568961269
 GameObject:
   m_ObjectHideFlags: 0
@@ -221,6 +261,7 @@ MonoBehaviour:
   _damagePerHit: 1
   _approachDistance: 1
   _missingHitTimeout: 5
+  _hitWindowDuration: 0.15
   _retryDelay: 0.2
 --- !u!1001 &741338343737698264
 PrefabInstance:
@@ -552,7 +593,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
-    m_AddedGameObjects: []
+    m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: -5987749461097596086, guid: 379f725f2dbf74f59b1cddeefee4be0f, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1417415805008408751}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 379f725f2dbf74f59b1cddeefee4be0f, type: 3}
       insertIndex: -1
@@ -619,5 +663,10 @@ MonoBehaviour:
 --- !u!4 &991770718559649843 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 379f725f2dbf74f59b1cddeefee4be0f, type: 3}
+  m_PrefabInstance: {fileID: 741338343737698264}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &2787445445937405074 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -5987749461097596086, guid: 379f725f2dbf74f59b1cddeefee4be0f, type: 3}
   m_PrefabInstance: {fileID: 741338343737698264}
   m_PrefabAsset: {fileID: 0}

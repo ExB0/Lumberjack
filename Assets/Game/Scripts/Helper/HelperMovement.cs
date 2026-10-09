@@ -27,7 +27,7 @@ namespace Helper
         private NavMeshAgent _agent;
         private NavMeshPath _path;
 
-        private Transform _target;
+        private Transform _targetPoint;
         private Func<bool> _canContinue;
         private Action<HelperMoveResult> _onCompleted;
 
@@ -135,7 +135,7 @@ namespace Helper
         }
 
         public void MoveTo(
-            Transform target,
+            Transform targetPoint,
             float stoppingDistance,
             Func<bool> canContinue,
             Action<HelperMoveResult> onCompleted)
@@ -156,8 +156,8 @@ namespace Helper
                 return;
             }
 
-            if (target == null ||
-                !target.gameObject.activeInHierarchy ||
+            if (targetPoint == null ||
+                !targetPoint.gameObject.activeInHierarchy ||
                 (canContinue != null && !canContinue()))
             {
                 onCompleted?.Invoke(
@@ -166,7 +166,7 @@ namespace Helper
                 return;
             }
 
-            _target = target;
+            _targetPoint = targetPoint;
             _canContinue = canContinue;
             _onCompleted = onCompleted;
 
@@ -175,7 +175,7 @@ namespace Helper
 
             _agent.autoBraking = true;
 
-            _targetPosition = target.position;
+            _targetPosition = targetPoint.position;
 
             if (!TrySetPath(
                     _targetPosition,
@@ -224,7 +224,7 @@ namespace Helper
                 _targetMoveThreshold;
 
             bool targetMoved =
-                (_target.position -
+                (_targetPoint.position -
                  _targetPosition).sqrMagnitude >
                 thresholdSquared;
 
@@ -233,8 +233,8 @@ namespace Helper
                 return;
             }
 
-            _targetPosition =
-                _target.position;
+                _targetPosition =
+                _targetPoint.position;
 
             if (!TrySetPath(
                     _targetPosition,
@@ -355,8 +355,8 @@ namespace Helper
 
         private bool IsTargetAvailable()
         {
-            if (_target == null ||
-                !_target.gameObject.activeInHierarchy)
+            if (_targetPoint == null ||
+                !_targetPoint.gameObject.activeInHierarchy)
             {
                 return false;
             }
@@ -381,7 +381,7 @@ namespace Helper
         {
             _isMoving = false;
 
-            _target = null;
+            _targetPoint = null;
             _canContinue = null;
             _onCompleted = null;
         }

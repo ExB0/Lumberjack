@@ -31,10 +31,30 @@ namespace GameResources
         public bool IsAvailable => isActiveAndEnabled && _config != null && !_isDestroyed;
         public ResourceLootBatch LootBatch => _lootBatch ??= new ResourceLootBatch();
 
+        public Transform ExtractionPoint
+        {
+            get
+            {
+                ResourceRespawnPoint respawnPoint =
+                    GetComponentInParent<ResourceRespawnPoint>();
+
+                return respawnPoint != null
+                    ? respawnPoint.GetExtractionPoint()
+                    : null;
+            }
+        }
+
         private void Awake()
         {
             _visual = GetComponent<IResourceVisual>();
             _outline = GetComponent<Outline>();
+
+            if (_outline == null)
+            {
+                Debug.LogWarning(
+                    $"Resource {name}: Outline component is missing; resource highlighting is disabled.",
+                    this);
+            }
             
             if (_visual == null)
             {
@@ -172,12 +192,12 @@ namespace GameResources
 
         public void ShowOutline()
         {
-            _outline.Show();
+            _outline?.Show();
         }
 
         public void HideOutline()
         {
-            _outline.Hide();
+            _outline?.Hide();
         }
 
         private void DestroyResource()
