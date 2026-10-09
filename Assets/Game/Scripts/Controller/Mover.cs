@@ -1,13 +1,12 @@
 using System;
 using UnityEngine;
+using UnityEngine.AI;
 
 namespace Controller
 {
-    [RequireComponent(typeof(Rigidbody), typeof(KeyboardInput))]
+    [RequireComponent(typeof(NavMeshAgent), typeof(KeyboardInput))]
     public class Mover : MonoBehaviour
     {
-        private const string Run = nameof(Run);
-
         [Header("References")]
         [SerializeField] private Joystick _joystick;
         [SerializeField] private bool _isJoystick;
@@ -16,60 +15,46 @@ namespace Controller
         [SerializeField] private float _baseSpeed = 5f;
         [SerializeField] private float _inputThreshold = 0.1f;
 
-        private Rigidbody _rigidbody;
-        private Animator _animator;
-        private Transform _visualRoot;
-        private Vector2 _moveInput;
+        private MoveInputReader _inputReader;
+        private MovementCollisionChecker _collisionChecker;
+        private NavMeshMovement _movement;
+        private MoverAnimation _animation;
         private float _speedMultiplier = 1f;
-        private KeyboardInput _keyboardInput;
         private bool _wasMoving;
+        private bool _isMoving;
 
         public event Action<bool> MovingChanged;
 
-        public bool IsMoving => 
-            _moveInput.sqrMagnitude > 0.01f;
+        public bool IsMoving => _isMoving;
 
         private void Awake()
         {
-            _rigidbody = GetComponent<Rigidbody>();
-            _keyboardInput = GetComponent<KeyboardInput>();
-            _animator = GetComponentInChildren<Animator>();
-            _visualRoot = transform;
+            NavMeshAgent agent = GetComponent<NavMeshAgent>();
+            KeyboardInput keyboardInput = GetComponent<KeyboardInput>();
+            Animator animator = GetComponentInChildren<Animator>();
+
+            _inputReader = new MoveInputReader(
+                keyboardInput,
+                _joystick,
+                _isJoystick,
+                _inputThreshold);
+
+            _collisionChecker = new MovementCollisionChecker(agent, transform);
+            _movement = new NavMeshMovement(agent, transform);
+            _animation = new MoverAnimation(animator);
         }
 
         private void Update()
         {
-            _moveInput = ReadMoveInput();
-            UpdateAnimator();
-
-            bool isMoving = IsMoving;
-
-            if (isMoving != _wasMoving)
-            {
-                _wasMoving = isMoving;
-                MovingChanged?.Invoke(isMoving);
-            }
-        }
-
-        private void FixedUpdate()
-        {
-            if (_rigidbody == null) 
-                return;
-
-            _rigidbody.velocity = GetVelocity();
-
-            if (_rigidbody.velocity.sqrMagnitude > 0.001f)
-            {
-                GetRotationTarget().rotation = Quaternion.LookRotation(_rigidbody.velocity);
-            }
+            UpdateMovement();
+            PublishMovementChanged();
         }
 
         private void OnDisable()
         {
-            if (_animator != null)
-                _animator.SetBool(Run, false);
-
-            _moveInput = Vector2.zero;
+            _animation?.Stop();
+            _movement?.Stop();
+            _isMoving = false;
 
             if (_wasMoving)
             {
@@ -78,43 +63,62 @@ namespace Controller
             }
         }
 
+        private void UpdateMovement()
+        {
+            float deltaTime = Time.deltaTime;
+            float expectedMovement = GetSpeed() * deltaTime;
+            Vector3 requestedMovement = GetRequestedMovement(expectedMovement);
+            Vector3 actualMovement = TryMove(requestedMovement);
+
+            UpdateMovementState(actualMovement);
+            UpdateAnimation(actualMovement, expectedMovement, deltaTime);
+        }
+
+        private Vector3 GetRequestedMovement(float distance)
+        {
+            Vector2 input = _inputReader.Read();
+            return new Vector3(input.x, 0f, input.y) * distance;
+        }
+
+        private Vector3 TryMove(Vector3 requestedMovement)
+        {
+            _movement.Face(requestedMovement);
+
+            if (requestedMovement.sqrMagnitude <= 0f || _collisionChecker.IsBlocked(requestedMovement))
+                return Vector3.zero;
+
+            return _movement.Move(requestedMovement);
+        }
+
+        private void UpdateMovementState(Vector3 actualMovement)
+        {
+            _isMoving = actualMovement.sqrMagnitude > 0.001f;
+        }
+
+        private void UpdateAnimation(Vector3 actualMovement, float expectedMovement, float deltaTime)
+        {
+            float animationSpeed = expectedMovement > 0f
+                ? Mathf.Clamp01(actualMovement.magnitude / expectedMovement)
+                : 0f;
+
+            _animation.Update(_isMoving, animationSpeed, deltaTime);
+        }
+
         public void SetSpeedMultiplier(float multiplier) =>
-           _speedMultiplier = Mathf.Max(0f, multiplier);
+            _speedMultiplier = Mathf.Max(0f, multiplier);
 
         public void ResetSpeedMultiplier() =>
             _speedMultiplier = 1f;
 
-        private Vector2 ReadMoveInput()
+        private float GetSpeed() => _baseSpeed * _speedMultiplier;
+
+        private void PublishMovementChanged()
         {
-            Vector2 input = _isJoystick ? _joystick.Value : _keyboardInput.GetMoveInput();
-
-            if (input.magnitude < _inputThreshold)
-                return Vector2.zero;
-
-            return input.normalized;
-        }
-
-        private void UpdateAnimator()
-        {
-            if (_animator == null)
+            if (_isMoving == _wasMoving)
                 return;
 
-            _animator.SetBool(Run, IsMoving);
-        }
-
-        private float GetSpeed()
-        {
-            return _baseSpeed * _speedMultiplier;
-        }
-
-        private Vector3 GetVelocity()
-        {
-            return new Vector3(_moveInput.x, 0f, _moveInput.y) * GetSpeed();
-        }
-
-        private Transform GetRotationTarget()
-        {
-            return _visualRoot != null ? _visualRoot : transform;
+            _wasMoving = _isMoving;
+            MovingChanged?.Invoke(_isMoving);
         }
     }
 }

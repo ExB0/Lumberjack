@@ -7,7 +7,7 @@ namespace Player
     [RequireComponent(typeof(Mover))]
     public class Harvester : MonoBehaviour
     {
-        private const float RayHeight = 1f;
+        private const float RayHeight = 0.5f;
 
         private static readonly int HarvestParameter =
             Animator.StringToHash("Harvest");
