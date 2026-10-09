@@ -21,6 +21,7 @@ namespace GameResources
         private ResourceRegistry _registry;
         private MonoBehaviour _reservedBy;
         private ResourceLootBatch _lootBatch;
+        private Outline _outline;
 
         public event Action<Resource> Unavailable;
 
@@ -33,7 +34,8 @@ namespace GameResources
         private void Awake()
         {
             _visual = GetComponent<IResourceVisual>();
-
+            _outline = GetComponent<Outline>();
+            
             if (_visual == null)
             {
                 Debug.LogWarning(
@@ -151,9 +153,7 @@ namespace GameResources
                 return;
             }
 
-            _health = Mathf.Max(
-                0,
-                _health - damage);
+            _health = Mathf.Max(0,_health - damage);
 
             _visual?.PlayHit();
 
@@ -168,6 +168,16 @@ namespace GameResources
             {
                 DestroyResource();
             }
+        }
+
+        public void ShowOutline()
+        {
+            _outline.Show();
+        }
+
+        public void HideOutline()
+        {
+            _outline.Hide();
         }
 
         private void DestroyResource()

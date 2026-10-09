@@ -130,6 +130,7 @@ namespace Player
 
             item.transform.SetParent(transform, true);
             item.transform.localPosition = GetNextLocalPosition(item);
+            item.transform.localRotation = Quaternion.identity;
         }
 
         public LootItem PeekAvailable()
@@ -202,6 +203,7 @@ namespace Player
 
                 item.transform.SetParent(transform, true);
                 item.transform.localPosition = new Vector3(0f, lastPositionY, 0f);
+                item.transform.localRotation = Quaternion.identity;
             }
         }
 

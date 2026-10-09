@@ -8,7 +8,7 @@ namespace Player
 
         public void PlayHitSway()
         {
-            _hitSway.PlayHitSway();
+            //_hitSway.PlayHitSway();
         }
     }
 }

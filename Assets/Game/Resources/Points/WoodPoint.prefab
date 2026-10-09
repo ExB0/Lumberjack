@@ -25,7 +25,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5387572491938300529}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: -4.5, y: 0.5, z: 9.75}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -49,7 +49,7 @@ MonoBehaviour:
   _initialResource: {fileID: 2283100358095790777}
   _registry: {fileID: 0}
   _lootFactory: {fileID: 0}
-  _respawnDelay: 10
+  _respawnDelay: 30
   _emergeDepth: 1.5
   _emergeDuration: 0.8
   _emergeEase: 9
@@ -114,7 +114,10 @@ PrefabInstance:
     m_RemovedGameObjects:
     - {fileID: 5230408298529087773, guid: 9ecde5afc43a39d428ca3cc70cd6c959, type: 3}
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 9055626908042766981, guid: 9ecde5afc43a39d428ca3cc70cd6c959, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5473091871008882832}
   m_SourcePrefab: {fileID: 100100000, guid: 9ecde5afc43a39d428ca3cc70cd6c959, type: 3}
 --- !u!4 &672447040600354340 stripped
 Transform:
@@ -126,9 +129,32 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 2206959799134528645, guid: 9ecde5afc43a39d428ca3cc70cd6c959, type: 3}
   m_PrefabInstance: {fileID: 76422188829689404}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 8981177262740958393}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 023e9252f526f3f4490c734a1c962945, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!1 &8981177262740958393 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 9055626908042766981, guid: 9ecde5afc43a39d428ca3cc70cd6c959, type: 3}
+  m_PrefabInstance: {fileID: 76422188829689404}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &5473091871008882832
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8981177262740958393}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5fea29bb7c508c244a1f805a5fd3fc4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _outlineMode: 1
+  _outlineColor: {r: 1, g: 1, b: 1, a: 1}
+  _outlineWidth: 2
+  _precomputeOutline: 0
+  _bakeKeys: []
+  _bakeValues: []

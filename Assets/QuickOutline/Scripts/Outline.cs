@@ -1,309 +1,303 @@
-﻿//
-//  Outline.cs
-//  QuickOutline
-//
-//  Created by Chris Nolet on 3/30/18.
-//  Copyright © 2018 Chris Nolet. All rights reserved.
-//
-
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 [DisallowMultipleComponent]
-
-public class Outline : MonoBehaviour {
-  private static HashSet<Mesh> registeredMeshes = new HashSet<Mesh>();
-
-  public enum Mode {
-    OutlineAll,
-    OutlineVisible,
-    OutlineHidden,
-    OutlineAndSilhouette,
-    SilhouetteOnly
-  }
-
-  public Mode OutlineMode {
-    get { return outlineMode; }
-    set {
-      outlineMode = value;
-      needsUpdate = true;
-    }
-  }
-
-  public Color OutlineColor {
-    get { return outlineColor; }
-    set {
-      outlineColor = value;
-      needsUpdate = true;
-    }
-  }
-
-  public float OutlineWidth {
-    get { return outlineWidth; }
-    set {
-      outlineWidth = value;
-      needsUpdate = true;
-    }
-  }
-
-  [Serializable]
-  private class ListVector3 {
-    public List<Vector3> data;
-  }
-
-  [SerializeField]
-  private Mode outlineMode;
-
-  [SerializeField]
-  private Color outlineColor = Color.white;
-
-  [SerializeField, Range(0f, 10f)]
-  private float outlineWidth = 2f;
-
-  [Header("Optional")]
-
-  [SerializeField, Tooltip("Precompute enabled: Per-vertex calculations are performed in the editor and serialized with the object. "
-  + "Precompute disabled: Per-vertex calculations are performed at runtime in Awake(). This may cause a pause for large meshes.")]
-  private bool precomputeOutline;
-
-  [SerializeField, HideInInspector]
-  private List<Mesh> bakeKeys = new List<Mesh>();
-
-  [SerializeField, HideInInspector]
-  private List<ListVector3> bakeValues = new List<ListVector3>();
-
-  private Renderer[] renderers;
-  private Material outlineMaskMaterial;
-  private Material outlineFillMaterial;
-
-  private bool needsUpdate;
-
-  void Awake() {
-
-    // Cache renderers
-    renderers = GetComponentsInChildren<Renderer>();
-
-    // Instantiate outline materials
-    outlineMaskMaterial = Instantiate(Resources.Load<Material>(@"Materials/OutlineMask"));
-    outlineFillMaterial = Instantiate(Resources.Load<Material>(@"Materials/OutlineFill"));
-
-    outlineMaskMaterial.name = "OutlineMask (Instance)";
-    outlineFillMaterial.name = "OutlineFill (Instance)";
-
-    // Retrieve or generate smooth normals
-    LoadSmoothNormals();
-
-    // Apply material properties immediately
-    needsUpdate = true;
-  }
-
-  void OnEnable() {
-    foreach (var renderer in renderers) {
-
-      // Append outline shaders
-      var materials = renderer.sharedMaterials.ToList();
-
-      materials.Add(outlineMaskMaterial);
-      materials.Add(outlineFillMaterial);
-
-      renderer.materials = materials.ToArray();
-    }
-  }
-
-  void OnValidate() {
-
-    // Update material properties
-    needsUpdate = true;
-
-    // Clear cache when baking is disabled or corrupted
-    if (!precomputeOutline && bakeKeys.Count != 0 || bakeKeys.Count != bakeValues.Count) {
-      bakeKeys.Clear();
-      bakeValues.Clear();
+public sealed class Outline : MonoBehaviour
+{
+    public enum Mode
+    {
+        OutlineAll,
+        OutlineVisible,
+        OutlineHidden,
+        OutlineAndSilhouette,
+        SilhouetteOnly
     }
 
-    // Generate smooth normals when baking is enabled
-    if (precomputeOutline && bakeKeys.Count == 0) {
-      Bake();
-    }
-  }
-
-  void Update() {
-    if (needsUpdate) {
-      needsUpdate = false;
-
-      UpdateMaterialProperties();
-    }
-  }
-
-  void OnDisable() {
-    foreach (var renderer in renderers) {
-
-      // Remove outline shaders
-      var materials = renderer.sharedMaterials.ToList();
-
-      materials.Remove(outlineMaskMaterial);
-      materials.Remove(outlineFillMaterial);
-
-      renderer.materials = materials.ToArray();
-    }
-  }
-
-  void OnDestroy() {
-
-    // Destroy material instances
-    Destroy(outlineMaskMaterial);
-    Destroy(outlineFillMaterial);
-  }
-
-  void Bake() {
-
-    // Generate smooth normals for each mesh
-    var bakedMeshes = new HashSet<Mesh>();
-
-    foreach (var meshFilter in GetComponentsInChildren<MeshFilter>()) {
-
-      // Skip duplicates
-      if (!bakedMeshes.Add(meshFilter.sharedMesh)) {
-        continue;
-      }
-
-      // Serialize smooth normals
-      var smoothNormals = SmoothNormals(meshFilter.sharedMesh);
-
-      bakeKeys.Add(meshFilter.sharedMesh);
-      bakeValues.Add(new ListVector3() { data = smoothNormals });
-    }
-  }
-
-  void LoadSmoothNormals() {
-
-    // Retrieve or generate smooth normals
-    foreach (var meshFilter in GetComponentsInChildren<MeshFilter>()) {
-
-      // Skip if smooth normals have already been adopted
-      if (!registeredMeshes.Add(meshFilter.sharedMesh)) {
-        continue;
-      }
-
-      // Retrieve or generate smooth normals
-      var index = bakeKeys.IndexOf(meshFilter.sharedMesh);
-      var smoothNormals = (index >= 0) ? bakeValues[index].data : SmoothNormals(meshFilter.sharedMesh);
-
-      // Store smooth normals in UV3
-      meshFilter.sharedMesh.SetUVs(3, smoothNormals);
-
-      // Combine submeshes
-      var renderer = meshFilter.GetComponent<Renderer>();
-
-      if (renderer != null) {
-        CombineSubmeshes(meshFilter.sharedMesh, renderer.sharedMaterials);
-      }
+    [Serializable]
+    private sealed class ListVector3
+    {
+        public List<Vector3> data = new();
     }
 
-    // Clear UV3 on skinned mesh renderers
-    foreach (var skinnedMeshRenderer in GetComponentsInChildren<SkinnedMeshRenderer>()) {
+    private static readonly HashSet<Mesh> RegisteredMeshes = new();
+    private static readonly int OutlineColorId = Shader.PropertyToID("_OutlineColor");
+    private static readonly int OutlineWidthId = Shader.PropertyToID("_OutlineWidth");
+    private static readonly int ZTestId = Shader.PropertyToID("_ZTest");
 
-      // Skip if UV3 has already been reset
-      if (!registeredMeshes.Add(skinnedMeshRenderer.sharedMesh)) {
-        continue;
-      }
+    [FormerlySerializedAs("outlineMode"), SerializeField] private Mode _outlineMode;
+    [FormerlySerializedAs("outlineColor"), SerializeField] private Color _outlineColor = Color.white;
+    [FormerlySerializedAs("outlineWidth"), SerializeField, Range(0f, 10f)] private float _outlineWidth = 2f;
+    [SerializeField, Tooltip("Precompute smooth normals in the editor instead of generating them at runtime.")]
+    [FormerlySerializedAs("precomputeOutline")] private bool _precomputeOutline;
+    [FormerlySerializedAs("bakeKeys"), SerializeField, HideInInspector] private List<Mesh> _bakeKeys = new();
+    [FormerlySerializedAs("bakeValues"), SerializeField, HideInInspector] private List<ListVector3> _bakeValues = new();
 
-      // Clear UV3
-      skinnedMeshRenderer.sharedMesh.uv4 = new Vector2[skinnedMeshRenderer.sharedMesh.vertexCount];
+    private Renderer[] _renderers = Array.Empty<Renderer>();
+    private Material _outlineMaskMaterial;
+    private Material _outlineFillMaterial;
+    private bool _isInitialized;
+    private bool _materialsApplied;
 
-      // Combine submeshes
-      CombineSubmeshes(skinnedMeshRenderer.sharedMesh, skinnedMeshRenderer.sharedMaterials);
-    }
-  }
-
-  List<Vector3> SmoothNormals(Mesh mesh) {
-
-    // Group vertices by location
-    var groups = mesh.vertices.Select((vertex, index) => new KeyValuePair<Vector3, int>(vertex, index)).GroupBy(pair => pair.Key);
-
-    // Copy normals to a new list
-    var smoothNormals = new List<Vector3>(mesh.normals);
-
-    // Average normals for grouped vertices
-    foreach (var group in groups) {
-
-      // Skip single vertices
-      if (group.Count() == 1) {
-        continue;
-      }
-
-      // Calculate the average normal
-      var smoothNormal = Vector3.zero;
-
-      foreach (var pair in group) {
-        smoothNormal += smoothNormals[pair.Value];
-      }
-
-      smoothNormal.Normalize();
-
-      // Assign smooth normal to each vertex
-      foreach (var pair in group) {
-        smoothNormals[pair.Value] = smoothNormal;
-      }
+    public Mode OutlineMode
+    {
+        get => _outlineMode;
+        set
+        {
+            _outlineMode = value;
+            UpdateMaterialProperties();
+        }
     }
 
-    return smoothNormals;
-  }
-
-  void CombineSubmeshes(Mesh mesh, Material[] materials) {
-
-    // Skip meshes with a single submesh
-    if (mesh.subMeshCount == 1) {
-      return;
+    public Color OutlineColor
+    {
+        get => _outlineColor;
+        set
+        {
+            _outlineColor = value;
+            UpdateMaterialProperties();
+        }
     }
 
-    // Skip if submesh count exceeds material count
-    if (mesh.subMeshCount > materials.Length) {
-      return;
+    public float OutlineWidth
+    {
+        get => _outlineWidth;
+        set
+        {
+            _outlineWidth = Mathf.Clamp(value, 0f, 10f);
+            UpdateMaterialProperties();
+        }
     }
 
-    // Append combined submesh
-    mesh.subMeshCount++;
-    mesh.SetTriangles(mesh.triangles, mesh.subMeshCount - 1);
-  }
-
-  void UpdateMaterialProperties() {
-
-    // Apply properties according to mode
-    outlineFillMaterial.SetColor("_OutlineColor", outlineColor);
-
-    switch (outlineMode) {
-      case Mode.OutlineAll:
-        outlineMaskMaterial.SetFloat("_ZTest", (float)UnityEngine.Rendering.CompareFunction.Always);
-        outlineFillMaterial.SetFloat("_ZTest", (float)UnityEngine.Rendering.CompareFunction.Always);
-        outlineFillMaterial.SetFloat("_OutlineWidth", outlineWidth);
-        break;
-
-      case Mode.OutlineVisible:
-        outlineMaskMaterial.SetFloat("_ZTest", (float)UnityEngine.Rendering.CompareFunction.Always);
-        outlineFillMaterial.SetFloat("_ZTest", (float)UnityEngine.Rendering.CompareFunction.LessEqual);
-        outlineFillMaterial.SetFloat("_OutlineWidth", outlineWidth);
-        break;
-
-      case Mode.OutlineHidden:
-        outlineMaskMaterial.SetFloat("_ZTest", (float)UnityEngine.Rendering.CompareFunction.Always);
-        outlineFillMaterial.SetFloat("_ZTest", (float)UnityEngine.Rendering.CompareFunction.Greater);
-        outlineFillMaterial.SetFloat("_OutlineWidth", outlineWidth);
-        break;
-
-      case Mode.OutlineAndSilhouette:
-        outlineMaskMaterial.SetFloat("_ZTest", (float)UnityEngine.Rendering.CompareFunction.LessEqual);
-        outlineFillMaterial.SetFloat("_ZTest", (float)UnityEngine.Rendering.CompareFunction.Always);
-        outlineFillMaterial.SetFloat("_OutlineWidth", outlineWidth);
-        break;
-
-      case Mode.SilhouetteOnly:
-        outlineMaskMaterial.SetFloat("_ZTest", (float)UnityEngine.Rendering.CompareFunction.LessEqual);
-        outlineFillMaterial.SetFloat("_ZTest", (float)UnityEngine.Rendering.CompareFunction.Greater);
-        outlineFillMaterial.SetFloat("_OutlineWidth", 0f);
-        break;
+    public bool PrecomputeOutline
+    {
+        get => _precomputeOutline;
+        set => _precomputeOutline = value;
     }
-  }
+
+    private void OnEnable()
+    {
+        if (!_isInitialized)
+            Initialize();
+
+        UpdateMaterialProperties();
+    }
+
+    public void Show()
+    {
+        if (!isActiveAndEnabled)
+            return;
+
+        Initialize();
+        UpdateMaterialProperties();
+        ApplyOutlineMaterials();
+    }
+
+    public void Hide()
+    {
+        RemoveOutlineMaterials();
+    }
+
+    private void OnDisable()
+    {
+        RemoveOutlineMaterials();
+    }
+
+    private void OnDestroy()
+    {
+        Destroy(_outlineMaskMaterial);
+        Destroy(_outlineFillMaterial);
+    }
+
+    private void OnValidate()
+    {
+        _outlineWidth = Mathf.Clamp(_outlineWidth, 0f, 10f);
+
+        if (!_precomputeOutline && (_bakeKeys.Count > 0 || _bakeKeys.Count != _bakeValues.Count))
+        {
+            _bakeKeys.Clear();
+            _bakeValues.Clear();
+        }
+
+        if (_precomputeOutline && _bakeKeys.Count == 0)
+            Bake();
+
+        UpdateMaterialProperties();
+    }
+
+    private void Initialize()
+    {
+        if (_isInitialized)
+            return;
+
+        _renderers = GetComponentsInChildren<Renderer>(true);
+        _outlineMaskMaterial = CreateMaterial("Materials/OutlineMask", "OutlineMask (Instance)");
+        _outlineFillMaterial = CreateMaterial("Materials/OutlineFill", "OutlineFill (Instance)");
+        LoadSmoothNormals();
+        _isInitialized = true;
+    }
+
+    private static Material CreateMaterial(string resourcePath, string instanceName)
+    {
+        Material source = Resources.Load<Material>(resourcePath);
+        if (source == null)
+        {
+            Debug.LogError($"{nameof(Outline)}: Could not load material at Resources/{resourcePath}.");
+            return null;
+        }
+
+        Material instance = Instantiate(source);
+        instance.name = instanceName;
+        return instance;
+    }
+
+    private void ApplyOutlineMaterials()
+    {
+        if (_materialsApplied || _outlineMaskMaterial == null || _outlineFillMaterial == null)
+            return;
+
+        foreach (Renderer renderer in _renderers)
+        {
+            if (renderer == null)
+                continue;
+
+            Material[] currentMaterials = renderer.sharedMaterials;
+            if (currentMaterials.Contains(_outlineMaskMaterial) || currentMaterials.Contains(_outlineFillMaterial))
+                continue;
+
+            Material[] materials = new Material[currentMaterials.Length + 2];
+            Array.Copy(currentMaterials, materials, currentMaterials.Length);
+            materials[materials.Length - 2] = _outlineMaskMaterial;
+            materials[materials.Length - 1] = _outlineFillMaterial;
+            renderer.materials = materials;
+        }
+
+        _materialsApplied = true;
+    }
+
+    private void RemoveOutlineMaterials()
+    {
+        if (!_materialsApplied)
+            return;
+
+        foreach (Renderer renderer in _renderers)
+        {
+            if (renderer == null)
+                continue;
+
+            renderer.materials = renderer.sharedMaterials
+                .Where(material => material != _outlineMaskMaterial && material != _outlineFillMaterial)
+                .ToArray();
+        }
+
+        _materialsApplied = false;
+    }
+
+    private void Bake()
+    {
+        HashSet<Mesh> bakedMeshes = new();
+        foreach (MeshFilter meshFilter in GetComponentsInChildren<MeshFilter>(true))
+        {
+            Mesh mesh = meshFilter.sharedMesh;
+            if (mesh == null || !bakedMeshes.Add(mesh))
+                continue;
+
+            _bakeKeys.Add(mesh);
+            _bakeValues.Add(new ListVector3 { data = SmoothNormals(mesh) });
+        }
+    }
+
+    private void LoadSmoothNormals()
+    {
+        foreach (MeshFilter meshFilter in GetComponentsInChildren<MeshFilter>(true))
+        {
+            Mesh mesh = meshFilter.sharedMesh;
+            if (mesh == null || !RegisteredMeshes.Add(mesh))
+                continue;
+
+            int index = _bakeKeys.IndexOf(mesh);
+            List<Vector3> smoothNormals = index >= 0 ? _bakeValues[index].data : SmoothNormals(mesh);
+            mesh.SetUVs(3, smoothNormals);
+            CombineSubmeshes(mesh, meshFilter.GetComponent<Renderer>()?.sharedMaterials);
+        }
+
+        foreach (SkinnedMeshRenderer skinnedRenderer in GetComponentsInChildren<SkinnedMeshRenderer>(true))
+        {
+            Mesh mesh = skinnedRenderer.sharedMesh;
+            if (mesh == null || !RegisteredMeshes.Add(mesh))
+                continue;
+
+            mesh.uv4 = new Vector2[mesh.vertexCount];
+            CombineSubmeshes(mesh, skinnedRenderer.sharedMaterials);
+        }
+    }
+
+    private static List<Vector3> SmoothNormals(Mesh mesh)
+    {
+        var groups = mesh.vertices
+            .Select((vertex, index) => new KeyValuePair<Vector3, int>(vertex, index))
+            .GroupBy(pair => pair.Key);
+        List<Vector3> smoothNormals = new(mesh.normals);
+
+        foreach (var group in groups)
+        {
+            if (group.Count() == 1)
+                continue;
+
+            Vector3 normal = Vector3.zero;
+            foreach (var pair in group)
+                normal += smoothNormals[pair.Value];
+
+            normal.Normalize();
+            foreach (var pair in group)
+                smoothNormals[pair.Value] = normal;
+        }
+
+        return smoothNormals;
+    }
+
+    private static void CombineSubmeshes(Mesh mesh, Material[] materials)
+    {
+        if (materials == null || mesh.subMeshCount <= 1 || mesh.subMeshCount > materials.Length)
+            return;
+
+        mesh.subMeshCount++;
+        mesh.SetTriangles(mesh.triangles, mesh.subMeshCount - 1);
+    }
+
+    private void UpdateMaterialProperties()
+    {
+        if (_outlineMaskMaterial == null || _outlineFillMaterial == null)
+            return;
+
+        _outlineFillMaterial.SetColor(OutlineColorId, _outlineColor);
+
+        switch (_outlineMode)
+        {
+            case Mode.OutlineAll:
+                SetMode(UnityEngine.Rendering.CompareFunction.Always, UnityEngine.Rendering.CompareFunction.Always, _outlineWidth);
+                break;
+            case Mode.OutlineVisible:
+                SetMode(UnityEngine.Rendering.CompareFunction.Always, UnityEngine.Rendering.CompareFunction.LessEqual, _outlineWidth);
+                break;
+            case Mode.OutlineHidden:
+                SetMode(UnityEngine.Rendering.CompareFunction.Always, UnityEngine.Rendering.CompareFunction.Greater, _outlineWidth);
+                break;
+            case Mode.OutlineAndSilhouette:
+                SetMode(UnityEngine.Rendering.CompareFunction.LessEqual, UnityEngine.Rendering.CompareFunction.Always, _outlineWidth);
+                break;
+            case Mode.SilhouetteOnly:
+                SetMode(UnityEngine.Rendering.CompareFunction.LessEqual, UnityEngine.Rendering.CompareFunction.Greater, 0f);
+                break;
+        }
+    }
+
+    private void SetMode(UnityEngine.Rendering.CompareFunction maskTest, UnityEngine.Rendering.CompareFunction fillTest, float width)
+    {
+        _outlineMaskMaterial.SetFloat(ZTestId, (float)maskTest);
+        _outlineFillMaterial.SetFloat(ZTestId, (float)fillTest);
+        _outlineFillMaterial.SetFloat(OutlineWidthId, width);
+    }
 }

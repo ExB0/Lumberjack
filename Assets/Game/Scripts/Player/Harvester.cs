@@ -1,6 +1,6 @@
-using UnityEngine;
-using GameResources;
 using Controller;
+using GameResources;
+using UnityEngine;
 
 namespace Player
 {
@@ -127,7 +127,7 @@ namespace Player
             {
                 return;
             }
-
+            resource.ShowOutline();
             _currentResource = resource;
             _isHarvesting = true;
 
@@ -139,6 +139,12 @@ namespace Player
         private void StopHarvesting()
         {
             _isHarvesting = false;
+
+            if (_currentResource != null)
+            {
+                _currentResource.HideOutline();
+            }
+            
             _currentResource = null;
 
             if (_animator != null)
