@@ -26,6 +26,7 @@ namespace GameResources
         private Tween _shakeTween;
         private Sequence _fallSequence;
         private ParticleSpawner _hitParticleSpawner;
+        private ShardSpawner _shardSpawner;
         private bool _isDestroying;
 
         private void Awake()
@@ -34,6 +35,7 @@ namespace GameResources
 
             _hitParticleSpawner =
                 GetComponentInChildren<ParticleSpawner>();
+            _shardSpawner = GetComponentInChildren<ShardSpawner>();
         }
 
         private void OnDisable()
@@ -71,11 +73,14 @@ namespace GameResources
                 .SetRecyclable(false)
                 .OnComplete(CompleteHitAnimation);
 
+           Vector3 localPosition = transform.localPosition;
+            localPosition.y += 3;
+
             if (_hitParticleSpawner != null)
-            {
-                _hitParticleSpawner.Play(
-                    transform.position);
-            }
+                _hitParticleSpawner.PlayAttached(transform, localPosition);
+
+            if (_shardSpawner != null)
+                _shardSpawner.Play(transform.position);
         }
 
         public void PlayDestroy(Action onComplete)

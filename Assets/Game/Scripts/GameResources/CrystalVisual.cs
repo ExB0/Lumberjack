@@ -20,6 +20,7 @@ namespace GameResources
         private float _fadeDuration = 0.5f;
 
         private ParticleSpawner _hitParticlesSpawner;
+        private ShardSpawner _shardSpawner;
         private Vector3 _startScale;
         private Tween _hitTween;
         private Tween _destroyTween;
@@ -29,6 +30,7 @@ namespace GameResources
         {
             _startScale = transform.localScale;
             _hitParticlesSpawner = GetComponentInChildren<ParticleSpawner>();
+            _shardSpawner = GetComponentInChildren<ShardSpawner>();
         }
 
         private void OnDisable()
@@ -54,7 +56,10 @@ namespace GameResources
                     .SetRecyclable(false);
 
             if (_hitParticlesSpawner != null)
-                _hitParticlesSpawner.Play(transform.position);
+                _hitParticlesSpawner.PlayAttached(transform, transform.localPosition);
+
+            if (_shardSpawner != null)
+                _shardSpawner.Play(transform.position);
         }
 
         public void PlayDestroy(Action onComplete)
@@ -63,6 +68,7 @@ namespace GameResources
                 return;
 
             _isDestroying = true;
+            //_shardSpawner?.Play(transform.position);
             _hitTween?.Kill();
             _hitTween = null;
             transform.localScale = _startScale;

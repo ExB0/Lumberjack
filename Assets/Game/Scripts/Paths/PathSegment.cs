@@ -24,7 +24,7 @@ namespace Paths
             _surface != null &&
             _surface.enabled &&
             !_surface.isTrigger;
-        
+
         public bool HasCenteredBoxSurface =>
             _surface is BoxCollider box && box.transform == transform &&
             box.size.x > 0.01f && box.size.y > 0f && box.size.z > 0f &&
@@ -75,9 +75,7 @@ namespace Paths
             return sequence;
         }
 
-        private void SpawnEffect(
-            ParticleSpawner spawner,
-            Vector3 position)
+        private void SpawnEffect(ParticleSpawner spawner, Vector3 position)
         {
             if (spawner == null)
             {

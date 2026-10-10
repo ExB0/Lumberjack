@@ -70,37 +70,25 @@ namespace Spawners
 
         public ParticleSystem Play(Vector3 position)
         {
-            return Play(
-                position,
-                Quaternion.identity);
+            return Play(position, Quaternion.identity);
         }
 
-        public ParticleSystem PlayAttached(
-            Transform parent,
-            Vector3 localPosition)
+        public ParticleSystem PlayAttached(Transform parent, Vector3 localPosition)
         {
             if (!CanPlay() || parent == null)
             {
                 return null;
             }
 
-            ParticleSystem particle =
-                GetParticle();
+            ParticleSystem particle = GetParticle();
 
             if (particle == null)
             {
                 return null;
             }
 
-            particle.transform.SetParent(
-                parent,
-                false);
-
-            particle.transform.localPosition =
-                localPosition;
-
-            particle.transform.localRotation =
-                Quaternion.identity;
+            particle.transform.SetParent(parent, false);
+            particle.transform.SetLocalPositionAndRotation(localPosition, Quaternion.identity);
 
             StartParticle(particle);
 

@@ -13,6 +13,7 @@ namespace GameResources
         [SerializeField] private int _shakeVibrato = 10;
 
         private ParticleSpawner _hitParticlesSpawner;
+        private ShardSpawner _shardSpawner;
         private Vector3 _startLocalPosition;
         private Tween _hitTween;
         private Tween _destroyTween;
@@ -22,6 +23,7 @@ namespace GameResources
         {
             _startLocalPosition = transform.localPosition;
             _hitParticlesSpawner = GetComponentInChildren<ParticleSpawner>();
+            _shardSpawner = GetComponentInChildren<ShardSpawner>();
         }
 
         private void OnDisable()
@@ -48,7 +50,10 @@ namespace GameResources
                             .SetRecyclable(false);
 
             if (_hitParticlesSpawner != null)
-                _hitParticlesSpawner.Play(transform.position);
+                _hitParticlesSpawner.PlayAttached(transform, transform.localPosition);
+
+            if (_shardSpawner != null)
+                _shardSpawner.Play(transform.position);
         }
 
         public void PlayDestroy(Action onComplete)
@@ -57,6 +62,7 @@ namespace GameResources
                 return;
 
             _isDestroying = true;
+            
             _hitTween?.Kill();
             _hitTween = null;
             transform.localPosition = _startLocalPosition;
