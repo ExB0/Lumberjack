@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using DG.Tweening;
 using UnityEngine;
+using Unity.AI.Navigation;
 
 using Spawners;
 
@@ -28,6 +29,7 @@ namespace Paths
         [SerializeField] private bool _fitToSpan;
         [SerializeField] private GameObject _endCapPrefab;
         [SerializeField] private bool _sequentialPlacement;
+        [SerializeField] private NavMeshSurface _navigationSurface;
 
         private Sequence _sequence;
         private bool _isConfigured;
@@ -263,6 +265,13 @@ namespace Paths
             IsBuilt = true;
 
             Built?.Invoke();
+
+            // Purchase listeners remove the passage blockers before collecting geometry.
+            if (_navigationSurface != null)
+            {
+                Physics.SyncTransforms();
+                _navigationSurface.BuildNavMesh();
+            }
         }
     }
 }

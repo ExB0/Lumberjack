@@ -14,6 +14,9 @@ namespace Paths
 
         [SerializeField] private Collider _surface;
         [SerializeField] private AudioClip _landingClip;
+        [SerializeField] private bool _includeInNavigation;
+        [SerializeField] private Collider[] _landingColliders = new Collider[0];
+        [SerializeField] private Vector3[] _landingEffectOffsets = new Vector3[0];
         [SerializeField, Min(0f)] private float _bounceHeight = 0.15f;
         [SerializeField, Min(0.01f)] private float _bounceDuration = 0.1f;
 
@@ -41,7 +44,7 @@ namespace Paths
         {
             GetComponent<NavMeshModifier>().ignoreFromBuild = true;
 
-            _surface.enabled = false;
+            SetCollisionEnabled(false);
             gameObject.SetActive(false);
 
             Sequence sequence = DOTween.Sequence();
@@ -81,12 +84,33 @@ namespace Paths
                 return;
             }
 
-            spawner.Play(position);
+            if (_landingEffectOffsets == null || _landingEffectOffsets.Length == 0)
+            {
+                spawner.Play(position);
+                return;
+            }
+
+            foreach (Vector3 offset in _landingEffectOffsets)
+                spawner.Play(position + transform.TransformVector(offset));
+        }
+
+        private void SetCollisionEnabled(bool value)
+        {
+            _surface.enabled = value;
+            if (_landingColliders == null)
+                return;
+
+            foreach (Collider landingCollider in _landingColliders)
+            {
+                if (landingCollider != null)
+                    landingCollider.enabled = value;
+            }
         }
 
         private void OnLanded()
         {
-            _surface.enabled = true;
+            SetCollisionEnabled(true);
+            GetComponent<NavMeshModifier>().ignoreFromBuild = !_includeInNavigation;
             if (_landingClip != null && SoundManager.Instance != null)
                 SoundManager.Instance.PlayHitSound(_landingClip);
         }

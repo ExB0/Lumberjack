@@ -1099,6 +1099,7 @@ Transform:
   m_Children:
   - {fileID: 632022492}
   - {fileID: 1223788181}
+  - {fileID: 1412879985}
   m_Father: {fileID: 482508001}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &75294542
@@ -1116,7 +1117,7 @@ MonoBehaviour:
   _startPoint: {fileID: 1223788181}
   _endPoint: {fileID: 632022492}
   _segmentPrefab: {fileID: 8779784536205614580, guid: 254479611000a4a76a003a789bd66d53, type: 3}
-  _landingEffect: {fileID: 1893825831}
+  _landingEffect: {fileID: 1412879984}
   _segmentCount: 20
   _spawnHeight: 0.65
   _fallDuration: 0.18
@@ -1124,6 +1125,7 @@ MonoBehaviour:
   _fitToSpan: 1
   _endCapPrefab: {fileID: 1164846859488157857, guid: 53125149f98984d4782884144abc655f, type: 3}
   _sequentialPlacement: 1
+  _navigationSurface: {fileID: 290875636}
 --- !u!1001 &77905774
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -5456,14 +5458,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _maxAngle: 8
   _swaySpeed: 8
-  _smooth: 1
-  _minMovementSpeed: 0.1
-  _maxMovementSpeed: 4
-  _sideOffset: 0.03
-  _leanAngle: 6
-  _leanDuration: 0.15
   _returnDuration: 1
-  _leanEase: 30
   _returnEase: 30
 --- !u!114 &486995297
 MonoBehaviour:
@@ -15908,10 +15903,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 209f9bd404b6adc4589044c945949657, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  waveHeight: 0.5
-  waveFrequency: 0.5
-  waveLength: 0.75
-  waveOriginPosition: {x: 0, y: 0, z: 0}
+  _waveHeight: 0.5
+  _waveFrequency: 0.5
+  _waveLength: 0.75
 --- !u!1001 &1307355869
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -17156,6 +17150,7 @@ GameObject:
   - component: {fileID: 1405451059}
   - component: {fileID: 1405451060}
   - component: {fileID: 1405451061}
+  - component: {fileID: 1405451062}
   m_Layer: 9
   m_Name: Player
   m_TagString: Untagged
@@ -17275,6 +17270,8 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 128
   _damagePerHit: 1
+  _logHarvestIssues: 1
+  _hitWindowDuration: 0.15
 --- !u!114 &1405451060
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -17313,11 +17310,80 @@ MonoBehaviour:
   _impacter: {fileID: 1405451058}
   _rayHeight: 1
   _alwaysDrawGizmos: 1
+--- !u!195 &1405451062
+NavMeshAgent:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1405451050}
+  m_Enabled: 1
+  m_AgentTypeID: 0
+  m_Radius: 0.5
+  m_Speed: 3.5
+  m_Acceleration: 8
+  avoidancePriority: 50
+  m_AngularSpeed: 120
+  m_StoppingDistance: 0
+  m_AutoTraverseOffMeshLink: 1
+  m_AutoBraking: 1
+  m_AutoRepath: 1
+  m_Height: 2
+  m_BaseOffset: 0
+  m_WalkableMask: 4294967295
+  m_ObstacleAvoidanceType: 4
 --- !u!4 &1408122343 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4060045104734782, guid: 64b29b6bee1c2594984b81b893b1abf2, type: 3}
   m_PrefabInstance: {fileID: 568926948}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1412879983
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1412879985}
+  - component: {fileID: 1412879984}
+  m_Layer: 0
+  m_Name: BridgeLandingParticles
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1412879984
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1412879983}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 47d24d8b2ca0c084783458411c6f4cd9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _prefab: {fileID: 1300607034311541099, guid: abedd1c6b7bba408e84b37d8b8426f6f, type: 3}
+  _initialSize: 8
+  _maxSize: 16
+--- !u!4 &1412879985
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1412879983}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 75294541}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1414551495 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 1421067982400138, guid: 56f5a6de40a6f8f4d9078f2e524efd73, type: 3}
