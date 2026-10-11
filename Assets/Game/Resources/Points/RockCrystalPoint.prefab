@@ -122,6 +122,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 897877187583944355, guid: 4a47ed9b86f0d714f8416d32699b8dba, type: 3}
       insertIndex: -1
       addedObject: {fileID: 5162253575250670362}
+    - targetCorrespondingSourceObject: {fileID: 9143081129126936118, guid: 4a47ed9b86f0d714f8416d32699b8dba, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7777000000000000011}
   m_SourcePrefab: {fileID: 100100000, guid: 4a47ed9b86f0d714f8416d32699b8dba, type: 3}
 --- !u!114 &1350394731598026335 stripped
 MonoBehaviour:
@@ -165,3 +168,32 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1, y: 0.9530734, z: 1.4584289}
   m_Center: {x: 0, y: 0.43303555, z: -0.043593645}
+--- !u!1 &7777000000000000010 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 9143081129126936118, guid: 4a47ed9b86f0d714f8416d32699b8dba, type: 3}
+  m_PrefabInstance: {fileID: 3527895788199222735}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &7777000000000000011
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7777000000000000010}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 36d219bc99d94b09a9a918cd58c7b62d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _prefabs:
+  - {fileID: 8731702372714112181, guid: a0fdc58239794c7390ac8f12ea7b6001, type: 3}
+  - {fileID: 8731702372714112181, guid: b1a2e6d34a4b4a88a6b3c74a7d129002, type: 3}
+  - {fileID: 8731702372714112181, guid: c2b4f7e45b5c4b99b7c4d85b8e230003, type: 3}
+  _minShardCount: 3
+  _maxShardCount: 6
+  _horizontalSpeed: 3
+  _upwardSpeed: 3
+  _randomSpeed: 1
+  _lifetime: 3
+  _initialSizePerPrefab: 4
+  _maxSizePerPrefab: 16

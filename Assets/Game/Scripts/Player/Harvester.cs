@@ -260,8 +260,8 @@ namespace Player
                 return false;
             }
 
-            if (!hit.collider.TryGetComponent(
-                    out resource))
+            resource = hit.collider.GetComponentInParent<Resource>();
+            if (resource == null)
             {
                 return false;
             }
