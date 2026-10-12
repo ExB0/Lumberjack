@@ -88,6 +88,7 @@ namespace Player.Toolkit
                 LootType.Wood => _woodTool,
                 LootType.Stone => _stoneTool,
                 LootType.Crystal => _crystalTool,
+                LootType.Gold => _crystalTool,
                 _ => null
             };
         }

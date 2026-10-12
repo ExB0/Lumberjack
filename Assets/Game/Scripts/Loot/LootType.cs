@@ -4,6 +4,7 @@ namespace Loot
     {
         Wood, 
         Stone,
-        Crystal, 
+        Crystal,
+        Gold, 
     }
 }
