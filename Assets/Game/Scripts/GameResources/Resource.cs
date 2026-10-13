@@ -18,7 +18,6 @@ namespace GameResources
         private int _health;
         private bool _isDestroyed;
         private IResourceVisual _visual;
-        private ResourceRegistry _registry;
         private MonoBehaviour _reservedBy;
         private ResourceLootBatch _lootBatch;
         private Outline _outline;
@@ -78,62 +77,27 @@ namespace GameResources
                 _config.MaxHealth);
         }
 
-        private void OnEnable()
-        {
-            if (!_isDestroyed &&
-                _lootBatch != null &&
-                _lootBatch.IsClosed)
-            {
-                _lootBatch = null;
-            }
-
-            if (_registry != null && IsAvailable)
-            {
-                _registry.Register(this);
-            }
-        }
-
         private void OnDisable()
         {
             _reservedBy = null;
 
             _lootBatch?.Close();
 
-            if (_registry != null)
-            {
-                _registry.Unregister(this);
-            }
-
             Unavailable?.Invoke(this);
         }
 
-        public void SetRuntimeDependencies(
-            LootFactory lootFactory,
-            ResourceRegistry registry)
+        private void OnEnable()
         {
-            _lootFactory = lootFactory;
-
-            BindRegistry(registry);
+            if (!_isDestroyed && _lootBatch != null && _lootBatch.IsClosed)
+            {
+                _lootBatch = null;
+            }
         }
 
-        public void BindRegistry(ResourceRegistry registry)
+        public void SetRuntimeDependencies(
+            LootFactory lootFactory)
         {
-            if (_registry == registry)
-            {
-                return;
-            }
-
-            if (_registry != null)
-            {
-                _registry.Unregister(this);
-            }
-
-            _registry = registry;
-
-            if (_registry != null && IsAvailable)
-            {
-                _registry.Register(this);
-            }
+            _lootFactory = lootFactory;
         }
 
         public bool CanReserve(MonoBehaviour owner)
@@ -209,11 +173,6 @@ namespace GameResources
 
             _isDestroyed = true;
             _reservedBy = null;
-
-            if (_registry != null)
-            {
-                _registry.Unregister(this);
-            }
 
             if (_config.LootOnDestroy)
             {

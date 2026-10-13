@@ -1,9 +1,9 @@
 using System;
-
 using UnityEngine;
-
 using GameManagers;
 using UI;
+using UnloadingArea;
+using UnloadingArea.Trading;
 
 namespace Levels
 {
@@ -18,12 +18,36 @@ namespace Levels
 
         private int _completedCount;
         private bool _isCompleted;
+        private UnloadZone[] _unloadZones = Array.Empty<UnloadZone>();
 
         public event Action Completed;
 
         public bool IsCompleted => _isCompleted;
 
-        public void NotifyZoneCompleted()
+        private void Awake()
+        {
+            _unloadZones = FindObjectsOfType<UnloadZone>(true);
+        }
+
+        private void OnEnable()
+        {
+            foreach (UnloadZone zone in _unloadZones)
+            {
+                if (zone == null) continue;
+                zone.Loaded += NotifyZoneCompleted;
+            }
+        }
+
+        private void OnDisable()
+        {
+            foreach (UnloadZone zone in _unloadZones)
+            {
+                if (zone == null) continue;
+                zone.Loaded -= NotifyZoneCompleted;
+            }
+        }
+
+        private void NotifyZoneCompleted(Trader _)
         {
             if (_isCompleted)
             {

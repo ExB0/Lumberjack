@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using UnityEngine;
 using DG.Tweening;
 using Animations;
-using Levels;
 using Player;
 using UI;
 using UnloadingArea.Trading;
@@ -16,7 +15,6 @@ namespace UnloadingArea
 
         [Header("Build")]
         [SerializeField] private AppearEffect _appearEffect;
-        [SerializeField] private LevelCompletionTracker _levelCompletionTracker;
 
         [Header("Requirements")]
         [SerializeField] private List<UnloadRequirement> _requirements = new();
@@ -31,7 +29,7 @@ namespace UnloadingArea
         private bool _isRunning;
         private bool _isCompleted;
 
-        public event Action<Trader> TraderBuilt;
+        public event Action<Trader> Loaded;
 
         public Trader BuiltTrader { get; private set; }
 
@@ -92,9 +90,7 @@ namespace UnloadingArea
 
             if (_view != null)
             {
-                _view.OnItemUnloaded(
-                    amount,
-                    Duration);
+                _view.OnItemUnloaded(amount, Duration);
             }
         }
 
@@ -160,15 +156,56 @@ namespace UnloadingArea
         {
             _transferDelayTween = null;
 
-            if (!_isRunning || _player == null)
+            if (!CanProcessTransfers())
             {
                 StopUnloading();
                 return;
             }
 
+            if (TryStartNextTransfer())
+            {
+                return;
+            }
+
+            FinishUnloading();
+        }
+
+        private bool CanProcessTransfers()
+        {
+            return _isRunning &&
+                   _player != null &&
+                   _player.BackpackStacks != null;
+        }
+
+        private bool TryStartNextTransfer()
+        {
+            while (TryGetNextRequirement(out UnloadRequirement requirement))
+            {
+                bool started = TryTransferOne(
+                    _player.BackpackStacks,
+                    requirement,
+                    null,
+                    OnTransferCompleted);
+
+                if (!started)
+                {
+                    _requirementIndex++;
+                    continue;
+                }
+
+                ScheduleNextTransfer();
+                return true;
+            }
+
+            return false;
+        }
+
+        private bool TryGetNextRequirement(
+            out UnloadRequirement requirement)
+        {
             while (_requirementIndex < _requirements.Count)
             {
-                UnloadRequirement requirement =
+                requirement =
                     _requirements[_requirementIndex];
 
                 if (requirement == null ||
@@ -188,22 +225,11 @@ namespace UnloadingArea
                     continue;
                 }
 
-                bool started = TryTransferOne(
-                    _player.BackpackStacks,
-                    requirement,
-                    null,
-                    OnTransferCompleted);
-
-                if (started)
-                {
-                    ScheduleNextTransfer();
-                    return;
-                }
-
-                _requirementIndex++;
+                return true;
             }
 
-            FinishUnloading();
+            requirement = null;
+            return false;
         }
 
         private void OnTransferCompleted(bool success)
@@ -283,11 +309,6 @@ namespace UnloadingArea
                 transform.position,
                 OnTraderCreated);
 
-            if (_levelCompletionTracker != null)
-            {
-                _levelCompletionTracker.NotifyZoneCompleted();
-            }
-
             gameObject.SetActive(false);
         }
 
@@ -361,7 +382,7 @@ namespace UnloadingArea
                 return;
             }
 
-            TraderBuilt?.Invoke(BuiltTrader);
+            Loaded?.Invoke(BuiltTrader);
         }
     }
 }

@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-
 using UnityEngine;
 using UnityEngine.AI;
 using GameResources;
@@ -310,7 +309,7 @@ namespace Helper
             {
                 if (offer.BuildingZone != null)
                 {
-                    offer.BuildingZone.TraderBuilt +=
+                    offer.BuildingZone.Loaded +=
                         offer.BuiltHandler;
 
                     if (offer.BuildingZone.BuiltTrader != null)
@@ -338,7 +337,7 @@ namespace Helper
                     continue;
                 }
 
-                offer.BuildingZone.TraderBuilt -=
+                offer.BuildingZone.Loaded -=
                     offer.BuiltHandler;
             }
         }

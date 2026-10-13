@@ -23,6 +23,7 @@ public sealed class Outline : MonoBehaviour
     }
 
     private static readonly HashSet<Mesh> RegisteredMeshes = new();
+    private static readonly HashSet<Mesh> UnreadableMeshes = new();
     private static readonly int OutlineColorId = Shader.PropertyToID("_OutlineColor");
     private static readonly int OutlineWidthId = Shader.PropertyToID("_OutlineWidth");
     private static readonly int ZTestId = Shader.PropertyToID("_ZTest");
@@ -204,6 +205,9 @@ public sealed class Outline : MonoBehaviour
             if (mesh == null || !bakedMeshes.Add(mesh))
                 continue;
 
+            if (!mesh.isReadable)
+                continue;
+
             _bakeKeys.Add(mesh);
             _bakeValues.Add(new ListVector3 { data = SmoothNormals(mesh) });
         }
@@ -214,7 +218,14 @@ public sealed class Outline : MonoBehaviour
         foreach (MeshFilter meshFilter in GetComponentsInChildren<MeshFilter>(true))
         {
             Mesh mesh = meshFilter.sharedMesh;
-            if (mesh == null || !RegisteredMeshes.Add(mesh))
+            if (mesh == null || !mesh.isReadable)
+            {
+                if (mesh != null && UnreadableMeshes.Add(mesh))
+                    Debug.LogWarning($"Outline cannot process unreadable mesh '{mesh.name}'. Enable Read/Write in the model import settings to show its outline.", this);
+                continue;
+            }
+
+            if (!RegisteredMeshes.Add(mesh))
                 continue;
 
             int index = _bakeKeys.IndexOf(mesh);
@@ -226,7 +237,14 @@ public sealed class Outline : MonoBehaviour
         foreach (SkinnedMeshRenderer skinnedRenderer in GetComponentsInChildren<SkinnedMeshRenderer>(true))
         {
             Mesh mesh = skinnedRenderer.sharedMesh;
-            if (mesh == null || !RegisteredMeshes.Add(mesh))
+            if (mesh == null || !mesh.isReadable)
+            {
+                if (mesh != null && UnreadableMeshes.Add(mesh))
+                    Debug.LogWarning($"Outline cannot process unreadable mesh '{mesh.name}'. Enable Read/Write in the model import settings to show its outline.", this);
+                continue;
+            }
+
+            if (!RegisteredMeshes.Add(mesh))
                 continue;
 
             mesh.uv4 = new Vector2[mesh.vertexCount];

@@ -1985,6 +1985,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 376202583}
+  - component: {fileID: 376202585}
+  - component: {fileID: 376202584}
   m_Layer: 0
   m_Name: Buildings
   m_TagString: Untagged
@@ -2012,6 +2014,33 @@ Transform:
   - {fileID: 2096843079}
   m_Father: {fileID: 1885871023}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &376202584
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 376202582}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5c86f3f02513748e9af86fe750b4f057, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _catalog: {fileID: 11400000, guid: 3136a566cbe2c4868a56fff747ccf466, type: 2}
+  _levelIndex: 1
+  _requiredCount: 1
+--- !u!114 &376202585
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 376202582}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9d5a630f1d3ee7344aa55727a91d19fa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!4 &377933550 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6990568670526907943, guid: de5927ec6d3ff4bd19587a32e5b1cfdf, type: 3}
@@ -3166,7 +3195,7 @@ PrefabInstance:
     - target: {fileID: 3929385112014706486, guid: e274ba044880edb45aad267b7f149053, type: 3}
       propertyPath: _levelCompletionTracker
       value: 
-      objectReference: {fileID: 1425194741}
+      objectReference: {fileID: 0}
     - target: {fileID: 3929385112014706486, guid: e274ba044880edb45aad267b7f149053, type: 3}
       propertyPath: _requirements.Array.size
       value: 1
@@ -4401,7 +4430,7 @@ PrefabInstance:
     - target: {fileID: 3929385112014706486, guid: e274ba044880edb45aad267b7f149053, type: 3}
       propertyPath: _levelCompletionTracker
       value: 
-      objectReference: {fileID: 1425194741}
+      objectReference: {fileID: 0}
     - target: {fileID: 3929385112014706486, guid: e274ba044880edb45aad267b7f149053, type: 3}
       propertyPath: _requirements.Array.size
       value: 1
@@ -5701,7 +5730,7 @@ PrefabInstance:
     - target: {fileID: 3929385112014706486, guid: e274ba044880edb45aad267b7f149053, type: 3}
       propertyPath: _levelCompletionTracker
       value: 
-      objectReference: {fileID: 1425194741}
+      objectReference: {fileID: 0}
     - target: {fileID: 3929385112014706486, guid: e274ba044880edb45aad267b7f149053, type: 3}
       propertyPath: _requirements.Array.size
       value: 2
@@ -7075,8 +7104,8 @@ MonoBehaviour:
   _upgrades: {fileID: 1182076362}
   _wallet: {fileID: 1891864486}
   _registry: {fileID: 1608056845}
-  _levelTracker: {fileID: 1425194741}
-  _rewardPool: {fileID: 0}
+  _levelTracker: {fileID: 376202584}
+  _rewardPool: {fileID: 1867517197}
   _helpersRoot: {fileID: 686112695}
   _offers:
   - _type: 0
@@ -7108,7 +7137,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _wallet: {fileID: 1891864486}
-  _levelTracker: {fileID: 1425194741}
+  _levelTracker: {fileID: 376202584}
   _baseSpeed: 3.5
   _baseCapacity: 10
   _baseDamage: 1
@@ -7273,6 +7302,10 @@ PrefabInstance:
     - target: {fileID: 4689327298697070338, guid: dd7325279495a1948a726cbe1777d6b4, type: 3}
       propertyPath: m_Name
       value: Ocean
+      objectReference: {fileID: 0}
+    - target: {fileID: 4689327298697070338, guid: dd7325279495a1948a726cbe1777d6b4, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6422416623014307015, guid: dd7325279495a1948a726cbe1777d6b4, type: 3}
       propertyPath: m_LocalPosition.x
@@ -7636,7 +7669,7 @@ PrefabInstance:
     - target: {fileID: 3929385112014706486, guid: e274ba044880edb45aad267b7f149053, type: 3}
       propertyPath: _levelCompletionTracker
       value: 
-      objectReference: {fileID: 1425194741}
+      objectReference: {fileID: 0}
     - target: {fileID: 3929385112014706486, guid: e274ba044880edb45aad267b7f149053, type: 3}
       propertyPath: _requirements.Array.size
       value: 2
@@ -7781,6 +7814,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1320666918}
+  - component: {fileID: 1320666919}
   m_Layer: 0
   m_Name: Environment
   m_TagString: Untagged
@@ -7808,6 +7842,18 @@ Transform:
   - {fileID: 1097118280}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1320666919
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1320666917}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b882225975fcbe240a6fcefdd8535e0b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1001 &1325515823
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -8217,6 +8263,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1407379685}
+  - component: {fileID: 700000000000001}
   m_Layer: 0
   m_Name: ResourceRoot
   m_TagString: Untagged
@@ -8293,53 +8340,6 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 5.129447, y: 1.0894413, z: 0.6082181}
   m_Center: {x: 2.455996, y: 0.54472065, z: -0.05209677}
---- !u!1 &1425194740
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1425194742}
-  - component: {fileID: 1425194741}
-  m_Layer: 0
-  m_Name: LevelTracker
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &1425194741
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1425194740}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5c86f3f02513748e9af86fe750b4f057, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  _catalog: {fileID: 11400000, guid: 3136a566cbe2c4868a56fff747ccf466, type: 2}
-  _levelIndex: 1
-  _requiredCount: 5
---- !u!4 &1425194742
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1425194740}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1885871023}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!4 &1429744010 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 8565924466819743873, guid: 17fdc770fceb84a9ea73382f1e6c18ca, type: 3}
@@ -9823,7 +9823,6 @@ Transform:
   m_Children:
   - {fileID: 1608056844}
   - {fileID: 26711132}
-  - {fileID: 1425194742}
   - {fileID: 1893825830}
   - {fileID: 1182076360}
   - {fileID: 376202583}
@@ -10127,7 +10126,7 @@ PrefabInstance:
     - target: {fileID: 3929385112014706486, guid: e274ba044880edb45aad267b7f149053, type: 3}
       propertyPath: _levelCompletionTracker
       value: 
-      objectReference: {fileID: 1425194741}
+      objectReference: {fileID: 0}
     - target: {fileID: 3929385112014706486, guid: e274ba044880edb45aad267b7f149053, type: 3}
       propertyPath: _requirements.Array.size
       value: 1
@@ -11162,6 +11161,20 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: d67ac4d47aaa0f14d9354aebb21d30dd, type: 3}
+--- !u!114 &700000000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1407379684}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9f9340ca012845e6931dcef50b87d363, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _registry: {fileID: 1608056845}
+  _lootFactory: {fileID: 71670411}
 --- !u!1001 &285247959688514073
 PrefabInstance:
   m_ObjectHideFlags: 0

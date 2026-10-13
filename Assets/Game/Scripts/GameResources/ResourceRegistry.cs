@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Scripting.APIUpdating;
 using Loot;
 
 namespace GameResources
@@ -11,25 +10,9 @@ namespace GameResources
 
         public int Count => Resources.Count;
 
-        private void Awake()
-        {
-            Resource[] resources =
-                GetComponentsInChildren<Resource>(true);
-
-            for (int i = 0; i < resources.Length; i++)
-            {
-                resources[i].BindRegistry(this);
-            }
-        }
-
         public void Register(Resource resource)
         {
             if (resource == null)
-            {
-                return;
-            }
-
-            if (!resource.IsAvailable)
             {
                 return;
             }
@@ -39,12 +22,8 @@ namespace GameResources
                 return;
             }
 
-            if (Resources.Contains(resource))
-            {
-                return;
-            }
-
-            Resources.Add(resource);
+            if (!resource.IsAvailable) return;
+            if (!Resources.Contains(resource)) Resources.Add(resource);
         }
 
         public void Unregister(Resource resource)
