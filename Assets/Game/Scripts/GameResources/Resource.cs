@@ -1,7 +1,5 @@
 using System;
-
 using UnityEngine;
-
 using GameManagers;
 using Loot;
 
@@ -21,14 +19,26 @@ namespace GameResources
         private MonoBehaviour _reservedBy;
         private ResourceLootBatch _lootBatch;
         private Outline _outline;
+        private Vector3 _startLocalPosition;
+        private Quaternion _startLocalRotation;
+        private Vector3 _startLocalScale;
 
         public event Action<Resource> Unavailable;
 
-        public ResourceConfig Config => _config;
-        public LootType LootType => _config != null ? _config.LootType : default;
-        public bool IsDestroyed => _isDestroyed;
-        public bool IsAvailable => isActiveAndEnabled && _config != null && !_isDestroyed;
-        public ResourceLootBatch LootBatch => _lootBatch ??= new ResourceLootBatch();
+        public ResourceConfig Config => 
+            _config;
+
+        public LootType LootType => 
+            _config != null ? _config.LootType : default;
+
+        public bool IsDestroyed => 
+            _isDestroyed;
+
+        public bool IsAvailable => 
+            isActiveAndEnabled && _config != null && !_isDestroyed;
+
+        public ResourceLootBatch LootBatch => 
+            _lootBatch ??= new ResourceLootBatch();
 
         public Transform ExtractionPoint
         {
@@ -45,6 +55,10 @@ namespace GameResources
 
         private void Awake()
         {
+            _startLocalPosition = transform.localPosition;
+            _startLocalRotation = transform.localRotation;
+            _startLocalScale = transform.localScale;
+
             _visual = GetComponent<IResourceVisual>();
             _outline = GetComponent<Outline>();
 
@@ -98,6 +112,19 @@ namespace GameResources
             LootFactory lootFactory)
         {
             _lootFactory = lootFactory;
+        }
+
+        internal void ResetForRespawn()
+        {
+            _health = Mathf.Max(MinimumHealth, _config.MaxHealth);
+            _isDestroyed = false;
+            _reservedBy = null;
+            _lootBatch = null;
+
+            transform.SetLocalPositionAndRotation(_startLocalPosition, _startLocalRotation);
+            transform.localScale = _startLocalScale;
+
+            _visual?.ResetToStart();
         }
 
         public bool CanReserve(MonoBehaviour owner)
@@ -197,6 +224,12 @@ namespace GameResources
 
         private void DestroyObject()
         {
+            if (GetComponentInParent<ResourceRespawnPoint>() != null)
+            {
+                gameObject.SetActive(false);
+                return;
+            }
+
             Destroy(gameObject);
         }
 

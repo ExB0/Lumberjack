@@ -18,7 +18,7 @@ namespace Levels
 
         private int _completedCount;
         private bool _isCompleted;
-        private UnloadZone[] _unloadZones = Array.Empty<UnloadZone>();
+        private UnloadZone[] _unloadZones;
 
         public event Action Completed;
 
@@ -26,7 +26,7 @@ namespace Levels
 
         private void Awake()
         {
-            _unloadZones = FindObjectsOfType<UnloadZone>(true);
+            _unloadZones = GetComponentsInChildren<UnloadZone>(true);
         }
 
         private void OnEnable()

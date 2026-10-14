@@ -9,6 +9,7 @@ using UnloadingArea.Trading;
 
 namespace UnloadingArea
 {
+    [RequireComponent(typeof(ListNecessarySupplies))]
     public class UnloadZone : LootInteractor
     {
         private const float MinimumTransferDelay = 0.01f;
@@ -16,14 +17,13 @@ namespace UnloadingArea
         [Header("Build")]
         [SerializeField] private AppearEffect _appearEffect;
 
-        [Header("Requirements")]
-        [SerializeField] private List<UnloadRequirement> _requirements = new();
-
         [Header("Detection")]
         [SerializeField] private LayerMask _collectorLayer;
 
         private UnloadRequirementView _view;
         private UnloadingAreaImpacter _player;
+        private List<UnloadRequirement> _requirements;
+        private ListNecessarySupplies _listNecessarySupplies;
         private Tween _transferDelayTween;
         private int _requirementIndex;
         private bool _isRunning;
@@ -36,11 +36,9 @@ namespace UnloadingArea
         private void Awake()
         {
             _view = GetComponent<UnloadRequirementView>();
+            _listNecessarySupplies = GetComponent<ListNecessarySupplies>();
 
-            if (_view != null)
-            {
-                _view.Bind(_requirements);
-            }
+            _requirements = _listNecessarySupplies.Requirements;
         }
 
         protected override void OnDisable()

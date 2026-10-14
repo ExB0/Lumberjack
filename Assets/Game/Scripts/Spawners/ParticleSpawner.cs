@@ -1,6 +1,5 @@
 using System.Collections;
 using System.Collections.Generic;
-
 using UnityEngine;
 
 namespace Spawners
@@ -196,10 +195,6 @@ namespace Spawners
                 {
                     continue;
                 }
-
-                particle.transform.SetParent(
-                    transform,
-                    false);
 
                 _pool.Release(particle);
             }

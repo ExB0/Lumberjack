@@ -7,5 +7,7 @@ namespace GameResources
         public void PlayHit();
 
         public void PlayDestroy(Action onComplete);
+
+        public void ResetToStart();
     }
 }

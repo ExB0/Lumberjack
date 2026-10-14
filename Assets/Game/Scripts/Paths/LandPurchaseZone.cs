@@ -6,11 +6,11 @@ namespace Paths
     [RequireComponent(typeof(BoxCollider))]
     public class LandPurchaseZone : MonoBehaviour
     {
-        [SerializeField] private LandPurchaseData _purchaseData;
         [SerializeField, Min(0.1f)] private float _holdDuration = 1f;
 
         private float _elapsedTime;
         private bool _isPlayerInside;
+        private LandPurchaseData _purchaseData;
 
         public event Action<float> ProgressChanged;
         public event Action PresenceChanged;
@@ -23,6 +23,7 @@ namespace Paths
         private void Awake()
         {
             GetComponent<BoxCollider>().isTrigger = true;
+            _purchaseData = GetComponent<LandPurchaseData>();
 
             if (_purchaseData == null || _holdDuration <= 0f)
             {

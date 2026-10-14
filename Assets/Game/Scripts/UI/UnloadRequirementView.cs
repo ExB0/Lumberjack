@@ -5,6 +5,7 @@ using UnloadingArea;
 
 namespace UI
 {
+    [RequireComponent(typeof(ListNecessarySupplies))]
     public class UnloadRequirementView : MonoBehaviour
     {
         [SerializeField] private RequirementText _requirementText;
@@ -12,19 +13,21 @@ namespace UI
         [SerializeField] private float _placeholderDuration = 0.75f;
 
         private IReadOnlyList<UnloadRequirement> _requirements;
+        private ListNecessarySupplies _listNecessarySupplies;
         private int _totalRequired;
         private int _totalUnloaded;
 
-        public void Bind(IReadOnlyList<UnloadRequirement> requirements)
+        private void Awake()
         {
-            if (requirements == null)
-            {
-                Debug.LogError($"[{nameof(UnloadRequirementView)}] requirements is null.", this);
-                return;
-            }
+            _listNecessarySupplies = GetComponent<ListNecessarySupplies>();
 
-            _requirements = requirements;
+            _requirements = _listNecessarySupplies.Requirements;
 
+            Bind();
+        }
+
+        public void Bind()
+        {
             RecalculateTotals();
             RefreshText();
 
@@ -35,6 +38,7 @@ namespace UI
         public void OnItemUnloaded(int amount, float animationDuration)
         {
             _totalUnloaded += amount;
+
             if (_totalUnloaded > _totalRequired)
                 _totalUnloaded = _totalRequired;
 

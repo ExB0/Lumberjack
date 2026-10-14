@@ -15,6 +15,8 @@ namespace GameResources
         private ParticleSpawner _hitParticlesSpawner;
         private ShardSpawner _shardSpawner;
         private Vector3 _startLocalPosition;
+        private Quaternion _startLocalRotation;
+        private Vector3 _startLocalScale;
         private Tween _hitTween;
         private Tween _destroyTween;
         private bool _isDestroying;
@@ -22,6 +24,8 @@ namespace GameResources
         private void Awake()
         {
             _startLocalPosition = transform.localPosition;
+            _startLocalRotation = transform.localRotation;
+            _startLocalScale = transform.localScale;
             _hitParticlesSpawner = GetComponentInChildren<ParticleSpawner>();
             _shardSpawner = GetComponentInChildren<ShardSpawner>();
         }
@@ -71,6 +75,15 @@ namespace GameResources
                                 .SetEase(Ease.InBack)
                                 .SetRecyclable(false)
                                 .OnComplete(() => onComplete?.Invoke());
+        }
+
+        public void ResetToStart()
+        {
+            StopTweens();
+            _isDestroying = false;
+            transform.localPosition = _startLocalPosition;
+            transform.localRotation = _startLocalRotation;
+            transform.localScale = _startLocalScale;
         }
 
         private void StopTweens()

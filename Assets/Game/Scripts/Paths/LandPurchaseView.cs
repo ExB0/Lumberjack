@@ -34,7 +34,7 @@ namespace UI
                 _priceText == null || _progressFill == null || _pricePlaceholder == null)
             {
                 Debug.LogError(
-                    "IslandPurchaseView: РЅР°Р·РЅР°С‡СЊ СЃСЃС‹Р»РєРё РІ Inspector.",
+                    "IslandPurchaseView: назначь ссылки в Inspector.",
                     this);
 
                 enabled = false;

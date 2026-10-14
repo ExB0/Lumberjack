@@ -2,9 +2,11 @@ namespace Loot
 {
     public enum LootType
     {
-        Wood, 
+        Wood,
         Stone,
         Crystal,
-        Gold, 
+        Gold,
+        Coins,
+        Coin,
     }
 }

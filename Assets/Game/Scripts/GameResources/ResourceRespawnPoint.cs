@@ -7,13 +7,14 @@ namespace GameResources
     {
         private const float MinimumAnimationDuration = 0.01f;
 
-        [SerializeField] private Resource _resourcePrefab;
         [SerializeField] private Resource _initialResource;
         [SerializeField, Min(0f)] private float _respawnDelay = 15f;
         [SerializeField, Min(0f)] private float _emergeDepth = 1.5f;
         [SerializeField, Min(MinimumAnimationDuration)] private float _emergeDuration = 0.8f;
         [SerializeField] private Ease _emergeEase = Ease.OutCubic;
         [SerializeField] private GameObject _respawnVisualPrefab;
+
+        private Resource _resourcePrefab;
 
         internal Resource Prefab => 
             _resourcePrefab;
@@ -35,6 +36,11 @@ namespace GameResources
 
         internal GameObject RespawnVisualPrefab => 
             _respawnVisualPrefab;
+
+        private void Awake()
+        {
+            _resourcePrefab = GetComponentInChildren<Resource>();
+        }
 
         public Transform GetExtractionPoint()
         {

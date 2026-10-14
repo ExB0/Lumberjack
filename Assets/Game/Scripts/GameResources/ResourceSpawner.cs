@@ -7,19 +7,10 @@ namespace GameResources
 {
     public sealed class ResourceSpawner : MonoBehaviour
     {
-        private sealed class SpawnState
-        {
-            public ResourceRespawnPoint Point;
-            public Resource Current;
-            public GameObject Visual;
-            public Tween DelayTween;
-            public Tween EmergeTween;
-        }
-
         [SerializeField] private ResourceRegistry _registry;
         [SerializeField] private LootFactory _lootFactory;
 
-        private readonly List<SpawnState> _states = new();
+        private readonly List<ResourceSpawnState> _states = new();
         private bool _isStarted;
 
         private void Start()
@@ -35,13 +26,13 @@ namespace GameResources
             {
                 if (!ValidatePoint(point)) continue;
 
-                SpawnState state = new() { Point = point };
+                ResourceSpawnState state = new(point);
                 _states.Add(state);
                 CreateVisual(state);
 
-                state.Current = point.InitialResource;
+                state.SetCurrent(point.InitialResource);
                 if (state.Current == null)
-                    SpawnImmediately(state);
+                    ReactivateInitialResource(state);
                 else
                     Configure(state, true);
             }
@@ -53,25 +44,25 @@ namespace GameResources
         {
             if (!_isStarted) return;
 
-            foreach (SpawnState state in _states)
+            foreach (ResourceSpawnState state in _states)
             {
                 if (state.Current != null && state.Current.IsAvailable)
                     Configure(state, true);
                 else if (state.Current != null)
                     OnResourceUnavailable(state.Current);
                 else
-                    SpawnImmediately(state);
+                    ReactivateInitialResource(state);
             }
         }
 
         private void OnDisable()
         {
-            foreach (SpawnState state in _states)
+            foreach (ResourceSpawnState state in _states)
             {
                 state.DelayTween?.Kill();
                 state.EmergeTween?.Kill();
-                state.DelayTween = null;
-                state.EmergeTween = null;
+                state.SetDelayTween(null);
+                state.SetEmergeTween(null);
 
                 if (state.Current != null)
                 {
@@ -93,6 +84,12 @@ namespace GameResources
 
         private bool ValidatePoint(ResourceRespawnPoint point)
         {
+            if (point.InitialResource == null)
+            {
+                Debug.LogError($"ResourceSpawner: Initial resource is missing on {point.name}.", point);
+                return false;
+            }
+
             if (point.Prefab == null || point.Prefab.Config == null)
             {
                 Debug.LogError($"ResourceSpawner: Resource prefab or config is missing on {point.name}.", point);
@@ -108,7 +105,7 @@ namespace GameResources
             return true;
         }
 
-        private void Configure(SpawnState state, bool register)
+        private void Configure(ResourceSpawnState state, bool register)
         {
             if (state.Current == null) return;
 
@@ -118,16 +115,19 @@ namespace GameResources
             if (register) _registry.Register(state.Current);
         }
 
-        private void SpawnImmediately(SpawnState state)
+        private void ReactivateInitialResource(ResourceSpawnState state)
         {
-            state.Current = Instantiate(state.Point.Prefab, state.Point.transform.position,
-                state.Point.transform.rotation, state.Point.transform);
+            state.SetCurrent(state.Point.InitialResource);
+            if (state.Current == null) return;
+
+            state.Current.ResetForRespawn();
+            state.Current.gameObject.SetActive(true);
             Configure(state, true);
         }
 
         private void OnResourceUnavailable(Resource resource)
         {
-            SpawnState state = _states.Find(item => item.Current == resource);
+            ResourceSpawnState state = _states.Find(item => item.Current == resource);
             if (state == null) return;
 
             resource.Unavailable -= OnResourceUnavailable;
@@ -136,44 +136,50 @@ namespace GameResources
             if (state.DelayTween != null || state.EmergeTween != null) return;
 
             if (state.Visual != null) state.Visual.SetActive(true);
-            state.DelayTween = DOVirtual.DelayedCall(state.Point.RespawnDelay,
-                () => BeginRespawn(state)).SetRecyclable(false);
+            state.SetDelayTween(DOVirtual.DelayedCall(state.Point.RespawnDelay,
+                () => BeginRespawn(state)).SetRecyclable(false));
         }
 
-        private void BeginRespawn(SpawnState state)
+        private void BeginRespawn(ResourceSpawnState state)
         {
-            state.DelayTween = null;
+            state.SetDelayTween(null);
             if (!isActiveAndEnabled || !gameObject.scene.isLoaded) return;
 
-            if (state.Current != null) Destroy(state.Current.gameObject);
-            state.Current = Instantiate(state.Point.Prefab, state.Point.transform.position,
-                state.Point.transform.rotation, state.Point.transform);
+            if (state.Current == null)
+            {
+                Debug.LogError($"ResourceSpawner: Initial resource is missing on {state.Point.name}.", state.Point);
+                return;
+            }
 
-            Vector3 target = state.Point.transform.position;
+            state.Current.ResetForRespawn();
+
+            Vector3 target = state.Current.transform.position;
             state.Current.transform.position = target - Vector3.up * state.Point.EmergeDepth;
             Configure(state, false);
+            state.Current.gameObject.SetActive(true);
 
             if (state.Visual != null) state.Visual.SetActive(false);
-            state.EmergeTween = state.Current.transform.DOMove(target, state.Point.EmergeDuration)
+            state.SetEmergeTween(state.Current.transform.DOMove(target, state.Point.EmergeDuration)
                 .SetEase(state.Point.EmergeEase)
                 .SetRecyclable(false)
-                .OnComplete(() => CompleteRespawn(state));
+                .OnComplete(() => CompleteRespawn(state)));
         }
 
-        private void CompleteRespawn(SpawnState state)
+        private void CompleteRespawn(ResourceSpawnState state)
         {
-            state.EmergeTween = null;
+            state.SetEmergeTween(null);
             if (state.Current != null && state.Current.IsAvailable)
                 _registry.Register(state.Current);
         }
 
-        private void CreateVisual(SpawnState state)
+        private void CreateVisual(ResourceSpawnState state)
         {
             if (state.Point.RespawnVisualPrefab == null) return;
-            state.Visual = Instantiate(state.Point.RespawnVisualPrefab, state.Point.transform);
-            state.Visual.transform.localPosition = Vector3.zero;
-            state.Visual.transform.localRotation = Quaternion.identity;
-            state.Visual.SetActive(false);
+            GameObject visual = Instantiate(state.Point.RespawnVisualPrefab, state.Point.transform);
+            state.SetVisual(visual);
+            visual.transform.localPosition = Vector3.zero;
+            visual.transform.localRotation = Quaternion.identity;
+            visual.SetActive(false);
         }
     }
 }

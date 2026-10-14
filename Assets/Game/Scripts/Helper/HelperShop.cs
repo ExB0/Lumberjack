@@ -16,7 +16,7 @@ namespace Helper
 
         private readonly Dictionary<LootType, HelperOffer> OffersByType = new();
         private readonly List<Helper> Helpers = new();
-        
+
         [SerializeField] private HelperUpgrades _upgrades;
 
         [SerializeField] private PlayerWallet _wallet;
@@ -43,9 +43,7 @@ namespace Helper
 
             if (!_isValid)
             {
-                Debug.LogError(
-                    "HelperShop: assign Wallet, Registry, Level Tracker and use unique offer types.",
-                    this);
+                Debug.LogError("HelperShop: assign Wallet, Registry, Level Tracker and use unique offer types.", this);
             }
         }
 
@@ -73,7 +71,7 @@ namespace Helper
                 ? offer.Price
                 : 0;
         }
-        
+
         public HelperPurchaseState GetState(LootType type)
         {
             if (!OffersByType.TryGetValue(
@@ -189,7 +187,7 @@ namespace Helper
                 {
                     _upgrades.Register(helper);
                 }
-                
+
                 helper.StartWork();
 
                 isSuccessful = true;
@@ -219,7 +217,7 @@ namespace Helper
                 Changed?.Invoke();
             }
         }
-        
+
         private bool ValidateDependencies()
         {
             return _wallet != null &&

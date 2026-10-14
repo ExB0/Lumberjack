@@ -23,6 +23,8 @@ namespace GameResources
         [SerializeField, Min(0f)] private float _destroyDelay = 0.3f;
 
         private Quaternion _startLocalRotation;
+        private Vector3 _startLocalPosition;
+        private Vector3 _startLocalScale;
         private Tween _shakeTween;
         private Sequence _fallSequence;
         private ParticleSpawner _hitParticleSpawner;
@@ -32,6 +34,8 @@ namespace GameResources
         private void Awake()
         {
             _startLocalRotation = transform.localRotation;
+            _startLocalPosition = transform.localPosition;
+            _startLocalScale = transform.localScale;
 
             _hitParticleSpawner =
                 GetComponentInChildren<ParticleSpawner>();
@@ -132,6 +136,15 @@ namespace GameResources
                 .SetRecyclable(false)
                 .OnComplete(() =>
                     CompleteDestroyAnimation(onComplete));
+        }
+
+        public void ResetToStart()
+        {
+            StopTweens();
+            _isDestroying = false;
+            transform.localPosition = _startLocalPosition;
+            transform.localRotation = _startLocalRotation;
+            transform.localScale = _startLocalScale;
         }
 
         private void UpdateHitRotation(float progress)
