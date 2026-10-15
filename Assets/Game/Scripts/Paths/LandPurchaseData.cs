@@ -14,6 +14,7 @@ namespace Paths
 
         [Header("Passage blockers")]
         [SerializeField] private Transform _passageBlockersRoot;
+        [SerializeField] private PassageGateOpener _gateOpener;
         [SerializeField, Min(0f)] private float _sinkDistance = 2f;
         [SerializeField, Min(0.01f)] private float _sinkDuration = 0.7f;
 
@@ -112,6 +113,7 @@ namespace Paths
 
             bool pathWasActive = _path.gameObject.activeSelf;
             bool pathWasEnabled = _path.enabled;
+
             _path.gameObject.SetActive(true);
             _path.enabled = true;
 
@@ -184,28 +186,8 @@ namespace Paths
             if (!IsPurchased)
                 return;
 
-            foreach (Collider blocker in _blockerColliders)
-            {
-                if (blocker != null)
-                    blocker.enabled = false;
-            }
-
-            if (!_passageBlockersRoot.gameObject.activeInHierarchy)
-                return;
-
-            _sinkTween?.Kill();
-
-            _sinkTween = _passageBlockersRoot
-                .DOLocalMoveY(
-                    _blockersStartPosition.y - _sinkDistance,
-                    _sinkDuration)
-                .SetEase(Ease.InQuad)
-                .OnComplete(() =>
-                {
-                    if (_passageBlockersRoot != null)
-                        _passageBlockersRoot.gameObject.SetActive(false);
-                });
+            if (_gateOpener != null)
+                _gateOpener.Open();
         }
-
     }
 }
