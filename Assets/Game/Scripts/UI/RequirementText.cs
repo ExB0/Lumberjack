@@ -21,18 +21,16 @@ namespace UI
         [SerializeField] private float _spriteTextGap = 0.3f;
 
         private readonly StringBuilder _stringBuilder = new();
-        private TextMeshPro _textMeshPro;
+        private TMP_Text _textMeshPro;
 
         private void Awake()
         {
-            _textMeshPro = GetComponent<TextMeshPro>();
-
-            if (_textMeshPro == null)
-                Debug.LogError($"[{nameof(RequirementText)}] TextMeshPro not found.", this);
+            EnsureTextComponent();
         }
 
         public void SetWhatNeed(IReadOnlyList<UnloadRequirement> requirements)
         {
+            EnsureTextComponent();
             if (_textMeshPro == null || requirements == null)
                 return;
 
@@ -57,8 +55,31 @@ namespace UI
             _textMeshPro.text = _stringBuilder.ToString();
         }
 
+        public void SetText(string text)
+        {
+            EnsureTextComponent();
+            if (_textMeshPro != null)
+                _textMeshPro.text = text;
+        }
+
+        public void SetResourceAmount(LootType type, int currentAmount, int requiredAmount)
+        {
+            EnsureTextComponent();
+            if (_textMeshPro == null)
+                return;
+
+            _stringBuilder.Clear();
+            AppendIcon(type, GetSizePercent());
+            _stringBuilder.Append(currentAmount);
+            _stringBuilder.Append('/');
+            _stringBuilder.Append(requiredAmount);
+            _textMeshPro.text = _stringBuilder.ToString();
+            _textMeshPro.ForceMeshUpdate();
+        }
+
         public void SetPrice(IReadOnlyList<TraderRequirement> requirements)
         {
+            EnsureTextComponent();
             if (_textMeshPro == null || requirements == null)
                 return;
 
@@ -83,6 +104,15 @@ namespace UI
             _textMeshPro.text = _stringBuilder.ToString();
 
             _textMeshPro.ForceMeshUpdate();
+        }
+
+        private void EnsureTextComponent()
+        {
+            if (_textMeshPro == null)
+                _textMeshPro = GetComponent<TMP_Text>();
+
+            if (_textMeshPro == null)
+                Debug.LogError($"[{nameof(RequirementText)}] TextMeshPro not found.", this);
         }
 
         private float GetSizePercent()

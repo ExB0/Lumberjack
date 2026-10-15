@@ -1,78 +1,54 @@
+using Player;
 using System;
 using UnityEngine;
 
 namespace Paths
 {
-    [RequireComponent(typeof(BoxCollider))]
     public class LandPurchaseZone : MonoBehaviour
     {
-        [SerializeField, Min(0.1f)] private float _holdDuration = 1f;
+        [SerializeField] private LoadingCircleProgress _circleProgress;
 
         private float _elapsedTime;
         private bool _isPlayerInside;
         private LandPurchaseData _purchaseData;
 
-        public event Action<float> ProgressChanged;
         public event Action PresenceChanged;
 
         public bool IsPlayerInside => _isPlayerInside;
+        public bool HasEnoughMoney => _purchaseData != null && _purchaseData.HasEnoughMoney;
 
         public float Progress =>
-            Mathf.Clamp01(_elapsedTime / _holdDuration);
+            Mathf.Clamp01(_elapsedTime / _purchaseData.LoadingDuration);
 
         private void Awake()
         {
+<<<<<<< Updated upstream
             GetComponent<BoxCollider>().isTrigger = true;
             _purchaseData = GetComponentInParent<LandPurchaseData>();
+=======
+            _purchaseData = GetComponent<LandPurchaseData>();
+>>>>>>> Stashed changes
 
-            if (_purchaseData == null || _holdDuration <= 0f)
+            if (_purchaseData == null || _purchaseData.LoadingDuration <= 0f)
             {
-                Debug.LogError(
-                    "LandPurchaseZone: назначь Purchase и проверь Hold Duration.",
-                    this);
+                Debug.LogError("LandPurchaseZone: назначь Purchase и проверь Hold Duration.", this);
 
                 enabled = false;
             }
         }
 
-        private void Update()
-        {
-            if (!_isPlayerInside || !_purchaseData.CanPurchase)
-            {
-                ResetProgress();
-                return;
-            }
-
-            _elapsedTime += Time.deltaTime;
-            ProgressChanged?.Invoke(Progress);
-
-            if (_elapsedTime >= _holdDuration)
-            {
-                _purchaseData.TryPurchase();
-                ResetProgress();
-            }
-        }
-
-        private void OnDisable()
-        {
-            _isPlayerInside = false;
-            ResetProgress();
-            PresenceChanged?.Invoke();
-        }
-
         private void OnTriggerEnter(Collider other)
         {
-            TrackPlayer(other);
-        }
+            if (other.TryGetComponent(out PlayerWallet _) == false || _isPlayerInside)
+                return;
 
-        private void OnTriggerStay(Collider other)
-        {
-            TrackPlayer(other);
+            _isPlayerInside = true;
+            PresenceChanged?.Invoke();
         }
 
         private void OnTriggerExit(Collider other)
         {
-            if (other.attachedRigidbody == null || !_isPlayerInside)
+            if (other.TryGetComponent(out PlayerWallet _) == false || !_isPlayerInside)
                 return;
 
             _isPlayerInside = false;
@@ -80,17 +56,24 @@ namespace Paths
             PresenceChanged?.Invoke();
         }
 
-        private void TrackPlayer(Collider other)
+        private void OnTriggerStay(Collider other)
         {
-            if (!isActiveAndEnabled ||
-                other.attachedRigidbody == null ||
-                _isPlayerInside)
-            {
+            if (other.TryGetComponent(out PlayerWallet _) == false)
                 return;
+
+            if (_isPlayerInside || _purchaseData.CanPurchase)
+            {
+                _circleProgress.Begin(Progress);
+
             }
 
-            _isPlayerInside = true;
-            PresenceChanged?.Invoke();
+            _elapsedTime += Time.fixedDeltaTime;
+
+            if (_elapsedTime >= _purchaseData.LoadingDuration)
+            {
+                _purchaseData.TryPurchase();
+                ResetProgress();
+            }
         }
 
         private void ResetProgress()
@@ -99,7 +82,7 @@ namespace Paths
                 return;
 
             _elapsedTime = 0f;
-            ProgressChanged?.Invoke(Progress);
+            _circleProgress.Cancel();
         }
     }
 }

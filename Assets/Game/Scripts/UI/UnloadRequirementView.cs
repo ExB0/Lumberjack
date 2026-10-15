@@ -5,7 +5,6 @@ using UnloadingArea;
 
 namespace UI
 {
-    [RequireComponent(typeof(ListNecessarySupplies))]
     public class UnloadRequirementView : MonoBehaviour
     {
         [SerializeField] private RequirementText _requirementText;
@@ -20,19 +19,12 @@ namespace UI
         private void Awake()
         {
             _listNecessarySupplies = GetComponent<ListNecessarySupplies>();
+            if (_listNecessarySupplies == null)
+                return;
 
             _requirements = _listNecessarySupplies.Requirements;
 
             Bind();
-        }
-
-        public void Bind()
-        {
-            RecalculateTotals();
-            RefreshText();
-
-            if (_placeholder != null)
-                _placeholder.SetProgress(_totalUnloaded, _totalRequired);
         }
 
         public void OnItemUnloaded(int amount, float animationDuration)
@@ -46,6 +38,21 @@ namespace UI
 
             if (_placeholder != null)
                 _placeholder.AddAmountSmooth(amount, animationDuration * _placeholderDuration);
+        }
+
+        public void SetResourceAmount(Loot.LootType type, int currentAmount, int requiredAmount)
+        {
+            if (_requirementText != null)
+                _requirementText.SetResourceAmount(type, currentAmount, requiredAmount);
+        }
+
+        public void Bind()
+        {
+            RecalculateTotals();
+            RefreshText();
+
+            if (_placeholder != null)
+                _placeholder.SetProgress(_totalUnloaded, _totalRequired);
         }
 
         private void RefreshText()

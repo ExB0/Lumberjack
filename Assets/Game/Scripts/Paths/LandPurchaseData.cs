@@ -9,8 +9,8 @@ namespace Paths
     {
         [Header("Purchase")]
         [SerializeField] private PlayerWallet _wallet;
-        [SerializeField] private PathSpawner _path;
         [SerializeField, Min(0)] private int _price = 300;
+        [SerializeField, Min(0.01f)] private float _loadingDuration = 3f;
 
         [Header("Passage blockers")]
         [SerializeField] private Transform _passageBlockersRoot;
@@ -22,11 +22,16 @@ namespace Paths
         private Tween _sinkTween;
         private bool _isProcessing;
         private bool _isConfigured;
+        private PathSpawner _path;
+        private BridgeActivationAreaColor _activationAreaColor;
 
         public event Action StateChanged;
 
         public int Price => _price;
+        public int CurrentMoney => _wallet != null ? _wallet.Money : 0;
         public bool IsPurchased { get; private set; }
+        public bool HasEnoughMoney => _wallet != null && _wallet.Money >= _price;
+        public float LoadingDuration => Mathf.Max(0.01f, _loadingDuration);
 
         public int MissingMoney => _wallet == null
             ? _price
@@ -37,11 +42,16 @@ namespace Paths
             isActiveAndEnabled &&
             !_isProcessing &&
             !IsPurchased &&
-            MissingMoney == 0 &&
-            _path.CanBuild;
+            HasEnoughMoney &&
+            _path != null &&
+            !_path.IsBuilding &&
+            !_path.IsBuilt;
 
         private void Awake()
         {
+            _path = GetComponentInChildren<PathSpawner>(true);
+            _activationAreaColor = GetComponentInChildren<BridgeActivationAreaColor>(true);
+
             _isConfigured =
                 _wallet != null &&
                 _path != null &&
@@ -53,7 +63,8 @@ namespace Paths
             if (!_isConfigured)
             {
                 Debug.LogError(
-                    "LandPurchaseData: проверь Wallet, Path и объект PassageBlockers.",
+                    "LandPurchaseData: проверь Wallet, PathSpawner и PassageBlockers. " +
+                    "PassageBlockers должен содержать хотя бы один обычный Collider.",
                     this);
 
                 enabled = false;
@@ -99,22 +110,39 @@ namespace Paths
 
             _isProcessing = true;
 
+            bool pathWasActive = _path.gameObject.activeSelf;
+            bool pathWasEnabled = _path.enabled;
+            _path.gameObject.SetActive(true);
+            _path.enabled = true;
+
             if (!_wallet.TrySpend(_price))
             {
-                FinishProcessing();
-                return false;
-            }
-
-            if (!_path.TryPlay())
-            {
-                _wallet.AddMoney(_price);
+                RestorePathActivation(pathWasActive, pathWasEnabled);
                 FinishProcessing();
                 return false;
             }
 
             IsPurchased = true;
+            if (!_path.TryPlay())
+            {
+                IsPurchased = false;
+                _wallet.AddMoney(_price);
+                RestorePathActivation(pathWasActive, pathWasEnabled);
+                FinishProcessing();
+                return false;
+            }
+
+            if (_activationAreaColor != null)
+                _activationAreaColor.DisableArea();
+
             FinishProcessing();
             return true;
+        }
+
+        private void RestorePathActivation(bool wasActive, bool wasEnabled)
+        {
+            _path.enabled = wasEnabled;
+            _path.gameObject.SetActive(wasActive);
         }
 
         private bool TryCacheBlockers()
@@ -178,5 +206,6 @@ namespace Paths
                         _passageBlockersRoot.gameObject.SetActive(false);
                 });
         }
+
     }
 }

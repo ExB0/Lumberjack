@@ -1,0 +1,115 @@
+using UnityEngine;
+
+namespace Paths
+{
+    public class BridgeActivationAreaColor : MonoBehaviour
+    {
+        private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+        private static readonly int ColorId = Shader.PropertyToID("_Color");
+
+        [SerializeField] private Renderer _targetRenderer;
+        [SerializeField] private Color _notEnoughMoneyColor = Color.red;
+        [SerializeField] private Color _enoughMoneyColor = Color.white;
+        [SerializeField] private Color _playerEnteredColor = Color.green;
+
+        private MaterialPropertyBlock _propertyBlock;
+        private int _colorPropertyId;
+        private SpriteRenderer _spriteRenderer;
+        private bool _usesMaterialColor;
+
+        private void Awake()
+        {
+            if (_targetRenderer == null)
+                _targetRenderer = GetComponentInChildren<Renderer>();
+
+            if (_targetRenderer == null)
+            {
+                Debug.LogError(
+                    "BridgeActivationAreaColor: не найден Renderer для смены цвета.",
+                    this);
+                enabled = false;
+                return;
+            }
+
+            Material material = _targetRenderer.sharedMaterial;
+            if (material == null)
+            {
+                _spriteRenderer = _targetRenderer as SpriteRenderer;
+                if (_spriteRenderer == null)
+                {
+                    Debug.LogError(
+                        "BridgeActivationAreaColor: у Renderer не назначен материал.",
+                        this);
+                    enabled = false;
+                    return;
+                }
+            }
+            else if (material.HasProperty(BaseColorId))
+            {
+                _colorPropertyId = BaseColorId;
+                _usesMaterialColor = true;
+            }
+            else if (material.HasProperty(ColorId))
+            {
+                _colorPropertyId = ColorId;
+                _usesMaterialColor = true;
+            }
+            else
+            {
+                _spriteRenderer = _targetRenderer as SpriteRenderer;
+                if (_spriteRenderer != null)
+                {
+                    _propertyBlock = new MaterialPropertyBlock();
+                    return;
+                }
+
+                Debug.LogError(
+                    "BridgeActivationAreaColor: шейдер материала не содержит _BaseColor или _Color.",
+                    this);
+                enabled = false;
+                return;
+            }
+
+            _propertyBlock = new MaterialPropertyBlock();
+        }
+
+        public void SetNotEnoughMoney()
+        {
+            SetColor(_notEnoughMoneyColor);
+        }
+
+        public void SetEnoughMoney()
+        {
+            SetColor(_enoughMoneyColor);
+        }
+
+        public void SetPlayerEntered()
+        {
+            SetColor(_playerEnteredColor);
+        }
+
+        public void DisableArea()
+        {
+            if (_targetRenderer != null)
+                _targetRenderer.gameObject.SetActive(false);
+
+            enabled = false;
+        }
+
+        private void SetColor(Color color)
+        {
+            if (!enabled || _targetRenderer == null)
+                return;
+
+            if (!_usesMaterialColor && _spriteRenderer != null)
+            {
+                _spriteRenderer.color = color;
+                return;
+            }
+
+            _targetRenderer.GetPropertyBlock(_propertyBlock);
+            _propertyBlock.SetColor(_colorPropertyId, color);
+            _targetRenderer.SetPropertyBlock(_propertyBlock);
+        }
+    }
+}

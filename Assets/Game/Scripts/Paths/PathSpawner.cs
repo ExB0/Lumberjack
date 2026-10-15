@@ -11,7 +11,6 @@ namespace Paths
     public class PathSpawner : MonoBehaviour
     {
         private const float SegmentCenterOffset = 0.5f;
-
         private readonly List<GameObject> Segments = new();
 
         [SerializeField] private Transform _startPoint;
@@ -273,5 +272,6 @@ namespace Paths
                 _navigationSurface.BuildNavMesh();
             }
         }
+
     }
 }
