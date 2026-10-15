@@ -22,12 +22,8 @@ namespace Paths
 
         private void Awake()
         {
-<<<<<<< Updated upstream
-            GetComponent<BoxCollider>().isTrigger = true;
             _purchaseData = GetComponentInParent<LandPurchaseData>();
-=======
             _purchaseData = GetComponent<LandPurchaseData>();
->>>>>>> Stashed changes
 
             if (_purchaseData == null || _purchaseData.LoadingDuration <= 0f)
             {
