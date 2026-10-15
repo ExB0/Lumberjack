@@ -246,7 +246,8 @@ GameObject:
   - component: {fileID: 504629117209368502}
   - component: {fileID: 4079020793273673262}
   - component: {fileID: 5183589987719256077}
-  m_Layer: 9
+  - component: {fileID: 6010246809439063627}
+  m_Layer: 16
   m_Name: Wallet
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -262,7 +263,7 @@ Transform:
   m_GameObject: {fileID: 3177238345905078640}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: 1, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -296,6 +297,29 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _wallet: {fileID: 4079020793273673262}
   _requiredMoney: 10
+--- !u!136 &6010246809439063627
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3177238345905078640}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.1735115
+  m_Height: 1.2578994
+  m_Direction: 1
+  m_Center: {x: 0.07154466, y: -0.18659228, z: -0.02814293}
 --- !u!1 &3962759143946410409
 GameObject:
   m_ObjectHideFlags: 0
