@@ -554,6 +554,32 @@ public static class ReferenceIslandBuilder
             light.shadows = LightShadows.Soft;
         }
     }
+    static int ConfigureIslandPlayer()
+    {
+        const string agentName = "Island Player";
+        int id = -1;
+        for (int i = 0; i < NavMesh.GetSettingsCount(); i++)
+        {
+            int candidate = NavMesh.GetSettingsByIndex(i).agentTypeID;
+            if (NavMesh.GetSettingsNameFromID(candidate) == agentName) id = candidate;
+        }
+        if (id == -1) id = NavMesh.CreateSettings().agentTypeID;
+        var settings = new SerializedObject(Unsupported.GetSerializedAssetInterfaceSingleton("NavMeshProjectSettings"));
+        var agents = settings.FindProperty("m_Settings");
+        for (int i = 0; i < agents.arraySize; i++)
+        {
+            var agent = agents.GetArrayElementAtIndex(i);
+            if (agent.FindPropertyRelative("agentTypeID").intValue != id) continue;
+            settings.FindProperty("m_SettingNames").GetArrayElementAtIndex(i).stringValue = agentName;
+            agent.FindPropertyRelative("agentRadius").floatValue = .5f;
+            agent.FindPropertyRelative("agentHeight").floatValue = 2f;
+            agent.FindPropertyRelative("agentSlope").floatValue = 45f;
+            agent.FindPropertyRelative("agentClimb").floatValue = .75f;
+        }
+        settings.ApplyModifiedProperties();
+        return id;
+    }
+
     static void Bake(GameObject root)
     {
         var ocean = terrain.transform.Find("Ocean");
@@ -567,9 +593,48 @@ public static class ReferenceIslandBuilder
         volume.area = 1;
         var surface = terrain.GetComponent<NavMeshSurface>() ?? Undo.AddComponent<NavMeshSurface>(terrain.gameObject);
         Undo.RecordObject(surface, "Landscape navigation");
+        surface.agentTypeID = ConfigureIslandPlayer();
+        var ground = root.GetComponentsInChildren<MeshFilter>().FirstOrDefault(f =>
+            f.sharedMesh != null && (f.sharedMesh.name == "FacetedGround" || f.sharedMesh.name == "IllustratedGround"));
+        if (ground != null)
+        {
+            Undo.RecordObject(ground.gameObject, "Use visible ground for navigation and collisions");
+            ground.gameObject.layer = LayerMask.NameToLayer("Ground");
+            var collider = ground.GetComponent<MeshCollider>();
+            if (collider == null) collider = Undo.AddComponent<MeshCollider>(ground.gameObject);
+            Undo.RecordObject(collider, "Match visible island ground");
+            collider.sharedMesh = ground.sharedMesh;
+            var groundModifier = ground.GetComponent<NavMeshModifier>();
+            if (groundModifier != null) { Undo.RecordObject(groundModifier, "Bake visible ground"); groundModifier.ignoreFromBuild = false; }
+            Undo.RecordObject(terrain.GetComponent<TerrainCollider>(), "Use visible ground collider");
+            terrain.GetComponent<TerrainCollider>().enabled = false;
+        }
+        else
+        {
+            Undo.RecordObject(terrain.GetComponent<TerrainCollider>(), "Use terrain before visual ground exists");
+            terrain.GetComponent<TerrainCollider>().enabled = true;
+        }
+        var player = GameObject.Find("Player");
+        if (player != null && player.TryGetComponent<NavMeshAgent>(out var playerAgent))
+        {
+            Undo.RecordObject(playerAgent, "Use island navigation profile");
+            playerAgent.agentTypeID = surface.agentTypeID;
+            PrefabUtility.RecordPrefabInstancePropertyModifications(playerAgent);
+            if (ground != null)
+            {
+                var visual = player.GetComponent<Controller.GroundedPlayerVisual>();
+                if (visual == null) visual = Undo.AddComponent<Controller.GroundedPlayerVisual>(player);
+                var visualSettings = new SerializedObject(visual);
+                visualSettings.FindProperty("_visualRoot").objectReferenceValue = player.GetComponentInChildren<Animator>().transform;
+                visualSettings.FindProperty("_groundMarker").objectReferenceValue = player.transform.Find("Circle");
+                visualSettings.FindProperty("_groundLayers").intValue = LayerMask.GetMask("Ground");
+                visualSettings.ApplyModifiedProperties();
+            }
+        }
         surface.collectObjects = CollectObjects.Children;
         surface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
-        surface.overrideVoxelSize = true; surface.voxelSize = .15f;
+        surface.overrideVoxelSize = true; surface.voxelSize = .05f;
+        surface.buildHeightMesh = true;
         surface.BuildNavMesh();
         surface.navMeshData.name = "LandscapeNavMesh";
         string navPath = Folder + "/LandscapeNavMesh.asset";
@@ -812,10 +877,11 @@ public static class ReferenceIslandBuilder
         int resources = UnityEngine.Object.FindObjectsOfType<GameResources.ResourceRespawnPoint>().Count(p => p.gameObject.scene == SceneManager.GetActiveScene());
         int land = LandComponents();
         NavMeshHit startHit;
-        bool start = NavMesh.SamplePosition(Ground(new Vector2(52, 35)), out startHit, 1, 1);
+        var filter = IslandNavigationFilter();
+        bool start = NavMesh.SamplePosition(Ground(new Vector2(52, 35)), out startHit, 1, filter);
         bool terrace = Reachable(startHit.position, Ground(new Vector2(35, 67)), 2);
         bool beach = Reachable(startHit.position, Ground(Ring(4.2f, .95f)), 2);
-        bool seaWalkable = NavMesh.SamplePosition(new Vector3(5, water - 2, 5), out var seaHit, 1, 1);
+        bool seaWalkable = NavMesh.SamplePosition(new Vector3(5, water - 2, 5), out var seaHit, 1, filter);
         s.AppendLine("Scene: " + SceneManager.GetActiveScene().path);
         s.AppendLine("Compilation errors: " + EditorUtility.scriptCompilationFailed);
         s.AppendLine("Dry land components: " + land);
@@ -832,9 +898,9 @@ public static class ReferenceIslandBuilder
         foreach (var p in new[] { new Vector2(35,67), new Vector2(38,68), new Vector2(39,67), new Vector2(40,66), new Vector2(41,65), new Vector2(42,64), new Vector2(46,60), new Vector2(50,56), new Vector2(54,52), Ring(4.2f,.95f), Ring(4.2f,.85f) })
         {
             var ground = Ground(p);
-            bool found = NavMesh.SamplePosition(ground, out var hit, 2, 1);
+            bool found = NavMesh.SamplePosition(ground, out var hit, 2, filter);
             var path = new NavMeshPath();
-            bool routed = found && NavMesh.CalculatePath(startHit.position, hit.position, 1, path);
+            bool routed = found && NavMesh.CalculatePath(startHit.position, hit.position, filter, path);
             s.AppendLine("Approach " + p + " ground=" + ground.y + " slope=" + dataSlope(p) + " mesh=" + found + " hit=" + hit.position + " route=" + routed + "/" + path.status);
         }
         s.AppendLine("Terrain data: " + AssetDatabase.GetAssetPath(terrain.terrainData));
@@ -847,8 +913,14 @@ public static class ReferenceIslandBuilder
     static bool Reachable(Vector3 start, Vector3 target, float tolerance)
     {
         var path = new NavMeshPath();
-        return NavMesh.SamplePosition(target, out var hit, tolerance, 1) && NavMesh.CalculatePath(start, hit.position, 1, path) && path.status == NavMeshPathStatus.PathComplete;
+        var filter = IslandNavigationFilter();
+        return NavMesh.SamplePosition(target, out var hit, tolerance, filter) && NavMesh.CalculatePath(start, hit.position, filter, path) && path.status == NavMeshPathStatus.PathComplete;
     }
+    static NavMeshQueryFilter IslandNavigationFilter() => new NavMeshQueryFilter
+    {
+        agentTypeID = terrain.GetComponent<NavMeshSurface>().agentTypeID,
+        areaMask = 1
+    };
     static float dataSlope(Vector2 p) { return terrain.terrainData.GetSteepness(p.x / 100, p.y / 100); }
     static int LandComponents()
     {

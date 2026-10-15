@@ -23,7 +23,7 @@ namespace Paths
         private void Awake()
         {
             GetComponent<BoxCollider>().isTrigger = true;
-            _purchaseData = GetComponent<LandPurchaseData>();
+            _purchaseData = GetComponentInParent<LandPurchaseData>();
 
             if (_purchaseData == null || _holdDuration <= 0f)
             {

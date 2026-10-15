@@ -7,11 +7,14 @@ namespace Controller
     {
         private readonly NavMeshAgent _agent;
         private readonly Transform _moverTransform;
+        private readonly int _obstacleMask;
 
         public MovementCollisionChecker(NavMeshAgent agent, Transform moverTransform)
         {
             _agent = agent;
             _moverTransform = moverTransform;
+            // The NavMesh constrains the floor; casts should only block obstacles.
+            _obstacleMask = Physics.DefaultRaycastLayers & ~LayerMask.GetMask("Ground");
         }
 
         public bool IsBlocked(Vector3 movement)
@@ -30,7 +33,7 @@ namespace Controller
                 radius,
                 direction,
                 movement.magnitude,
-                Physics.DefaultRaycastLayers,
+                _obstacleMask,
                 QueryTriggerInteraction.Ignore);
 
             foreach (RaycastHit hit in hits)
