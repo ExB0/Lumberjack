@@ -7,7 +7,6 @@ namespace Paths
         private static readonly int ProgressId = Shader.PropertyToID("_Progress");
 
         [SerializeField] private Renderer _circleRenderer;
-        [SerializeField, Min(0.01f)] private float _defaultFillDuration = 3f;
 
         private Material _materialInstance;
         private float _currentProgress;

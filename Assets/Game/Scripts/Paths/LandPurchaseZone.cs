@@ -22,7 +22,6 @@ namespace Paths
 
         private void Awake()
         {
-            _purchaseData = GetComponentInParent<LandPurchaseData>();
             _purchaseData = GetComponent<LandPurchaseData>();
 
             if (_purchaseData == null || _purchaseData.LoadingDuration <= 0f)

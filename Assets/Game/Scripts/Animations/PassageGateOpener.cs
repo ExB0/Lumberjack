@@ -28,7 +28,6 @@ namespace Paths
 
         [Header("After open")]
         [SerializeField] private bool _disableCollidersAfterOpen = true;
-        [SerializeField] private bool _disableRootAfterOpen = true;
 
         private Collider[] _colliders;
         private Quaternion[] _startRotations;
