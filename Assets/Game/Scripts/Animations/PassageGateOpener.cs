@@ -4,10 +4,6 @@ using UnityEngine;
 
 namespace Paths
 {
-    /// <summary>
-    /// ќткрывает ворота поворотом створок вокруг петель (Hinge).
-    ///  ажда€ створка вращаетс€ на свой угол.
-    /// </summary>
     public sealed class PassageGateOpener : MonoBehaviour
     {
         [Serializable]
@@ -65,7 +61,6 @@ namespace Paths
 
                 if (_hinges[i].Axis == Vector3.zero)
                 {
-                    // ѕо умолчанию Ч вокруг Y (горизонтальна€ плоскость)
                     GateHinge h = _hinges[i];
                     h.Axis = Vector3.up;
                     _hinges[i] = h;
@@ -105,7 +100,6 @@ namespace Paths
             }
 
             _openSequence.SetEase(_openEase);
-            //_openSequence.OnComplete(OnOpenComplete);
         }
 
         public void ResetGates()
@@ -124,12 +118,6 @@ namespace Paths
 
             SetCollidersEnabled(true);
             _isOpen = false;
-        }
-
-        private void OnOpenComplete()
-        {
-            if (_disableRootAfterOpen && gameObject != null)
-                gameObject.SetActive(false);
         }
 
         private void SetCollidersEnabled(bool value)
