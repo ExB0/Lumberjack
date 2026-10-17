@@ -1,4 +1,5 @@
 ﻿using UnityEngine;
+using DG.Tweening;
 
 namespace Controller
 {
@@ -6,16 +7,20 @@ namespace Controller
     {
         [SerializeField] private Mover _targetPlayer;
 
-        [Header("Настройки камеры")] [SerializeField]
-        private float _height = 20;
-
+        [Header("Настройки камеры")]
+        [SerializeField] private float _height = 20;
         [SerializeField] private float _distance = 20;
         [SerializeField] private float _smoothSpeed = 10f;
 
-        [Header("Поворот")] [SerializeField] private float _yaw = 0f;
+        [Header("Поворот")]
+        [SerializeField] private float _yaw = 0f;
 
         private Transform _targetTransform;
         private Transform _cameraTransform;
+
+        private Vector3 _shakeOffset;
+        private float _shakeRoll;
+        private Tween _shakeTween;
 
         private void Awake()
         {
@@ -33,7 +38,6 @@ namespace Controller
         private void Start()
         {
             _cameraTransform.position = _targetTransform.position + GetOffset();
-
             LookAtTarget();
         }
 
@@ -42,10 +46,49 @@ namespace Controller
             if (_targetTransform == null)
                 return;
 
-            _cameraTransform.position = Vector3.Lerp(_cameraTransform.position, GetTargetPosition(),
+            Vector3 basePosition = Vector3.Lerp(
+                _cameraTransform.position - _shakeOffset,
+                GetTargetPosition(),
                 _smoothSpeed * Time.deltaTime);
 
+            _cameraTransform.position = basePosition + _shakeOffset;
+
             LookAtTarget();
+
+            _cameraTransform.rotation *= Quaternion.Euler(0f, 0f, _shakeRoll);
+        }
+
+        public void Shake(float duration,
+                          float positionStrength = 0.3f,
+                          float rotationStrength = 5f,
+                          int vibrato = 20)
+        {
+            _shakeTween?.Kill();
+
+            float elapsed = 0f;
+
+            _shakeTween = DOTween
+                .To(() => elapsed, x => elapsed = x, duration, duration)
+                .OnUpdate(() =>
+                {
+                    float fade = 1f - Mathf.Clamp01(elapsed / duration);
+                    float seed = Time.time * vibrato;
+
+                    _shakeOffset = new Vector3(
+                        (Mathf.PerlinNoise(seed, 0f) * 2f - 1f),
+                        (Mathf.PerlinNoise(0f, seed) * 2f - 1f),
+                        0f) * (positionStrength * fade);
+
+                    _shakeRoll = (Mathf.PerlinNoise(seed * 1.3f, 1.7f) * 2f - 1f)
+                                 * (rotationStrength * fade);
+                })
+                .OnComplete(() =>
+                {
+                    _shakeOffset = Vector3.zero;
+                    _shakeRoll = 0f;
+                    _shakeTween = null;
+                })
+                .SetTarget(this);
         }
 
         private Vector3 GetTargetPosition()
@@ -66,6 +109,11 @@ namespace Controller
             {
                 _cameraTransform.rotation = Quaternion.LookRotation(direction, Vector3.up);
             }
+        }
+
+        private void OnDestroy()
+        {
+            _shakeTween?.Kill();
         }
     }
 }
