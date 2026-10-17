@@ -53,14 +53,17 @@ namespace Paths
 
         private void OnTriggerStay(Collider other)
         {
-            if (other.TryGetComponent(out PlayerWallet _) == false)
+            if (!other.TryGetComponent(out PlayerWallet _))
                 return;
 
-            if (_isPlayerInside || _purchaseData.CanPurchase)
+            // Игрок должен быть внутри И покупка должна быть возможна
+            if (!_isPlayerInside || !_purchaseData.CanPurchase)
             {
-                _circleProgress.Begin(Progress);
-
+                ResetProgress();   // условия пропали — сбрасываем
+                return;
             }
+
+            _circleProgress.Begin(Progress);
 
             _elapsedTime += Time.fixedDeltaTime;
 

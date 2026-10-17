@@ -6,9 +6,6 @@ using UnityEngine.Pool;
 [RequireComponent(typeof(FloorFallController))]
 public class FloorFallParticleSpawner : MonoBehaviour
 {
-    [Header("Источник события")]
-    [SerializeField] private FloorFallController _fallController;
-
     [Header("Префаб частиц")]
     [Tooltip("Префаб ParticleSystem, который будет пулиться. " +
              "ВАЖНО: Play On Awake должен быть выключен, а Stop Action = Disable " +
@@ -43,13 +40,14 @@ public class FloorFallParticleSpawner : MonoBehaviour
              "даже если события остановки не было (секунды)")]
     [SerializeField, Min(0.1f)] private float _maxLifetimeFallback = 5f;
 
+    private readonly List<ParticleSystem> _activeParticles = new();
+
     private ObjectPool<ParticleSystem> _pool;
-    private readonly List<ParticleSystem> _activeParticles = new List<ParticleSystem>();
+    private FloorFallController _fallController;
 
     private void Awake()
     {
-        if (_fallController == null)
-            _fallController = GetComponent<FloorFallController>();
+        _fallController = GetComponent<FloorFallController>();
 
         if (_particlesPrefab == null)
         {
@@ -96,9 +94,6 @@ public class FloorFallParticleSpawner : MonoBehaviour
         SpawnBurst(worldPosition);
     }
 
-    /// <summary>
-    /// Спавнит несколько ParticleSystem вокруг точки.
-    /// </summary>
     public void SpawnBurst(Vector3 centerWorldPosition)
     {
         int count = _randomizeParticlesPerBurst
@@ -107,7 +102,6 @@ public class FloorFallParticleSpawner : MonoBehaviour
 
         if (_delayBetweenSpawns <= 0f)
         {
-            // Все сразу — без корутины
             for (int i = 0; i < count; i++)
                 SpawnSingle(centerWorldPosition);
         }
@@ -132,20 +126,16 @@ public class FloorFallParticleSpawner : MonoBehaviour
     {
         ParticleSystem ps = _pool.Get();
 
-        // Позиция с разбросом
-        Vector3 scatter = new Vector3(
+        Vector3 scatter = new(
             Random.Range(-_spawnScatter.x, _spawnScatter.x),
             Random.Range(-_spawnScatter.y, _spawnScatter.y),
-            Random.Range(-_spawnScatter.z, _spawnScatter.z)
-        );
+            Random.Range(-_spawnScatter.z, _spawnScatter.z));
 
-        ps.transform.position = centerWorldPosition + scatter + _spawnOffset;
+        ps.transform.position = centerWorldPosition + GetRandomScatter() + _spawnOffset;
 
-        // Случайный поворот
         float yRot = _randomYRotation ? Random.Range(0f, 360f) : 0f;
         ps.transform.rotation = Quaternion.Euler(0f, yRot, 0f);
 
-        // Случайный масштаб для разнообразия (0.8–1.2)
         float scale = Random.Range(0.8f, 1.2f);
         ps.transform.localScale = Vector3.one * scale;
 
@@ -155,6 +145,24 @@ public class FloorFallParticleSpawner : MonoBehaviour
         _activeParticles.Add(ps);
 
         StartCoroutine(ReturnAfterLifetime(ps));
+    }
+
+    private Vector3 GetRandomScatter()
+    {
+        //return new(
+        //    Random.Range(-_spawnScatter.x, _spawnScatter.x),
+        //    Random.Range(-_spawnScatter.y, _spawnScatter.y),
+        //    Random.Range(-_spawnScatter.z, _spawnScatter.z));
+
+        return new(
+           GetScatterAxis(_spawnScatter.x),
+           GetScatterAxis(_spawnScatter.y),
+           GetScatterAxis(_spawnScatter.z));
+    }
+
+    private float GetScatterAxis(float spawnScatter)
+    {
+        return Random.Range(-spawnScatter, spawnScatter);
     }
 
     private IEnumerator ReturnAfterLifetime(ParticleSystem ps)
@@ -192,8 +200,6 @@ public class FloorFallParticleSpawner : MonoBehaviour
         }
     }
 
-    // ----- ObjectPool callbacks -----
-
     private ParticleSystem CreateParticle()
     {
         ParticleSystem instance = Instantiate(_particlesPrefab, transform);
@@ -215,7 +221,7 @@ public class FloorFallParticleSpawner : MonoBehaviour
     {
         ps.gameObject.SetActive(false);
         ps.transform.SetParent(transform, false);
-        ps.transform.localScale = Vector3.one; // сбрасываем масштаб
+        ps.transform.localScale = Vector3.one;
     }
 
     private void OnDestroyParticle(ParticleSystem ps)
@@ -223,26 +229,4 @@ public class FloorFallParticleSpawner : MonoBehaviour
         if (ps != null)
             Destroy(ps.gameObject);
     }
-
-#if UNITY_EDITOR
-    private void OnDrawGizmosSelected()
-    {
-        Gizmos.color = new Color(0f, 0.8f, 1f, 0.5f);
-
-        FloorFallController controller = _fallController != null
-            ? _fallController
-            : GetComponent<FloorFallController>();
-
-        if (controller == null) return;
-
-        Segment[] segments = controller.GetComponentsInChildren<Segment>(true);
-        foreach (Segment segment in segments)
-        {
-            if (segment == null) continue;
-
-            Vector3 center = segment.transform.position + _spawnOffset;
-            Gizmos.DrawWireCube(center, _spawnScatter * 2f);
-        }
-    }
-#endif
 }

@@ -22,6 +22,7 @@ namespace Player
         {
             _startLocalPosition = transform.localPosition;
             _startLocalRotation = transform.localRotation;
+
             _mover = transform.root.GetComponent<Mover>();
         }
 
@@ -56,13 +57,21 @@ namespace Player
             {
                 StartSway();
                 _isMoving = true;
+                return;
             }
-            else
+
+            StopSway();
+            _isMoving = false;
+
+            if (_mover == null || !_mover.isActiveAndEnabled)
             {
-                StopSway();
-                ReturnToStart();
-                _isMoving = false;
+                _returnTween?.Kill();
+                _returnTween = null;
+                transform.SetLocalPositionAndRotation(_startLocalPosition, _startLocalRotation);
+                return;
             }
+
+            ReturnToStart();
         }
 
         private void StartSway()

@@ -738,7 +738,7 @@ GameObject:
   - component: {fileID: 85339704}
   - component: {fileID: 85339707}
   - component: {fileID: 85339708}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Terrain
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -6878,17 +6878,6 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 2066360617275012943, guid: 38b0ddc759dd14e49825a2bd613240f9, type: 3}
   m_PrefabInstance: {fileID: 2444988636550650028}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &856968816 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 2461032139466986238, guid: 38b0ddc759dd14e49825a2bd613240f9, type: 3}
-  m_PrefabInstance: {fileID: 2444988636550650028}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 856968812}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 81b8d9e39610c1840a8521bd6815f162, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!114 &856968817
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6901,16 +6890,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 95994dbd4f1e77a42abc5de862f24563, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _fallController: {fileID: 856968816}
   _particlesPrefab: {fileID: 8205706795460263316, guid: 326e86d5729c54e479798cacab220bb2, type: 3}
   _defaultCapacity: 10
   _maxSize: 50
-  _particlesPerBurst: 10
+  _particlesPerBurst: 20
   _randomizeParticlesPerBurst: 1
   _delayBetweenSpawns: 0.05
   _spawnOffset: {x: 0, y: 0, z: 0}
   _spawnScatter: {x: 1.5, y: 0.2, z: 4}
-  _randomYRotation: 1
+  _randomYRotation: 0
   _maxLifetimeFallback: 5
 --- !u!1001 &871035891
 PrefabInstance:
@@ -8260,6 +8248,10 @@ PrefabInstance:
     - target: {fileID: 8923008517234187842, guid: c985eb614526b4e2180fa6f83f314c75, type: 3}
       propertyPath: m_UpdateWhenOffscreen
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 9124429933855728671, guid: c985eb614526b4e2180fa6f83f314c75, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.2
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects:
@@ -16659,6 +16651,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 2066360617275012943, guid: 38b0ddc759dd14e49825a2bd613240f9, type: 3}
+      propertyPath: m_Name
+      value: Segments
+      objectReference: {fileID: 0}
     - target: {fileID: 2461032139466986238, guid: 38b0ddc759dd14e49825a2bd613240f9, type: 3}
       propertyPath: landParticlesPrefab
       value: 
@@ -16672,10 +16668,15 @@ PrefabInstance:
       value: IslandBridge
       objectReference: {fileID: 0}
     - target: {fileID: 9200830519715369162, guid: 38b0ddc759dd14e49825a2bd613240f9, type: 3}
+      propertyPath: _price
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9200830519715369162, guid: 38b0ddc759dd14e49825a2bd613240f9, type: 3}
       propertyPath: _wallet
       value: 
       objectReference: {fileID: 642153286}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 6583097635756683007, guid: 38b0ddc759dd14e49825a2bd613240f9, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents:
