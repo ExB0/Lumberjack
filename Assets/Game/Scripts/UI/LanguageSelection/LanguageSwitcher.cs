@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
@@ -8,72 +7,79 @@ namespace UI.LanguageSelection
 {
     public class LanguageSwitcher : MonoBehaviour
     {
-        private Dictionary<Toggle, string> _map;
+        private readonly Dictionary<Toggle, string> _map = new();
+        private readonly Dictionary<Toggle, UnityEngine.Events.UnityAction<bool>> _listeners = new();
 
         private void Awake()
         {
-            _map = new Dictionary<Toggle, string>();
-
             FillMap();
-
-            ForEachPair((toggle, _) =>
-                toggle.onValueChanged.AddListener(isOn => 
-                OnToggleChanged(toggle, isOn)));
-        }
-
-        private void Start()
-        {
-            ForEachPair((toggle, lang) =>
-            {
-                if (lang == YG2.lang)
-                    toggle.SetIsOnWithoutNotify(true);
-            });
+            Subscribe();
         }
 
         private void OnEnable()
         {
-            ForEachPair((toggle, lang) =>
-            {
-                if (lang == YG2.lang)
-                    toggle.SetIsOnWithoutNotify(true);
-            });
+            UpdateSelection();
+        }
+
+        private void OnDestroy()
+        {
+            Unsubscribe();
         }
 
         private void FillMap()
         {
+            _map.Clear();
+
             foreach (Toggle toggle in GetComponentsInChildren<Toggle>(true))
             {
-                _map[toggle] = toggle.gameObject.name.ToLower();
+                if (toggle == null)
+                    continue;
+
+                _map[toggle] = toggle.gameObject.name.ToLowerInvariant();
             }
         }
 
-        private void ForEachPair(Action<Toggle, string> action)
+        private void Subscribe()
         {
-            if (action == null)
-                return;
-
             foreach (var pair in _map)
             {
-                if (pair.Key == null)
-                    continue;
+                Toggle toggle = pair.Key;
 
-                action(pair.Key, pair.Value);
+                UnityEngine.Events.UnityAction<bool> listener =
+                    isOn => OnToggleChanged(toggle, isOn);
+
+                _listeners[toggle] = listener;
+                toggle.onValueChanged.AddListener(listener);
+            }
+        }
+
+        private void Unsubscribe()
+        {
+            foreach (var pair in _listeners)
+            {
+                if (pair.Key != null)
+                    pair.Key.onValueChanged.RemoveListener(pair.Value);
+            }
+
+            _listeners.Clear();
+        }
+
+        private void UpdateSelection()
+        {
+            foreach (var pair in _map)
+            {
+                if (pair.Key != null)
+                    pair.Key.SetIsOnWithoutNotify(pair.Value == YG2.lang);
             }
         }
 
         private void OnToggleChanged(Toggle toggle, bool isOn)
         {
-            if (isOn == false)
+            if (!isOn)
                 return;
 
-            if (_map.TryGetValue(toggle, out string lang))
+            if (_map.TryGetValue(toggle, out string lang) && lang != YG2.lang)
                 YG2.SwitchLanguage(lang);
-        }
-
-        private void OnDestroy()
-        {
-            ForEachPair((toggle, _) =>
-            toggle.onValueChanged.RemoveAllListeners());
         }
     }
 }
