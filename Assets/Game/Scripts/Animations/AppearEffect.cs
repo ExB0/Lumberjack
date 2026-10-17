@@ -1,13 +1,17 @@
-using System;
-using UnityEngine;
+using CameraFX;
 using DG.Tweening;
 using Environment;
+using System;
+using UnityEngine;
+using static CartoonFX.CFXR_Effect;
 
 namespace Animations
 {
     public class AppearEffect : MonoBehaviour
     {
         private const float MinimumDuration = 0.01f;
+
+        [SerializeField] private ParticleSystem _particleSystem;
 
         [Header("Scale Animation")]
         [SerializeField] private Vector3 _targetScale = Vector3.one;
@@ -34,10 +38,12 @@ namespace Animations
         private Sequence _currentSequence;
         private UnitSwitcher _unitSwitcher;
         private SpawnPointer _spawnPointer;
+        private CameraShaker _cameraShaker;
         private float _startPositionY;
 
         private void Awake()
         {
+            _cameraShaker = GetComponent<CameraShaker>();
             _unitSwitcher = GetComponent<UnitSwitcher>();
             _spawnPointer = GetComponentInChildren<SpawnPointer>();
 
@@ -185,6 +191,22 @@ namespace Animations
                 _unitSwitcher.Create(
                     _spawnPointer.transform.position,
                     transform);
+
+            if (_particleSystem != null)
+            {
+                Vector3 spawnPosition = transform.position ;
+
+                ParticleSystem particleSystem = Instantiate(
+                    _particleSystem, spawnPosition, Quaternion.identity, transform);
+
+                particleSystem.transform.localScale = Vector3.one * 4f;
+                particleSystem.Play();
+            }
+
+            if (_cameraShaker != null)
+            {
+                _cameraShaker.Shake(1);
+            }
 
             onCreated?.Invoke(createdObject);
         }

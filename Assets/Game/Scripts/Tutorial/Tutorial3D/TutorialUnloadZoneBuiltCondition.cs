@@ -1,3 +1,4 @@
+using UnityEngine;
 using UnloadingArea;
 
 namespace Tutorial.Tutorial3D
@@ -11,7 +12,7 @@ namespace Tutorial.Tutorial3D
             _unloadZone = unloadZone;
         }
 
-        public bool IsComplete => _unloadZone != null && _unloadZone.BuiltTrader != null;
+        public bool IsComplete => _unloadZone != null && _unloadZone.Construction != null;
 
         public void Dispose()
         {

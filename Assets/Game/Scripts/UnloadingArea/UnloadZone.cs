@@ -28,10 +28,13 @@ namespace UnloadingArea
         private int _requirementIndex;
         private bool _isRunning;
         private bool _isCompleted;
+        private AppearEffect _construction;
 
         public event Action<Trader> Loaded;
 
         public Trader BuiltTrader { get; private set; }
+
+        public AppearEffect Construction => _construction;
 
         private void Awake()
         {
@@ -300,10 +303,10 @@ namespace UnloadingArea
             _isCompleted = true;
             _player = null;
 
-            AppearEffect effect =
+            _construction =
                 Instantiate(_appearEffect);
 
-            effect.Play(
+            _construction.Play(
                 transform.position,
                 OnTraderCreated);
 
