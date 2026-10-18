@@ -8,5 +8,6 @@ namespace Loot
         Gold,
         Coins,
         Coin,
+        Bamboo = 6,
     }
 }

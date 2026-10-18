@@ -22,6 +22,8 @@ namespace GameResources
         [Header("Destroy")]
         [SerializeField, Min(0f)] private float _destroyDelay = 0.3f;
 
+        [SerializeField] private Vector3 _hitLocalPosition = new Vector3(0f, 3f, 0f);
+
         [Header("Optional Snow")]
         [SerializeField] private ParticleSpawner _snowParticles;
         [SerializeField] private Vector3 _snowLocalPosition = new Vector3(0f, 3.7f, 0f);
@@ -83,8 +85,7 @@ namespace GameResources
                 .SetRecyclable(false)
                 .OnComplete(CompleteHitAnimation);
 
-           Vector3 localPosition = transform.localPosition;
-            localPosition.y += 3;
+            Vector3 localPosition = _hitLocalPosition;
 
             if (_hitParticleSpawner != null)
                 _hitParticleSpawner.PlayAttached(transform, localPosition);

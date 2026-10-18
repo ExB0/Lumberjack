@@ -86,6 +86,7 @@ namespace Player.Toolkit
             return lootType switch
             {
                 LootType.Wood => _woodTool,
+                LootType.Bamboo => _woodTool,
                 LootType.Stone => _stoneTool,
                 LootType.Crystal => _crystalTool,
                 LootType.Gold => _crystalTool,
