@@ -1,20 +1,13 @@
+using Spawners;
 using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Pool;
 
 [RequireComponent(typeof(FloorFallController))]
 public class FloorFallParticleSpawner : MonoBehaviour
 {
-    [Header("Префаб частиц")]
-    [Tooltip("Префаб ParticleSystem, который будет пулиться. " +
-             "ВАЖНО: Play On Awake должен быть выключен, а Stop Action = Disable " +
-             "или Callback, чтобы частицы корректно возвращались в пул.")]
-    [SerializeField] private ParticleSystem _particlesPrefab;
-
-    [Header("Пул")]
-    [SerializeField, Min(1)] private int _defaultCapacity = 20;
-    [SerializeField, Min(1)] private int _maxSize = 100;
+    [Header("Пул частиц")]
+    [Tooltip("Ссылка на компонент ParticlePool (на этом же или на отдельном GameObject).")]
+    [SerializeField] private Sprinkler _particlePool;
 
     [Header("Количество за спавн")]
     [Tooltip("Сколько ParticleSystem-инстансов спавнить за одно событие")]
@@ -28,10 +21,6 @@ public class FloorFallParticleSpawner : MonoBehaviour
     [SerializeField, Min(0f)] private float _delayBetweenSpawns = 0.05f;
 
     [Header("Позиционирование")]
-    [Tooltip("Смещение точки спавна относительно сегмента (локально к сегменту)")]
-    [SerializeField] private Vector3 _spawnOffset = Vector3.zero;
-    [Tooltip("Разброс позиции спавна (в мировых единицах) вокруг сегмента")]
-    [SerializeField] private Vector3 _spawnScatter = new Vector3(1f, 0.2f, 1f);
     [Tooltip("Случайный поворот частиц вокруг Y")]
     [SerializeField] private bool _randomYRotation = true;
 
@@ -40,31 +29,17 @@ public class FloorFallParticleSpawner : MonoBehaviour
              "даже если события остановки не было (секунды)")]
     [SerializeField, Min(0.1f)] private float _maxLifetimeFallback = 5f;
 
-    private readonly List<ParticleSystem> _activeParticles = new();
-
-    private ObjectPool<ParticleSystem> _pool;
     private FloorFallController _fallController;
 
     private void Awake()
     {
         _fallController = GetComponent<FloorFallController>();
 
-        if (_particlesPrefab == null)
+        if (_particlePool == null)
         {
-            Debug.LogError($"{nameof(FloorFallParticleSpawner)}: не назначен префаб частиц.", this);
+            Debug.LogError($"{nameof(FloorFallParticleSpawner)}: не назначен ParticlePool.", this);
             enabled = false;
-            return;
         }
-
-        _pool = new ObjectPool<ParticleSystem>(
-            createFunc: CreateParticle,
-            actionOnGet: OnGetFromPool,
-            actionOnRelease: OnReleaseToPool,
-            actionOnDestroy: OnDestroyParticle,
-            collectionCheck: false,
-            defaultCapacity: _defaultCapacity,
-            maxSize: _maxSize
-        );
     }
 
     private void OnEnable()
@@ -79,22 +54,15 @@ public class FloorFallParticleSpawner : MonoBehaviour
             _fallController.SegmentLanded -= OnSegmentLanded;
     }
 
-    private void OnDestroy()
+    private void OnSegmentLanded(Segment segment)
     {
-        foreach (ParticleSystem ps in _activeParticles)
-        {
-            if (ps != null)
-                Destroy(ps.gameObject);
-        }
-        _activeParticles.Clear();
+        if (segment == null)
+            return;
+
+        SpawnBurst(segment);
     }
 
-    private void OnSegmentLanded(Vector3 worldPosition)
-    {
-        SpawnBurst(worldPosition);
-    }
-
-    public void SpawnBurst(Vector3 centerWorldPosition)
+    public void SpawnBurst(Segment segment)
     {
         int count = _randomizeParticlesPerBurst
             ? Random.Range(1, _particlesPerBurst + 1)
@@ -103,75 +71,50 @@ public class FloorFallParticleSpawner : MonoBehaviour
         if (_delayBetweenSpawns <= 0f)
         {
             for (int i = 0; i < count; i++)
-                SpawnSingle(centerWorldPosition);
+                SpawnSingle(segment);
         }
         else
         {
-            StartCoroutine(SpawnWithDelay(centerWorldPosition, count));
+            StartCoroutine(SpawnWithDelay(segment, count));
         }
     }
 
-    private IEnumerator SpawnWithDelay(Vector3 centerWorldPosition, int count)
+    private IEnumerator SpawnWithDelay(Segment segment, int count)
     {
         for (int i = 0; i < count; i++)
         {
-            SpawnSingle(centerWorldPosition);
+            SpawnSingle(segment);
 
             if (i < count - 1)
                 yield return new WaitForSeconds(_delayBetweenSpawns);
         }
     }
 
-    private void SpawnSingle(Vector3 centerWorldPosition)
+    private void SpawnSingle(Segment segment)
     {
-        ParticleSystem ps = _pool.Get();
+        ParticleSystem particleSystem = _particlePool.Get();
 
-        Vector3 scatter = new(
-            Random.Range(-_spawnScatter.x, _spawnScatter.x),
-            Random.Range(-_spawnScatter.y, _spawnScatter.y),
-            Random.Range(-_spawnScatter.z, _spawnScatter.z));
-
-        ps.transform.position = centerWorldPosition + GetRandomScatter() + _spawnOffset;
+        particleSystem.transform.position = segment.GetParticleSpawnPoint();
 
         float yRot = _randomYRotation ? Random.Range(0f, 360f) : 0f;
-        ps.transform.rotation = Quaternion.Euler(0f, yRot, 0f);
+        particleSystem.transform.rotation = Quaternion.Euler(0f, yRot, 0f);
 
         float scale = Random.Range(0.8f, 1.2f);
-        ps.transform.localScale = Vector3.one * scale;
+        particleSystem.transform.localScale = Vector3.one * scale;
 
-        ps.Clear(true);
-        ps.Play(true);
+        particleSystem.Clear(true);
+        particleSystem.Play(true);
 
-        _activeParticles.Add(ps);
-
-        StartCoroutine(ReturnAfterLifetime(ps));
+        StartCoroutine(ReturnAfterLifetime(particleSystem));
     }
 
-    private Vector3 GetRandomScatter()
-    {
-        //return new(
-        //    Random.Range(-_spawnScatter.x, _spawnScatter.x),
-        //    Random.Range(-_spawnScatter.y, _spawnScatter.y),
-        //    Random.Range(-_spawnScatter.z, _spawnScatter.z));
-
-        return new(
-           GetScatterAxis(_spawnScatter.x),
-           GetScatterAxis(_spawnScatter.y),
-           GetScatterAxis(_spawnScatter.z));
-    }
-
-    private float GetScatterAxis(float spawnScatter)
-    {
-        return Random.Range(-spawnScatter, spawnScatter);
-    }
-
-    private IEnumerator ReturnAfterLifetime(ParticleSystem ps)
+    private IEnumerator ReturnAfterLifetime(ParticleSystem particleSystem)
     {
         float lifetime = _maxLifetimeFallback;
 
-        if (ps != null)
+        if (particleSystem != null)
         {
-            var main = ps.main;
+            var main = particleSystem.main;
             float duration = main.duration;
             float startLifetime = main.startLifetime.mode == ParticleSystemCurveMode.TwoConstants
                 ? main.startLifetime.constantMax
@@ -181,52 +124,10 @@ public class FloorFallParticleSpawner : MonoBehaviour
 
         yield return new WaitForSeconds(lifetime);
 
-        if (ps != null && _activeParticles.Contains(ps))
+        if (particleSystem != null)
         {
-            Release(ps);
+            particleSystem.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            _particlePool.Release(particleSystem);
         }
-    }
-
-    private void Release(ParticleSystem ps)
-    {
-        if (ps == null) return;
-
-        _activeParticles.Remove(ps);
-
-        if (ps.gameObject.activeSelf)
-        {
-            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-            _pool.Release(ps);
-        }
-    }
-
-    private ParticleSystem CreateParticle()
-    {
-        ParticleSystem instance = Instantiate(_particlesPrefab, transform);
-
-        var main = instance.main;
-        main.playOnAwake = false;
-        main.stopAction = ParticleSystemStopAction.None;
-
-        instance.gameObject.SetActive(false);
-        return instance;
-    }
-
-    private void OnGetFromPool(ParticleSystem ps)
-    {
-        ps.gameObject.SetActive(true);
-    }
-
-    private void OnReleaseToPool(ParticleSystem ps)
-    {
-        ps.gameObject.SetActive(false);
-        ps.transform.SetParent(transform, false);
-        ps.transform.localScale = Vector3.one;
-    }
-
-    private void OnDestroyParticle(ParticleSystem ps)
-    {
-        if (ps != null)
-            Destroy(ps.gameObject);
     }
 }
