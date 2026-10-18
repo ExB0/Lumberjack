@@ -22,6 +22,11 @@ namespace GameResources
         [Header("Destroy")]
         [SerializeField, Min(0f)] private float _destroyDelay = 0.3f;
 
+        [Header("Optional Snow")]
+        [SerializeField] private ParticleSpawner _snowParticles;
+        [SerializeField] private Vector3 _snowLocalPosition = new Vector3(0f, 3.7f, 0f);
+        private float _nextSnowTime;
+
         private Quaternion _startLocalRotation;
         private Vector3 _startLocalPosition;
         private Vector3 _startLocalScale;
@@ -59,6 +64,7 @@ namespace GameResources
                 return;
             }
 
+            PlaySnow(false);
             StopShakeTween();
 
             transform.localRotation = _startLocalRotation;
@@ -95,6 +101,7 @@ namespace GameResources
             }
 
             _isDestroying = true;
+            PlaySnow(true);
 
             StopShakeTween();
 
@@ -142,9 +149,23 @@ namespace GameResources
         {
             StopTweens();
             _isDestroying = false;
+            _nextSnowTime = 0f;
             transform.localPosition = _startLocalPosition;
             transform.localRotation = _startLocalRotation;
             transform.localScale = _startLocalScale;
+        }
+
+        private void PlaySnow(bool falling)
+        {
+            if (_snowParticles == null || (!falling && Time.time < _nextSnowTime))
+                return;
+
+            // Bound overlapping bursts; ordinary trees have no snow spawner.
+            _nextSnowTime = Time.time + 0.25f;
+            ParticleSystem particles = _snowParticles.Play(
+                transform.TransformPoint(_snowLocalPosition));
+            if (falling && particles != null)
+                particles.Emit(10);
         }
 
         private void UpdateHitRotation(float progress)
