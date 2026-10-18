@@ -12,6 +12,9 @@ namespace GameResources
 
         private readonly List<ResourceSpawnState> _states = new();
         private bool _isStarted;
+        private bool _isQuitting;
+
+        private void OnApplicationQuit() => _isQuitting = true;
 
         private void Start()
         {
@@ -127,6 +130,11 @@ namespace GameResources
 
         private void OnResourceUnavailable(Resource resource)
         {
+            // Resource.OnDisable also fires during scene teardown. Do not create respawn tweens then.
+            if (_isQuitting || !Application.isPlaying || !gameObject.scene.isLoaded) return;
+#if UNITY_EDITOR
+            if (!UnityEditor.EditorApplication.isPlayingOrWillChangePlaymode) return;
+#endif
             ResourceSpawnState state = _states.Find(item => item.Current == resource);
             if (state == null) return;
 
