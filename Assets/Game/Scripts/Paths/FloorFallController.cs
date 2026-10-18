@@ -6,55 +6,53 @@ using UnityEngine;
 public class FloorFallController : MonoBehaviour
 {
     [Header("Настройки анимации")]
-    [SerializeField] private float fallDelay = 0.1f;        // Задержка между падением сегментов
-    [SerializeField] private float liftHeight = 2f;          // На сколько поднять сегменты по Y
+    [SerializeField] private float _fallDelay = 0.1f;
+    [SerializeField] private float _liftHeight = 2f;
 
     [Header("Падение")]
     [Tooltip("Ускорение падения. Больше = быстрее разгоняется. 9.81 = реальная гравитация")]
-    [SerializeField] private float gravity = 30f;
+    [SerializeField] private float _gravity = 30f;
     [Tooltip("Максимальная скорость падения")]
-    [SerializeField] private float maxFallSpeed = 40f;
+    [SerializeField] private float _maxFallSpeed = 40f;
 
     [Header("Резкая остановка (impact)")]
     [Tooltip("Небольшое проседание вниз при ударе")]
-    [SerializeField] private float impactSquash = 0.08f;
+    [SerializeField] private float _impactSquash = 0.08f;
     [Tooltip("Длительность проседания и возврата")]
-    [SerializeField] private float impactDuration = 0.12f;
+    [SerializeField] private float _impactDuration = 0.12f;
 
     [Header("Вращение при падении")]
-    [SerializeField] private bool addRotation = true;
-    [SerializeField] private Vector3 rotationSpeed = new Vector3(45f, 90f, 30f);
+    [SerializeField] private bool _addRotation = true;
+    [SerializeField] private Vector3 _rotationSpeed = new(45f, 90f, 30f);
 
     [Header("Частицы")]
-    [SerializeField] private ParticleSystem landParticlesPrefab;   // Частицы при ударе (дочерние к сегменту)
-    [SerializeField] private float particleLifetime = 3f;
+    [SerializeField] private ParticleSystem _landParticlesPrefab;
+    [SerializeField] private float _particleLifetime = 3f;
 
     [Header("Позиционирование частиц (локально к сегменту)")]
     [Tooltip("Локальная позиция частиц относительно сегмента")]
-    [SerializeField] private Vector3 particleLocalPosition = new Vector3(-1.6f, -0.8f, -1.6f);
+    [SerializeField] private Vector3 _particleLocalPosition = new(-1.6f, -0.8f, -1.6f);
     [Tooltip("Локальный поворот частиц относительно сегмента")]
-    [SerializeField] private Vector3 particleLocalRotation = new Vector3(0f, 90f, 0f);
+    [SerializeField] private Vector3 _particleLocalRotation = new(0f, 90f, 0f);
     [Tooltip("Локальный масштаб частиц")]
-    [SerializeField] private Vector3 particleLocalScale = Vector3.one;
+    [SerializeField] private Vector3 _particleLocalScale = Vector3.one;
 
-    private List<Segment> segments = new List<Segment>();
-    private Dictionary<Segment, Vector3> startPositions = new Dictionary<Segment, Vector3>();
-    private Dictionary<Segment, Quaternion> startRotations = new Dictionary<Segment, Quaternion>();
-    private bool isPlaying = false;
+    private List<Segment> _segments;
+    private Dictionary<Segment, Vector3> _startPositions;
+    private Dictionary<Segment, Quaternion> _startRotations;
+    private bool _isPlaying = false;
 
-    public event Action<Vector3> SegmentLanded;
+    public event Action<Segment> SegmentLanded;
 
     private void Awake()
     {
+        _segments = new List<Segment>();
+        _startPositions = new Dictionary<Segment, Vector3>();
+        _startRotations = new Dictionary<Segment, Quaternion>();
+
         CollectSegments();
 
         gameObject.SetActive(false);
-    }
-
-    private IEnumerator Start()
-    {
-        yield return new WaitForSeconds(1);
-        //StartFall();
     }
 
     private void OnEnable()
@@ -62,75 +60,62 @@ public class FloorFallController : MonoBehaviour
         StartFall();
     }
 
-    /// <summary>
-    /// Находит все дочерние сегменты, запоминает стартовые позиции,
-    /// поднимает на liftHeight по Y и отключает
-    /// </summary>
     public void CollectSegments()
     {
-        segments.Clear();
-        startPositions.Clear();
-        startRotations.Clear();
+        _segments.Clear();
+        _startPositions.Clear();
+        _startRotations.Clear();
 
         Segment[] foundSegments = GetComponentsInChildren<Segment>(true);
 
         foreach (Segment segment in foundSegments)
         {
-            // Запоминаем стартовую позицию и поворот
-            startPositions[segment] = segment.transform.position;
-            startRotations[segment] = segment.transform.rotation;
+            _startPositions[segment] = segment.transform.position;
+            _startRotations[segment] = segment.transform.rotation;
 
-            segments.Add(segment);
+            _segments.Add(segment);
 
-            // Поднимаем на liftHeight по Y
-            segment.transform.position = segment.transform.position + Vector3.up * liftHeight;
+            segment.transform.position = segment.transform.position + Vector3.up * _liftHeight;
 
-            // Отключаем объект
             segment.gameObject.SetActive(false);
         }
     }
 
-    /// <summary>
-    /// Запускает поочерёдную анимацию падения всех сегментов на их стартовые позиции
-    /// </summary>
     public void StartFall()
     {
-        if (isPlaying) return;
+        if (_isPlaying) return;
         StartCoroutine(FallSequence());
     }
 
     private IEnumerator FallSequence()
     {
-        isPlaying = true;
+        _isPlaying = true;
 
-        foreach (Segment segment in segments)
+        foreach (Segment segment in _segments)
         {
             if (segment == null) continue;
 
-            // Включаем сегмент
             segment.gameObject.SetActive(true);
 
-            Vector3 liftedPos = startPositions[segment] + Vector3.up * liftHeight;
-            Vector3 targetPos = startPositions[segment];
+            Vector3 liftedPos = _startPositions[segment] + Vector3.up * _liftHeight;
+            Vector3 targetPos = _startPositions[segment];
 
             segment.transform.position = liftedPos;
-            segment.transform.rotation = startRotations[segment];
+            segment.transform.rotation = _startRotations[segment];
 
-            // Запускаем анимацию падения
             StartCoroutine(AnimateFall(segment, liftedPos, targetPos));
 
-            yield return new WaitForSeconds(fallDelay);
+            yield return new WaitForSeconds(_fallDelay);
         }
 
-        isPlaying = false;
+        _isPlaying = false;
     }
 
     private IEnumerator AnimateFall(Segment segment, Vector3 startPos, Vector3 endPos)
     {
         float distance = Vector3.Distance(startPos, endPos);
 
-        // Физика: S = (a * t^2) / 2, с ограничением по максимальной скорости
-        float distanceToMaxSpeed = (maxFallSpeed * maxFallSpeed) / (2f * gravity);
+        float distanceToMaxSpeed = (_maxFallSpeed * _maxFallSpeed) / (2f * _gravity);
 
         float timeToMaxSpeed;
         float timeAtMaxSpeed;
@@ -138,15 +123,15 @@ public class FloorFallController : MonoBehaviour
 
         if (distanceToMaxSpeed >= distance)
         {
-            timeToMaxSpeed = Mathf.Sqrt(2f * distance / gravity);
+            timeToMaxSpeed = Mathf.Sqrt(2f * distance / _gravity);
             timeAtMaxSpeed = 0f;
             distanceAtMaxSpeed = distance;
         }
         else
         {
-            timeToMaxSpeed = maxFallSpeed / gravity;
+            timeToMaxSpeed = _maxFallSpeed / _gravity;
             distanceAtMaxSpeed = distanceToMaxSpeed;
-            timeAtMaxSpeed = (distance - distanceToMaxSpeed) / maxFallSpeed;
+            timeAtMaxSpeed = (distance - distanceToMaxSpeed) / _maxFallSpeed;
         }
 
         float totalTime = timeToMaxSpeed + timeAtMaxSpeed;
@@ -162,28 +147,25 @@ public class FloorFallController : MonoBehaviour
             elapsed += Time.deltaTime;
             float tClamped = Mathf.Min(elapsed, totalTime);
 
-            // Считаем пройденный путь физически корректно
             if (tClamped <= timeToMaxSpeed)
             {
-                currentFallDistance = 0.5f * gravity * tClamped * tClamped;
+                currentFallDistance = 0.5f * _gravity * tClamped * tClamped;
             }
             else
             {
                 float extraTime = tClamped - timeToMaxSpeed;
-                currentFallDistance = distanceAtMaxSpeed + maxFallSpeed * extraTime;
+                currentFallDistance = distanceAtMaxSpeed + _maxFallSpeed * extraTime;
             }
 
             currentFallDistance = Mathf.Min(currentFallDistance, distance);
 
-            // Позиция
             float progress = currentFallDistance / distance;
             segment.transform.position = Vector3.Lerp(startPos, endPos, progress);
 
-            // Вращение
-            if (addRotation)
+            if (_addRotation)
             {
-                Quaternion spinRot = startRot * Quaternion.Euler(rotationSpeed * elapsed * progress);
-                segment.transform.rotation = Quaternion.Slerp(spinRot, startRotations[segment], progress * progress);
+                Quaternion spinRot = startRot * Quaternion.Euler(_rotationSpeed * elapsed * progress);
+                segment.transform.rotation = Quaternion.Slerp(spinRot, _startRotations[segment], progress * progress);
             }
 
             yield return null;
@@ -191,27 +173,21 @@ public class FloorFallController : MonoBehaviour
 
         if (segment == null) yield break;
 
-        // Резкая остановка
         segment.transform.position = endPos;
-        segment.transform.rotation = startRotations[segment];
-        SegmentLanded?.Invoke(segment.transform.position);
-        // Частицы удара — как дочерний объект сегмента
+        segment.transform.rotation = _startRotations[segment];
+        SegmentLanded?.Invoke(segment);
         SpawnLandParticles(segment);
 
-        // Короткое проседание (impact squash)
-        if (impactSquash > 0f)
+        if (_impactSquash > 0f)
         {
             yield return StartCoroutine(ImpactSquash(segment, endPos));
         }
     }
 
-    /// <summary>
-    /// Короткое проседание вниз при ударе с быстрым возвратом
-    /// </summary>
     private IEnumerator ImpactSquash(Segment segment, Vector3 groundPos)
     {
-        Vector3 squashedPos = groundPos + Vector3.down * impactSquash;
-        float half = impactDuration * 0.5f;
+        Vector3 squashedPos = groundPos + Vector3.down * _impactSquash;
+        float half = _impactDuration * 0.5f;
         float elapsed = 0f;
 
         while (elapsed < half)
@@ -237,51 +213,39 @@ public class FloorFallController : MonoBehaviour
             segment.transform.position = groundPos;
     }
 
-    /// <summary>
-    /// Спавнит частицы удара как дочерний объект сегмента
-    /// с заданной локальной позицией, поворотом и масштабом
-    /// </summary>
     private void SpawnLandParticles(Segment segment)
     {
-        if (landParticlesPrefab == null) return;
+        if (_landParticlesPrefab == null) return;
 
-        // Инстанцируем как дочерний объект сегмента
-        ParticleSystem particles = Instantiate(landParticlesPrefab, segment.transform);
+        ParticleSystem particles = Instantiate(_landParticlesPrefab, segment.transform);
 
-        // Применяем локальные трансформации как на скриншоте
-        particles.transform.localPosition = particleLocalPosition;
-        particles.transform.localRotation = Quaternion.Euler(particleLocalRotation);
-        particles.transform.localScale = particleLocalScale;
+        particles.transform.localPosition = _particleLocalPosition;
+        particles.transform.localRotation = Quaternion.Euler(_particleLocalRotation);
+        particles.transform.localScale = _particleLocalScale;
 
-        // Отвязываем от родителя, чтобы частицы остались на месте при проседании
         particles.transform.SetParent(null, true);
 
         particles.Play();
 
-        // Удаляем через particleLifetime
         Destroy(particles.gameObject, 0.5f);
     }
 
-    /// <summary>
-    /// Возвращает все сегменты в исходное поднятое состояние (сброс)
-    /// </summary>
     public void ResetAll()
     {
         StopAllCoroutines();
-        isPlaying = false;
+        _isPlaying = false;
 
-        foreach (Segment segment in segments)
+        foreach (Segment segment in _segments)
         {
             if (segment == null) continue;
 
             segment.gameObject.SetActive(false);
-            segment.transform.position = startPositions[segment] + Vector3.up * liftHeight;
-            segment.transform.rotation = startRotations[segment];
+            segment.transform.position = _startPositions[segment] + Vector3.up * _liftHeight;
+            segment.transform.rotation = _startRotations[segment];
         }
     }
 
 #if UNITY_EDITOR
-    // Рисуем gizmo в редакторе, чтобы было видно точку спавна частиц
     private void OnDrawGizmosSelected()
     {
         Gizmos.color = Color.yellow;
@@ -291,8 +255,7 @@ public class FloorFallController : MonoBehaviour
         {
             if (segment == null) continue;
 
-            // Мировая позиция точки спавна частиц
-            Vector3 worldPos = segment.transform.TransformPoint(particleLocalPosition);
+            Vector3 worldPos = segment.transform.TransformPoint(_particleLocalPosition);
             Gizmos.DrawWireSphere(worldPos, 0.15f);
             Gizmos.DrawLine(segment.transform.position, worldPos);
         }

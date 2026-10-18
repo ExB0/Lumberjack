@@ -19,6 +19,8 @@ namespace Paths
 
         private void Awake()
         {
+            _propertyBlock = new MaterialPropertyBlock();
+
             if (_targetRenderer == null)
                 _targetRenderer = GetComponentInChildren<Renderer>();
 
@@ -100,6 +102,9 @@ namespace Paths
         {
             if (!enabled || _targetRenderer == null)
                 return;
+
+            if (_propertyBlock == null)
+                _propertyBlock = new MaterialPropertyBlock();
 
             if (!_usesMaterialColor && _spriteRenderer != null)
             {
