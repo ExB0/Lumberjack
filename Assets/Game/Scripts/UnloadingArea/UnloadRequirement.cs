@@ -6,8 +6,7 @@ namespace UnloadingArea
     [Serializable]
     public class UnloadRequirement : LootRequirementBase
     {
-        [SerializeField]
-        private int _requiredAmount = 10;
+        [SerializeField] private int _requiredAmount = 10;
 
         public int RequiredAmount => _requiredAmount;
 

@@ -2362,7 +2362,7 @@ PrefabInstance:
     - target: {fileID: 3929385112014706486, guid: e274ba044880edb45aad267b7f149053, type: 3}
       propertyPath: _appearEffect
       value: 
-      objectReference: {fileID: 984285830859293370, guid: f2ae5b22cfc30b64ba551ac921756410, type: 3}
+      objectReference: {fileID: 1766995034072947500, guid: 7a405458393b46147910f5ab1a7f6b40, type: 3}
     - target: {fileID: 3929385112014706486, guid: e274ba044880edb45aad267b7f149053, type: 3}
       propertyPath: _betweenItemsDelay
       value: 0.1
@@ -2513,6 +2513,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8431979646959074321, guid: e274ba044880edb45aad267b7f149053, type: 3}
       propertyPath: _requirements.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8431979646959074321, guid: e274ba044880edb45aad267b7f149053, type: 3}
+      propertyPath: _requirements.Array.data[1]._lootType
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8431979646959074321, guid: e274ba044880edb45aad267b7f149053, type: 3}
@@ -2521,7 +2525,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8431979646959074321, guid: e274ba044880edb45aad267b7f149053, type: 3}
       propertyPath: _requirements.Array.data[0]._requiredAmount
-      value: 0
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 8431979646959074321, guid: e274ba044880edb45aad267b7f149053, type: 3}
+      propertyPath: _requirements.Array.data[1]._requiredAmount
+      value: 5
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -2662,6 +2670,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 85339706}
     m_Modifications:
+    - target: {fileID: 9924607635656268, guid: 8015e9f5cfca22243b824c7a227af309, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 390322537563544329, guid: 8015e9f5cfca22243b824c7a227af309, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 2183492910608975906, guid: 8015e9f5cfca22243b824c7a227af309, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -2702,9 +2718,21 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4268655496198323275, guid: 8015e9f5cfca22243b824c7a227af309, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 4398663796346756758, guid: 8015e9f5cfca22243b824c7a227af309, type: 3}
       propertyPath: m_Name
       value: Desert Island
+      objectReference: {fileID: 0}
+    - target: {fileID: 5646532657338311962, guid: 8015e9f5cfca22243b824c7a227af309, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6984319728924071931, guid: 8015e9f5cfca22243b824c7a227af309, type: 3}
+      propertyPath: m_IsActive
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7964196693085706317, guid: 8015e9f5cfca22243b824c7a227af309, type: 3}
       propertyPath: _target
@@ -2727,6 +2755,10 @@ PrefabInstance:
       propertyPath: _target
       value: 
       objectReference: {fileID: 1076259715}
+    - target: {fileID: 2335572794670702028, guid: 5c3dc4db913304cf1ad5c7b3ce976af3, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 26.73
+      objectReference: {fileID: 0}
     - target: {fileID: 5552767570957841685, guid: 5c3dc4db913304cf1ad5c7b3ce976af3, type: 3}
       propertyPath: m_Name
       value: Winter Island
