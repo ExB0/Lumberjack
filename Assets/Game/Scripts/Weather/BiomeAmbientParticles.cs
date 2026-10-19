@@ -3,7 +3,6 @@ using UnityEngine;
 
 namespace Weather
 {
-    /// <summary>Bounded world-space ambience following the player within a single island.</summary>
     [DisallowMultipleComponent]
     public sealed class BiomeAmbientParticles : MonoBehaviour
     {
