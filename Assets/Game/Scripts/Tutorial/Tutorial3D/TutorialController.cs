@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 using GameResources;
 using Player;
-using UnloadingArea;
+using UnloadingArea;\nusing UnloadingArea.Trading;
 
 namespace Tutorial.Tutorial3D
 {
@@ -96,7 +96,7 @@ namespace Tutorial.Tutorial3D
         }
 
         private ITutorialStepCondition CreateCondition(TutorialStep step)
-        {
+        {\n            if (step.WaitForSale)\n            {\n                Trader trader = FindTargetComponent<Trader>(step.Target);\n                Collector collector = _harvester != null\n                    ? _harvester.GetComponentInChildren<Collector>(true)\n                    : null;\n                return new TutorialSaleCondition(\n                    trader,\n                    collector != null ? collector.BackpackStacks : null,\n                    step.SaleLootType,\n                    step.RequiredSaleAmount);\n            }
             Resource resource = FindTargetComponent<Resource>(step.Target);
 
             if (resource != null)
