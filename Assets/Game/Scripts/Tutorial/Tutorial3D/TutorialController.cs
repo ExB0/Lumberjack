@@ -1,14 +1,17 @@
 using System;
+using Levels;
 using UnityEngine;
 using GameResources;
 using Player;
-using UnloadingArea;\nusing UnloadingArea.Trading;
+using UnloadingArea;
+using UnloadingArea.Trading;
 
 namespace Tutorial.Tutorial3D
 {
     public class TutorialController : MonoBehaviour
     {
         [SerializeField] private Harvester _harvester;
+        [SerializeField] private LevelObjectivesTracker _objectivesTracker;
         [SerializeField] private ArrowLine _arrow;
         [SerializeField] private TutorialStep[] _steps;
         [SerializeField] private bool _startOnAwake = true;
@@ -42,6 +45,7 @@ namespace Tutorial.Tutorial3D
 
         public void Begin()
         {
+            enabled = true;
             if (_steps == null || _steps.Length == 0)
             {
                 Finish();
@@ -96,7 +100,31 @@ namespace Tutorial.Tutorial3D
         }
 
         private ITutorialStepCondition CreateCondition(TutorialStep step)
-        {\n            if (step.WaitForSale)\n            {\n                Trader trader = FindTargetComponent<Trader>(step.Target);\n                Collector collector = _harvester != null\n                    ? _harvester.GetComponentInChildren<Collector>(true)\n                    : null;\n                return new TutorialSaleCondition(\n                    trader,\n                    collector != null ? collector.BackpackStacks : null,\n                    step.SaleLootType,\n                    step.RequiredSaleAmount);\n            }
+        {
+            if (_objectivesTracker != null && !string.IsNullOrWhiteSpace(step.ObjectiveId))
+            {
+                _objectivesTracker.Initialize();
+                foreach (LevelObjectiveState objective in _objectivesTracker.Objectives)
+                {
+                    if (objective.Definition.Id == step.ObjectiveId)
+                        return new ObjectiveCondition(objective);
+                }
+
+                Debug.LogError($"Tutorial objective '{step.ObjectiveId}' was not found.", this);
+            }
+
+            if (step.WaitForSale)
+            {
+                Trader trader = FindTargetComponent<Trader>(step.Target);
+                Collector collector = _harvester != null
+                    ? _harvester.GetComponentInChildren<Collector>(true)
+                    : null;
+                return new TutorialSaleCondition(
+                    trader,
+                    collector != null ? collector.BackpackStacks : null,
+                    step.SaleLootType,
+                    step.RequiredSaleAmount);
+            }
             Resource resource = FindTargetComponent<Resource>(step.Target);
 
             if (resource != null)
@@ -113,6 +141,27 @@ namespace Tutorial.Tutorial3D
                 step.Target,
                 step.completionDistance,
                 _harvester);
+        }
+
+        private void OnDisable()
+        {
+            DisposeCurrentCondition();
+            if (_arrow != null) _arrow.Hide();
+        }
+
+        private void OnEnable()
+        {
+            if (IsRunning && _currentCondition == null)
+                ShowStep(_currentStepIndex);
+        }
+
+        // Reuses committed objective progress, including actions made before this step.
+        private sealed class ObjectiveCondition : ITutorialStepCondition
+        {
+            private readonly LevelObjectiveState _objective;
+            public ObjectiveCondition(LevelObjectiveState objective) => _objective = objective;
+            public bool IsComplete => _objective.IsComplete;
+            public void Dispose() { }
         }
 
         private void DisposeCurrentCondition()

@@ -1,5 +1,6 @@
 using System;
-using UnityEngine;\nusing Loot;
+using UnityEngine;
+using Loot;
 
 namespace Tutorial.Tutorial3D
 {
@@ -7,9 +8,17 @@ namespace Tutorial.Tutorial3D
     public class TutorialStep
     {
         [SerializeField] private Transform _target;
+        [SerializeField] private string _objectiveId;
 
-        [Min(0f)] public float completionDistance = 1f;\n        [SerializeField] private bool _waitForSale;\n        [SerializeField] private LootType _saleLootType;\n        [SerializeField, Min(1)] private int _requiredSaleAmount = 1;
+        [Min(0f)] public float completionDistance = 1f;
+        [SerializeField] private bool _waitForSale;
+        [SerializeField] private LootType _saleLootType;
+        [SerializeField, Min(1)] private int _requiredSaleAmount = 1;
 
-        public Transform Target => _target;\n        public bool WaitForSale => _waitForSale;\n        public LootType SaleLootType => _saleLootType;\n        public int RequiredSaleAmount => Mathf.Max(1, _requiredSaleAmount);
+        public Transform Target => _target;
+        public string ObjectiveId => _objectiveId;
+        public bool WaitForSale => _waitForSale;
+        public LootType SaleLootType => _saleLootType;
+        public int RequiredSaleAmount => Mathf.Max(1, _requiredSaleAmount);
     }
 }

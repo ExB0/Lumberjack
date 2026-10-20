@@ -154,7 +154,23 @@ namespace UnloadingArea.Trading
                 _view.OnItemTraded(null);
         }
 
-        protected override void OnTransferCommitted(\n            BackpackStacks backpack,\n            LootRequirementBase requirement,\n            int amount,\n            PlayerWallet wallet)\n        {\n            if (requirement is not TraderRequirement traderRequirement || amount <= 0)\n                return;\n\n            SaleCommitted?.Invoke(\n                backpack,\n                traderRequirement.LootType,\n                amount,\n                CalculateReward(amount, traderRequirement.PricePerUnit));\n        }\n\n        private async UniTask PlayerTradeAsync(
+        protected override void OnTransferCommitted(
+            BackpackStacks backpack,
+            LootRequirementBase requirement,
+            int amount,
+            PlayerWallet wallet)
+        {
+            if (requirement is not TraderRequirement traderRequirement || amount <= 0)
+                return;
+
+            SaleCommitted?.Invoke(
+                backpack,
+                traderRequirement.LootType,
+                amount,
+                CalculateReward(amount, traderRequirement.PricePerUnit));
+        }
+
+        private async UniTask PlayerTradeAsync(
             UnloadingAreaImpacter impacter,
             CancellationTokenSource operation)
         {
