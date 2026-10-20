@@ -9,10 +9,12 @@ namespace Levels
         [SerializeField] private string _sceneName;
         [SerializeField] private Sprite _preview;
         [SerializeField, Min(0)] private int _completionScore = 100;
+        [SerializeField] private LevelObjectiveDefinition[] _objectives = System.Array.Empty<LevelObjectiveDefinition>();
 
         public int Index => _index;
         public string SceneName => _sceneName;
         public Sprite Preview => _preview;
         public int CompletionScore => Mathf.Max(0, _completionScore);
+        public LevelObjectiveDefinition[] Objectives => _objectives ?? System.Array.Empty<LevelObjectiveDefinition>();
     }
 }

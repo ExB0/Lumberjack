@@ -31,6 +31,7 @@ namespace Player
         private bool _isCancelling;
 
         public BackpackStacks BackpackStacks => _backpackStacks;
+        public event Action<LootType, int> ItemCollected;
 
         private void Awake()
         {
@@ -259,6 +260,9 @@ namespace Player
 
             if (isStored && SoundManager.Instance != null)
                 SoundManager.Instance.PlayCollectSound();
+
+            if (isStored && item != null)
+                ItemCollected?.Invoke(lootType, item.Amount);
 
             onCompleted?.Invoke(isStored);
         }

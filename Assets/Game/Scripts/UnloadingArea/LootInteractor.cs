@@ -128,6 +128,14 @@ namespace UnloadingArea
             int amount,
             PlayerWallet wallet);
 
+        protected virtual void OnTransferCommitted(
+            BackpackStacks backpack,
+            LootRequirementBase requirement,
+            int amount,
+            PlayerWallet wallet)
+        {
+        }
+
         private void CompleteTransfer(
             BackpackStacks backpack,
             ResourceStack stack,
@@ -201,6 +209,9 @@ namespace UnloadingArea
 
             _activeItems.Remove(item);
             _activeTransfers = Mathf.Max(0, _activeTransfers - 1);
+
+            if (isCommitted)
+                OnTransferCommitted(backpack, requirement, amount, wallet);
 
             onCompleted?.Invoke(isCommitted);
         }

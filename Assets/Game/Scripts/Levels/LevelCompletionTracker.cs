@@ -15,6 +15,7 @@ namespace Levels
         [SerializeField] private LevelCatalog _catalog;
         [SerializeField, Min(MinimumLevelIndex)] private int _levelIndex = MinimumLevelIndex;
         [SerializeField, Min(MinimumRequiredCount)] private int _requiredCount = MinimumRequiredCount;
+        [SerializeField] private LevelObjectivesTracker _objectivesTracker;
 
         private int _completedCount;
         private bool _isCompleted;
@@ -27,10 +28,18 @@ namespace Levels
         private void Awake()
         {
             _unloadZones = GetComponentsInChildren<UnloadZone>(true);
+            if (_objectivesTracker == null)
+                _objectivesTracker = GetComponent<LevelObjectivesTracker>();
         }
 
         private void OnEnable()
         {
+            if (_objectivesTracker != null)
+            {
+                _objectivesTracker.Initialize();
+                _objectivesTracker.AllObjectivesCompleted += OnAllObjectivesCompleted;
+            }
+
             foreach (UnloadZone zone in _unloadZones)
             {
                 if (zone == null) continue;
@@ -40,6 +49,9 @@ namespace Levels
 
         private void OnDisable()
         {
+            if (_objectivesTracker != null)
+                _objectivesTracker.AllObjectivesCompleted -= OnAllObjectivesCompleted;
+
             foreach (UnloadZone zone in _unloadZones)
             {
                 if (zone == null) continue;
@@ -49,6 +61,9 @@ namespace Levels
 
         private void NotifyZoneCompleted(Trader _)
         {
+            if (_objectivesTracker != null && _objectivesTracker.HasObjectives)
+                return;
+
             if (_isCompleted)
             {
                 return;
@@ -92,6 +107,30 @@ namespace Levels
                     $"LevelCompletionTracker: level {_levelIndex} is locked. Check Level Index.",
                     this);
 
+                return;
+            }
+
+            CompleteLevel(level);
+        }
+
+        private void OnAllObjectivesCompleted()
+        {
+            if (_catalog == null)
+            {
+                Debug.LogError("LevelCompletionTracker: LevelCatalog is not assigned.", this);
+                return;
+            }
+
+            LevelDefinition level = _catalog.GetByIndex(_levelIndex);
+            if (level == null)
+            {
+                Debug.LogError($"LevelCompletionTracker: level {_levelIndex} is missing in LevelCatalog.", this);
+                return;
+            }
+
+            if (!LevelProgressService.IsUnlocked(_levelIndex))
+            {
+                Debug.LogError($"LevelCompletionTracker: level {_levelIndex} is locked. Check Level Index.", this);
                 return;
             }
 

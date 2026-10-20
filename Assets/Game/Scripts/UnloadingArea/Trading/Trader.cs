@@ -32,6 +32,7 @@ namespace UnloadingArea.Trading
         public float InteractDistance => _interactDistance;
         public Transform HelperSpawnPoint => _helperSpawnPoint;
         public Transform HelperDeliveryPoint => _helperDeliveryPoint;
+        public event Action<BackpackStacks, LootType, int, int> SaleCommitted;
 
         private bool HasView => _view != null;
 
@@ -151,6 +152,22 @@ namespace UnloadingArea.Trading
 
             if (_hasRewardView && HasView)
                 _view.OnItemTraded(null);
+        }
+
+        protected override void OnTransferCommitted(
+            BackpackStacks backpack,
+            LootRequirementBase requirement,
+            int amount,
+            PlayerWallet wallet)
+        {
+            if (requirement is not TraderRequirement traderRequirement || amount <= 0)
+                return;
+
+            SaleCommitted?.Invoke(
+                backpack,
+                traderRequirement.LootType,
+                amount,
+                CalculateReward(amount, traderRequirement.PricePerUnit));
         }
 
         private async UniTask PlayerTradeAsync(
