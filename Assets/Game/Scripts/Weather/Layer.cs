@@ -1,28 +1,31 @@
 using System;
 using UnityEngine;
 
-[Serializable]
-public struct Layer
+namespace Weather
 {
-    [SerializeField] private ParticleSystem _particle;
-    [Min(0f)][SerializeField] private float _rate;
-
-    public readonly ParticleSystem Particle => _particle;
-
-    public readonly float Rate => _rate;
-
-    public void SetParticleSystem(ParticleSystem particle)
+    [Serializable]
+    public struct Layer
     {
-        if (particle == null)
+        [SerializeField] private ParticleSystem _particle;
+        [Min(0f)][SerializeField] private float _rate;
+
+        public readonly ParticleSystem Particle => _particle;
+
+        public readonly float Rate => _rate;
+
+        public void SetParticleSystem(ParticleSystem particle)
         {
-            Debug.Log("particle == null");
-        }
-        
-        _particle = particle;
-    }
+            if (particle == null)
+            {
+                Debug.Log("ParticleSystem == null");
+            }
 
-    public void SetRate(float rate)
-    {
-        _rate = rate;
+            _particle = particle;
+        }
+
+        public void SetRate(float rate)
+        {
+            _rate = rate;
+        }
     }
 }

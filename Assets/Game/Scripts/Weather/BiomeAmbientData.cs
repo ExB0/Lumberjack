@@ -16,14 +16,16 @@ namespace Weather
         private Layer[] _layers;
 
         public Collider ZoneCollider { get; private set; }
+
         public Layer[] Layers => _layers;
+
         public BiomeType Type => _type;
+
         public float HeightOffset => _heightOffset;
 
         private void Awake()
         {
             ZoneCollider = GetComponent<Collider>();
-
             _terrainWeather = GetComponentInChildren<TerrainWeather>(true);
 
             if (_terrainWeather == null)

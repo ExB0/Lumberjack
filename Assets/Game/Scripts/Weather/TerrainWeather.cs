@@ -1,16 +1,19 @@
 using UnityEngine;
 
-public class TerrainWeather : MonoBehaviour
+namespace Weather
 {
-    private ParticleSystem[] _particleSystems;
-
-    public ParticleSystem[] ParticleSystems
+    public class TerrainWeather : MonoBehaviour
     {
-        get
-        {
-            _particleSystems = GetComponentsInChildren<ParticleSystem>(true);
+        private ParticleSystem[] _particleSystems;
 
-            return _particleSystems;
+        public ParticleSystem[] ParticleSystems
+        {
+            get
+            {
+                _particleSystems = GetComponentsInChildren<ParticleSystem>(true);
+
+                return _particleSystems;
+            }
         }
     }
 }
