@@ -78,7 +78,7 @@ namespace Weather
             {
                 ForEachLayer(biome, layer =>
                 {
-                    layer.particles.Stop(false, ParticleSystemStopBehavior.StopEmittingAndClear);
+                    layer.Particle.Stop(false, ParticleSystemStopBehavior.StopEmittingAndClear);
                 });
             }
         }
@@ -143,7 +143,7 @@ namespace Weather
                 if (dist < minDistance)
                 {
                     minDistance = dist;
-                    bestBiome = biome.type;
+                    bestBiome = biome.Type;
                 }
             }
 
@@ -156,7 +156,7 @@ namespace Weather
             {
                 var biome = _biomes[i];
 
-                float targetIntensity = (_isForced && biome.type != _currentBiomeType)
+                float targetIntensity = (_isForced && biome.Type != _currentBiomeType)
                     ? 0f
                     : CalculateIntensity(position, biome.ZoneCollider);
 
@@ -169,16 +169,16 @@ namespace Weather
 
         private void ApplyToBiome(BiomeAmbientData biome, float intensity, float gust, Vector3 basePosition)
         {
-            Vector3 particlePosition = basePosition + new Vector3(0f, biome.heightOffset, 0f);
+            Vector3 particlePosition = basePosition + new Vector3(0f, biome.HeightOffset, 0f);
 
             ForEachLayer(biome, layer =>
             {
-                layer.particles.transform.position = particlePosition;
+                layer.Particle.transform.position = particlePosition;
 
-                var emission = layer.particles.emission;
-                emission.rateOverTime = layer.rate * intensity * gust;
+                var emission = layer.Particle.emission;
+                emission.rateOverTime = layer.Rate * intensity * gust;
 
-                UpdatePlaybackState(layer.particles, intensity);
+                UpdatePlaybackState(layer.Particle, intensity);
             });
         }
 
@@ -198,11 +198,11 @@ namespace Weather
 
         private static void ForEachLayer(BiomeAmbientData biome, Action<Layer> action)
         {
-            if (biome.layers == null || action == null) return;
+            if (biome.Layers == null || action == null) return;
 
-            foreach (var layer in biome.layers)
+            foreach (var layer in biome.Layers)
             {
-                if (!layer.particles) continue;
+                if (!layer.Particle) continue;
                 action(layer);
             }
         }
