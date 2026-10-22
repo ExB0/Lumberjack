@@ -7,6 +7,8 @@ namespace Weather
     [DisallowMultipleComponent]
     public sealed class BiomeAmbientManager : MonoBehaviour
     {
+        private const float IntensityEpsilon = 0.01f;
+
         [Header("References")]
         [SerializeField] private Transform _target;
         [Header("Settings")]
@@ -15,17 +17,14 @@ namespace Weather
         [Tooltip("Радиус плавного затухания частиц за пределами коллайдера")]
         [SerializeField] private float _fadeDistance = 10f;
 
-        private const float IntensityEpsilon = 0.01f;
+        private BiomeType _currentBiomeType = BiomeType.None;
+        private List<BiomeAmbientData> _biomes;
+        private Vector3 _previousPosition;
+        private float[] _currentIntensities;
+        private bool _hasPreviousPosition;
+        private bool _isForced;
 
         public event Action<BiomeType> OnBiomeChanged;
-
-        private List<BiomeAmbientData> _biomes;
-        private float[] _currentIntensities;
-
-        private Vector3 _previousPosition;
-        private bool _hasPreviousPosition;
-        private BiomeType _currentBiomeType = BiomeType.None;
-        private bool _isForced = false;
 
         private void Awake()
         {
@@ -50,8 +49,11 @@ namespace Weather
             ClearAll();
         }
 
-        private void OnEnable() => ClearAll();
-        private void OnDisable() => ClearAll();
+        private void OnEnable() =>
+            ClearAll();
+
+        private void OnDisable() =>
+            ClearAll();
 
         public void ForceBiome(BiomeType type)
         {
@@ -61,8 +63,11 @@ namespace Weather
 
         private void SetBiome(BiomeType newType)
         {
-            if (_currentBiomeType == newType) return;
+            if (_currentBiomeType == newType)
+                return;
+
             _currentBiomeType = newType;
+
             OnBiomeChanged?.Invoke(_currentBiomeType);
         }
 
@@ -85,7 +90,8 @@ namespace Weather
 
         private void ResetIntensities()
         {
-            if (_currentIntensities == null) return;
+            if (_currentIntensities == null)
+                return;
 
             for (int i = 0; i < _currentIntensities.Length; i++)
                 _currentIntensities[i] = 0f;
@@ -93,7 +99,8 @@ namespace Weather
 
         private void LateUpdate()
         {
-            if (!_target || _biomes.Count == 0) return;
+            if (!_target || _biomes.Count == 0)
+                return;
 
             Vector3 position = _target.position;
 
@@ -117,15 +124,16 @@ namespace Weather
 
         private bool IsTeleport(Vector3 position)
         {
-            return _hasPreviousPosition &&
-                   (position - _previousPosition).sqrMagnitude > _teleportThreshold * _teleportThreshold;
+            return _hasPreviousPosition && (position - _previousPosition).sqrMagnitude > _teleportThreshold * _teleportThreshold;
         }
 
         private float CalculateGust()
         {
-            if (!_gusts) return 1f;
+            if (!_gusts)
+                return 1f;
 
             float wave = 0.5f + 0.5f * Mathf.Sin(Time.time * 0.55f);
+
             return Mathf.Lerp(0.15f, 1f, Mathf.Pow(wave, 2f));
         }
         private BiomeType FindDominantBiome(Vector3 position)
@@ -136,10 +144,12 @@ namespace Weather
             for (int i = 0; i < _biomes.Count; i++)
             {
                 var biome = _biomes[i];
+
                 if (CalculateIntensity(position, biome.ZoneCollider) <= IntensityEpsilon)
                     continue;
 
                 float dist = Vector3.Distance(position, biome.ZoneCollider.bounds.center);
+
                 if (dist < minDistance)
                 {
                     minDistance = dist;
@@ -160,8 +170,7 @@ namespace Weather
                     ? 0f
                     : CalculateIntensity(position, biome.ZoneCollider);
 
-                _currentIntensities[i] = Mathf.MoveTowards(
-                    _currentIntensities[i], targetIntensity, Time.deltaTime * 2f);
+                _currentIntensities[i] = Mathf.MoveTowards(_currentIntensities[i], targetIntensity, Time.deltaTime * 2f);
 
                 ApplyToBiome(biome, _currentIntensities[i], gust, position);
             }
@@ -173,8 +182,7 @@ namespace Weather
 
             ForEachLayer(biome, layer =>
             {
-                layer.Particle.transform.position = particlePosition;
-
+                layer.SetPositionParticleSystem(particlePosition);
                 var emission = layer.Particle.emission;
                 emission.rateOverTime = layer.Rate * intensity * gust;
 
@@ -198,21 +206,26 @@ namespace Weather
 
         private static void ForEachLayer(BiomeAmbientData biome, Action<Layer> action)
         {
-            if (biome.Layers == null || action == null) return;
+            if (biome.Layers == null || action == null) 
+                return;
 
             foreach (var layer in biome.Layers)
             {
-                if (!layer.Particle) continue;
+                if (!layer.Particle) 
+                    continue;
+
                 action(layer);
             }
         }
 
         private float CalculateIntensity(Vector3 position, Collider col)
         {
-            if (col == null) return 0f;
+            if (col == null) 
+                return 0f;
 
             Vector3 closestPoint = col.ClosestPoint(position);
             float distance = Vector3.Distance(position, closestPoint);
+
             return 1f - Mathf.Clamp01(distance / _fadeDistance);
         }
     }

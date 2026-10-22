@@ -27,5 +27,10 @@ namespace Weather
         {
             _rate = rate;
         }
+
+        public readonly void SetPositionParticleSystem(Vector3 position)
+        {
+            _particle.transform.position = position;
+        }
     }
 }
