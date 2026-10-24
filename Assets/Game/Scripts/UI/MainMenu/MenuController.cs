@@ -7,16 +7,14 @@ namespace UI.MainMenu
     {
         private SmoothCanvas _canvas;
         private MenuButton[] _menuButtons;
-
+        
         private void Awake()
         {
             _canvas = GetComponentInParent<SmoothCanvas>();
             _menuButtons = GetComponentsInChildren<MenuButton>();
 
-            if (TryGetCanvas("Awake") == false)
+            if (!TryGetCanvas(nameof(Awake)))
                 return;
-            else
-                Debug.LogWarning($"[{name}] На SmoothCanvas нет CanvasGroup!");
 
             SubscribeToButtons(add: true);
         }

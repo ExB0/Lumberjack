@@ -18,6 +18,9 @@ namespace Tutorial.Tutorial3D
 
         private int _currentStepIndex = -1;
         private ITutorialStepCondition _currentCondition;
+        private LevelObjectiveState _collectionObjective;
+        private Resource _guidedResource;
+        private float _nextResourceSearch;
 
         public event Action Completed;
 
@@ -41,6 +44,8 @@ namespace Tutorial.Tutorial3D
 
             if (_currentCondition != null && _currentCondition.IsComplete)
                 CompleteCurrentStep();
+
+            RefreshResourceTarget();
         }
 
         public void Begin()
@@ -80,10 +85,45 @@ namespace Tutorial.Tutorial3D
 
             _currentStepIndex = index;
             TutorialStep step = _steps[index];
+            _collectionObjective = null;
+            _guidedResource = null;
+            _nextResourceSearch = 0;
             _currentCondition = CreateCondition(step);
 
             if (_arrow != null)
                 _arrow.SetTarget(step.Target);
+
+            if (_collectionObjective != null)
+            {
+                _guidedResource = FindTargetComponent<Resource>(step.Target);
+                if (_guidedResource != null && _guidedResource.IsAvailable)
+                    _arrow?.SetTarget(_guidedResource.transform);
+                RefreshResourceTarget();
+            }
+        }
+
+        private void RefreshResourceTarget()
+        {
+            if (_collectionObjective == null || _arrow == null) return;
+            if (_collectionObjective.IsComplete) { _arrow.Hide(); return; }
+            if (_guidedResource != null && _guidedResource.IsAvailable) return;
+
+            _arrow.Hide();
+            _guidedResource = null;
+            if (Time.unscaledTime < _nextResourceSearch) return;
+            _nextResourceSearch = Time.unscaledTime + .25f;
+            Vector3 origin = _harvester != null ? _harvester.transform.position : transform.position;
+            float nearest = float.PositiveInfinity;
+            foreach (var candidate in FindObjectsOfType<Resource>())
+            {
+                if (candidate.gameObject.scene != gameObject.scene || !candidate.IsAvailable ||
+                    candidate.LootType != _collectionObjective.Definition.LootType) continue;
+                float distance = (candidate.transform.position - origin).sqrMagnitude;
+                if (distance >= nearest) continue;
+                nearest = distance;
+                _guidedResource = candidate;
+            }
+            if (_guidedResource != null) _arrow.SetTarget(_guidedResource.transform);
         }
 
         private void Finish()
@@ -107,7 +147,11 @@ namespace Tutorial.Tutorial3D
                 foreach (LevelObjectiveState objective in _objectivesTracker.Objectives)
                 {
                     if (objective.Definition.Id == step.ObjectiveId)
+                    {
+                        if (objective.Definition.Type == LevelObjectiveType.CollectResource)
+                            _collectionObjective = objective;
                         return new ObjectiveCondition(objective);
+                    }
                 }
 
                 Debug.LogError($"Tutorial objective '{step.ObjectiveId}' was not found.", this);
@@ -168,6 +212,8 @@ namespace Tutorial.Tutorial3D
         {
             _currentCondition?.Dispose();
             _currentCondition = null;
+            _collectionObjective = null;
+            _guidedResource = null;
         }
 
         private static T FindTargetComponent<T>(Transform target) where T : Component
