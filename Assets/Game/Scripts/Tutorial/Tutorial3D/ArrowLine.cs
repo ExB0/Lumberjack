@@ -1,18 +1,25 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 namespace Tutorial.Tutorial3D
 {
     [RequireComponent(typeof(LineRenderer))]
     public class ArrowLine : MonoBehaviour
     {
-        [Header("������ �������� (���� ����� � �� ���� �����)")]
+        [Header("Откуда рисовать (если пусто — из этой точки)")]
         [SerializeField] private Transform _from;
 
-        [Header("�������� ���� �������")]
+        [Header("Скорость бега стрелок")]
         [SerializeField] private float scrollSpeed = 2f;
 
-        [Header("������ ����� ��� �����")]
+        [Header("Высота линии над землёй")]
         [SerializeField] private float heightOffset = 1f;
+
+        [Header("Градиент линии")]
+        [Tooltip("Градиент цвета и альфы вдоль стрелки. По умолчанию альфа плавно растёт от 0 до 1 и падает до 0.")]
+        [SerializeField] private Gradient lineGradient = CreateDefaultGradient();
+
+        [Tooltip("Количество отрезков для плавного отображения градиента.")]
+        [SerializeField, Min(2)] private int gradientSegments = 32;
 
         private LineRenderer line;
         private Material mat;
@@ -25,6 +32,7 @@ namespace Tutorial.Tutorial3D
 
             line.textureMode = LineTextureMode.Tile;
             line.textureScale = new Vector2(1f, 1f);
+            line.colorGradient = lineGradient;
             mat = line.material;
         }
 
@@ -77,12 +85,34 @@ namespace Tutorial.Tutorial3D
             start.y += heightOffset;
             end.y += heightOffset;
 
-            line.positionCount = 2;
-            line.SetPosition(0, start);
-            line.SetPosition(1, end);
+            int segments = Mathf.Max(2, gradientSegments);
+            line.positionCount = segments + 1;
+            for (int i = 0; i <= segments; i++)
+            {
+                float t = (float)i / segments;
+                line.SetPosition(i, Vector3.Lerp(start, end, t));
+            }
 
             uvOffset += scrollSpeed * Time.deltaTime;
             mat.mainTextureOffset = new Vector2(-uvOffset, 0f);
+        }
+
+        private static Gradient CreateDefaultGradient()
+        {
+            var gradient = new Gradient();
+            gradient.SetKeys(
+                new[]
+                {
+                    new GradientColorKey(Color.white, 0f),
+                    new GradientColorKey(Color.white, 1f)
+                },
+                new[]
+                {
+                    new GradientAlphaKey(0f, 0f),
+                    new GradientAlphaKey(1f, 0.5f),
+                    new GradientAlphaKey(0f, 1f)
+                });
+            return gradient;
         }
     }
 }

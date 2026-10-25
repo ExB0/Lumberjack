@@ -123,6 +123,7 @@ namespace Tutorial.Tutorial3D
                 nearest = distance;
                 _guidedResource = candidate;
             }
+
             if (_guidedResource != null) _arrow.SetTarget(_guidedResource.transform);
         }
 
