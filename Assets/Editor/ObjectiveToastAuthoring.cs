@@ -28,6 +28,56 @@ public static class ObjectiveToastAuthoring
         t.font=font;t.fontSize=size;t.enableAutoSizing=true;t.fontSizeMin=18;t.fontSizeMax=size;
         t.color=color;t.fontStyle=FontStyles.Bold;t.alignment=TextAlignmentOptions.MidlineLeft;t.raycastTarget=false;return t;
     }
+    [MenuItem("Tools/Lumberjack/Level01 Objectives/Install Movement Introduction %#F6")]
+    public static void InstallMovement()
+    {
+        var scene=SceneManager.GetActiveScene();
+        if(EditorApplication.isPlaying || scene.path!="Assets/Game/Scenes/Level01.unity") throw new Exception("Open Level01 in Edit Mode");
+        var view=Object.FindObjectOfType<UI.LevelObjectivesView>();
+        var font=view.GetComponentsInChildren<TMP_Text>(true).First().font;
+        var panel=Rect(view.transform,"Movement Introduction",Vector2.zero,Vector2.zero);
+        panel.anchorMin=panel.anchorMax=new Vector2(.5f,1);panel.pivot=new Vector2(.5f,1);
+        panel.sizeDelta=new Vector2(780,100);panel.anchoredPosition=new Vector2(0,-195);
+        var image=Ensure<UnityEngine.UI.Image>(panel.gameObject);
+        image.sprite=AssetDatabase.LoadAllAssetsAtPath("Assets/Game/UI/Objectives/Row.png").OfType<Sprite>().First();image.type=UnityEngine.UI.Image.Type.Sliced;image.raycastTarget=false;
+        var group=Ensure<CanvasGroup>(panel.gameObject);group.alpha=1;group.blocksRaycasts=false;group.interactable=false;
+        var text=Text(panel,"Instruction",font,new Vector2(38,20),new Vector2(-38,-20),28,new Color(1,.94f,.75f));text.alignment=TextAlignmentOptions.Midline;
+        text.text="Нажми WASD или стрелки, чтобы двигаться";
+        var intro=Ensure<UI.MovementIntroduction>(view.gameObject);
+        Set(intro,"_player",Object.FindObjectOfType<Controller.Mover>());Set(intro,"_panel",panel.gameObject);Set(intro,"_text",text);Set(intro,"_group",group);
+        EditorSceneManager.MarkSceneDirty(scene);EditorSceneManager.SaveScene(scene);AssetDatabase.SaveAssets();
+        File.WriteAllText("Backups/ObjectivesRestyle-20261025/movement-install.txt","PASS: movement introduction installed and saved.\n");
+    }
+    [MenuItem("Tools/Lumberjack/Level01 Objectives/Test Movement Modes %#F7")]
+    public static void TestMovement()
+    {
+        if(!EditorApplication.isPlaying) throw new Exception("Enter Play Mode");
+        var mover=Object.FindObjectOfType<Controller.Mover>();
+        var area=Object.FindObjectOfType<Controller.JoystickArea>();
+        var intro=Object.FindObjectOfType<UI.MovementIntroduction>();
+        if(mover.UsesJoystick || area.GetComponent<UnityEngine.UI.Graphic>().raycastTarget) throw new Exception("Desktop mode failed");
+        Controller.MovementDevice.EditorTouchOverride=true;
+        mover.RefreshInputMode();area.RefreshDeviceMode();intro.RefreshDevice();
+        if(!mover.UsesJoystick || !area.GetComponent<UnityEngine.UI.Graphic>().raycastTarget) throw new Exception("Touch mode failed");
+        var pointer=new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current);
+        pointer.position=new Vector2(Screen.width*.35f,Screen.height*.35f);area.OnPointerDown(pointer);
+        pointer.position+=Vector2.right*100;area.OnDrag(pointer);
+        Vector3 start=mover.transform.position;
+        double started=EditorApplication.timeSinceStartup;
+        EditorApplication.CallbackFunction tick=null;
+        tick=()=> {
+            if(!EditorApplication.isPlaying || !mover) {EditorApplication.update-=tick;return;}
+            if(EditorApplication.timeSinceStartup-started<2) return;
+            EditorApplication.update-=tick;
+            area.OnPointerUp(pointer);
+            bool moved=Vector3.Distance(start,mover.transform.position)>1.2f;
+            bool hidden=!intro.transform.Find("Movement Introduction").gameObject.activeSelf;
+            Controller.MovementDevice.EditorTouchOverride=null;mover.RefreshInputMode();area.RefreshDeviceMode();intro.RefreshDevice();
+            if(!moved || !hidden) {Debug.LogError("Movement test failed: moved="+moved+" hint hidden="+hidden);return;}
+            File.WriteAllText("Backups/ObjectivesRestyle-20261025/movement-test.txt","PASS: desktop keyboard mode/touch raycast off; simulated mobile joystick mode/raycast on; joystick drives actual player; hint disappears after movement; restored desktop. Editor simulation only.\n");
+        };
+        EditorApplication.update+=tick;
+    }
     [MenuItem("Tools/Lumberjack/Level01 Objectives/Install Completion Toast %#F8")]
     public static void Install() {
         var scene=SceneManager.GetActiveScene();

@@ -23,7 +23,7 @@ namespace Controller
 
         public Vector2 Read()
         {
-            Vector2 input = _isJoystick ? _joystick.Value : _keyboardInput.GetMoveInput();
+            Vector2 input = _isJoystick ? (_joystick != null ? _joystick.Value : Vector2.zero) : _keyboardInput.GetMoveInput();
             return input.magnitude < _inputThreshold ? Vector2.zero : input.normalized;
         }
     }

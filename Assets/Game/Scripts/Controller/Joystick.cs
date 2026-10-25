@@ -20,8 +20,17 @@ namespace Controller
             _joystickRect.gameObject.SetActive(false);
         }
 
+        public void ResetInput()
+        {
+            _joystickRect.gameObject.SetActive(false);
+            _stickRect.localPosition = Vector3.zero;
+            Value = Vector2.zero;
+        }
+        private void OnApplicationFocus(bool focused) { if (!focused) ResetInput(); }
+
         public void OnDown(PointerEventData eventData)
         {
+            _radius = Mathf.Max(1, (_joystickRect.sizeDelta.x * .5f) * _joystickRect.lossyScale.x);
             _joystickRect.gameObject.SetActive(true);
 
             _startPosition = eventData.position;

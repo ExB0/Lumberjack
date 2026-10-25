@@ -9,7 +9,7 @@ namespace Controller
     {
         [Header("References")]
         [SerializeField] private Joystick _joystick;
-        [SerializeField] private bool _isJoystick;
+        [SerializeField, HideInInspector] private bool _isJoystick; // Legacy serialized value; device selection is automatic.
 
         [Header("Movement")]
         [SerializeField] private float _baseSpeed = 5f;
@@ -30,18 +30,27 @@ namespace Controller
         private void Awake()
         {
             NavMeshAgent agent = GetComponent<NavMeshAgent>();
-            KeyboardInput keyboardInput = GetComponent<KeyboardInput>();
             Animator animator = GetComponentInChildren<Animator>();
 
-            _inputReader = new MoveInputReader(
-                keyboardInput,
-                _joystick,
-                _isJoystick,
-                _inputThreshold);
+            RefreshInputMode();
 
             _collisionChecker = new MovementCollisionChecker(agent, transform);
             _movement = new NavMeshMovement(agent, transform);
             _animation = new MoverAnimation(animator);
+        }
+
+        public bool UsesJoystick => _isJoystick;
+
+        public void RefreshInputMode()
+        {
+            _isJoystick = MovementDevice.UseTouch;
+            _inputReader = new MoveInputReader(GetComponent<KeyboardInput>(), _joystick, _isJoystick, _inputThreshold);
+        }
+
+        private void OnEnable()
+        {
+            RefreshInputMode();
+            YG.YG2.onGetSDKData += RefreshInputMode;
         }
 
         private void Update()
@@ -52,6 +61,7 @@ namespace Controller
 
         private void OnDisable()
         {
+            YG.YG2.onGetSDKData -= RefreshInputMode;
             _animation?.Stop();
             _movement?.Stop();
             _isMoving = false;

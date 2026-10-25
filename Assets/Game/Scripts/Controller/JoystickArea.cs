@@ -10,6 +10,22 @@ namespace Controller
     {
         [SerializeField] private Joystick _joystick;
 
+        private void OnEnable()
+        {
+            RefreshDeviceMode();
+            YG.YG2.onGetSDKData += RefreshDeviceMode;
+        }
+        private void OnDisable()
+        {
+            YG.YG2.onGetSDKData -= RefreshDeviceMode;
+            if (_joystick != null) _joystick.ResetInput();
+        }
+        public void RefreshDeviceMode()
+        {
+            var graphic = GetComponent<UnityEngine.UI.Graphic>();
+            if (graphic != null) graphic.raycastTarget = MovementDevice.UseTouch;
+            if (!MovementDevice.UseTouch && _joystick != null) _joystick.ResetInput();
+        }
         public void Init(Joystick joystick)
         {
             _joystick = joystick;
@@ -17,7 +33,7 @@ namespace Controller
 
         public void OnPointerDown(PointerEventData eventData)
         {
-            if (_joystick == null)
+            if (_joystick == null || !MovementDevice.UseTouch)
                 return;
 
             _joystick.OnDown(eventData);
@@ -25,7 +41,7 @@ namespace Controller
 
         public void OnDrag(PointerEventData eventData)
         {
-            if (_joystick == null)
+            if (_joystick == null || !MovementDevice.UseTouch)
                 return;
 
             _joystick.OnDrag(eventData);
@@ -33,7 +49,7 @@ namespace Controller
 
         public void OnPointerUp(PointerEventData eventData)
         {
-            if (_joystick == null)
+            if (_joystick == null || !MovementDevice.UseTouch)
                 return;
 
             _joystick.OnUp(eventData);
