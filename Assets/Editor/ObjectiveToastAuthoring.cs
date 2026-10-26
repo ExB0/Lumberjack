@@ -46,7 +46,7 @@ public static class ObjectiveToastAuthoring
         var intro=Ensure<UI.MovementIntroduction>(view.gameObject);
         Set(intro,"_player",Object.FindObjectOfType<Controller.Mover>());Set(intro,"_panel",panel.gameObject);Set(intro,"_text",text);Set(intro,"_group",group);
         EditorSceneManager.MarkSceneDirty(scene);EditorSceneManager.SaveScene(scene);AssetDatabase.SaveAssets();
-        File.WriteAllText("Backups/ObjectivesRestyle-20261025/movement-install.txt","PASS: movement introduction installed and saved.\n");
+        MovementTutorialAuthoring.Install();
     }
     [MenuItem("Tools/Lumberjack/Level01 Objectives/Test Movement Modes %#F7")]
     public static void TestMovement()
@@ -67,7 +67,7 @@ public static class ObjectiveToastAuthoring
         EditorApplication.CallbackFunction tick=null;
         tick=()=> {
             if(!EditorApplication.isPlaying || !mover) {EditorApplication.update-=tick;return;}
-            if(EditorApplication.timeSinceStartup-started<2) return;
+            if(EditorApplication.timeSinceStartup-started<3.5) return;
             EditorApplication.update-=tick;
             area.OnPointerUp(pointer);
             bool moved=Vector3.Distance(start,mover.transform.position)>1.2f;
