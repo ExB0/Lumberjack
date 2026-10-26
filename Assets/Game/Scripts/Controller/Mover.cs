@@ -1,4 +1,5 @@
 using System;
+using UI;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -43,7 +44,7 @@ namespace Controller
 
         public void RefreshInputMode()
         {
-            _isJoystick = MovementDevice.UseTouch;
+            _isJoystick = DeviceDetector.IsTouchDevice;
             _inputReader = new MoveInputReader(GetComponent<KeyboardInput>(), _joystick, _isJoystick, _inputThreshold);
         }
 

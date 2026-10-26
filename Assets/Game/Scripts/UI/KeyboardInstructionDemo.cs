@@ -1,0 +1,173 @@
+using DG.Tweening;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace UI
+{
+    public sealed class KeyboardInstructionDemo : MonoBehaviour
+    {
+        private sealed class ButtonAnimation
+        {
+            public KeyboardDemoButton Button;
+            public Vector2 StartPosition;
+            public Tween InputTween;
+            public bool WasPressed;
+        }
+
+        private readonly List<ButtonAnimation> _buttons = new();
+        private bool _isPlaying;
+        private Sequence _demoSequence;
+        private static readonly Color IdleColor = new Color(1, .93f, .71f);
+        private static readonly Color PressedColor = new Color(.65f, 1, .28f);
+        private const float DemoPressDuration = .45f;
+        private const float DemoReleaseDuration = .5f;
+        private const float ButtonHoldDuration = .35f;
+
+        public void Register(KeyboardDemoButton button)
+        {
+            if (button == null || _buttons.Exists(item => item.Button == button))
+                return;
+
+            var animation = new ButtonAnimation
+            {
+                Button = button,
+                StartPosition = button.RectTransform.anchoredPosition
+            };
+            _buttons.Add(animation);
+            if (_isPlaying)
+                RebuildDemoSequence();
+        }
+
+        public void Unregister(KeyboardDemoButton button)
+        {
+            int index = _buttons.FindIndex(item => item.Button == button);
+            if (index < 0)
+                return;
+
+            StopDemo(_buttons[index]);
+            _buttons.RemoveAt(index);
+            if (_isPlaying)
+                RebuildDemoSequence();
+        }
+
+        private void Awake()
+        {
+            foreach (var button in GetComponentsInChildren<KeyboardDemoButton>(true))
+                Register(button);
+        }
+
+        private void OnEnable()
+        {
+            _isPlaying = true;
+            foreach (var animation in _buttons)
+                ResetButton(animation);
+            RebuildDemoSequence();
+        }
+
+        private void Update()
+        {
+            foreach (var animation in _buttons)
+            {
+                if (animation.Button == null || animation.Button.Face == null)
+                    continue;
+
+                bool pressed = IsPressed(animation.Button.Direction);
+                if (pressed == animation.WasPressed)
+                    continue;
+
+                animation.WasPressed = pressed;
+                animation.InputTween?.Kill();
+                if (pressed)
+                {
+                    _demoSequence?.Pause();
+                    animation.InputTween = DOTween.Sequence()
+                        .Join(animation.Button.RectTransform.DOAnchorPos(animation.StartPosition + Vector2.down * 4, .08f).SetEase(Ease.OutQuad))
+                        .Join(animation.Button.RectTransform.DOScale(.95f, .08f).SetEase(Ease.OutQuad))
+                        .Join(animation.Button.Face.DOColor(PressedColor, .08f))
+                        .SetUpdate(true)
+                        .SetLink(gameObject);
+                }
+                else
+                {
+                    animation.InputTween = DOTween.Sequence()
+                        .Join(animation.Button.RectTransform.DOAnchorPos(animation.StartPosition, .12f).SetEase(Ease.OutQuad))
+                        .Join(animation.Button.RectTransform.DOScale(1, .12f).SetEase(Ease.OutQuad))
+                        .Join(animation.Button.Face.DOColor(IdleColor, .12f))
+                        .SetUpdate(true)
+                        .SetLink(gameObject)
+                        .OnComplete(() =>
+                        {
+                            if (!_buttons.Exists(item => item.WasPressed))
+                                _demoSequence?.Play();
+                        });
+                }
+            }
+        }
+
+        private void RebuildDemoSequence()
+        {
+            _demoSequence?.Kill();
+            _demoSequence = DOTween.Sequence().SetUpdate(true).SetLink(gameObject);
+
+            foreach (var animation in _buttons)
+            {
+                if (animation.Button == null || animation.Button.Face == null)
+                    continue;
+
+                _demoSequence
+                    .Append(animation.Button.RectTransform.DOAnchorPos(animation.StartPosition + Vector2.down * 4, DemoPressDuration).SetEase(Ease.OutQuad))
+                    .Join(animation.Button.RectTransform.DOScale(.95f, DemoPressDuration).SetEase(Ease.OutQuad))
+                    .Join(animation.Button.Face.DOColor(PressedColor, DemoPressDuration).SetEase(Ease.OutQuad))
+                    .Append(animation.Button.RectTransform.DOAnchorPos(animation.StartPosition, DemoReleaseDuration).SetEase(Ease.OutQuad))
+                    .Join(animation.Button.RectTransform.DOScale(1, DemoReleaseDuration).SetEase(Ease.OutQuad))
+                    .Join(animation.Button.Face.DOColor(IdleColor, DemoReleaseDuration).SetEase(Ease.OutQuad))
+                    .AppendInterval(ButtonHoldDuration);
+            }
+
+            if (_buttons.Count > 0)
+                _demoSequence.SetLoops(-1, LoopType.Restart);
+        }
+
+        private static bool IsPressed(MovementButtonDirection direction)
+        {
+            switch (direction)
+            {
+                case MovementButtonDirection.Up:
+                    return Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow);
+                case MovementButtonDirection.Left:
+                    return Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow);
+                case MovementButtonDirection.Down:
+                    return Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow);
+                case MovementButtonDirection.Right:
+                    return Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow);
+                default:
+                    return false;
+            }
+        }
+
+        private static void ResetButton(ButtonAnimation animation)
+        {
+            if (animation.Button == null)
+                return;
+            animation.Button.RectTransform.anchoredPosition = animation.StartPosition;
+            animation.Button.RectTransform.localScale = Vector3.one;
+            if (animation.Button.Face != null)
+                animation.Button.Face.color = IdleColor;
+            animation.WasPressed = false;
+        }
+
+        private static void StopDemo(ButtonAnimation animation)
+        {
+            animation.InputTween?.Kill();
+            ResetButton(animation);
+        }
+
+        private void OnDisable()
+        {
+            _isPlaying = false;
+            _demoSequence?.Kill();
+            for (int i = _buttons.Count - 1; i >= 0; i--)
+                StopDemo(_buttons[i]);
+        }
+    }
+}

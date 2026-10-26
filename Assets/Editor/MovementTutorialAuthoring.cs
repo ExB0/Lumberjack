@@ -74,7 +74,8 @@ public static class MovementTutorialAuthoring
         var group = Group(panel.gameObject);
         var instruction = Label(panel, "Instruction", new Vector2(115, 8), new Vector2(350, 100), font, "Нажми WASD\nили стрелки", 32, Cream);
         var keyboard = Rect(panel, "Keyboard", new Vector2(-215, 5), new Vector2(220, 160));
-        var keys = new RectTransform[4]; var faces = new UnityEngine.UI.Image[4];
+        var keyboardDemo = Ensure<UI.KeyboardInstructionDemo>(keyboard.gameObject);
+        var keys = new RectTransform[4];
         string[] labels = { "W", "A", "S", "D" };
         Vector2[] positions = { new Vector2(0, 42), new Vector2(-65, -24), new Vector2(0, -24), new Vector2(65, -24) };
         for (int i = 0; i < 4; i++)
@@ -82,11 +83,17 @@ public static class MovementTutorialAuthoring
             Image(keyboard, labels[i] + " Shadow", positions[i] + Vector2.down * 6, new Vector2(60, 60), Round, new Color(.19f, .12f, .035f));
             keys[i] = Rect(keyboard, labels[i], positions[i], new Vector2(60, 60));
             Image(keys[i], "Gold Rim", Vector2.zero, new Vector2(60, 60), Round, Gold);
-            faces[i] = Image(keys[i], "Face", new Vector2(0, 2), new Vector2(52, 51), Round, new Color(1, .93f, .71f));
+            Image(keys[i], "Face", new Vector2(0, 2), new Vector2(52, 51), Round, new Color(1, .93f, .71f));
             Image(keys[i], "Top Highlight", new Vector2(0, 23), new Vector2(39, 2), Round, new Color(1, 1, .9f, .8f));
             Label(keys[i], "Letter", new Vector2(0, 1), new Vector2(49, 49), font, labels[i], 32, new Color(.25f, .19f, .09f));
+            var button = Ensure<UI.KeyboardDemoButton>(keys[i].gameObject);
+            var buttonSo = new SerializedObject(button);
+            buttonSo.FindProperty("_direction").enumValueIndex = i;
+            buttonSo.FindProperty("_face").objectReferenceValue = keys[i].Find("Face").GetComponent<UnityEngine.UI.Image>();
+            buttonSo.ApplyModifiedPropertiesWithoutUndo();
         }
         var touch = Rect(panel, "Touch Demo", new Vector2(-215, 0), new Vector2(180, 180));
+        var touchDemo = Ensure<UI.TouchInstructionDemo>(touch.gameObject);
         Image(touch, "Shadow", new Vector2(0, -5), new Vector2(164, 164), Circle, new Color(0, 0, 0, .4f));
         Image(touch, "Gold Ring", Vector2.zero, new Vector2(164, 164), Circle, Gold);
         Image(touch, "Inner Rim", Vector2.zero, new Vector2(150, 150), Circle, new Color(.48f, .31f, .08f));
@@ -114,10 +121,14 @@ public static class MovementTutorialAuthoring
         var glintGroup = Group(glint.gameObject);
         var so = new SerializedObject(intro);
         Set(so, "_card", panel); Set(so, "_keyboard", keyboard.gameObject); Set(so, "_touch", touch.gameObject);
-        Set(so, "_text", instruction); Set(so, "_group", group); Set(so, "_knob", knob); Set(so, "_finger", finger);
-        Set(so, "_ripple", ripple); Set(so, "_rippleGroup", rippleGroup); Set(so, "_success", success); Set(so, "_successGroup", successGroup);
+        Set(so, "_text", instruction); Set(so, "_group", group);
+        Set(so, "_keyboardDemo", keyboardDemo); Set(so, "_touchDemo", touchDemo);
+        Set(so, "_success", success); Set(so, "_successGroup", successGroup);
         Set(so, "_glint", glint); Set(so, "_glintGroup", glintGroup); Set(so, "_progress", progress);
-        Array(so, "_keys", keys); Array(so, "_keyFaces", faces);
+        var touchSo = new SerializedObject(touchDemo);
+        Set(touchSo, "_knob", knob); Set(touchSo, "_finger", finger);
+        Set(touchSo, "_ripple", ripple); Set(touchSo, "_rippleGroup", rippleGroup);
+        touchSo.ApplyModifiedPropertiesWithoutUndo();
         so.ApplyModifiedPropertiesWithoutUndo();
         touch.gameObject.SetActive(false); keyboard.gameObject.SetActive(true); panel.gameObject.SetActive(true);
         foreach (var graphic in panel.GetComponentsInChildren<UnityEngine.UI.Graphic>(true)) graphic.raycastTarget = false;

@@ -12,10 +12,11 @@ namespace Controller
 
         private Vector2 _startPosition;
         private float _radius;
+        private Camera _eventCamera;
 
         private void Awake()
         {
-            _radius = (_joystickRect.sizeDelta.x * 0.5f) * _joystickRect.lossyScale.x;
+            _radius = _joystickRect.sizeDelta.x * 0.5f;
 
             _joystickRect.gameObject.SetActive(false);
         }
@@ -30,7 +31,8 @@ namespace Controller
 
         public void OnDown(PointerEventData eventData)
         {
-            _radius = Mathf.Max(1, (_joystickRect.sizeDelta.x * .5f) * _joystickRect.lossyScale.x);
+            _eventCamera = eventData.pressEventCamera;
+            _radius = Mathf.Max(1, _joystickRect.sizeDelta.x * .5f);
             _joystickRect.gameObject.SetActive(true);
 
             _startPosition = eventData.position;
@@ -44,9 +46,11 @@ namespace Controller
         public void OnDrag(PointerEventData eventData)
         {
             Vector2 delta = eventData.position - _startPosition;
+            float scaleFactor = _joystickRect.GetComponentInParent<Canvas>().scaleFactor;
+            delta /= Mathf.Max(0.0001f, scaleFactor);
             Vector2 clamped = Vector2.ClampMagnitude(delta, _radius);
 
-            _stickRect.position = _startPosition + clamped;
+            _stickRect.anchoredPosition = clamped;
             Value = clamped / _radius;
         }
 
@@ -54,7 +58,7 @@ namespace Controller
         {
             _joystickRect.gameObject.SetActive(false);
 
-            _stickRect.localPosition = Vector3.zero;
+            _stickRect.anchoredPosition = Vector2.zero;
             Value = Vector2.zero;
         }
     }

@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UI;
 
 namespace Controller
 {
@@ -23,8 +24,9 @@ namespace Controller
         public void RefreshDeviceMode()
         {
             var graphic = GetComponent<UnityEngine.UI.Graphic>();
-            if (graphic != null) graphic.raycastTarget = MovementDevice.UseTouch;
-            if (!MovementDevice.UseTouch && _joystick != null) _joystick.ResetInput();
+            bool isTouchDevice = DeviceDetector.IsTouchDevice;
+            if (graphic != null) graphic.raycastTarget = isTouchDevice;
+            if (!isTouchDevice && _joystick != null) _joystick.ResetInput();
         }
         public void Init(Joystick joystick)
         {
@@ -33,7 +35,7 @@ namespace Controller
 
         public void OnPointerDown(PointerEventData eventData)
         {
-            if (_joystick == null || !MovementDevice.UseTouch)
+            if (_joystick == null || !DeviceDetector.IsTouchDevice)
                 return;
 
             _joystick.OnDown(eventData);
@@ -41,7 +43,7 @@ namespace Controller
 
         public void OnDrag(PointerEventData eventData)
         {
-            if (_joystick == null || !MovementDevice.UseTouch)
+            if (_joystick == null || !DeviceDetector.IsTouchDevice)
                 return;
 
             _joystick.OnDrag(eventData);
@@ -49,7 +51,7 @@ namespace Controller
 
         public void OnPointerUp(PointerEventData eventData)
         {
-            if (_joystick == null || !MovementDevice.UseTouch)
+            if (_joystick == null || !DeviceDetector.IsTouchDevice)
                 return;
 
             _joystick.OnUp(eventData);
