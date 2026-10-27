@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace UI
+namespace Interfaces
 {
     public interface IPresentationElement
     {

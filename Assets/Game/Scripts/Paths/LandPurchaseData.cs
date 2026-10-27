@@ -1,4 +1,5 @@
 using System;
+using Animations;
 using DG.Tweening;
 using Player;
 using UnityEngine;

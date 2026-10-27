@@ -1,7 +1,7 @@
 using UnityEngine;
-using Paths;
+using UI;
 
-namespace UI
+namespace Paths
 {
     [RequireComponent(typeof(LandPurchaseZone), typeof(LandPurchaseZone))]
     public class LandPurchaseView : MonoBehaviour

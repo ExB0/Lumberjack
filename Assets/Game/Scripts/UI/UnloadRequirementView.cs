@@ -5,6 +5,7 @@ using UnloadingArea;
 
 namespace UI
 {
+    [RequireComponent(typeof(ListNecessarySupplies))]
     public class UnloadRequirementView : MonoBehaviour
     {
         [SerializeField] private RequirementText _requirementText;

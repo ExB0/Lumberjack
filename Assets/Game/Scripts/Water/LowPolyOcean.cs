@@ -2,6 +2,7 @@
 
 namespace Water
 {
+    [RequireComponent(typeof(MeshFilter))]
     public class LowPolyOcean : MonoBehaviour
     {
         [SerializeField] private float _waveHeight = 0.5f;

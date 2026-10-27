@@ -3,262 +3,265 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class FloorFallController : MonoBehaviour
+namespace Paths
 {
-    [Header("Настройки анимации")]
-    [SerializeField] private float _fallDelay = 0.1f;
-    [SerializeField] private float _liftHeight = 2f;
-
-    [Header("Падение")]
-    [Tooltip("Ускорение падения. Больше = быстрее разгоняется. 9.81 = реальная гравитация")]
-    [SerializeField] private float _gravity = 30f;
-    [Tooltip("Максимальная скорость падения")]
-    [SerializeField] private float _maxFallSpeed = 40f;
-
-    [Header("Резкая остановка (impact)")]
-    [Tooltip("Небольшое проседание вниз при ударе")]
-    [SerializeField] private float _impactSquash = 0.08f;
-    [Tooltip("Длительность проседания и возврата")]
-    [SerializeField] private float _impactDuration = 0.12f;
-
-    [Header("Вращение при падении")]
-    [SerializeField] private bool _addRotation = true;
-    [SerializeField] private Vector3 _rotationSpeed = new(45f, 90f, 30f);
-
-    [Header("Частицы")]
-    [SerializeField] private ParticleSystem _landParticlesPrefab;
-    [SerializeField] private float _particleLifetime = 3f;
-
-    [Header("Позиционирование частиц (локально к сегменту)")]
-    [Tooltip("Локальная позиция частиц относительно сегмента")]
-    [SerializeField] private Vector3 _particleLocalPosition = new(-1.6f, -0.8f, -1.6f);
-    [Tooltip("Локальный поворот частиц относительно сегмента")]
-    [SerializeField] private Vector3 _particleLocalRotation = new(0f, 90f, 0f);
-    [Tooltip("Локальный масштаб частиц")]
-    [SerializeField] private Vector3 _particleLocalScale = Vector3.one;
-
-    private List<Segment> _segments;
-    private Dictionary<Segment, Vector3> _startPositions;
-    private Dictionary<Segment, Quaternion> _startRotations;
-    private bool _isPlaying = false;
-
-    public event Action<Segment> SegmentLanded;
-
-    private void Awake()
+    public class FloorFallController : MonoBehaviour
     {
-        _segments = new List<Segment>();
-        _startPositions = new Dictionary<Segment, Vector3>();
-        _startRotations = new Dictionary<Segment, Quaternion>();
+        [Header("Настройки анимации")]
+        [SerializeField] private float _fallDelay = 0.1f;
+        [SerializeField] private float _liftHeight = 2f;
 
-        CollectSegments();
+        [Header("Падение")]
+        [Tooltip("Ускорение падения. Больше = быстрее разгоняется. 9.81 = реальная гравитация")]
+        [SerializeField] private float _gravity = 30f;
+        [Tooltip("Максимальная скорость падения")]
+        [SerializeField] private float _maxFallSpeed = 40f;
 
-        gameObject.SetActive(false);
-    }
+        [Header("Резкая остановка (impact)")]
+        [Tooltip("Небольшое проседание вниз при ударе")]
+        [SerializeField] private float _impactSquash = 0.08f;
+        [Tooltip("Длительность проседания и возврата")]
+        [SerializeField] private float _impactDuration = 0.12f;
 
-    private void OnEnable()
-    {
-        StartFall();
-    }
+        [Header("Вращение при падении")]
+        [SerializeField] private bool _addRotation = true;
+        [SerializeField] private Vector3 _rotationSpeed = new(45f, 90f, 30f);
 
-    public void CollectSegments()
-    {
-        _segments.Clear();
-        _startPositions.Clear();
-        _startRotations.Clear();
+        [Header("Частицы")]
+        [SerializeField] private ParticleSystem _landParticlesPrefab;
+        [SerializeField] private float _particleLifetime = 3f;
 
-        Segment[] foundSegments = GetComponentsInChildren<Segment>(true);
+        [Header("Позиционирование частиц (локально к сегменту)")]
+        [Tooltip("Локальная позиция частиц относительно сегмента")]
+        [SerializeField] private Vector3 _particleLocalPosition = new(-1.6f, -0.8f, -1.6f);
+        [Tooltip("Локальный поворот частиц относительно сегмента")]
+        [SerializeField] private Vector3 _particleLocalRotation = new(0f, 90f, 0f);
+        [Tooltip("Локальный масштаб частиц")]
+        [SerializeField] private Vector3 _particleLocalScale = Vector3.one;
 
-        foreach (Segment segment in foundSegments)
+        private List<Segment> _segments;
+        private Dictionary<Segment, Vector3> _startPositions;
+        private Dictionary<Segment, Quaternion> _startRotations;
+        private bool _isPlaying = false;
+
+        public event Action<Segment> SegmentLanded;
+
+        private void Awake()
         {
-            _startPositions[segment] = segment.transform.position;
-            _startRotations[segment] = segment.transform.rotation;
+            _segments = new List<Segment>();
+            _startPositions = new Dictionary<Segment, Vector3>();
+            _startRotations = new Dictionary<Segment, Quaternion>();
 
-            _segments.Add(segment);
+            CollectSegments();
 
-            segment.transform.position = segment.transform.position + Vector3.up * _liftHeight;
-
-            segment.gameObject.SetActive(false);
-        }
-    }
-
-    public void StartFall()
-    {
-        if (_isPlaying) return;
-        StartCoroutine(FallSequence());
-    }
-
-    private IEnumerator FallSequence()
-    {
-        _isPlaying = true;
-
-        foreach (Segment segment in _segments)
-        {
-            if (segment == null) continue;
-
-            segment.gameObject.SetActive(true);
-
-            Vector3 liftedPos = _startPositions[segment] + Vector3.up * _liftHeight;
-            Vector3 targetPos = _startPositions[segment];
-
-            segment.transform.position = liftedPos;
-            segment.transform.rotation = _startRotations[segment];
-
-            StartCoroutine(AnimateFall(segment, liftedPos, targetPos));
-
-            yield return new WaitForSeconds(_fallDelay);
+            gameObject.SetActive(false);
         }
 
-        _isPlaying = false;
-    }
-
-    private IEnumerator AnimateFall(Segment segment, Vector3 startPos, Vector3 endPos)
-    {
-        float distance = Vector3.Distance(startPos, endPos);
-
-        float distanceToMaxSpeed = (_maxFallSpeed * _maxFallSpeed) / (2f * _gravity);
-
-        float timeToMaxSpeed;
-        float timeAtMaxSpeed;
-        float distanceAtMaxSpeed;
-
-        if (distanceToMaxSpeed >= distance)
+        private void OnEnable()
         {
-            timeToMaxSpeed = Mathf.Sqrt(2f * distance / _gravity);
-            timeAtMaxSpeed = 0f;
-            distanceAtMaxSpeed = distance;
-        }
-        else
-        {
-            timeToMaxSpeed = _maxFallSpeed / _gravity;
-            distanceAtMaxSpeed = distanceToMaxSpeed;
-            timeAtMaxSpeed = (distance - distanceToMaxSpeed) / _maxFallSpeed;
+            StartFall();
         }
 
-        float totalTime = timeToMaxSpeed + timeAtMaxSpeed;
-
-        float elapsed = 0f;
-        Quaternion startRot = segment.transform.rotation;
-        float currentFallDistance = 0f;
-
-        while (elapsed < totalTime)
+        public void CollectSegments()
         {
-            if (segment == null) yield break;
+            _segments.Clear();
+            _startPositions.Clear();
+            _startRotations.Clear();
 
-            elapsed += Time.deltaTime;
-            float tClamped = Mathf.Min(elapsed, totalTime);
+            Segment[] foundSegments = GetComponentsInChildren<Segment>(true);
 
-            if (tClamped <= timeToMaxSpeed)
+            foreach (Segment segment in foundSegments)
             {
-                currentFallDistance = 0.5f * _gravity * tClamped * tClamped;
+                _startPositions[segment] = segment.transform.position;
+                _startRotations[segment] = segment.transform.rotation;
+
+                _segments.Add(segment);
+
+                segment.transform.position = segment.transform.position + Vector3.up * _liftHeight;
+
+                segment.gameObject.SetActive(false);
+            }
+        }
+
+        public void StartFall()
+        {
+            if (_isPlaying) return;
+            StartCoroutine(FallSequence());
+        }
+
+        private IEnumerator FallSequence()
+        {
+            _isPlaying = true;
+
+            foreach (Segment segment in _segments)
+            {
+                if (segment == null) continue;
+
+                segment.gameObject.SetActive(true);
+
+                Vector3 liftedPos = _startPositions[segment] + Vector3.up * _liftHeight;
+                Vector3 targetPos = _startPositions[segment];
+
+                segment.transform.position = liftedPos;
+                segment.transform.rotation = _startRotations[segment];
+
+                StartCoroutine(AnimateFall(segment, liftedPos, targetPos));
+
+                yield return new WaitForSeconds(_fallDelay);
+            }
+
+            _isPlaying = false;
+        }
+
+        private IEnumerator AnimateFall(Segment segment, Vector3 startPos, Vector3 endPos)
+        {
+            float distance = Vector3.Distance(startPos, endPos);
+
+            float distanceToMaxSpeed = (_maxFallSpeed * _maxFallSpeed) / (2f * _gravity);
+
+            float timeToMaxSpeed;
+            float timeAtMaxSpeed;
+            float distanceAtMaxSpeed;
+
+            if (distanceToMaxSpeed >= distance)
+            {
+                timeToMaxSpeed = Mathf.Sqrt(2f * distance / _gravity);
+                timeAtMaxSpeed = 0f;
+                distanceAtMaxSpeed = distance;
             }
             else
             {
-                float extraTime = tClamped - timeToMaxSpeed;
-                currentFallDistance = distanceAtMaxSpeed + _maxFallSpeed * extraTime;
+                timeToMaxSpeed = _maxFallSpeed / _gravity;
+                distanceAtMaxSpeed = distanceToMaxSpeed;
+                timeAtMaxSpeed = (distance - distanceToMaxSpeed) / _maxFallSpeed;
             }
 
-            currentFallDistance = Mathf.Min(currentFallDistance, distance);
+            float totalTime = timeToMaxSpeed + timeAtMaxSpeed;
 
-            float progress = currentFallDistance / distance;
-            segment.transform.position = Vector3.Lerp(startPos, endPos, progress);
+            float elapsed = 0f;
+            Quaternion startRot = segment.transform.rotation;
+            float currentFallDistance = 0f;
 
-            if (_addRotation)
+            while (elapsed < totalTime)
             {
-                Quaternion spinRot = startRot * Quaternion.Euler(_rotationSpeed * elapsed * progress);
-                segment.transform.rotation = Quaternion.Slerp(spinRot, _startRotations[segment], progress * progress);
+                if (segment == null) yield break;
+
+                elapsed += Time.deltaTime;
+                float tClamped = Mathf.Min(elapsed, totalTime);
+
+                if (tClamped <= timeToMaxSpeed)
+                {
+                    currentFallDistance = 0.5f * _gravity * tClamped * tClamped;
+                }
+                else
+                {
+                    float extraTime = tClamped - timeToMaxSpeed;
+                    currentFallDistance = distanceAtMaxSpeed + _maxFallSpeed * extraTime;
+                }
+
+                currentFallDistance = Mathf.Min(currentFallDistance, distance);
+
+                float progress = currentFallDistance / distance;
+                segment.transform.position = Vector3.Lerp(startPos, endPos, progress);
+
+                if (_addRotation)
+                {
+                    Quaternion spinRot = startRot * Quaternion.Euler(_rotationSpeed * elapsed * progress);
+                    segment.transform.rotation = Quaternion.Slerp(spinRot, _startRotations[segment], progress * progress);
+                }
+
+                yield return null;
             }
 
-            yield return null;
-        }
-
-        if (segment == null) yield break;
-
-        segment.transform.position = endPos;
-        segment.transform.rotation = _startRotations[segment];
-        SegmentLanded?.Invoke(segment);
-        SpawnLandParticles(segment);
-
-        if (_impactSquash > 0f)
-        {
-            yield return StartCoroutine(ImpactSquash(segment, endPos));
-        }
-    }
-
-    private IEnumerator ImpactSquash(Segment segment, Vector3 groundPos)
-    {
-        Vector3 squashedPos = groundPos + Vector3.down * _impactSquash;
-        float half = _impactDuration * 0.5f;
-        float elapsed = 0f;
-
-        while (elapsed < half)
-        {
             if (segment == null) yield break;
-            elapsed += Time.deltaTime;
-            float t = Mathf.Clamp01(elapsed / half);
-            segment.transform.position = Vector3.Lerp(groundPos, squashedPos, t);
-            yield return null;
-        }
 
-        elapsed = 0f;
-        while (elapsed < half)
-        {
-            if (segment == null) yield break;
-            elapsed += Time.deltaTime;
-            float t = Mathf.Clamp01(elapsed / half);
-            segment.transform.position = Vector3.Lerp(squashedPos, groundPos, t);
-            yield return null;
-        }
-
-        if (segment != null)
-            segment.transform.position = groundPos;
-    }
-
-    private void SpawnLandParticles(Segment segment)
-    {
-        if (_landParticlesPrefab == null) return;
-
-        ParticleSystem particles = Instantiate(_landParticlesPrefab, segment.transform);
-
-        particles.transform.localPosition = _particleLocalPosition;
-        particles.transform.localRotation = Quaternion.Euler(_particleLocalRotation);
-        particles.transform.localScale = _particleLocalScale;
-
-        particles.transform.SetParent(null, true);
-
-        particles.Play();
-
-        Destroy(particles.gameObject, 0.5f);
-    }
-
-    public void ResetAll()
-    {
-        StopAllCoroutines();
-        _isPlaying = false;
-
-        foreach (Segment segment in _segments)
-        {
-            if (segment == null) continue;
-
-            segment.gameObject.SetActive(false);
-            segment.transform.position = _startPositions[segment] + Vector3.up * _liftHeight;
+            segment.transform.position = endPos;
             segment.transform.rotation = _startRotations[segment];
+            SegmentLanded?.Invoke(segment);
+            SpawnLandParticles(segment);
+
+            if (_impactSquash > 0f)
+            {
+                yield return StartCoroutine(ImpactSquash(segment, endPos));
+            }
         }
-    }
+
+        private IEnumerator ImpactSquash(Segment segment, Vector3 groundPos)
+        {
+            Vector3 squashedPos = groundPos + Vector3.down * _impactSquash;
+            float half = _impactDuration * 0.5f;
+            float elapsed = 0f;
+
+            while (elapsed < half)
+            {
+                if (segment == null) yield break;
+                elapsed += Time.deltaTime;
+                float t = Mathf.Clamp01(elapsed / half);
+                segment.transform.position = Vector3.Lerp(groundPos, squashedPos, t);
+                yield return null;
+            }
+
+            elapsed = 0f;
+            while (elapsed < half)
+            {
+                if (segment == null) yield break;
+                elapsed += Time.deltaTime;
+                float t = Mathf.Clamp01(elapsed / half);
+                segment.transform.position = Vector3.Lerp(squashedPos, groundPos, t);
+                yield return null;
+            }
+
+            if (segment != null)
+                segment.transform.position = groundPos;
+        }
+
+        private void SpawnLandParticles(Segment segment)
+        {
+            if (_landParticlesPrefab == null) return;
+
+            ParticleSystem particles = Instantiate(_landParticlesPrefab, segment.transform);
+
+            particles.transform.localPosition = _particleLocalPosition;
+            particles.transform.localRotation = Quaternion.Euler(_particleLocalRotation);
+            particles.transform.localScale = _particleLocalScale;
+
+            particles.transform.SetParent(null, true);
+
+            particles.Play();
+
+            Destroy(particles.gameObject, 0.5f);
+        }
+
+        public void ResetAll()
+        {
+            StopAllCoroutines();
+            _isPlaying = false;
+
+            foreach (Segment segment in _segments)
+            {
+                if (segment == null) continue;
+
+                segment.gameObject.SetActive(false);
+                segment.transform.position = _startPositions[segment] + Vector3.up * _liftHeight;
+                segment.transform.rotation = _startRotations[segment];
+            }
+        }
 
 #if UNITY_EDITOR
-    private void OnDrawGizmosSelected()
-    {
-        Gizmos.color = Color.yellow;
-
-        Segment[] foundSegments = GetComponentsInChildren<Segment>(true);
-        foreach (Segment segment in foundSegments)
+        private void OnDrawGizmosSelected()
         {
-            if (segment == null) continue;
+            Gizmos.color = Color.yellow;
 
-            Vector3 worldPos = segment.transform.TransformPoint(_particleLocalPosition);
-            Gizmos.DrawWireSphere(worldPos, 0.15f);
-            Gizmos.DrawLine(segment.transform.position, worldPos);
+            Segment[] foundSegments = GetComponentsInChildren<Segment>(true);
+            foreach (Segment segment in foundSegments)
+            {
+                if (segment == null) continue;
+
+                Vector3 worldPos = segment.transform.TransformPoint(_particleLocalPosition);
+                Gizmos.DrawWireSphere(worldPos, 0.15f);
+                Gizmos.DrawLine(segment.transform.position, worldPos);
+            }
         }
-    }
 #endif
+    }
 }

@@ -1,9 +1,15 @@
 using Controller;
+using Interfaces;
+using Tutorial;
+using Tutorial.Glint;
+using Tutorial.Succes;
+using Tutorial.TravelTrack;
 using UI.MainMenu;
 using UnityEngine;
 
 namespace UI
 {
+    [RequireComponent(typeof(CanvasGroup), typeof(RectTransform))]
     public sealed class MovementIntroduction : MonoBehaviour
     {
         [Header("Card entrance")]

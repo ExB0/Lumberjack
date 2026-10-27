@@ -4,6 +4,7 @@ using UnityEngine;
 
 namespace UI
 {
+    [RequireComponent(typeof(RectTransform))]
     public class TraderRewardFlyer : MonoBehaviour
     {
         [Header("Animation")]

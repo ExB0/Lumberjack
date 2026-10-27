@@ -1,7 +1,8 @@
 using UnityEngine;
 using UnityEngine.UI;
+using Interfaces;
 
-namespace UI
+namespace Tutorial.TravelTrack
 {
     public sealed class TravelTrack : MonoBehaviour, ITravelTrack
     {
@@ -14,7 +15,8 @@ namespace UI
 
         private void Awake()
         {
-            if (_progress == null) _progress = GetComponent<Image>();
+            if (_progress == null) 
+                _progress = GetComponent<Image>();
         }
 
         public void SetTarget(float normalizedProgress, float deltaTime)

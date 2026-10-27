@@ -1,12 +1,12 @@
-using CameraFX;
 using DG.Tweening;
 using Environment;
 using System;
 using UnityEngine;
-using static CartoonFX.CFXR_Effect;
+using UnloadingArea;
 
 namespace Animations
 {
+    [RequireComponent(typeof(CameraShaker), typeof(UnitSwitcher))]
     public class AppearEffect : MonoBehaviour
     {
         private const float MinimumDuration = 0.01f;
@@ -194,7 +194,7 @@ namespace Animations
 
             if (_particleSystem != null)
             {
-                Vector3 spawnPosition = transform.position ;
+                Vector3 spawnPosition = transform.position;
 
                 ParticleSystem particleSystem = Instantiate(
                     _particleSystem, spawnPosition, Quaternion.identity, transform);

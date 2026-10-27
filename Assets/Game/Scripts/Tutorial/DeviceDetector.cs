@@ -1,6 +1,6 @@
 using YG;
 
-namespace UI
+namespace Tutorial
 {
    
     public static class DeviceDetector

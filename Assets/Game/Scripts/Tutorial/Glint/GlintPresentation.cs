@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace UI
+namespace Tutorial.Glint
 {
     public sealed class GlintPresentation : PresentationElement
     {

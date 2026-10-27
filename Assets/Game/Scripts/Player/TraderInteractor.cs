@@ -3,6 +3,7 @@ using UnloadingArea.Trading;
 
 namespace Player
 {
+    [RequireComponent(typeof(UnloadingAreaImpacter))]
     public class TraderInteractor : MonoBehaviour
     {
         [Header("Raycast")]

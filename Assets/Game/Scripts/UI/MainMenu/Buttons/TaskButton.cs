@@ -1,30 +1,31 @@
-using UI;
-using UI.MainMenu.Buttons;
 using UnityEngine;
 
-public class TaskButton : MenuButton
+namespace UI.MainMenu.Buttons
 {
-    [SerializeField] private LevelObjectivesView _objectivesView;
-
-    private SmoothCanvas _targetCanvas;
-
-    protected override void Awake()
+    public class TaskButton : MenuButton
     {
-        base.Awake();
+        [SerializeField] private LevelObjectivesView _objectivesView;
 
-        if (_objectivesView == null)
+        private SmoothCanvas _targetCanvas;
+
+        protected override void Awake()
         {
-            Debug.LogError($"[{name}] LevelSelectionController не назначен!", this);
-            return;
+            base.Awake();
+
+            if (_objectivesView == null)
+            {
+                Debug.LogError($"[{name}] LevelSelectionController не назначен!", this);
+                return;
+            }
+
+            if (!_objectivesView.TryGetComponent(out _targetCanvas))
+                Debug.LogError($"[{name}] На LevelSelectionController нет SmoothCanvas!", this);
         }
 
-        if (!_objectivesView.TryGetComponent(out _targetCanvas))
-            Debug.LogError($"[{name}] На LevelSelectionController нет SmoothCanvas!", this);
-    }
-
-    public override void OnClick()
-    {
-        SwitchTo(_targetCanvas);
-        _objectivesView.Open();
+        public override void OnClick()
+        {
+            SwitchTo(_targetCanvas);
+            _objectivesView.Open();
+        }
     }
 }

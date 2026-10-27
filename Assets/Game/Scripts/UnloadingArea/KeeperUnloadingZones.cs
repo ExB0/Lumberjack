@@ -1,14 +1,16 @@
 using UnityEngine;
-using UnloadingArea;
 
-public class KeeperUnloadingZones : MonoBehaviour
+namespace UnloadingArea
 {
-    private UnloadZone[] _unloadZones;
-
-    public UnloadZone[] UnloadZones => _unloadZones;
-
-    private void Awake()
+    public class KeeperUnloadingZones : MonoBehaviour
     {
-        _unloadZones = GetComponentsInChildren<UnloadZone>();
+        private UnloadZone[] _unloadZones;
+
+        public UnloadZone[] UnloadZones => _unloadZones;
+
+        private void Awake()
+        {
+            _unloadZones = GetComponentsInChildren<UnloadZone>();
+        }
     }
 }

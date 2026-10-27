@@ -1,4 +1,4 @@
-namespace UI
+namespace Interfaces
 {
     public interface ITravelTrack
     {

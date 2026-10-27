@@ -2,7 +2,7 @@ using System;
 using DG.Tweening;
 using UnityEngine;
 
-namespace Paths
+namespace Animations
 {
     public sealed class PassageGateOpener : MonoBehaviour
     {

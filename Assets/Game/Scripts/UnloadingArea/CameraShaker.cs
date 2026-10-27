@@ -1,7 +1,7 @@
 using Controller;
 using UnityEngine;
 
-namespace CameraFX
+namespace UnloadingArea
 {
     public class CameraShaker : MonoBehaviour
     {

@@ -5,6 +5,7 @@ using Loot;
 
 namespace GameResources
 {
+    [RequireComponent(typeof(IResourceVisual), typeof(Outline))]
     public class Resource : MonoBehaviour
     {
         private const int MinimumHealth = 1;

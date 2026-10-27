@@ -8,6 +8,7 @@ using UnloadingArea.Trading;
 
 namespace UI
 {
+    [RequireComponent(typeof(TMP_Text))]
     public class RequirementText : MonoBehaviour
     {
         [Header("Sprite Scale")]

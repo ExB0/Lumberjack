@@ -10,6 +10,7 @@ using Spawners;
 
 namespace UnloadingArea.Trading
 {
+    [RequireComponent(typeof(TraderRequirementView))]
     public class Trader : LootInteractor
     {
         private const float MinimumTransferDelay = 0.01f;

@@ -1,6 +1,7 @@
+using Tutorial;
+using UI;
 using UnityEngine;
 using UnityEngine.EventSystems;
-using UI;
 
 namespace Controller
 {

@@ -4,6 +4,8 @@ using UnityEngine;
 
 namespace Paths
 {
+
+    [RequireComponent(typeof(LandPurchaseData))]
     public class LandPurchaseZone : MonoBehaviour
     {
         [SerializeField] private LoadingCircleProgress _circleProgress;
@@ -56,10 +58,9 @@ namespace Paths
             if (!other.TryGetComponent(out PlayerWallet _))
                 return;
 
-            // Игрок должен быть внутри И покупка должна быть возможна
             if (!_isPlayerInside || !_purchaseData.CanPurchase)
             {
-                ResetProgress();   // условия пропали — сбрасываем
+                ResetProgress();  
                 return;
             }
 

@@ -1,6 +1,7 @@
+using UI;
 using UnityEngine;
 
-namespace UI
+namespace Tutorial.Succes
 {
     public sealed class SuccessPresentation : PresentationElement
     {

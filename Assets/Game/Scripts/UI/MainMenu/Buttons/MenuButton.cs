@@ -3,6 +3,7 @@ using UnityEngine.UI;
 
 namespace UI.MainMenu.Buttons
 {
+    [RequireComponent(typeof(Button))]
     public abstract class MenuButton : MonoBehaviour
     {
         private Button _button;

@@ -6,6 +6,7 @@ using UnityEngine;
 
 namespace UI
 {
+    [RequireComponent(typeof(RectTransform), typeof(CanvasGroup))]
     public sealed class ObjectiveCompletionToast : MonoBehaviour
     {
         [SerializeField] private LevelObjectivesTracker _tracker;

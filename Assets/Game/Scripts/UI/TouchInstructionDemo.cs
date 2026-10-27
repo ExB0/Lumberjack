@@ -1,4 +1,5 @@
 using DG.Tweening;
+using Interfaces;
 using UnityEngine;
 
 namespace UI

@@ -1,6 +1,8 @@
+using Interfaces;
+using UI;
 using UnityEngine;
 
-namespace UI
+namespace Tutorial
 {
     [RequireComponent(typeof(RectTransform))]
     [RequireComponent(typeof(CanvasGroup))]

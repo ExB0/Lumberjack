@@ -3,6 +3,7 @@ using UnityEngine;
 
 namespace Helper
 {
+    [RequireComponent(typeof(ResourceToolSelector))]
     public sealed class HelperToolHolder : MonoBehaviour
     {
         [SerializeField] private GameObject _woodToolPrefab;

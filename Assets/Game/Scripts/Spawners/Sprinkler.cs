@@ -1,20 +1,22 @@
 using UnityEngine;
 
-
-public class Sprinkler : ComponentPool<ParticleSystem>
+namespace Spawners
 {
-    protected override void OnCreated(ParticleSystem instance)
+    public class Sprinkler : ComponentPool<ParticleSystem>
     {
-        var main = instance.main;
-        main.playOnAwake = false;
-        main.stopAction = ParticleSystemStopAction.None;
-    }
+        protected override void OnCreated(ParticleSystem instance)
+        {
+            var main = instance.main;
+            main.playOnAwake = false;
+            main.stopAction = ParticleSystemStopAction.None;
+        }
 
-    protected override void OnRelease(ParticleSystem instance)
-    {
-        base.OnRelease(instance);
+        protected override void OnRelease(ParticleSystem instance)
+        {
+            base.OnRelease(instance);
 
-        if (instance != null)
-            instance.transform.localScale = Vector3.one;
+            if (instance != null)
+                instance.transform.localScale = Vector3.one;
+        }
     }
 }

@@ -3,6 +3,7 @@ using UnityEngine;
 
 namespace UnloadingArea
 {
+    [RequireComponent(typeof(MeshFilter))]
     public class BarycentricMeshGenerator : MonoBehaviour
     {
         private void Awake()

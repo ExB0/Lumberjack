@@ -13,6 +13,9 @@ GameObject:
   - component: {fileID: 2229100698417283318}
   - component: {fileID: 965348680538952495}
   - component: {fileID: 5132935343024577054}
+  - component: {fileID: 223191314559989303}
+  - component: {fileID: 3716138722278353182}
+  - component: {fileID: 6476105377118685125}
   m_Layer: 0
   m_Name: ConfigurationsCanvas
   m_TagString: Untagged
@@ -124,6 +127,47 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _slider: {fileID: 8228874295548399879}
   _toggle: {fileID: 8642430413241427765}
+--- !u!225 &223191314559989303
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1142091382380112373}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
+--- !u!114 &3716138722278353182
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1142091382380112373}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 28b8afdcca2d3cc4ea5f73c0bd299ed4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _fadeDuration: 0.3
+  _showEase: 6
+  _hideEase: 5
+  _useUnscaledTime: 1
+  _disableOnHide: 1
+--- !u!114 &6476105377118685125
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1142091382380112373}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b151fc2b296418b478f8250a2edc719f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &1771290852661580716
 GameObject:
   m_ObjectHideFlags: 0
