@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using Levels;
 using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace UI
 {
@@ -10,10 +9,6 @@ namespace UI
     {
         [Header("References")]
         [SerializeField] private LevelObjectivesTracker _tracker;
-        [SerializeField] private Button _openButton;
-        [SerializeField] private Button _closeButton;
-        [SerializeField] private GameObject _window;
-        [SerializeField] private ScrollRect _scrollRect;
         [SerializeField] private Transform _content;
         [SerializeField] private LevelObjectiveRowView _rowPrefab;
         [SerializeField] private TMP_Text _completionText;
@@ -31,26 +26,15 @@ namespace UI
             }
 
             _tracker.Initialize();
+        }
 
-            if (_window != null)
-                _window.SetActive(false);
-
-            if (_scrollRect != null)
-            {
-                _scrollRect.horizontal = false;
-                _scrollRect.vertical = true;
-                _scrollRect.movementType = ScrollRect.MovementType.Clamped;
-            }
+        private void Start()
+        {
+            Refresh();
         }
 
         private void OnEnable()
         {
-            if (_openButton != null)
-                _openButton.onClick.AddListener(Open);
-
-            if (_closeButton != null)
-                _closeButton.onClick.AddListener(Close);
-
             if (_tracker != null)
             {
                 _tracker.ProgressChanged += OnProgressChanged;
@@ -58,49 +42,15 @@ namespace UI
             }
         }
 
-        private void Start()
-        {
-            BuildRows();
-            Refresh();
-        }
-
         private void OnDisable()
         {
-            if (_openButton != null)
-                _openButton.onClick.RemoveListener(Open);
-
-            if (_closeButton != null)
-                _closeButton.onClick.RemoveListener(Close);
-
             if (_tracker != null)
                 _tracker.ProgressChanged -= OnProgressChanged;
         }
 
-        public void Toggle()
-        {
-            if (_window == null)
-                return;
-
-            if (_window.activeSelf)
-                Close();
-            else
-                Open();
-        }
-
         public void Open()
         {
-            if (_window == null)
-                return;
-
-            BuildRows();
             Refresh();
-            _window.SetActive(true);
-        }
-
-        public void Close()
-        {
-            if (_window != null)
-                _window.SetActive(false);
         }
 
         private void OnProgressChanged(LevelObjectiveState _)

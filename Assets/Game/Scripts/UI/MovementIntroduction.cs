@@ -1,4 +1,5 @@
 using Controller;
+using UI.MainMenu;
 using UnityEngine;
 
 namespace UI
@@ -22,6 +23,7 @@ namespace UI
         private const float OvershootShift = OvershootStrength + 1f;
 
         [SerializeField] private Mover _player;
+        [SerializeField] private MenuController _menuController;
         [SerializeField] private float _travelTargetDistance = 3f;
         [Header("Animated presentation")]
         [SerializeField] private KeyboardInstructionDemo _keyboardDemo;
@@ -74,15 +76,13 @@ namespace UI
             _success.SetActive(false);
 
             RefreshDevice();
-
+            _menuController.GetComponent<SmoothCanvas>().Hide();
             gameObject.SetActive(!_finished);
         }
 
-        public void RefreshDevice()
+        private void OnDisable()
         {
-            _touchMode = DeviceDetector.IsTouchDevice;
-
-            SetTogglesVisible(!_finished);
+            _menuController.GetComponent<SmoothCanvas>().Show();
         }
 
         private void Update()
@@ -104,6 +104,13 @@ namespace UI
             TrackTravel();
             UpdateEntrance();
             _glint.Tick(_elapsed);
+        }
+
+        public void RefreshDevice()
+        {
+            _touchMode = DeviceDetector.IsTouchDevice;
+
+            SetTogglesVisible(!_finished);
         }
 
         private void TrackTravel()

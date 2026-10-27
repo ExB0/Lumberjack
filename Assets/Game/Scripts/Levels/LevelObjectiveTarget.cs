@@ -48,7 +48,7 @@ namespace Levels
             if (other.GetComponentInParent<Mover>() == null)
                 return;
 
-            _tracker?.ReportReached(_objectiveId);
+            _tracker.ReportReached(_objectiveId);
         }
     }
 }
