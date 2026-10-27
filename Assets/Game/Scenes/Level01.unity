@@ -12871,7 +12871,10 @@ PrefabInstance:
     m_RemovedGameObjects:
     - {fileID: 5377308698818798521, guid: afb0347258e6647d88a23fa4e9323337, type: 3}
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 758589777094185968, guid: afb0347258e6647d88a23fa4e9323337, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1356094078}
   m_SourcePrefab: {fileID: 100100000, guid: afb0347258e6647d88a23fa4e9323337, type: 3}
 --- !u!1001 &1194283503
 PrefabInstance:
@@ -14436,6 +14439,27 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1351999426}
   m_CullTransparentMesh: 1
+--- !u!1 &1356094072 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 758589777094185968, guid: afb0347258e6647d88a23fa4e9323337, type: 3}
+  m_PrefabInstance: {fileID: 1178872888}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1356094078
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1356094072}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6cf4a93ef69ca9643adfb64052b95c9c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _hoverScale: 1.1
+  _animationDuration: 0.2
+  _easeIn: 27
+  _easeOut: 6
 --- !u!1 &1364837294
 GameObject:
   m_ObjectHideFlags: 0
