@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace UI
 {
-    public sealed class KeyboardInstructionDemo : MonoBehaviour
+    public sealed class KeyboardInstructionDemo : MonoBehaviour, IToggleable
     {
         private sealed class ButtonAnimation
         {
@@ -48,6 +48,11 @@ namespace UI
             _buttons.RemoveAt(index);
             if (_isPlaying)
                 RebuildDemoSequence();
+        }
+
+        public void SetVisible(bool visible)
+        {
+            gameObject.SetActive(visible);
         }
 
         private void Awake()

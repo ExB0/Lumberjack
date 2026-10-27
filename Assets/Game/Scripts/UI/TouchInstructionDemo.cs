@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace UI
 {
-    public sealed class TouchInstructionDemo : MonoBehaviour
+    public sealed class TouchInstructionDemo : MonoBehaviour, IToggleable
     {
         [SerializeField] private RectTransform _knob;
         [SerializeField] private RectTransform _finger;
@@ -11,6 +11,11 @@ namespace UI
         [SerializeField] private CanvasGroup _rippleGroup;
 
         private Sequence _demoSequence;
+
+        public void SetVisible(bool visible)
+        {
+            gameObject.SetActive(visible);
+        }
 
         private void OnEnable()
         {
