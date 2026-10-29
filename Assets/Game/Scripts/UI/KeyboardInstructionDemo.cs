@@ -18,8 +18,8 @@ namespace UI
         private readonly List<ButtonAnimation> _buttons = new();
         private bool _isPlaying;
         private Sequence _demoSequence;
-        private static readonly Color IdleColor = new Color(1, .93f, .71f);
-        private static readonly Color PressedColor = new Color(.65f, 1, .28f);
+        private static readonly Color IdleColor = new (1, .93f, .71f);
+        private static readonly Color PressedColor = new (.65f, 1, .28f);
         private const float DemoPressDuration = .45f;
         private const float DemoReleaseDuration = .5f;
         private const float ButtonHoldDuration = .35f;
