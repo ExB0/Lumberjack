@@ -18,3 +18,20 @@ Artwork in `Assets/Game/UI/MovementTutorial`: Card.png and Finger.png, generated
 
 ### Success badge visual repair
 The original check used two independently rotated rectangular Images, leaving an uneven elbow; its rim enlarged Unity's small built-in Knob sprite. Replaced only the tutorial success artwork with `SuccessBadge.png`, a single seamless sprite. Existing success transform and animation are unchanged; old decorative children are inactive. Generated using built-in imagegen with the prompt: front-facing gold-rimmed emerald completion badge, one continuous beveled lime-green check, crisp at small sizes, transparent exterior, no text. Repair Tutorial Success Badge (Cmd+Shift+F3) updates only this scene element.
+
+## Level1 reference repair (2026-10-29)
+
+Level1 retained old RectTransform references in MovementIntroduction._success and _glint after these fields became SuccessPresentation and GlintPresentation. Its _progress was null and no TravelTrack existed, causing Update line 96 to throw each frame. Added the three presentation components to the existing visuals and connected their typed references. Moved MovementIntroduction from the objectives Canvas onto the Movement Introduction card, matching its GetComponent-based RectTransform/CanvasGroup ownership and preventing completion from disabling the entire objectives Canvas. Level01 was not edited.
+
+Editor Play Mode regression check injected completed travel after two seconds, verified full progress, visible success state, and automatic dismissal. Passed with zero runtime errors during the check. This is a presentation/lifecycle check, not a hardware input test. Temporary test script removed from Assets; evidence retained in ignored Temp/MovementProgressRepair. Existing obsolete TextureImporter.spritesheet warning is unrelated.
+
+## Level1 menu migration after pull (2026-10-29)
+
+At HEAD 15664002, upstream MenuController/TaskButton/Settings/MovementIntroduction wiring existed in Level01 but not the local Level1 scene. Level1 therefore logged missing objectives/settings targets plus MovementIntroduction Awake line 73 / OnDisable line 99 exceptions from its unassigned _menuController.
+
+Migrated Level1 in the Editor: UI root now owns MenuController and SmoothCanvas; settings root owns Configurater/SmoothCanvas; TaskButton and Settings have their proper scene targets; both Back buttons reference the menu with obsolete persistent callbacks removed. MovementIntroduction references the menu. Moved LevelObjectivesView and ObjectiveCompletionToast onto their own existing panels, matching upstream component ownership; objectives SmoothCanvas controls only its window. No upstream runtime scripts or Level01 scene were modified for this migration.
+
+Play Mode regression passed: startup, simulated movement-tutorial completion, restored HUD, real Button.onClick events opening and closing objectives and settings, and exit from Play Mode, with zero errors/exceptions captured. House definition and BuildHouse icon preserved. Backup and test evidence: Temp/Level1MenuRepair. Temporary Editor diagnostics removed from Assets after validation.
+
+### Task button pointer fix
+Removed the legacy standalone `Open Objectives` button from Level1's objectives Canvas. It had an empty onClick and overlaid the working TaskButton in CanvasButtons, intercepting pointer events. The prefab TaskButton is retained. Regression now uses EventSystem.RaycastAll at the visible button center, asserts the first hit belongs to TaskButton, and dispatches a pointer click through ExecuteEvents before checking that objectives open. This passed along with window closing and settings navigation, with no runtime errors. Earlier direct onClick coverage had missed the overlay.

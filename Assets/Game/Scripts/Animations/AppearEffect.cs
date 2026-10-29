@@ -40,6 +40,7 @@ namespace Animations
         private SpawnPointer _spawnPointer;
         private CameraShaker _cameraShaker;
         private float _startPositionY;
+        private Quaternion _placementRotation = Quaternion.identity;
 
         private void Awake()
         {
@@ -70,6 +71,11 @@ namespace Animations
             Vector3 position,
             Action<GameObject> onCreated)
         {
+            Play(position, Quaternion.identity, onCreated);
+        }
+
+        public void Play(Vector3 position, Quaternion rotation, Action<GameObject> onCreated)
+        {
             if (!ValidateDependencies())
             {
                 return;
@@ -82,6 +88,8 @@ namespace Animations
 
             StopAnimation();
             ResetToInitialState();
+            _placementRotation = rotation;
+            transform.rotation = rotation * Quaternion.Euler(_initialRotation);
 
             Vector3 startPosition = position;
             startPosition.y += _verticalOffset;
@@ -140,17 +148,13 @@ namespace Animations
                 MinimumDuration,
                 _rotationDuration);
 
-            Vector3 rotation = new Vector3(
-                0f,
-                _rotationAngle,
-                0f);
-
-            return transform
-                .DORotate(
-                    rotation,
-                    duration,
-                    RotateMode.FastBeyond360)
-                .SetEase(_rotationEase);
+            // Animate a full spin relative to the placement, not world zero.
+            return DOVirtual.Float(0f, 1f, duration, t =>
+            {
+                Quaternion spin = Quaternion.Euler(0f, _rotationAngle * t, 0f);
+                Quaternion initial = Quaternion.Slerp(Quaternion.Euler(_initialRotation), Quaternion.identity, t);
+                transform.rotation = _placementRotation * spin * initial;
+            }).SetEase(_rotationEase);
         }
 
         private Tween CreateJumpUpTween()
@@ -186,6 +190,7 @@ namespace Animations
             Action<GameObject> onCreated)
         {
             _currentSequence = null;
+            transform.rotation = _placementRotation;
 
             GameObject createdObject =
                 _unitSwitcher.Create(

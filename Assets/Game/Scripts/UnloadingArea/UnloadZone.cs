@@ -31,6 +31,9 @@ namespace UnloadingArea
         private AppearEffect _construction;
 
         public event Action<Trader> Loaded;
+        public event Action<GameObject> Built;
+
+        public GameObject BuiltStructure { get; private set; }
 
         public Trader BuiltTrader { get; private set; }
 
@@ -308,9 +311,20 @@ namespace UnloadingArea
 
             _construction.Play(
                 transform.position,
-                OnTraderCreated);
+                GetBuildingRotation(),
+                OnStructureCreated);
 
             gameObject.SetActive(false);
+        }
+
+        public Quaternion GetBuildingRotation()
+        {
+            // The marker is drawn in local XY; use its ground-plane right axis
+            // so either +90 or -90 pitch produces an upright building.
+            Vector3 right = Vector3.ProjectOnPlane(transform.right, Vector3.up);
+            return right.sqrMagnitude > 0.001f
+                ? Quaternion.LookRotation(Vector3.Cross(right.normalized, Vector3.up), Vector3.up)
+                : Quaternion.identity;
         }
 
         private bool AreRequirementsComplete()
@@ -364,26 +378,16 @@ namespace UnloadingArea
                     (1 << layer)) != 0;
         }
 
-        private void OnTraderCreated(GameObject instance)
+        private void OnStructureCreated(GameObject instance)
         {
-            if (instance == null)
-            {
-                return;
-            }
+            // Some construction prefabs (e.g. the cottage) are the finished building
+            // themselves and do not spawn a separate unit via UnitSwitcher.
+            BuiltStructure = instance != null ? instance : _construction.gameObject;
+            BuiltTrader = BuiltStructure.GetComponentInChildren<Trader>(true);
+            if (BuiltTrader != null)
+                Loaded?.Invoke(BuiltTrader);
 
-            BuiltTrader =
-                instance.GetComponentInChildren<Trader>(true);
-
-            if (BuiltTrader == null)
-            {
-                Debug.LogWarning(
-                    "UnloadZone: built object does not contain Trader.",
-                    this);
-
-                return;
-            }
-
-            Loaded?.Invoke(BuiltTrader);
+            Built?.Invoke(BuiltStructure);
         }
     }
 }

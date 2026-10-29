@@ -82,7 +82,10 @@ namespace Levels
             foreach (UnloadZone zone in _subscribedZones)
             {
                 if (zone != null)
-                    zone.Loaded -= OnBuildZoneLoaded;
+                {
+                    zone.Built -= OnBuildZoneBuilt;
+                    zone.Loaded -= SubscribeToTrader;
+                }
             }
 
             _subscribedZones.Clear();
@@ -184,10 +187,8 @@ namespace Levels
             }
         }
 
-        private void OnBuildZoneLoaded(Trader trader)
+        private void OnBuildZoneBuilt(GameObject structure)
         {
-            SubscribeToTrader(trader);
-
             foreach (LevelObjectiveState objective in _objectives)
             {
                 if (objective.Definition.Type == LevelObjectiveType.BuildStructure)
@@ -208,7 +209,8 @@ namespace Levels
             if (zone == null || !_subscribedZones.Add(zone))
                 return;
 
-            zone.Loaded += OnBuildZoneLoaded;
+            zone.Built += OnBuildZoneBuilt;
+            zone.Loaded += SubscribeToTrader;
 
             if (zone.BuiltTrader != null)
                 SubscribeToTrader(zone.BuiltTrader);

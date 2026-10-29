@@ -14,7 +14,7 @@ namespace Environment
                 return null;
             }
 
-            return Instantiate(_unit, position, Quaternion.identity, parent);
+            return Instantiate(_unit, position, parent != null ? parent.rotation : Quaternion.identity, parent);
         }
     }
 }
