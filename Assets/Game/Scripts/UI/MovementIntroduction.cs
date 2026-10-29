@@ -54,7 +54,6 @@ namespace UI
         private bool _touchMode;
         private CanvasGroup _group;
         private RectTransform _card;
-        private SmoothCanvas _menuButton;
 
         public bool IsComplete => _finished;
         public bool IsVisible => gameObject.activeSelf;
@@ -69,13 +68,11 @@ namespace UI
             _keyboardToggle = _keyboardDemo;
             _touchToggle = _touchDemo;
             _travelTrack = _progress;
-
-            _menuButton = _menuController.GetComponent<SmoothCanvas>();
         }
 
         private void Start()
         {
-            _menuButton.Hide();
+            _menuController.Hide();
         }
 
         private void OnEnable()
@@ -96,7 +93,7 @@ namespace UI
 
         private void OnDisable()
         {
-            _menuButton.Show();
+            _menuController.Show();
         }
 
         private void Update()

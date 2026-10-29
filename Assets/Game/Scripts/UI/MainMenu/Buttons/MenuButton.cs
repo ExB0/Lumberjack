@@ -53,6 +53,7 @@ namespace UI.MainMenu.Buttons
             own.Hide(onComplete: () => target.Show());
         }
 
-        public void SetOwnCanvas(SmoothCanvas smoothCanvas) => _smoothCanvas = smoothCanvas;
+        public void SetOwnCanvas(SmoothCanvas smoothCanvas) => 
+            _smoothCanvas = smoothCanvas;
     }
 }

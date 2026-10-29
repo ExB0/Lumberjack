@@ -27,6 +27,9 @@ namespace UI.MainMenu
         public void Show() =>
            _canvas.ShowImmediate();
 
+        public void Hide() =>
+           _canvas.Hide();
+
         private void SubscribeToButtons(bool add)
         {
             foreach (var button in _menuButtons)
