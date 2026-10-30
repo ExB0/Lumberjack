@@ -146,8 +146,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e5173a2514bd07b4c88c8af0b6efae58, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
+  m_Name:
+  m_EditorClassIdentifier:
   _from: {fileID: 0}
   scrollSpeed: 2
   heightOffset: 0.5
@@ -467,6 +467,8 @@ GameObject:
   m_Component:
   - component: {fileID: 4179627095686421207}
   - component: {fileID: 3395138543782750763}
+  - component: {fileID: 7384528091664207314}
+  - component: {fileID: 8517306210495372641}
   m_Layer: 0
   m_Name: Footstep Particle Pool
   m_TagString: Untagged
@@ -689,6 +691,41 @@ MonoBehaviour:
   _impacter: {fileID: 6580218552269690469}
   _rayHeight: 1
   _alwaysDrawGizmos: 1
+--- !u!114 &7384528091664207314
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6093940919225565292}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 912eb3f410c94c72b0017a36e891c422, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _leftFootprint: {fileID: 2111760980, guid: c89c10d3c37dbdb4a872dd3e8edbbc3c, type: 3}
+  _rightFootprint: {fileID: -1451462752, guid: c89c10d3c37dbdb4a872dd3e8edbbc3c, type: 3}
+  _leftFoot: {fileID: 0}
+  _rightFoot: {fileID: 0}
+  _footprintScale: 0.08
+  _groundOffset: 0.015
+  _navMeshSampleDistance: 1.5
+  _color: {r: 1, g: 1, b: 1, a: 0.65}
+--- !u!114 &8517306210495372641
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6093940919225565292}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8432c68644c646fd9cbc19d52a848740, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _lifetime: 8
+  _initialSize: 16
+  _maxSize: 64
 --- !u!195 &7102106018455022064
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -1354,3 +1391,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _harvester: {fileID: 63334236378634417}
   _footstepParticles: {fileID: 3395138543782750763}
+  _footprints: {fileID: 7384528091664207314}

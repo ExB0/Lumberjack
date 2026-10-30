@@ -1,5 +1,6 @@
 using UnityEngine;
 using Spawners;
+using Spawners.Footprints;
 
 namespace Player
 {
@@ -7,6 +8,7 @@ namespace Player
     {
         [SerializeField] private Harvester _harvester;
         [SerializeField] private ParticleSpawner _footstepParticles;
+        [SerializeField] private FootprintSpawner _footprints;
 
         public void AnimationHit()
         {
@@ -19,5 +21,11 @@ namespace Player
             if (_footstepParticles != null && _harvester != null)
                 _footstepParticles.Play(_harvester.transform.position);
         }
+
+        public void SpawnLeftFootprint() =>
+            _footprints?.SpawnLeftFootprint();
+
+        public void SpawnRightFootprint() =>
+            _footprints?.SpawnRightFootprint();
     }
 }
