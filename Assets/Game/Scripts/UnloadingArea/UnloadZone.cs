@@ -17,6 +17,10 @@ namespace UnloadingArea
         [Header("Build")]
         [SerializeField] private AppearEffect _appearEffect;
 
+        [Header("Level objective")]
+        [Tooltip("ID of the BuildStructure objective credited by this zone. Leave empty to skip objective progress.")]
+        [SerializeField] private string _objectiveId = "build_house";
+
         [Header("Detection")]
         [SerializeField] private LayerMask _collectorLayer;
 
@@ -38,6 +42,8 @@ namespace UnloadingArea
         public Trader BuiltTrader { get; private set; }
 
         public AppearEffect Construction => _construction;
+
+        public string ObjectiveId => _objectiveId;
 
         private void Awake()
         {

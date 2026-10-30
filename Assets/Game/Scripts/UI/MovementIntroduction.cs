@@ -91,11 +91,6 @@ namespace UI
             gameObject.SetActive(!_finished);
         }
 
-        private void OnDisable()
-        {
-            _menuController.Show();
-        }
-
         private void Update()
         {
             if (!gameObject.activeSelf)
@@ -153,7 +148,10 @@ namespace UI
             SetCardOffset(exit * exit * ExitOffset, 1 - exit * ExitScale);
 
             if (exit >= 1)
+            {
+                _menuController.Show();
                 gameObject.SetActive(false);
+            }
         }
 
         private void UpdateEntrance()

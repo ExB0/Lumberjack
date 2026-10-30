@@ -23,7 +23,7 @@ namespace Levels
         private readonly List<LevelObjectiveState> _objectives = new();
         private readonly Dictionary<string, LevelObjectiveState> _objectivesById = new(StringComparer.Ordinal);
         private readonly HashSet<Trader> _subscribedTraders = new();
-        private readonly HashSet<UnloadZone> _subscribedZones = new();
+        private readonly Dictionary<UnloadZone, Action<GameObject>> _subscribedZones = new();
         private IReadOnlyList<LevelObjectiveState> _readOnlyObjectives;
         private bool _isInitialized;
         private bool _completionWasReported;
@@ -79,11 +79,12 @@ namespace Levels
 
             _subscribedTraders.Clear();
 
-            foreach (UnloadZone zone in _subscribedZones)
+            foreach (var subscription in _subscribedZones)
             {
+                UnloadZone zone = subscription.Key;
                 if (zone != null)
                 {
-                    zone.Built -= OnBuildZoneBuilt;
+                    zone.Built -= subscription.Value;
                     zone.Loaded -= SubscribeToTrader;
                 }
             }
@@ -187,13 +188,9 @@ namespace Levels
             }
         }
 
-        private void OnBuildZoneBuilt(GameObject structure)
+        private void OnBuildZoneBuilt(UnloadZone zone)
         {
-            foreach (LevelObjectiveState objective in _objectives)
-            {
-                if (objective.Definition.Type == LevelObjectiveType.BuildStructure)
-                    AddProgress(objective, 1);
-            }
+            ReportBuilt(zone.ObjectiveId);
         }
 
         private void SubscribeToTrader(Trader trader)
@@ -206,10 +203,12 @@ namespace Levels
 
         private void SubscribeToBuildZone(UnloadZone zone)
         {
-            if (zone == null || !_subscribedZones.Add(zone))
+            if (zone == null || _subscribedZones.ContainsKey(zone))
                 return;
 
-            zone.Built += OnBuildZoneBuilt;
+            Action<GameObject> onBuilt = _ => OnBuildZoneBuilt(zone);
+            _subscribedZones.Add(zone, onBuilt);
+            zone.Built += onBuilt;
             zone.Loaded += SubscribeToTrader;
 
             if (zone.BuiltTrader != null)
