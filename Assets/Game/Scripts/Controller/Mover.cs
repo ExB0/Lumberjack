@@ -24,10 +24,24 @@ namespace Controller
         private float _speedMultiplier = 1f;
         private bool _wasMoving;
         private bool _isMoving;
+        private bool _movementBlocked;
 
         public event Action<bool> MovingChanged;
 
         public bool IsMoving => _isMoving;
+
+        public void SetMovementBlocked(bool blocked)
+        {
+            _movementBlocked = blocked;
+
+            if (blocked)
+            {
+                _movement?.Stop();
+                _animation?.Stop();
+                UpdateMovementState(Vector3.zero);
+                PublishMovementChanged();
+            }
+        }
 
         private void Awake()
         {
@@ -77,6 +91,13 @@ namespace Controller
 
         private void UpdateMovement()
         {
+            if (_movementBlocked)
+            {
+                UpdateMovementState(Vector3.zero);
+                UpdateAnimation(Vector3.zero, 0f, Time.deltaTime);
+                return;
+            }
+
             float deltaTime = Time.deltaTime;
             float expectedMovement = GetSpeed() * deltaTime;
             Vector3 requestedMovement = GetRequestedMovement(expectedMovement);
