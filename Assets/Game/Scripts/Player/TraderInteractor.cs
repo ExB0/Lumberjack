@@ -3,123 +3,54 @@ using UnloadingArea.Trading;
 
 namespace Player
 {
-    [RequireComponent(typeof(UnloadingAreaImpacter))]
+    [RequireComponent(typeof(UnloadingAreaImpacter), typeof(TraderDetector))]
     public class TraderInteractor : MonoBehaviour
     {
-        [Header("Raycast")]
-        [SerializeField] private Transform _rayOrigin;
-        [SerializeField] private float _rayDistance = 1f;
-        [SerializeField] private LayerMask _traderLayer;
-
-        [Tooltip("Если true — взаимодействие идёт автоматически при наведении. " +
-                 "Если false — нужно удерживать кнопку (см. _interactKey).")]
+        [Header("Interaction")]
         [SerializeField] private bool _autoInteract = true;
-
-        [Tooltip("Клавиша удержания, если _autoInteract = false.")]
         [SerializeField] private KeyCode _interactKey = KeyCode.E;
 
         [Header("References")]
         [SerializeField] private UnloadingAreaImpacter _impacter;
 
-        [Header("Gizmos")]
-        [Tooltip("Смещение точки старта луча вверх относительно transform.")]
-        [SerializeField] private float _rayHeight = 1f;
-
-        [Tooltip("Рисовать гизмо только когда объект выделен, или всегда.")]
-        [SerializeField] private bool _alwaysDrawGizmos = false;
-
+        private TraderDetector _traderDetector;
         private Trader _currentTrader;
 
         private void Awake()
         {
             _impacter = GetComponent<UnloadingAreaImpacter>();
-            _rayOrigin = transform;
-
-            if (_impacter == null)
-                Debug.LogError($"[{nameof(TraderInteractor)}] UnloadingAreaImpacter not found.", this);
+            _traderDetector = GetComponent<TraderDetector>();
         }
 
         private void Update()
         {
-            bool wantsInteract = _autoInteract || Input.GetKey(_interactKey);
-
-            if (!wantsInteract)
+            if (!_autoInteract && !Input.GetKey(_interactKey))
             {
                 ReleaseCurrent();
                 return;
             }
 
-            Vector3 origin = GetRayOrigin();
-            Vector3 direction = GetRayDirection();
-
-            if (Physics.Raycast(origin, direction, out RaycastHit hit, _rayDistance, _traderLayer, QueryTriggerInteraction.Ignore))
+            Trader targetTrader = _traderDetector.CurrentTrader;
+            if (_currentTrader != targetTrader)
             {
-                Trader trader = hit.collider.GetComponentInParent<Trader>();
-
-                if (trader != null)
-                {
-                    if (_currentTrader != trader)
-                    {
-                        ReleaseCurrent();
-                        _currentTrader = trader;
-                    }
-
-                    _currentTrader.StartInteraction(_impacter);
-                    return;
-                }
+                ReleaseCurrent();
+                _currentTrader = targetTrader;
             }
 
-            ReleaseCurrent();
+            _currentTrader?.StartInteraction(_impacter);
         }
 
         private void ReleaseCurrent()
         {
             if (_currentTrader != null)
-            {
                 _currentTrader.StopInteraction();
-                _currentTrader = null;
-            }
+
+            _currentTrader = null;
         }
 
-        private Vector3 GetRayOrigin()
+        private void OnDisable()
         {
-            Transform transform = _rayOrigin != null ? _rayOrigin : base.transform;
-            return transform.position + Vector3.up * _rayHeight;
+            ReleaseCurrent();
         }
-
-        private Vector3 GetRayDirection()
-        {
-            Transform transform = _rayOrigin != null ? _rayOrigin : base.transform;
-            return transform.forward;
-        }
-
-#if UNITY_EDITOR
-        private void OnDrawGizmosSelected()
-        {
-            if (_alwaysDrawGizmos) return;
-            DrawTraderGizmos();
-        }
-
-        private void OnDrawGizmos()
-        {
-            if (!_alwaysDrawGizmos) return;
-            DrawTraderGizmos();
-        }
-
-        private void DrawTraderGizmos()
-        {
-            Vector3 origin = GetRayOrigin();
-            Vector3 direction = GetRayDirection();
-
-            Gizmos.color = Color.white;
-            Gizmos.DrawRay(origin, direction * _rayDistance);
-
-            Gizmos.color = Color.cyan;
-            Gizmos.DrawWireSphere(origin, 0.03f);
-
-            Gizmos.color = Color.yellow;
-            Gizmos.DrawWireSphere(origin + direction * _rayDistance, 0.05f);
-        }
-#endif
     }
 }

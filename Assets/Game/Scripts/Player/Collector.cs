@@ -18,14 +18,12 @@ namespace Player
         [SerializeField] private float _collectDelay = 0.05f;
         [SerializeField] private float _betweenItemsDelay = 0.1f;
 
-        [Header("Backpack")]
-        [SerializeField] private BackpackStacks _backpackStacks;
-
         [Header("Animation")]
         [SerializeField] private float _jumpHeight = 2f;
         [SerializeField] private float _duration = 0.6f;
 
         private Coroutine _collectCoroutine;
+        private BackpackStacks _backpackStacks;
         private WaitForSeconds _collectDelayWait;
         private WaitForSeconds _betweenItemsDelayWait;
         private bool _isCancelling;
@@ -35,10 +33,7 @@ namespace Player
 
         private void Awake()
         {
-            if (_backpackStacks == null)
-            {
-                _backpackStacks = GetComponentInChildren<BackpackStacks>();
-            }
+            _backpackStacks = GetComponent<BackpackStacks>();
 
             _collectDelayWait = new WaitForSeconds(
                 Mathf.Max(0f, _collectDelay));

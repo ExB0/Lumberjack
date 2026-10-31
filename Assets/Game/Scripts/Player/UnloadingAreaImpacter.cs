@@ -6,8 +6,8 @@ namespace Player
     public class UnloadingAreaImpacter : MonoBehaviour
     {
         [SerializeField] private RewardPool _rewardPool;
+        [SerializeField] private Collector _collector;
 
-        private Collector _collector;
         private PlayerWallet _playerWallet;
 
         public BackpackStacks BackpackStacks => _collector.BackpackStacks;
@@ -18,8 +18,7 @@ namespace Player
 
         private void Awake()
         {
-            _collector = GetComponentInChildren<Collector>();
-            _playerWallet = GetComponentInChildren<PlayerWallet>();
+            _playerWallet = GetComponent<PlayerWallet>();
 
             if (_playerWallet == null)
             {

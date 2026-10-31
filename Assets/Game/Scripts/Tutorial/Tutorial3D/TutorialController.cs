@@ -40,7 +40,10 @@ namespace Tutorial.Tutorial3D
                 _uiArrow.Hide();
             if (_buttonFocus != null)
                 _buttonFocus.Hide();
+        }
 
+        private void Start()
+        {
             if (_startOnAwake)
                 Begin();
         }
