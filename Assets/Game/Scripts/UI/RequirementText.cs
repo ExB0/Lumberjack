@@ -97,6 +97,8 @@ namespace UI
                 _stringBuilder.Append(1);
                 _stringBuilder.Append('=');
                 _stringBuilder.Append(traderRequirement.PricePerUnit);
+                _stringBuilder.Append(' ');
+                AppendIcon(LootType.Coin, GetSizePercent());
 
                 if (i < requirements.Count - 1)
                     _stringBuilder.Append('\n');

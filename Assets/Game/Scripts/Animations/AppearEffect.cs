@@ -41,9 +41,11 @@ namespace Animations
         private CameraShaker _cameraShaker;
         private float _startPositionY;
         private Quaternion _placementRotation = Quaternion.identity;
+        private Quaternion _prefabRotation;
 
         private void Awake()
         {
+            _prefabRotation = transform.localRotation;
             _cameraShaker = GetComponent<CameraShaker>();
             _unitSwitcher = GetComponent<UnitSwitcher>();
             _spawnPointer = GetComponentInChildren<SpawnPointer>();
@@ -88,8 +90,8 @@ namespace Animations
 
             StopAnimation();
             ResetToInitialState();
-            _placementRotation = rotation;
-            transform.rotation = rotation * Quaternion.Euler(_initialRotation);
+            _placementRotation = rotation * _prefabRotation;
+            transform.rotation = _placementRotation * Quaternion.Euler(_initialRotation);
 
             Vector3 startPosition = position;
             startPosition.y += _verticalOffset;
@@ -194,7 +196,7 @@ namespace Animations
 
             GameObject createdObject =
                 _unitSwitcher.Create(
-                    _spawnPointer.transform.position,
+                    _spawnPointer.transform,
                     transform);
 
             if (_particleSystem != null)

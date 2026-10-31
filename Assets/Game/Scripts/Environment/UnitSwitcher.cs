@@ -7,14 +7,14 @@ namespace Environment
         [SerializeField]
         private GameObject _unit;
 
-        public GameObject Create(Vector3 position, Transform parent)
+        public GameObject Create(Transform spawnPoint, Transform parent)
         {
             if (_unit == null)
             {
                 return null;
             }
 
-            return Instantiate(_unit, position, parent != null ? parent.rotation : Quaternion.identity, parent);
+            return Instantiate(_unit, spawnPoint.position, spawnPoint.rotation, parent);
         }
     }
 }

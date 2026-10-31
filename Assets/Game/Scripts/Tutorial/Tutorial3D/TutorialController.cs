@@ -18,7 +18,8 @@ namespace Tutorial.Tutorial3D
 
         private int _currentStepIndex = -1;
         private ITutorialStepCondition _currentCondition;
-        private LevelObjectiveState _collectionObjective;
+        private Loot.LootType? _resourceLootType;
+        private bool _isSaleStep;
         private Resource _guidedResource;
         private float _nextResourceSearch;
 
@@ -45,6 +46,7 @@ namespace Tutorial.Tutorial3D
             if (_currentCondition != null && _currentCondition.IsComplete)
                 CompleteCurrentStep();
 
+            RefreshSaleTarget();
             RefreshResourceTarget();
         }
 
@@ -85,7 +87,7 @@ namespace Tutorial.Tutorial3D
 
             _currentStepIndex = index;
             TutorialStep step = _steps[index];
-            _collectionObjective = null;
+            _resourceLootType = null;
             _guidedResource = null;
             _nextResourceSearch = 0;
             _currentCondition = CreateCondition(step);
@@ -93,7 +95,7 @@ namespace Tutorial.Tutorial3D
             if (_arrow != null)
                 _arrow.SetTarget(step.Target);
 
-            if (_collectionObjective != null)
+            if (_resourceLootType.HasValue)
             {
                 _guidedResource = FindTargetComponent<Resource>(step.Target);
                 if (_guidedResource != null && _guidedResource.IsAvailable)
@@ -102,10 +104,19 @@ namespace Tutorial.Tutorial3D
             }
         }
 
+        private void RefreshSaleTarget()
+        {
+            if (!_isSaleStep || _arrow == null || !IsRunning) return;
+            Transform target = _steps[_currentStepIndex].Target;
+            UnloadZone zone = FindTargetComponent<UnloadZone>(target);
+            Trader trader = zone != null ? zone.BuiltTrader : FindTargetComponent<Trader>(target);
+            _arrow.SetTarget(trader != null ? trader.transform : null);
+        }
+
         private void RefreshResourceTarget()
         {
-            if (_collectionObjective == null || _arrow == null) return;
-            if (_collectionObjective.IsComplete) { _arrow.Hide(); return; }
+            if (!_resourceLootType.HasValue || _arrow == null) return;
+            if (_currentCondition != null && _currentCondition.IsComplete) { _arrow.Hide(); return; }
             if (_guidedResource != null && _guidedResource.IsAvailable) return;
 
             _arrow.Hide();
@@ -117,7 +128,7 @@ namespace Tutorial.Tutorial3D
             foreach (var candidate in FindObjectsOfType<Resource>())
             {
                 if (candidate.gameObject.scene != gameObject.scene || !candidate.IsAvailable ||
-                    candidate.LootType != _collectionObjective.Definition.LootType) continue;
+                    candidate.LootType != _resourceLootType.Value) continue;
                 float distance = (candidate.transform.position - origin).sqrMagnitude;
                 if (distance >= nearest) continue;
                 nearest = distance;
@@ -142,6 +153,15 @@ namespace Tutorial.Tutorial3D
 
         private ITutorialStepCondition CreateCondition(TutorialStep step)
         {
+            if (step.WaitForInventory)
+            {
+                _resourceLootType = step.InventoryLootType;
+                Collector collector = _harvester != null
+                    ? _harvester.GetComponentInChildren<Collector>(true) : null;
+                return new InventoryCondition(collector != null ? collector.BackpackStacks : null,
+                    step.InventoryLootType, step.RequiredInventoryAmount);
+            }
+
             if (_objectivesTracker != null && !string.IsNullOrWhiteSpace(step.ObjectiveId))
             {
                 _objectivesTracker.Initialize();
@@ -150,7 +170,8 @@ namespace Tutorial.Tutorial3D
                     if (objective.Definition.Id == step.ObjectiveId)
                     {
                         if (objective.Definition.Type == LevelObjectiveType.CollectResource)
-                            _collectionObjective = objective;
+                            _resourceLootType = objective.Definition.LootType;
+                        _isSaleStep = objective.Definition.Type == LevelObjectiveType.SellResource;
                         return new ObjectiveCondition(objective);
                     }
                 }
@@ -160,7 +181,9 @@ namespace Tutorial.Tutorial3D
 
             if (step.WaitForSale)
             {
-                Trader trader = FindTargetComponent<Trader>(step.Target);
+                _isSaleStep = true;
+                UnloadZone zone = FindTargetComponent<UnloadZone>(step.Target);
+                Trader trader = zone != null ? zone.BuiltTrader : FindTargetComponent<Trader>(step.Target);
                 Collector collector = _harvester != null
                     ? _harvester.GetComponentInChildren<Collector>(true)
                     : null;
@@ -209,11 +232,29 @@ namespace Tutorial.Tutorial3D
             public void Dispose() { }
         }
 
+        private sealed class InventoryCondition : ITutorialStepCondition
+        {
+            private readonly BackpackStacks _backpack;
+            private readonly Loot.LootType _lootType;
+            private readonly int _amount;
+
+            public InventoryCondition(BackpackStacks backpack, Loot.LootType lootType, int amount)
+            {
+                _backpack = backpack;
+                _lootType = lootType;
+                _amount = amount;
+            }
+
+            public bool IsComplete => _backpack != null && _backpack.GetAmount(_lootType) >= _amount;
+            public void Dispose() { }
+        }
+
         private void DisposeCurrentCondition()
         {
             _currentCondition?.Dispose();
             _currentCondition = null;
-            _collectionObjective = null;
+            _isSaleStep = false;
+            _resourceLootType = null;
             _guidedResource = null;
         }
 

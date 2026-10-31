@@ -15,6 +15,15 @@ namespace Tutorial.Tutorial3D
         [SerializeField] private LootType _saleLootType;
         [SerializeField, Min(1)] private int _requiredSaleAmount = 1;
 
+        [Header("Collect into backpack")]
+        [Tooltip("Wait for the current backpack amount, independently of completed objectives.")]
+        [SerializeField] private bool _waitForInventory;
+        [SerializeField] private LootType _inventoryLootType;
+        [SerializeField, Min(1)] private int _requiredInventoryAmount = 10;
+
+        public bool WaitForInventory => _waitForInventory;
+        public LootType InventoryLootType => _inventoryLootType;
+        public int RequiredInventoryAmount => Mathf.Max(1, _requiredInventoryAmount);
         public Transform Target => _target;
         public string ObjectiveId => _objectiveId;
         public bool WaitForSale => _waitForSale;
