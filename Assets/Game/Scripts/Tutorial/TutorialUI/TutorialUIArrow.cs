@@ -6,22 +6,39 @@ namespace Tutorial.TutorialUI
 {
     public class TutorialUIArrow : MonoBehaviour
     {
+        [SerializeField] private Vector2 _targetOffset;
+        [SerializeField, Min(0f)] private float _pulseDistance;
+        [SerializeField, Min(0.01f)] private float _pulseSpeed = 2f;
+
         private RectTransform _rectTransform;
         private RectTransform _pivot;
         private Graphic[] _graphics;
         private Coroutine _positioning;
+        private RectTransform _target;
 
         private void Awake()
         {
             Initialize();
         }
 
+        private void OnEnable()
+        {
+            ResumePositioning();
+        }
+
+        private void OnDisable()
+        {
+            StopPositioning();
+            SetVisible(false);
+        }
+
         public void SetTarget(RectTransform target)
         {
+            _target = target;
             Initialize();
             StopPositioning();
 
-            if (_rectTransform == null || target == null || !target.gameObject.activeInHierarchy)
+            if (_rectTransform == null || target == null)
             {
                 SetVisible(false);
                 return;
@@ -30,24 +47,31 @@ namespace Tutorial.TutorialUI
             if (!gameObject.activeSelf)
                 gameObject.SetActive(true);
 
-            if (!isActiveAndEnabled)
-                return;
-
-            SetVisible(true);
-            _positioning = StartCoroutine(PositionAt(target));
+            ResumePositioning();
         }
 
         public void Hide()
         {
+            _target = null;
             StopPositioning();
             SetVisible(false);
+        }
+
+        private void ResumePositioning()
+        {
+            if (!isActiveAndEnabled || _target == null || _positioning != null)
+                return;
+
+            Initialize();
+            SetVisible(_target.gameObject.activeInHierarchy);
+            _positioning = StartCoroutine(PositionAt(_target));
         }
 
         private IEnumerator PositionAt(RectTransform target)
         {
             yield return null;
 
-            if (target == null || !target.gameObject.activeInHierarchy)
+            if (target == null)
             {
                 _positioning = null;
                 SetVisible(false);
@@ -60,14 +84,31 @@ namespace Tutorial.TutorialUI
 
             Canvas.ForceUpdateCanvases();
 
-            if (target == null || !target.gameObject.activeInHierarchy)
+            if (target == null)
             {
                 _positioning = null;
                 SetVisible(false);
                 yield break;
             }
 
-            _rectTransform.position += target.TransformPoint(target.rect.center) - _pivot.position;
+            while (target != null)
+            {
+                bool visible = target.gameObject.activeInHierarchy;
+                SetVisible(visible);
+                if (!visible)
+                {
+                    yield return null;
+                    continue;
+                }
+
+                float pulse = _pulseDistance * (0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * _pulseSpeed * Mathf.PI * 2f));
+                Vector3 destination = target.TransformPoint(target.rect.center + _targetOffset);
+                destination -= _rectTransform.TransformVector(Vector3.right * pulse);
+                _rectTransform.position += destination - _pivot.position;
+                yield return null;
+            }
+
+            SetVisible(false);
             _positioning = null;
         }
 

@@ -31,6 +31,9 @@ namespace Helper
         private bool _isValid;
 
         public event Action Changed;
+        public event Action<LootType, Helper> PurchaseCommitted;
+
+        public IReadOnlyList<Helper> PurchasedHelpers => Helpers;
 
         private void Awake()
         {
@@ -213,6 +216,9 @@ namespace Helper
                 }
 
                 _isPurchasing = false;
+
+                if (isSuccessful)
+                    PurchaseCommitted?.Invoke(type, helper);
 
                 Changed?.Invoke();
             }

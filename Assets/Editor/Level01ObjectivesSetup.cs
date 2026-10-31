@@ -93,7 +93,7 @@ public static partial class Level01ObjectivesAuthoring
         var tut = new SerializedObject(tutorial); var steps=tut.FindProperty("_steps"); steps.arraySize=3;
         var targets = new[] { target.transform, wood.transform, trader.transform };
         var ids = new[] { "reach_island", "collect_wood", "sell_wood" };
-        for (int i=0;i<3;i++) { var step=steps.GetArrayElementAtIndex(i); step.FindPropertyRelative("_target").objectReferenceValue=targets[i]; step.FindPropertyRelative("_objectiveId").stringValue=ids[i]; step.FindPropertyRelative("completionDistance").floatValue=1.3f; step.FindPropertyRelative("_waitForSale").boolValue=i==2; step.FindPropertyRelative("_saleLootType").enumValueIndex=0; step.FindPropertyRelative("_requiredSaleAmount").intValue=10; }
+        for (int i=0;i<3;i++) { var step=steps.GetArrayElementAtIndex(i); step.FindPropertyRelative("_type").intValue=(int)Tutorial.Tutorial3D.TutorialStepType.CompleteObjective; step.FindPropertyRelative("_target").objectReferenceValue=targets[i]; step.FindPropertyRelative("_objectiveId").stringValue=ids[i]; step.FindPropertyRelative("completionDistance").floatValue=1.3f; step.FindPropertyRelative("_waitForSale").boolValue=i==2; step.FindPropertyRelative("_saleLootType").enumValueIndex=0; step.FindPropertyRelative("_requiredSaleAmount").intValue=10; }
         tut.ApplyModifiedPropertiesWithoutUndo();
         BuildUI(tracker);
         EditorSceneManager.MarkSceneDirty(scene); EditorSceneManager.SaveScene(scene); AssetDatabase.SaveAssets();

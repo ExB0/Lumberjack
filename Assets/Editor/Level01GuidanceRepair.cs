@@ -81,7 +81,7 @@ public static class Level01GuidanceRepair
             var first=Tree("First",Vector3.zero,config);var second=Tree("Second",Vector3.right*5,config);
             var arrow=root.AddComponent<ArrowLine>();Set(arrow,"line",root.GetComponent<LineRenderer>());
             var controller=root.AddComponent<TutorialController>();Set(controller,"_arrow",arrow);Set(controller,"_objectivesTracker",tracker);
-            var step=new TutorialStep();Set(step,"_objectiveId","collect_wood");Set(step,"_target",first.transform);
+            var step=new TutorialStep();Set(step,"_type",TutorialStepType.CompleteObjective);Set(step,"_objectiveId","collect_wood");Set(step,"_target",first.transform);
             Set(controller,"_steps",new[]{step});controller.Begin();
             Require(Get<Transform>(arrow,"_target")==first.transform,"Initial tree not selected");
             first.TakeDamage(int.MaxValue);Call(controller,"Update");

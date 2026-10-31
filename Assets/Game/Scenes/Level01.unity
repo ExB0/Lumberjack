@@ -6999,25 +6999,47 @@ MonoBehaviour:
   _harvester: {fileID: 1076259708}
   _objectivesTracker: {fileID: 55244550}
   _arrow: {fileID: 1076259707}
+  _uiArrow: {fileID: 0}
   _steps:
-  - _target: {fileID: 887201043}
+  - _type: 7
+    _target: {fileID: 887201043}
     _objectiveId: reach_island
+    _button: {fileID: 0}
     completionDistance: 1.3
-    _waitForSale: 0
     _saleLootType: 0
     _requiredSaleAmount: 10
-  - _target: {fileID: 1947213806}
+    _inventoryLootType: 0
+    _requiredInventoryAmount: 10
+    _collectionLootType: 0
+    _requiredCollectionAmount: 10
+    _waitForSale: 0
+    _waitForInventory: 0
+  - _type: 7
+    _target: {fileID: 1947213806}
     _objectiveId: collect_wood
+    _button: {fileID: 0}
     completionDistance: 1.3
-    _waitForSale: 0
     _saleLootType: 0
     _requiredSaleAmount: 10
-  - _target: {fileID: 1063733161}
+    _inventoryLootType: 0
+    _requiredInventoryAmount: 10
+    _collectionLootType: 0
+    _requiredCollectionAmount: 10
+    _waitForSale: 0
+    _waitForInventory: 0
+  - _type: 7
+    _target: {fileID: 1063733161}
     _objectiveId: build_house
+    _button: {fileID: 0}
     completionDistance: 1.3
-    _waitForSale: 0
     _saleLootType: 0
     _requiredSaleAmount: 10
+    _inventoryLootType: 0
+    _requiredInventoryAmount: 10
+    _collectionLootType: 0
+    _requiredCollectionAmount: 10
+    _waitForSale: 0
+    _waitForInventory: 0
   _startOnAwake: 1
 --- !u!114 &887201045
 MonoBehaviour:

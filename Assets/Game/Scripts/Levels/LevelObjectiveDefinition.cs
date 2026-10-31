@@ -11,7 +11,8 @@ namespace Levels
         CollectResource,
         SellResource,
         EarnMoneyFromSales,
-        BuildStructure
+        BuildStructure,
+        BuyHelper
     }
 
     [Serializable]

@@ -12,7 +12,7 @@ namespace Tutorial.Tutorial3D
             _unloadZone = unloadZone;
         }
 
-        public bool IsComplete => _unloadZone != null && _unloadZone.Construction != null;
+        public bool IsComplete => _unloadZone != null && _unloadZone.BuiltStructure != null;
 
         public void Dispose()
         {

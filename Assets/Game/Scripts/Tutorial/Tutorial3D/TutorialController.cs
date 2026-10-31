@@ -5,6 +5,7 @@ using GameResources;
 using Player;
 using UnloadingArea;
 using UnloadingArea.Trading;
+using Tutorial.TutorialUI;
 
 namespace Tutorial.Tutorial3D
 {
@@ -13,6 +14,8 @@ namespace Tutorial.Tutorial3D
         [SerializeField] private Harvester _harvester;
         [SerializeField] private LevelObjectivesTracker _objectivesTracker;
         [SerializeField] private ArrowLine _arrow;
+        [SerializeField] private TutorialUIArrow _uiArrow;
+        [SerializeField] private TutorialButtonFocus _buttonFocus;
         [SerializeField] private TutorialStep[] _steps;
         [SerializeField] private bool _startOnAwake = true;
 
@@ -33,6 +36,10 @@ namespace Tutorial.Tutorial3D
         {
             if (_arrow != null)
                 _arrow.Hide();
+            if (_uiArrow != null)
+                _uiArrow.Hide();
+            if (_buttonFocus != null)
+                _buttonFocus.Hide();
 
             if (_startOnAwake)
                 Begin();
@@ -91,9 +98,28 @@ namespace Tutorial.Tutorial3D
             _guidedResource = null;
             _nextResourceSearch = 0;
             _currentCondition = CreateCondition(step);
+            if (_currentCondition == null)
+            {
+                _currentStepIndex = -1;
+                enabled = false;
+                return;
+            }
 
-            if (_arrow != null)
-                _arrow.SetTarget(step.Target);
+            if (step.Type == TutorialStepType.ClickButton)
+            {
+                if (_arrow != null) _arrow.Hide();
+                if (_buttonFocus != null)
+                    _buttonFocus.Show(step.Button.transform as RectTransform);
+                if (_uiArrow != null)
+                    _uiArrow.SetTarget(step.Button.transform as RectTransform);
+                else
+                    Debug.LogError("TutorialController: UI Arrow is not assigned for a button step.", this);
+            }
+            else
+            {
+                if (_uiArrow != null) _uiArrow.Hide();
+                if (_arrow != null) _arrow.SetTarget(step.Target);
+            }
 
             if (_resourceLootType.HasValue)
             {
@@ -147,21 +173,85 @@ namespace Tutorial.Tutorial3D
 
             if (_arrow != null)
                 _arrow.gameObject.SetActive(false);
+            if (_uiArrow != null)
+                _uiArrow.Hide();
 
             Completed?.Invoke();
         }
 
         private ITutorialStepCondition CreateCondition(TutorialStep step)
         {
-            if (step.WaitForInventory)
-            {
-                _resourceLootType = step.InventoryLootType;
-                Collector collector = _harvester != null
-                    ? _harvester.GetComponentInChildren<Collector>(true) : null;
-                return new InventoryCondition(collector != null ? collector.BackpackStacks : null,
-                    step.InventoryLootType, step.RequiredInventoryAmount);
-            }
+            if (step == null)
+                return InvalidStep("Step is empty.");
 
+            switch (step.Type)
+            {
+                case TutorialStepType.ClickButton:
+                    if (step.Button == null || _uiArrow == null)
+                        return InvalidStep("Assign Button and UI Arrow.");
+                    return new TutorialButtonClickCondition(step.Button);
+
+                case TutorialStepType.ReachTarget:
+                    if (step.Target == null || _harvester == null)
+                        return InvalidStep("Assign a target Transform and Harvester.");
+                    return new TutorialDistanceCondition(step.Target, step.completionDistance, _harvester);
+
+                case TutorialStepType.CollectResource:
+                {
+                    Collector collector = GetCollector();
+                    if (collector == null) return InvalidStep("Player Collector is missing.");
+                    _resourceLootType = step.CollectionLootType;
+                    return new TutorialCollectionCondition(collector, step.CollectionLootType, step.RequiredCollectionAmount);
+                }
+
+                case TutorialStepType.HaveResource:
+                {
+                    Collector collector = GetCollector();
+                    if (collector == null || collector.BackpackStacks == null)
+                        return InvalidStep("Player Backpack is missing.");
+                    _resourceLootType = step.InventoryLootType;
+                    return new TutorialInventoryCondition(collector.BackpackStacks, step.InventoryLootType,
+                        step.RequiredInventoryAmount);
+                }
+
+                case TutorialStepType.BuildStructure:
+                {
+                    UnloadZone zone = FindTargetComponent<UnloadZone>(step.Target);
+                    return zone != null ? new TutorialUnloadZoneBuiltCondition(zone)
+                        : InvalidStep("Target must reference the building UnloadZone.");
+                }
+
+                case TutorialStepType.SellResource:
+                {
+                    UnloadZone zone = FindTargetComponent<UnloadZone>(step.Target);
+                    Trader trader = zone != null ? zone.BuiltTrader : FindTargetComponent<Trader>(step.Target);
+                    Collector collector = GetCollector();
+                    if (zone == null && trader == null)
+                        return InvalidStep("Target must reference a Trader or its building UnloadZone.");
+                    if (collector == null || collector.BackpackStacks == null)
+                        return InvalidStep("Player Backpack is missing.");
+                    _isSaleStep = true;
+                    return new TutorialSaleCondition(trader, collector.BackpackStacks,
+                        step.SaleLootType, step.RequiredSaleAmount, zone);
+                }
+
+                case TutorialStepType.CompleteObjective:
+                    return CreateObjectiveCondition(step);
+
+                case TutorialStepType.DestroyResource:
+                {
+                    Resource resource = FindTargetComponent<Resource>(step.Target);
+                    return resource != null ? new TutorialResourceDestroyedCondition(resource)
+                        : InvalidStep("Target must reference a Resource.");
+                }
+
+                default:
+                    return InvalidStep("Choose a step type in the Inspector.");
+            }
+        }
+
+        private ITutorialStepCondition CreateObjectiveCondition(TutorialStep step)
+        {
             if (_objectivesTracker != null && !string.IsNullOrWhiteSpace(step.ObjectiveId))
             {
                 _objectivesTracker.Initialize();
@@ -172,49 +262,31 @@ namespace Tutorial.Tutorial3D
                         if (objective.Definition.Type == LevelObjectiveType.CollectResource)
                             _resourceLootType = objective.Definition.LootType;
                         _isSaleStep = objective.Definition.Type == LevelObjectiveType.SellResource;
-                        return new ObjectiveCondition(objective);
+                        return new TutorialObjectiveCondition(objective);
                     }
                 }
 
-                Debug.LogError($"Tutorial objective '{step.ObjectiveId}' was not found.", this);
             }
 
-            if (step.WaitForSale)
-            {
-                _isSaleStep = true;
-                UnloadZone zone = FindTargetComponent<UnloadZone>(step.Target);
-                Trader trader = zone != null ? zone.BuiltTrader : FindTargetComponent<Trader>(step.Target);
-                Collector collector = _harvester != null
-                    ? _harvester.GetComponentInChildren<Collector>(true)
-                    : null;
-                return new TutorialSaleCondition(
-                    trader,
-                    collector != null ? collector.BackpackStacks : null,
-                    step.SaleLootType,
-                    step.RequiredSaleAmount);
-            }
-            Resource resource = FindTargetComponent<Resource>(step.Target);
+            return InvalidStep($"Level objective '{step.ObjectiveId}' was not found. Check Tracker and Objective ID.");
+        }
 
-            if (resource != null)
-            {
-                return new TutorialResourceDestroyedCondition(resource);
-            }
+        private Collector GetCollector()
+        {
+            return _harvester != null ? _harvester.GetComponentInChildren<Collector>(true) : null;
+        }
 
-            UnloadZone unloadZone = FindTargetComponent<UnloadZone>(step.Target);
-
-            if (unloadZone != null)
-                return new TutorialUnloadZoneBuiltCondition(unloadZone);
-
-            return new TutorialDistanceCondition(
-                step.Target,
-                step.completionDistance,
-                _harvester);
+        private ITutorialStepCondition InvalidStep(string message)
+        {
+            Debug.LogError($"Tutorial step {_currentStepIndex + 1}: {message}", this);
+            return null;
         }
 
         private void OnDisable()
         {
             DisposeCurrentCondition();
             if (_arrow != null) _arrow.Hide();
+            if (_uiArrow != null) _uiArrow.Hide();
         }
 
         private void OnEnable()
@@ -223,34 +295,9 @@ namespace Tutorial.Tutorial3D
                 ShowStep(_currentStepIndex);
         }
 
-        // Reuses committed objective progress, including actions made before this step.
-        private sealed class ObjectiveCondition : ITutorialStepCondition
-        {
-            private readonly LevelObjectiveState _objective;
-            public ObjectiveCondition(LevelObjectiveState objective) => _objective = objective;
-            public bool IsComplete => _objective.IsComplete;
-            public void Dispose() { }
-        }
-
-        private sealed class InventoryCondition : ITutorialStepCondition
-        {
-            private readonly BackpackStacks _backpack;
-            private readonly Loot.LootType _lootType;
-            private readonly int _amount;
-
-            public InventoryCondition(BackpackStacks backpack, Loot.LootType lootType, int amount)
-            {
-                _backpack = backpack;
-                _lootType = lootType;
-                _amount = amount;
-            }
-
-            public bool IsComplete => _backpack != null && _backpack.GetAmount(_lootType) >= _amount;
-            public void Dispose() { }
-        }
-
         private void DisposeCurrentCondition()
         {
+            if (_buttonFocus != null) _buttonFocus.Hide();
             _currentCondition?.Dispose();
             _currentCondition = null;
             _isSaleStep = false;
@@ -263,7 +310,7 @@ namespace Tutorial.Tutorial3D
             if (target == null)
                 return null;
 
-            return target.GetComponentInChildren<T>();
+            return target.GetComponentInChildren<T>(true);
         }
     }
 }

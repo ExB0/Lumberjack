@@ -23,6 +23,8 @@ namespace Levels
         private readonly List<LevelObjectiveState> _objectives = new();
         private readonly Dictionary<string, LevelObjectiveState> _objectivesById = new(StringComparer.Ordinal);
         private readonly HashSet<Trader> _subscribedTraders = new();
+        private readonly HashSet<Collector> _registeredCollectors = new();
+        private readonly HashSet<Collector> _subscribedCollectors = new();
         private readonly Dictionary<UnloadZone, Action<GameObject>> _subscribedZones = new();
         private IReadOnlyList<LevelObjectiveState> _readOnlyObjectives;
         private bool _isInitialized;
@@ -49,9 +51,12 @@ namespace Levels
             Initialize();
 
             if (_playerCollector != null)
-                _playerCollector.ItemCollected += OnItemCollected;
+                RegisterCollector(_playerCollector);
             else
                 Debug.LogError("LevelObjectivesTracker: Player Collector is not assigned.", this);
+
+            foreach (Collector collector in _registeredCollectors)
+                SubscribeToCollector(collector);
 
             if (_traders != null)
             {
@@ -68,8 +73,13 @@ namespace Levels
 
         private void OnDisable()
         {
-            if (_playerCollector != null)
-                _playerCollector.ItemCollected -= OnItemCollected;
+            foreach (Collector collector in _subscribedCollectors)
+            {
+                if (collector != null)
+                    collector.ItemCollected -= OnItemCollected;
+            }
+
+            _subscribedCollectors.Clear();
 
             foreach (Trader trader in _subscribedTraders)
             {
@@ -147,6 +157,45 @@ namespace Levels
             return AddProgress(objectiveId, LevelObjectiveType.BuildStructure, amount);
         }
 
+        public void RegisterCollector(Collector collector)
+        {
+            if (collector == null || collector.gameObject.scene != gameObject.scene)
+                return;
+
+            _registeredCollectors.Add(collector);
+
+            if (isActiveAndEnabled)
+                SubscribeToCollector(collector);
+        }
+
+        public void UnregisterCollector(Collector collector)
+        {
+            _registeredCollectors.Remove(collector);
+
+            if (_subscribedCollectors.Remove(collector) && collector != null)
+                collector.ItemCollected -= OnItemCollected;
+        }
+
+        private void SubscribeToCollector(Collector collector)
+        {
+            if (collector != null && _subscribedCollectors.Add(collector))
+                collector.ItemCollected += OnItemCollected;
+        }
+
+        public void ReportHelperPurchased(Loot.LootType lootType)
+        {
+            Initialize();
+
+            foreach (LevelObjectiveState objective in _objectives)
+            {
+                if (objective.Definition.Type == LevelObjectiveType.BuyHelper &&
+                    objective.Definition.LootType == lootType)
+                {
+                    AddProgress(objective, 1);
+                }
+            }
+        }
+
         private void OnItemCollected(Loot.LootType lootType, int amount)
         {
             foreach (LevelObjectiveState objective in _objectives)
@@ -165,9 +214,9 @@ namespace Levels
             int amount,
             int earnings)
         {
-            if (_playerCollector == null ||
-                sourceBackpack == null ||
-                sourceBackpack != _playerCollector.BackpackStacks)
+            if (sourceBackpack == null ||
+                !_registeredCollectors.Any(collector =>
+                    collector != null && collector.BackpackStacks == sourceBackpack))
             {
                 return;
             }

@@ -62,6 +62,7 @@ namespace Helper
         public HelperState State { get; private set; }
 
         public Trader HomeTrader => _trader;
+        public Collector Collector => _collector;
 
         private void Awake()
         {
