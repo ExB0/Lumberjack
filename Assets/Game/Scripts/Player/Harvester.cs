@@ -1,7 +1,10 @@
-using System.Collections;
 using Controller;
+using DG.Tweening;
 using GameResources;
+using Loot;
 using Player.Toolkit;
+using System.Collections;
+using Unity.VisualScripting.FullSerializer;
 using UnityEngine;
 
 namespace Player
@@ -13,6 +16,8 @@ namespace Player
 
         private static readonly int HarvestParameter =
             Animator.StringToHash("Harvest");
+        private static readonly int IsPickaxeParameter =
+            Animator.StringToHash("IsPickaxe");
 
         [Header("Detection")]
         [SerializeField, Min(0.1f)] private float _detectRange = 2f;
@@ -165,7 +170,7 @@ namespace Player
             {
                 return;
             }
-
+            
             resource.ShowOutline();
             _currentResource = resource;
             _isHarvesting = true;
@@ -175,9 +180,19 @@ namespace Player
                 LogHarvestIssue($"No tool configured for {resource.LootType}; harvesting will continue without showing a tool.", resource);
             }
 
-            _animator.SetBool(
-                HarvestParameter,
-                true);
+            if (resource.Config.LootType == LootType.Wood)
+            {
+                _animator.SetBool(
+               HarvestParameter,
+               true);
+            }
+
+            if (resource.Config.LootType == LootType.Stone)
+            {
+                _animator.SetBool(
+               IsPickaxeParameter,
+               true);
+            }
         }
 
         private bool ValidateHarvestStart(Resource resource)
@@ -222,6 +237,9 @@ namespace Player
                 _animator.SetBool(
                     HarvestParameter,
                     false);
+                _animator.SetBool(
+                   IsPickaxeParameter,
+                   false);
             }
         }
 
