@@ -16,6 +16,7 @@ namespace Levels
         [SerializeField, Min(MinimumLevelIndex)] private int _levelIndex = MinimumLevelIndex;
         [SerializeField, Min(MinimumRequiredCount)] private int _requiredCount = MinimumRequiredCount;
         [SerializeField] private LevelObjectivesTracker _objectivesTracker;
+        [SerializeField] private ObjectiveCompletionToast _objectiveCompletionToast;
 
         private int _completedCount;
         private bool _isCompleted;
@@ -40,6 +41,8 @@ namespace Levels
                 _objectivesTracker.AllObjectivesCompleted += OnAllObjectivesCompleted;
             }
 
+            _objectiveCompletionToast.Finished += CompleteLevel;
+
             foreach (UnloadZone zone in _unloadZones)
             {
                 if (zone == null) continue;
@@ -57,6 +60,8 @@ namespace Levels
                 if (zone == null) continue;
                 zone.Loaded -= NotifyZoneCompleted;
             }
+
+            _objectiveCompletionToast.Finished -= CompleteLevel;
         }
 
         private void NotifyZoneCompleted(Trader _)
@@ -146,9 +151,16 @@ namespace Levels
             LevelProgressService.CompleteLevel(
                 _levelIndex,
                 level.CompletionScore);
+        }
 
-            PlayWinSound();
+        private void CompleteLevel()
+        {
+            if (_isCompleted == false) 
+                return;
+
+
             ShowWinWindow();
+            PlayWinSound();
         }
 
         private void PlayWinSound()

@@ -1,4 +1,5 @@
 using Levels;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using TMPro;
@@ -25,6 +26,8 @@ namespace UI
         private LevelObjectiveState _current;
         private RectTransform _panel;
         private CanvasGroup _group;
+
+        public event Action Finished;
 
         private void Awake()
         {
@@ -99,6 +102,9 @@ namespace UI
                 yield return Fade(false);
                 yield return new WaitForSecondsRealtime(.15f);
             }
+
+            Finished.Invoke();
+
             _current = null;
             _routine = null;
         }
