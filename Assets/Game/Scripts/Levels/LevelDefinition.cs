@@ -12,9 +12,13 @@ namespace Levels
         [SerializeField] private LevelObjectiveDefinition[] _objectives = System.Array.Empty<LevelObjectiveDefinition>();
 
         public int Index => _index;
+
         public string SceneName => _sceneName;
+
         public Sprite Preview => _preview;
+
         public int CompletionScore => Mathf.Max(0, _completionScore);
+
         public LevelObjectiveDefinition[] Objectives => _objectives ?? System.Array.Empty<LevelObjectiveDefinition>();
     }
 }

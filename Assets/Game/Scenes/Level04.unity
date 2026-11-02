@@ -666,18 +666,18 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1530329280}
     m_Modifications:
+    - target: {fileID: 578320582024464832, guid: 17fdc770fceb84a9ea73382f1e6c18ca, type: 3}
+      propertyPath: m_Center.x
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 578320582024464832, guid: 17fdc770fceb84a9ea73382f1e6c18ca, type: 3}
+      propertyPath: m_Center.z
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 1375047892558835707, guid: 17fdc770fceb84a9ea73382f1e6c18ca, type: 3}
       propertyPath: _lootFactory
       value: 
       objectReference: {fileID: 832262292}
-    - target: {fileID: 4763389608573858314, guid: 17fdc770fceb84a9ea73382f1e6c18ca, type: 3}
-      propertyPath: _upwardSpeed
-      value: 3
-      objectReference: {fileID: 0}
-    - target: {fileID: 4763389608573858314, guid: 17fdc770fceb84a9ea73382f1e6c18ca, type: 3}
-      propertyPath: _horizontalSpeed
-      value: 3
-      objectReference: {fileID: 0}
     - target: {fileID: 8170209938105779600, guid: 17fdc770fceb84a9ea73382f1e6c18ca, type: 3}
       propertyPath: m_Name
       value: RockPoint
@@ -722,14 +722,6 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 13.996
       objectReference: {fileID: 0}
-    - target: {fileID: 8884245602941661554, guid: 17fdc770fceb84a9ea73382f1e6c18ca, type: 3}
-      propertyPath: _registry
-      value: 
-      objectReference: {fileID: 165564783}
-    - target: {fileID: 8884245602941661554, guid: 17fdc770fceb84a9ea73382f1e6c18ca, type: 3}
-      propertyPath: _lootFactory
-      value: 
-      objectReference: {fileID: 832262292}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -5362,7 +5354,7 @@ MonoBehaviour:
     _requiredCollectionAmount: 10
     _waitForSale: 0
     _waitForInventory: 0
-  _startOnAwake: 1
+  _startOnAwake: 0
 --- !u!114 &887201045
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6296,6 +6288,10 @@ PrefabInstance:
       propertyPath: _joystick
       value: 
       objectReference: {fileID: 1535823941}
+    - target: {fileID: 6912693659561296273, guid: c985eb614526b4e2180fa6f83f314c75, type: 3}
+      propertyPath: _rewardPool
+      value: 
+      objectReference: {fileID: 1917859282}
     - target: {fileID: 7997842029542398642, guid: c985eb614526b4e2180fa6f83f314c75, type: 3}
       propertyPath: m_Name
       value: Player
@@ -7240,10 +7236,6 @@ PrefabInstance:
       propertyPath: _lootFactory
       value: 
       objectReference: {fileID: 832262292}
-    - target: {fileID: 5086176636038748394, guid: de5927ec6d3ff4bd19587a32e5b1cfdf, type: 3}
-      propertyPath: m_IsTrigger
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 5387572491938300529, guid: de5927ec6d3ff4bd19587a32e5b1cfdf, type: 3}
       propertyPath: m_Name
       value: WoodPoint
@@ -7287,18 +7279,6 @@ PrefabInstance:
     - target: {fileID: 6990568670526907943, guid: de5927ec6d3ff4bd19587a32e5b1cfdf, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 9085023835745832242, guid: de5927ec6d3ff4bd19587a32e5b1cfdf, type: 3}
-      propertyPath: _registry
-      value: 
-      objectReference: {fileID: 165564783}
-    - target: {fileID: 9085023835745832242, guid: de5927ec6d3ff4bd19587a32e5b1cfdf, type: 3}
-      propertyPath: _lootFactory
-      value: 
-      objectReference: {fileID: 832262292}
-    - target: {fileID: 9085023835745832242, guid: de5927ec6d3ff4bd19587a32e5b1cfdf, type: 3}
-      propertyPath: _resourcePrefab
-      value: 
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

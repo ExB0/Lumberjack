@@ -28,7 +28,6 @@ namespace Levels
         [SerializeField] private LootType _lootType;
         [SerializeField, Min(1)] private int _requiredAmount = 1;
 
-        public string Id => _id;
         public string Description
         {
             get
@@ -37,12 +36,16 @@ namespace Levels
                 return _description;
             }
         }
+
+        public string Id => _id;
+
         public Sprite Icon => _icon;
+
         public LevelObjectiveType Type => _type;
+
         public LootType LootType => _lootType;
-        public int RequiredAmount => _type == LevelObjectiveType.ReachTarget
-            ? 1
-            : Mathf.Max(1, _requiredAmount);
+
+        public int RequiredAmount => GetRequiredAmount();
 
         public void Translate()
         {
@@ -54,12 +57,24 @@ namespace Levels
                 _ => null
             };
 
-            if (!string.IsNullOrWhiteSpace(localizedDescription))
+            if (!GetIsValid(localizedDescription))
                 _description = localizedDescription;
         }
 
         public bool IsValid =>
-            !string.IsNullOrWhiteSpace(_id) &&
-            !string.IsNullOrWhiteSpace(_description);
+            !GetIsValid(_id) &&
+            !GetIsValid(_description);
+
+        private bool GetIsValid(string value)
+        {
+            return string.IsNullOrWhiteSpace(value);
+        }
+
+        private int GetRequiredAmount()
+        {
+            return _type == LevelObjectiveType.ReachTarget
+            ? 1
+            : Mathf.Max(1, _requiredAmount);
+        }
     }
 }

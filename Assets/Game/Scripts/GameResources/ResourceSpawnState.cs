@@ -11,6 +11,7 @@ namespace GameResources
         }
 
         public ResourceRespawnPoint Point { get; }
+
         public Resource Current { get; private set; }
 
         public GameObject Visual { get; private set; }
