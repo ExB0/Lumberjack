@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4522578332592509164}
   - component: {fileID: 9003310244822256897}
+  - component: {fileID: -7997333743727675467}
   m_Layer: 0
   m_Name: RockGoldPoint
   m_TagString: Untagged
@@ -45,15 +46,28 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fb2a21c33154e43639941f3d21f6781b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _resourcePrefab: {fileID: 8648662689206413126, guid: db60b9d3a0f8d4346b311fb228a5130a, type: 3}
   _initialResource: {fileID: 6490768257151959415}
-  _registry: {fileID: 0}
-  _lootFactory: {fileID: 0}
   _respawnDelay: 5
   _emergeDepth: 1.5
   _emergeDuration: 0.8
   _emergeEase: 9
   _respawnVisualPrefab: {fileID: 8314196377808663426, guid: 18dfa64703d904526963e58fdda16e43, type: 3}
+--- !u!208 &-7997333743727675467
+NavMeshObstacle:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4507159189023707103}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Shape: 0
+  m_Extents: {x: 0.3, y: 0.25, z: 0.3}
+  m_MoveThreshold: 0.1
+  m_Carve: 1
+  m_CarveOnlyStationary: 1
+  m_Center: {x: 0, y: 0, z: 0}
+  m_TimeToStationary: 0.5
 --- !u!1001 &2456132726877464113
 PrefabInstance:
   m_ObjectHideFlags: 0

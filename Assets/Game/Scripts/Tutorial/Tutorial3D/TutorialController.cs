@@ -28,6 +28,8 @@ namespace Tutorial.Tutorial3D
 
         public event Action Completed;
 
+        public bool StartOnAwake => _startOnAwake;
+
         public bool IsRunning => _steps != null &&
                                  _currentStepIndex >= 0 &&
                                  _currentStepIndex < _steps.Length;
@@ -40,6 +42,8 @@ namespace Tutorial.Tutorial3D
                 _uiArrow.Hide();
             if (_buttonFocus != null)
                 _buttonFocus.Hide();
+
+            gameObject.SetActive(_startOnAwake);
         }
 
         private void Start()

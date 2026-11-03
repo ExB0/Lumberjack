@@ -3967,7 +3967,6 @@ GameObject:
   - component: {fileID: 480967917}
   - component: {fileID: 480967916}
   - component: {fileID: 480967915}
-  - component: {fileID: 480967920}
   m_Layer: 0
   m_Name: Level Objectives Canvas
   m_TagString: Untagged
@@ -4058,18 +4057,6 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 0}
---- !u!225 &480967920
-CanvasGroup:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 480967913}
-  m_Enabled: 1
-  m_Alpha: 1
-  m_Interactable: 1
-  m_BlocksRaycasts: 1
-  m_IgnoreParentGroups: 0
 --- !u!1001 &485784210
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -21343,6 +21330,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6100063373323795444, guid: b8e8029f6c3cacc44b8ca66176661e51, type: 3}
       propertyPath: m_AnchorMax.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6187630894023142192, guid: b8e8029f6c3cacc44b8ca66176661e51, type: 3}
+      propertyPath: m_IsActive
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7049191360681812442, guid: b8e8029f6c3cacc44b8ca66176661e51, type: 3}

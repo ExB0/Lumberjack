@@ -157,7 +157,7 @@ namespace Player
 
         private IEnumerator CancelAfterOneFrame()
         {
-            yield return null;
+            yield return new WaitForSeconds(0.05f);
 
             if (_animator != null)
             {
@@ -223,7 +223,7 @@ namespace Player
                 LogHarvestIssue($"No tool configured for {resource.LootType}; harvesting will continue without showing a tool.", resource);
             }
 
-            if (resource.Config.LootType == LootType.Wood)
+            if (resource.Config.LootType == LootType.Wood || resource.Config.LootType == LootType.Bamboo)
             {
                 _animator.SetBool(
                HarvestParameter,

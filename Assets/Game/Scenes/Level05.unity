@@ -325,6 +325,7 @@ MonoBehaviour:
   _levelIndex: 4
   _requiredCount: 1
   _objectivesTracker: {fileID: 55244550}
+  _objectiveCompletionToast: {fileID: 1136470666}
 --- !u!114 &55244549
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6298,6 +6299,10 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4079020793273673262, guid: c985eb614526b4e2180fa6f83f314c75, type: 3}
+      propertyPath: _money
+      value: 100
+      objectReference: {fileID: 0}
+    - target: {fileID: 4079020793273673262, guid: c985eb614526b4e2180fa6f83f314c75, type: 3}
       propertyPath: _moneyText
       value: 
       objectReference: {fileID: 1972668068}
@@ -6309,6 +6314,10 @@ PrefabInstance:
       propertyPath: m_Enabled
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 6912693659561296273, guid: c985eb614526b4e2180fa6f83f314c75, type: 3}
+      propertyPath: _rewardPool
+      value: 
+      objectReference: {fileID: 1917859282}
     - target: {fileID: 7997842029542398642, guid: c985eb614526b4e2180fa6f83f314c75, type: 3}
       propertyPath: m_Name
       value: Player
@@ -6598,6 +6607,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4474625706423928, guid: ab6f74f7a8b5c5b479f1f59e2734d1f4, type: 3}
   m_PrefabInstance: {fileID: 1134102491}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1136470666 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5595545210584033828, guid: b8e8029f6c3cacc44b8ca66176661e51, type: 3}
+  m_PrefabInstance: {fileID: 2145763560710783746}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e201b9c7500bf432895e5813a6a52567, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1001 &1154607497
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -14811,7 +14831,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 191.4426, y: 734}
+  m_AnchoredPosition: {x: 191.4426, y: 860}
   m_SizeDelta: {x: 210, y: 115}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1811419374
