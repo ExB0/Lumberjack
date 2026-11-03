@@ -1,7 +1,7 @@
 using UnityEngine;
 using Water;
 
-namespace Scripts
+namespace Terrain
 {
     public class OceanSwitcher : MonoBehaviour
     {

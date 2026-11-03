@@ -29,7 +29,6 @@ namespace Paths
 
         [Header("Частицы")]
         [SerializeField] private ParticleSystem _landParticlesPrefab;
-        [SerializeField] private float _particleLifetime = 3f;
 
         [Header("Позиционирование частиц (локально к сегменту)")]
         [Tooltip("Локальная позиция частиц относительно сегмента")]
@@ -102,9 +101,7 @@ namespace Paths
                 Vector3 liftedPos = _startPositions[segment] + Vector3.up * _liftHeight;
                 Vector3 targetPos = _startPositions[segment];
 
-                segment.transform.position = liftedPos;
-                segment.transform.rotation = _startRotations[segment];
-
+                segment.transform.SetPositionAndRotation(liftedPos, _startRotations[segment]);
                 StartCoroutine(AnimateFall(segment, liftedPos, targetPos));
 
                 yield return new WaitForSeconds(_fallDelay);
@@ -175,8 +172,7 @@ namespace Paths
 
             if (segment == null) yield break;
 
-            segment.transform.position = endPos;
-            segment.transform.rotation = _startRotations[segment];
+            segment.transform.SetPositionAndRotation(endPos, _startRotations[segment]);
             SegmentLanded?.Invoke(segment);
             SpawnLandParticles(segment);
 
@@ -221,8 +217,7 @@ namespace Paths
 
             ParticleSystem particles = Instantiate(_landParticlesPrefab, segment.transform);
 
-            particles.transform.localPosition = _particleLocalPosition;
-            particles.transform.localRotation = Quaternion.Euler(_particleLocalRotation);
+            particles.transform.SetLocalPositionAndRotation(_particleLocalPosition, Quaternion.Euler(_particleLocalRotation));
             particles.transform.localScale = _particleLocalScale;
 
             particles.transform.SetParent(null, true);
@@ -242,8 +237,7 @@ namespace Paths
                 if (segment == null) continue;
 
                 segment.gameObject.SetActive(false);
-                segment.transform.position = _startPositions[segment] + Vector3.up * _liftHeight;
-                segment.transform.rotation = _startRotations[segment];
+                segment.transform.SetPositionAndRotation(_startPositions[segment] + Vector3.up * _liftHeight, _startRotations[segment]);
             }
         }
 

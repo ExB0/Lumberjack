@@ -33,6 +33,7 @@ namespace Player
         private ResourceToolSelector _toolSelector;
         private Resource _currentResource;
         private Coroutine _hitWindowCoroutine;
+        private Coroutine _cancelAfterHitCoroutine;
         private bool _isHarvesting;
         private bool _isHitWindowOpen;
         private bool _hasHitThisWindow;
@@ -142,6 +143,32 @@ namespace Player
             _hasHitThisWindow = false;
             _hitWindowCoroutine = StartCoroutine(CloseHitWindowAfterDelay());
         }
+        public void HitAndCancel()
+        {
+            if (!_isHarvesting)
+                return;
+
+            AnimationHit();
+            if (_cancelAfterHitCoroutine != null)
+                StopCoroutine(_cancelAfterHitCoroutine);
+
+            _cancelAfterHitCoroutine = StartCoroutine(CancelAfterOneFrame());
+        }
+
+        private IEnumerator CancelAfterOneFrame()
+        {
+            yield return null;
+
+            if (_animator != null)
+            {
+                _animator.SetFloat("Speed", 0f);
+                _animator.Play("Locomotion", 0, 0f);
+            }
+
+            StopHarvesting();
+
+            _cancelAfterHitCoroutine = null;
+        }
 
         public void TryApplyToolDamage(ToolDamageHitbox hitbox, Resource resource)
         {
@@ -164,13 +191,29 @@ namespace Player
             resource.TakeDamage(_damagePerHit);
         }
 
+        public void CancelHarvest()
+        {
+            if (!_isHarvesting && _currentResource == null)
+                return;
+
+            StopHarvesting();
+
+            if (_animator != null)
+            {
+
+                _animator.SetFloat("Speed", 0f);
+
+                _animator.Play("Locomotion", 0, 0f);
+            }
+        }
+
         private void StartHarvesting(Resource resource)
         {
             if (!ValidateHarvestStart(resource))
             {
                 return;
             }
-            
+
             resource.ShowOutline();
             _currentResource = resource;
             _isHarvesting = true;
@@ -229,7 +272,7 @@ namespace Player
             {
                 _toolSelector.Hide();
             }
-            
+
             _currentResource = null;
 
             if (_animator != null)
