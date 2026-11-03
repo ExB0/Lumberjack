@@ -1,6 +1,5 @@
-using Controller;
+﻿using Controller;
 using UnityEngine;
-using UnityEngine.AI;
 
 namespace Spawners.Footprints
 {
@@ -53,19 +52,22 @@ namespace Spawners.Footprints
 
             Vector3 position = foot.position;
             Vector3 normal = Vector3.up;
-            if (NavMesh.SamplePosition(foot.position, out NavMeshHit navMeshHit, _navMeshSampleDistance, NavMesh.AllAreas))
-            {
-                position = navMeshHit.position;
-                if (navMeshHit.normal.sqrMagnitude > 0.001f)
-                    normal = navMeshHit.normal.normalized;
-            }
 
+            if (Physics.Raycast(foot.position + Vector3.up * 0.5f, Vector3.down,
+                                out RaycastHit hit, 2f, ~0, QueryTriggerInteraction.Ignore))
+            {
+                position = hit.point;
+                normal = hit.normal;
+            }
+           
             Vector3 facing = Vector3.ProjectOnPlane(_mover.transform.forward, normal).normalized;
             if (facing.sqrMagnitude < 0.001f)
                 facing = Vector3.ProjectOnPlane(_mover.transform.right, normal).normalized;
 
             position += normal * _groundOffset;
-            Quaternion rotation = Quaternion.LookRotation(normal, facing);
+
+            Quaternion rotation = Quaternion.LookRotation(-normal, facing);
+
             _pool.Spawn(sprite, position, rotation, _footprintScale, _color);
         }
 

@@ -534,6 +534,7 @@ GameObject:
   - component: {fileID: 3395138543782750763}
   - component: {fileID: 7384528091664207314}
   - component: {fileID: 8517306210495372641}
+  - component: {fileID: 4820051208686180698}
   m_Layer: 0
   m_Name: Footstep Particle Pool
   m_TagString: Untagged
@@ -583,11 +584,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 912eb3f410c94c72b0017a36e891c422, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _leftFootprint: {fileID: 1451088707, guid: 8b406c53d569f7549ae49205a0ad61cd, type: 3}
-  _rightFootprint: {fileID: -1657252112, guid: 8b406c53d569f7549ae49205a0ad61cd, type: 3}
+  _leftFootprint: {fileID: -1657252112, guid: 8b406c53d569f7549ae49205a0ad61cd, type: 3}
+  _rightFootprint: {fileID: 1451088707, guid: 8b406c53d569f7549ae49205a0ad61cd, type: 3}
   _leftFoot: {fileID: 8803553196710017874}
   _rightFoot: {fileID: 8803901541677583912}
-  _footprintScale: 0.05
+  _footprintScale: 0.06
   _groundOffset: 0.015
   _navMeshSampleDistance: 1.5
   _color: {r: 0.2924528, g: 0.2924528, b: 0.2924528, a: 0.65}
@@ -603,9 +604,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8432c68644c646fd9cbc19d52a848740, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _lifetime: 8
+  _lifetime: 3
   _initialSize: 16
   _maxSize: 64
+--- !u!114 &4820051208686180698
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6093940919225565292}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2e96ba4458db1cc48a932e3dbe5dc972, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &7663540055559718755
 GameObject:
   m_ObjectHideFlags: 0
@@ -1523,5 +1536,4 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _harvester: {fileID: 63334236378634417}
-  _footstepParticles: {fileID: 3395138543782750763}
-  _footprints: {fileID: 7384528091664207314}
+  _legSpawnersControler: {fileID: 4820051208686180698}

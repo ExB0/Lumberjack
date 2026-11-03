@@ -1,19 +1,20 @@
-using Spawners;
-using Spawners.Footprints;
 using UnityEngine;
 
-public class LegSpawnersControler : MonoBehaviour
+namespace Spawners.Footprints 
 {
-    private ParticleSpawner _footstepDust;
-    private FootprintSpawner _footprintSpawner;
-
-    public ParticleSpawner FootstepDust => _footstepDust;
-
-    public FootprintSpawner FootprintSpawner => _footprintSpawner;
-
-    private void Awake()
+    public class LegSpawnersControler : MonoBehaviour
     {
-        _footstepDust = GetComponent<ParticleSpawner>();
-        _footprintSpawner = GetComponent<FootprintSpawner>();
+        private ParticleSpawner _footstepDust;
+        private FootprintSpawner _footprintSpawner;
+
+        public ParticleSpawner FootstepDust => _footstepDust;
+
+        public FootprintSpawner FootprintSpawner => _footprintSpawner;
+
+        private void Awake()
+        {
+            _footstepDust = GetComponent<ParticleSpawner>();
+            _footprintSpawner = GetComponent<FootprintSpawner>();
+        }
     }
 }

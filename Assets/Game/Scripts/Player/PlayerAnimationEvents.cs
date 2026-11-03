@@ -1,6 +1,5 @@
-using UnityEngine;
-using Spawners;
 using Spawners.Footprints;
+using UnityEngine;
 
 namespace Player
 {
