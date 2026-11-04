@@ -1,10 +1,11 @@
+using Animations;
+using Buildings;
+using DG.Tweening;
+using Player;
 using System;
 using System.Collections.Generic;
-using UnityEngine;
-using DG.Tweening;
-using Animations;
-using Player;
 using UI;
+using UnityEngine;
 using UnloadingArea.Trading;
 
 namespace UnloadingArea
@@ -16,6 +17,7 @@ namespace UnloadingArea
 
         [Header("Build")]
         [SerializeField] private AppearEffect _appearEffect;
+        [SerializeField] private BuildingUpgradeBoard _upgradeBoard;
 
         [Header("Level objective")]
         [Tooltip("ID of the BuildStructure objective credited by this zone. Leave empty to skip objective progress.")]
@@ -309,11 +311,13 @@ namespace UnloadingArea
                 return;
             }
 
+            _construction =
+               Instantiate(_appearEffect);
+
+            _construction.SetBackpackStacks(_player.BackpackStacks, _upgradeBoard);
+
             _isCompleted = true;
             _player = null;
-
-            _construction =
-                Instantiate(_appearEffect);
 
             _construction.Play(
                 transform.position,
@@ -325,8 +329,6 @@ namespace UnloadingArea
 
         public Quaternion GetBuildingRotation()
         {
-            // The marker is drawn in local XY; use its ground-plane right axis
-            // so either +90 or -90 pitch produces an upright building.
             Vector3 right = Vector3.ProjectOnPlane(transform.right, Vector3.up);
             return right.sqrMagnitude > 0.001f
                 ? Quaternion.LookRotation(Vector3.Cross(right.normalized, Vector3.up), Vector3.up)

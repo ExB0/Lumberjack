@@ -1,0 +1,32 @@
+using UnityEngine;
+
+using Loot;
+
+namespace Buildings
+{
+    public static class LootNames
+    {
+        public static string Get(LootType type)
+        {
+            switch (type)
+            {
+                case LootType.Wood:
+                    return "Дерево";
+                case LootType.Stone:
+                    return "Камень";
+                case LootType.Crystal:
+                    return "Кристалл";
+                case LootType.Gold:
+                    return "Золото";
+                case LootType.Coins:
+                    return "Монеты";
+                case LootType.Coin:
+                    return "Монета";
+                case LootType.Bamboo:
+                    return "Бамбук";
+                default:
+                    return type.ToString();
+            }
+        }
+    }
+}

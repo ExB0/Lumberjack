@@ -1,5 +1,7 @@
+using Buildings;
 using DG.Tweening;
 using Environment;
+using Player;
 using System;
 using UnityEngine;
 using UnloadingArea;
@@ -43,6 +45,8 @@ namespace Animations
         private Quaternion _placementRotation = Quaternion.identity;
         private Quaternion _prefabRotation;
 
+        public event Action<BackpackStacks, BuildingUpgradeBoard> Builted;
+
         private void Awake()
         {
             _prefabRotation = transform.localRotation;
@@ -67,6 +71,11 @@ namespace Animations
         public void Play(Vector3 position)
         {
             Play(position, null);
+        }
+
+        public void SetBackpackStacks(BackpackStacks backpackStacks, BuildingUpgradeBoard upgradeBoard)
+        {
+            Builted?.Invoke(backpackStacks, upgradeBoard);
         }
 
         public void Play(

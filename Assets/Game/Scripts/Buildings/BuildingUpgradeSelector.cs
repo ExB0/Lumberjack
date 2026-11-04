@@ -1,0 +1,164 @@
+using Animations;
+using Player;
+using UnityEngine;
+using UnityEngine.EventSystems;
+
+namespace Buildings
+{
+    public sealed class BuildingUpgradeSelector : MonoBehaviour
+    {
+        [Tooltip("Слои, по которым ищем дом.")]
+        [SerializeField] private LayerMask _raycastMask = ~0;
+
+        [SerializeField, Min(1f)] private float _maxRayDistance = 200f;
+
+        [Tooltip("Насколько палец/мышь может сдвинуться, чтобы это ещё считалось тапом.")]
+        [SerializeField, Min(1f)] private float _tapThreshold = 24f;
+
+        private UpgradableBuilding _building;
+        private BuildingUpgradeBoard _board;
+        private AppearEffect _appearEffect;
+        private Camera _camera;
+        private bool _pointerDown;
+        private Vector2 _pointerStart;
+        private int _pointerId = -1;
+
+        private void Awake()
+        {
+            _building = GetComponent<UpgradableBuilding>();
+            _appearEffect = GetComponent<AppearEffect>();
+
+            _camera = Camera.main;
+        }
+
+        private void Update()
+        {
+            if (_board == null ||
+                _camera == null)
+            {
+                return;
+            }
+
+            HandleMouse();
+            HandleTouch();
+        }
+
+        private void OnEnable()
+        {
+            _appearEffect.Builted += SetComponents;
+        }
+
+        private void OnDisable()
+        {
+            _appearEffect.Builted -= SetComponents;
+        }
+
+        public void SetComponents(BackpackStacks _, BuildingUpgradeBoard buildingUpgradeBoard)
+        {
+            _board = buildingUpgradeBoard;
+        }
+
+        private void HandleMouse()
+        {
+            if (Input.GetMouseButtonDown(0))
+            {
+                _pointerDown = true;
+                _pointerStart = Input.mousePosition;
+            }
+
+            if (!Input.GetMouseButtonUp(0) ||
+                !_pointerDown)
+            {
+                return;
+            }
+
+            _pointerDown = false;
+
+            Vector2 position = Input.mousePosition;
+
+            if (IsTap(position) &&
+                !IsPointerOverUi(-1))
+            {
+                TrySelect(position);
+            }
+        }
+
+        private void HandleTouch()
+        {
+            if (Input.touchCount == 0)
+            {
+                return;
+            }
+
+            Touch touch = Input.GetTouch(0);
+
+            switch (touch.phase)
+            {
+                case TouchPhase.Began:
+                    _pointerDown = true;
+                    _pointerStart = touch.position;
+                    _pointerId = touch.fingerId;
+                    break;
+
+                case TouchPhase.Moved:
+                case TouchPhase.Canceled:
+                    if (touch.fingerId == _pointerId)
+                    {
+                        _pointerDown = false;
+                    }
+
+                    break;
+
+                case TouchPhase.Ended:
+                    if (touch.fingerId == _pointerId)
+                    {
+                        bool isTap = _pointerDown && IsTap(touch.position);
+                        bool overUi = IsPointerOverUi(touch.fingerId);
+
+                        _pointerDown = false;
+                        _pointerId = -1;
+
+                        if (isTap && !overUi)
+                        {
+                            TrySelect(touch.position);
+                        }
+                    }
+
+                    break;
+            }
+        }
+
+        private bool IsTap(Vector2 position)
+        {
+            return Vector2.Distance(position, _pointerStart) <= _tapThreshold;
+        }
+
+        private static bool IsPointerOverUi(int pointerId)
+        {
+            return EventSystem.current != null &&
+                   EventSystem.current.IsPointerOverGameObject(pointerId);
+        }
+
+        private void TrySelect(Vector2 screenPosition)
+        {
+            Ray ray = _camera.ScreenPointToRay(screenPosition);
+
+            if (!Physics.Raycast(
+                    ray,
+                    out RaycastHit hit,
+                    _maxRayDistance,
+                    _raycastMask,
+                    QueryTriggerInteraction.Ignore))
+            {
+                return;
+            }
+
+            if (_building == null)
+            {
+                return;
+            }
+
+            _board.Show(_building);
+        }
+    }
+}

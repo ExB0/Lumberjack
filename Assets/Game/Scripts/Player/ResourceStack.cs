@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 using Loot;
 
@@ -61,6 +61,30 @@ namespace Player
                 }
         
                 return (int)System.Math.Min(amount, int.MaxValue);
+            }
+        }
+
+        /// <summary>
+        /// Сколько из этого стека можно потратить прямо сейчас. Предметы,
+        /// которые уже забрал сборщик, не считаются.
+        /// </summary>
+        public int AvailableAmount
+        {
+            get
+            {
+                RemoveMissingItems();
+
+                int totalAmount = 0;
+
+                foreach (LootItem item in Items)
+                {
+                    if (item != null && item.CanTransfer)
+                    {
+                        totalAmount += item.Amount;
+                    }
+                }
+
+                return totalAmount;
             }
         }
 
