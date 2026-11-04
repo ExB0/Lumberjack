@@ -39,6 +39,7 @@ namespace Animations
 
         private Sequence _currentSequence;
         private UnitSwitcher _unitSwitcher;
+        private GameObject _pendingCustomPrefab;
         private SpawnPointer _spawnPointer;
         private CameraShaker _cameraShaker;
         private float _startPositionY;
@@ -99,6 +100,7 @@ namespace Animations
 
             StopAnimation();
             ResetToInitialState();
+
             _placementRotation = rotation * _prefabRotation;
             transform.rotation = _placementRotation * Quaternion.Euler(_initialRotation);
 
@@ -111,22 +113,41 @@ namespace Animations
 
             _currentSequence = DOTween.Sequence();
 
+            float jumpUpTargetY = _startPositionY + _jumpHeight;
+            float jumpDownTargetY = _startPositionY;
+
             _currentSequence
                 .Join(CreateScaleTween())
                 .Join(CreateRotationTween())
-                .Join(CreateJumpUpTween())
-                .Append(CreateJumpDownTween())
+                .Join(CreateMoveYTween(jumpUpTargetY, _jumpDuration, _jumpEase))
+                .Append(CreateMoveYTween(jumpDownTargetY, _fallDuration, _fallEase))
                 .SetRecyclable(false)
-                .OnComplete(() =>
-                    CompleteAnimation(onCreated));
+                .OnComplete(() => CompleteAnimation(onCreated));
+        }
+
+        public void PlayWithPrefab(GameObject prefab, Vector3 position, Quaternion rotation, Action<GameObject> onCreated = null)
+        {
+            if (!ValidateDependencies()) return;
+
+            if (_pendingCustomPrefab != null)
+            {
+                Destroy(_pendingCustomPrefab);
+                _pendingCustomPrefab = null;
+            }
+
+            GameObject newVisual = Instantiate(prefab, transform);
+
+            newVisual.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.Inverse(_prefabRotation));
+            _pendingCustomPrefab = newVisual;
+
+            Play(position, rotation, onCreated);
         }
 
         public void ResetToInitialState()
         {
             transform.localScale = _initialScale;
 
-            transform.localRotation =
-                Quaternion.Euler(_initialRotation);
+            transform.localRotation = Quaternion.Euler(_initialRotation);
         }
 
         public void StopAnimation()
@@ -140,16 +161,21 @@ namespace Animations
             _currentSequence = null;
         }
 
-        private Tween CreateScaleTween()
+        private Tween CreateMoveYTween(float targetPositionY, float duration, Ease ease)
         {
-            float duration = Mathf.Max(
-                MinimumDuration,
-                _scaleDuration);
+            float safeDuration = Mathf.Max(MinimumDuration, duration);
 
             return transform
-                .DOScale(
-                    _targetScale,
-                    duration)
+                .DOMoveY(targetPositionY, safeDuration)
+                .SetEase(ease);
+        }
+
+        private Tween CreateScaleTween()
+        {
+            float duration = Mathf.Max(MinimumDuration, _scaleDuration);
+
+            return transform
+                .DOScale(_targetScale, duration)
                 .SetEase(_scaleEase);
         }
 
@@ -159,65 +185,32 @@ namespace Animations
                 MinimumDuration,
                 _rotationDuration);
 
-            // Animate a full spin relative to the placement, not world zero.
             return DOVirtual.Float(0f, 1f, duration, t =>
             {
                 Quaternion spin = Quaternion.Euler(0f, _rotationAngle * t, 0f);
                 Quaternion initial = Quaternion.Slerp(Quaternion.Euler(_initialRotation), Quaternion.identity, t);
                 transform.rotation = _placementRotation * spin * initial;
-            }).SetEase(_rotationEase);
+            })
+                .SetEase(_rotationEase);
         }
 
-        private Tween CreateJumpUpTween()
-        {
-            float duration = Mathf.Max(
-                MinimumDuration,
-                _jumpDuration);
-
-            float targetPositionY =
-                _startPositionY + _jumpHeight;
-
-            return transform
-                .DOMoveY(
-                    targetPositionY,
-                    duration)
-                .SetEase(_jumpEase);
-        }
-
-        private Tween CreateJumpDownTween()
-        {
-            float duration = Mathf.Max(
-                MinimumDuration,
-                _fallDuration);
-
-            return transform
-                .DOMoveY(
-                    _startPositionY,
-                    duration)
-                .SetEase(_fallEase);
-        }
-
-        private void CompleteAnimation(
-            Action<GameObject> onCreated)
+        private void CompleteAnimation(Action<GameObject> onCreated)
         {
             _currentSequence = null;
             transform.rotation = _placementRotation;
 
-            GameObject createdObject =
-                _unitSwitcher.Create(
-                    _spawnPointer.transform,
-                    transform);
+            GameObject createdObject = _pendingCustomPrefab;
 
-            if (_particleSystem != null)
+            if (createdObject == null)
             {
-                Vector3 spawnPosition = transform.position;
-
-                ParticleSystem particleSystem = Instantiate(
-                    _particleSystem, spawnPosition, Quaternion.identity, transform);
-
-                particleSystem.transform.localScale = Vector3.one * 4f;
-                particleSystem.Play();
+                createdObject = _unitSwitcher.Create(_spawnPointer.transform, transform);
             }
+            else
+            {
+                _pendingCustomPrefab = null;
+            }
+
+            CreateParticleSystem(createdObject);
 
             if (_cameraShaker != null)
             {
@@ -225,6 +218,41 @@ namespace Animations
             }
 
             onCreated?.Invoke(createdObject);
+        }
+
+        private void CreateParticleSystem(GameObject createdObject)
+        {
+            if (_particleSystem != null)
+            {
+                Vector3 spawnPosition = transform.position;
+                ParticleSystem ps = Instantiate(_particleSystem, spawnPosition, Quaternion.identity, transform);
+
+                float buildingWidth = GetObjectWidth(createdObject);
+
+                ps.transform.localScale = Vector3.one * (buildingWidth * 0.2f);
+
+                ps.Play();
+            }
+        }
+
+        private float GetObjectWidth(GameObject obj)
+        {
+            Renderer[] renderers = obj.GetComponentsInChildren<Renderer>();
+
+            if (renderers.Length == 0)
+                return 4f;
+
+            Bounds bounds = renderers[0].bounds;
+
+            for (int i = 1; i < renderers.Length; i++)
+            {
+                if (renderers[i] != null)
+                {
+                    bounds.Encapsulate(renderers[i].bounds);
+                }
+            }
+
+            return Mathf.Max(bounds.size.x, bounds.size.z);
         }
 
         private bool ValidateDependencies()

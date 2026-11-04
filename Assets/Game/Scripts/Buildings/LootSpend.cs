@@ -1,5 +1,4 @@
 using UnityEngine;
-
 using Loot;
 using Player;
 

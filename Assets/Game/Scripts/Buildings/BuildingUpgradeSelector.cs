@@ -143,22 +143,25 @@ namespace Buildings
         {
             Ray ray = _camera.ScreenPointToRay(screenPosition);
 
-            if (!Physics.Raycast(
-                    ray,
-                    out RaycastHit hit,
-                    _maxRayDistance,
-                    _raycastMask,
-                    QueryTriggerInteraction.Ignore))
+            RaycastHit[] hits = Physics.RaycastAll(ray, _maxRayDistance, ~0, QueryTriggerInteraction.Ignore);
+
+            foreach (RaycastHit hit in hits)
             {
+                AppearEffect hitEffect = hit.collider.GetComponentInParent<AppearEffect>();
+
+                if (hitEffect == null)
+                {
+                    continue;
+                }
+
+                if (_building == null || !_building.Owns(hit.transform))
+                {
+                    continue;
+                }
+
+                _board.Show(_building);
                 return;
             }
-
-            if (_building == null)
-            {
-                return;
-            }
-
-            _board.Show(_building);
         }
     }
 }

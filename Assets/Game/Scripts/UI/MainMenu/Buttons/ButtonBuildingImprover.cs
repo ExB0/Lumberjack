@@ -1,4 +1,5 @@
 using Buildings;
+using TMPro;
 using UI;
 using UI.MainMenu.Buttons;
 using UnityEngine;
@@ -6,6 +7,8 @@ using UnityEngine;
 public class ButtonBuildingImprover : MenuButton
 {
     [SerializeField] private BuildingUpgradeBoard _buildingUpgradeBoard;
+    [SerializeField] private TextMeshProUGUI _textUpgrade;
+    [SerializeField] private TextMeshProUGUI _textMaximum;
 
     private SmoothCanvas _targetCanvas;
 
@@ -26,5 +29,12 @@ public class ButtonBuildingImprover : MenuButton
     public override void OnClick()
     {
         SwitchTo(_targetCanvas);
+        _buildingUpgradeBoard.OnUpgradeClicked();
+    }
+
+    public void SetText()
+    {
+        _textUpgrade.gameObject.SetActive(false);
+        _textMaximum.gameObject.SetActive(true);
     }
 }

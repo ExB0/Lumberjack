@@ -103,8 +103,8 @@ Transform:
   m_GameObject: {fileID: 1280081164558384571}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 1.57, z: 0}
-  m_LocalScale: {x: 0.7, y: 0.7, z: 0.7}
+  m_LocalPosition: {x: 0, y: 2.07, z: 0}
+  m_LocalScale: {x: 2, y: 2, z: 2}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 5098848826648075494}
@@ -205,8 +205,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8025293888168200108}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: 0.295931, z: -0, w: 0.9552093}
-  m_LocalPosition: {x: 26.77, y: 0.1, z: 0.9}
+  m_LocalRotation: {x: 0, y: 1, z: 0, w: 0}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -214,7 +214,7 @@ Transform:
   - {fileID: 939996819306519924}
   - {fileID: 7873911663706897678}
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 34.427, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 180, z: 0}
 --- !u!114 &2348888210143363769
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -231,9 +231,12 @@ MonoBehaviour:
   _stages:
   - _lootType: 0
     _amount: 2
-    _prefab: {fileID: 1705045138069434, guid: 59e44e7d751e343459a102574fe92fac, type: 3}
+    _prefab: {fileID: 1264048913705278, guid: e0d64ef55673ae34a95e9971018b162e, type: 3}
   - _lootType: 0
     _amount: 4
+    _prefab: {fileID: 1705045138069434, guid: 59e44e7d751e343459a102574fe92fac, type: 3}
+  - _lootType: 0
+    _amount: 6
     _prefab: {fileID: 1306563897086956, guid: 3146fbd328567e941b55e6442549ce38, type: 3}
   - _lootType: 0
     _amount: 6
@@ -292,7 +295,7 @@ MonoBehaviour:
   _fallEase: 5
   _initialScale: {x: 0, y: 0, z: 0}
   _initialRotation: {x: 0, y: 0, z: 0}
-  _verticalOffset: 1
+  _verticalOffset: 0
 --- !u!114 &1744884284877851383
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -305,7 +308,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 687649d84dcb22a428b37cc705b5947c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _board: {fileID: 0}
   _raycastMask:
     serializedVersion: 2
     m_Bits: 4294967295

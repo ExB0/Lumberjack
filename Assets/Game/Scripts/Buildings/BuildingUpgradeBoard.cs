@@ -1,18 +1,16 @@
 using TMPro;
 using UI;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace Buildings
 {
     public sealed class BuildingUpgradeBoard : MonoBehaviour
     {
         [Header("Тексты")]
-        [SerializeField] private TMP_Text _costText;
-        [SerializeField] private TMP_Text _upgradeLabel;
+        [SerializeField] private RequirementText _requirementText;
 
         [Header("Кнопки")]
-        [SerializeField] private Button _upgradeButton;
+        [SerializeField] private ButtonBuildingImprover _upgradeButton;
 
         [Header("Тексты")]
         [SerializeField] private string _levelFormat = "Уровень: {0} / {1}";
@@ -24,23 +22,8 @@ namespace Buildings
         private UpgradableBuilding _building;
         private SmoothCanvas _smoothCanvas;
 
-        public bool IsOpen => gameObject.activeSelf;
-
-        private void Awake()
-        {
-            if (_upgradeButton != null)
-            {
-                _upgradeButton.onClick.AddListener(OnUpgradeClicked);
-            }
-        }
-
         private void OnDestroy()
         {
-            if (_upgradeButton != null)
-            {
-                _upgradeButton.onClick.RemoveListener(OnUpgradeClicked);
-            }
-
             ReleaseBuilding();
         }
 
@@ -65,16 +48,8 @@ namespace Buildings
             }
 
             _smoothCanvas.Show();
-            //gameObject.SetActive(true);
 
             Refresh();
-        }
-
-        public void Hide()
-        {
-            //gameObject.SetActive(false);
-            _smoothCanvas.Hide();
-            ReleaseBuilding();
         }
 
         public void Refresh()
@@ -88,47 +63,20 @@ namespace Buildings
 
             if (stage == null)
             {
-                if (_costText != null)
-                {
-                    _costText.text = _maxLevelText;
-                }
-
-                if (_upgradeLabel != null)
-                {
-                    _upgradeLabel.text = _maxLevelButtonText;
-                }
-
-                if (_upgradeButton != null)
-                {
-                    _upgradeButton.interactable = false;
-                }
+                _upgradeButton.SetText();
 
                 return;
             }
 
             int available = _building.GetAvailableAmount(stage.LootType);
 
-            if (_costText != null)
-            {
-                _costText.text = string.Format(
-                    _costFormat,
-                    LootNames.Get(stage.LootType),
-                    available,
-                    stage.Amount);
-            }
-
-            if (_upgradeLabel != null)
-            {
-                _upgradeLabel.text = _upgradeButtonText;
-            }
-
-            if (_upgradeButton != null)
-            {
-                _upgradeButton.interactable = _building.CanUpgrade;
+            if (_requirementText != null)
+            { 
+                _requirementText.SetResourceAmount(stage.LootType, available, stage.Amount);
             }
         }
 
-        private void OnUpgradeClicked()
+        public void OnUpgradeClicked()
         {
             if (_building == null)
             {
@@ -137,9 +85,7 @@ namespace Buildings
 
             _building.TryUpgrade();
 
-            //Refresh();
             _smoothCanvas.Hide();
-            //gameObject.SetActive(false);
         }
 
         private void ReleaseBuilding()

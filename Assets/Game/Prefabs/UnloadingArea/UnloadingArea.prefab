@@ -10,7 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6487040432225336470}
   - component: {fileID: 7294800400167728592}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: Square (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -100,7 +100,7 @@ GameObject:
   - component: {fileID: 2772545596714844717}
   - component: {fileID: 5863346041610497078}
   - component: {fileID: 812472148960168221}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: UnloadingArea
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -117,7 +117,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0.7071068, y: 0, z: 0, w: 0.7071068}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 3, y: 3, z: 1}
+  m_LocalScale: {x: 2, y: 3, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 6487040432225336470}
@@ -213,11 +213,12 @@ MonoBehaviour:
   _jumpHeight: 2
   _duration: 0.1
   _betweenItemsDelay: 0.1
-  _appearEffect: {fileID: 1766995034072947500, guid: 7a405458393b46147910f5ab1a7f6b40, type: 3}
-  _objectiveId: build_trader
+  _appearEffect: {fileID: 4999915738403917843, guid: 1235054dff628ed4fbdf97429740978b, type: 3}
+  _upgradeBoard: {fileID: 0}
+  _objectiveId: build_house
   _collectorLayer:
     serializedVersion: 2
-    m_Bits: 512
+    m_Bits: 66304
 --- !u!114 &3065749345931672734
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -261,7 +262,7 @@ MonoBehaviour:
   _requirements:
   - _lootType: 0
     _pendingAmount: 0
-    _requiredAmount: 10
+    _requiredAmount: 1
 --- !u!54 &812472148960168221
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -302,13 +303,13 @@ GameObject:
   - component: {fileID: 7582077770662159752}
   - component: {fileID: 3515167952021446544}
   - component: {fileID: 8940405100156099674}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: Text (TMP) (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &2881684313623942429
 RectTransform:
   m_ObjectHideFlags: 0
@@ -316,13 +317,13 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3101211156457195240}
-  m_LocalRotation: {x: 1, y: -0, z: -0, w: 0}
+  m_LocalRotation: {x: 0.9998767, y: -0, z: -0, w: -0.015707303}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 3.333333, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 6189506909084915874}
-  m_LocalEulerAnglesHint: {x: 180, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 181.8, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0.055, y: -0.039999723}
@@ -655,7 +656,7 @@ GameObject:
   - component: {fileID: 718081655450054786}
   - component: {fileID: 6393186847343895154}
   - component: {fileID: 1908832188371823662}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: Placeholder
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -755,7 +756,7 @@ GameObject:
   - component: {fileID: 6428074560693338074}
   - component: {fileID: 1835263191425687913}
   - component: {fileID: 6007201515739991917}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: Text (TMP)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -769,16 +770,16 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3867911334042947852}
-  m_LocalRotation: {x: -0.9999001, y: -0.000000015290702, z: 0.00000004457175, w: 0.014136687}
-  m_LocalPosition: {x: 0, y: 0, z: -0.012216753}
+  m_LocalRotation: {x: 0.75827223, y: 0.000000029801186, z: 2.6007166e-10, w: 0.6519381}
+  m_LocalPosition: {x: 0, y: 0, z: 2.32}
   m_LocalScale: {x: 1, y: 3.3309653, z: 1.0002131}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 6189506909084915874}
-  m_LocalEulerAnglesHint: {x: -178.38, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 98.62399, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -2.3329768}
+  m_AnchoredPosition: {x: 0, y: -1.535}
   m_SizeDelta: {x: 20, y: 5}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!23 &6428074560693338074
@@ -862,7 +863,7 @@ MonoBehaviour:
     bottomLeft: {r: 1, g: 1, b: 1, a: 1}
     bottomRight: {r: 1, g: 1, b: 1, a: 1}
   m_fontColorGradientPreset: {fileID: 0}
-  m_spriteAsset: {fileID: 11400000, guid: 293e6fb9cd20cbb44baa0cc130d315b8, type: 2}
+  m_spriteAsset: {fileID: 11400000, guid: 0c98696c62393b345a25f180ac38160c, type: 2}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
   m_TextStyleHashCode: -1183493901
@@ -906,7 +907,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 9.485216, y: 2.8769236, z: 9.590798, w: 1.6662979}
+  m_margin: {x: 9.639876, y: 2.243313, z: 9.696317, w: 1.9376869}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   _SortingLayer: 0
@@ -940,7 +941,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6189506909084915874}
   - component: {fileID: 4620063984746445593}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: Square
   m_TagString: Untagged
   m_Icon: {fileID: 0}

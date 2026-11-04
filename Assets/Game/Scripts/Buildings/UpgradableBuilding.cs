@@ -141,7 +141,7 @@ namespace Buildings
                 ApplyStage(stage);
 
                 Level++;
-
+                Debug.Log(Level);
                 Upgraded?.Invoke(Level);
             }
             finally
@@ -176,34 +176,24 @@ namespace Buildings
                    candidate.IsChildOf(_visualRoot);
         }
 
-        private void OnStructureBuilt(GameObject structure)
-        {
-            if (structure == null)
-            {
-                return;
-            }
-
-            _currentVisual = structure;
-
-            if (_visualRoot != null &&
-                structure.transform.parent != _visualRoot)
-            {
-                structure.transform.SetParent(
-                    _visualRoot,
-                    worldPositionStays: true);
-            }
-
-            EnsureClickCollider(structure);
-
-            NotifyChanged();
-        }
-
         private void SetBackpackStacks(BackpackStacks backpackStacks, BuildingUpgradeBoard _)
         {
-            if (_backpack != null) 
+            if (_backpack == backpackStacks) 
                 return;
-            
+
+            if (_backpack != null)
+            {
+                _backpack.ResourceChanged -= OnResourceChanged;
+            }
+
             _backpack = backpackStacks;
+
+            if (_backpack != null)
+            {
+                _backpack.ResourceChanged += OnResourceChanged;
+            }
+
+            NotifyChanged();
         }
 
         private void AdoptChildVisual()
@@ -213,7 +203,7 @@ namespace Buildings
                 _visualRoot.childCount > 0)
             {
                 _currentVisual = _visualRoot.GetChild(0).gameObject;
-
+                Level++;
                 EnsureClickCollider(_currentVisual);
             }
 
@@ -225,10 +215,7 @@ namespace Buildings
             GameObject previous = _currentVisual;
 
             if (stage.Prefab == null)
-            {
-                // Level counts up, the visual stays as it is.
                 return;
-            }
 
             Transform parent = _visualRoot != null
                 ? _visualRoot
@@ -242,37 +229,34 @@ namespace Buildings
                 ? previous.transform.rotation
                 : parent.rotation;
 
-            GameObject instance = Instantiate(
-                stage.Prefab,
-                position,
-                rotation,
-                parent);
-
-            instance.name = stage.Prefab.name;
-
-            EnsureClickCollider(instance);
-
-            _currentVisual = instance;
-
-            if (previous == null)
+            if (previous != null)
             {
-                return;
+                if (_destroyPreviousVisual)
+                {
+                    Destroy(previous);
+                }
+                else
+                {
+                    previous.SetActive(false);
+                }
             }
 
-            if (_destroyPreviousVisual)
+            _appearEffect.PlayWithPrefab(stage.Prefab, position, rotation, (createdObject) =>
             {
-                Destroy(previous);
-            }
-            else
-            {
-                previous.SetActive(false);
-            }
+                if (createdObject != null)
+                {
+                    createdObject.name = stage.Prefab.name;
+                    EnsureClickCollider(createdObject);
+
+                    // Назначаем новый визуал, когда анимация завершится
+                    _currentVisual = createdObject;
+
+                    // Сообщаем об изменениях (обновит UI и кнопки)
+                    NotifyChanged();
+                }
+            });
         }
 
-        /// <summary>
-        /// Model prefabs often have no colliders, so the house could not be
-        /// clicked. Adds a box around the renderers when nothing catches rays.
-        /// </summary>
         private static void EnsureClickCollider(GameObject instance)
         {
             if (instance == null ||
