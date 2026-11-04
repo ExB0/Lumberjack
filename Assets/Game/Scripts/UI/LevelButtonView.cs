@@ -16,8 +16,20 @@ namespace UI
 
         private void Awake()
         {
-            _button = GetComponent<Button>();
-            _button.onClick.AddListener(OnClick);
+            if (EnsureButton())
+                _button.onClick.AddListener(OnClick);
+        }
+
+        private bool EnsureButton()
+        {
+            if (_button == null)
+                _button = GetComponent<Button>();
+
+            if (_button != null)
+                return true;
+
+            Debug.LogError("LevelButtonView requires a Button component on the same GameObject.", this);
+            return false;
         }
 
         private void OnEnable()
@@ -39,6 +51,9 @@ namespace UI
 
         public void Refresh()
         {
+            if (!EnsureButton())
+                return;
+
             bool isUnlocked = _level != null &&
                               LevelProgressService.IsUnlocked(_level.Index);
 

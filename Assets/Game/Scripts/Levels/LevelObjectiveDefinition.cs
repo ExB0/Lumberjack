@@ -12,7 +12,8 @@ namespace Levels
         SellResource,
         EarnMoneyFromSales,
         BuildStructure,
-        BuyHelper
+        BuyHelper,
+        UpgradeHelper
     }
 
     [Serializable]

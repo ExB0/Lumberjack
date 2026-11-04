@@ -176,6 +176,7 @@ namespace Helper
                 foreach (Helper helper in _helpers)
                     ApplyTo(helper);
 
+                _levelTracker.NotifyHelperUpgraded();
                 return true;
             }
             finally

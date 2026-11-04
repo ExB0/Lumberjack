@@ -29,6 +29,12 @@ namespace Levels
             LevelSceneLoader.Load(next);
         }
 
+        public void LoadMainMenu()
+        {
+            Time.timeScale = 1f;
+            SceneManager.LoadScene("MainMenu");
+        }
+
         public void LoadLevel(LevelDefinition level)
         {
             if (level == null) return;

@@ -196,6 +196,17 @@ namespace Levels
             }
         }
 
+        public void ReportHelperUpgraded()
+        {
+            Initialize();
+
+            foreach (LevelObjectiveState objective in _objectives)
+            {
+                if (objective.Definition.Type == LevelObjectiveType.UpgradeHelper)
+                    AddProgress(objective, 1);
+            }
+        }
+
         private void OnItemCollected(Loot.LootType lootType, int amount)
         {
             foreach (LevelObjectiveState objective in _objectives)

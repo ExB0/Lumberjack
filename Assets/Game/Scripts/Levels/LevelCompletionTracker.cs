@@ -64,6 +64,12 @@ namespace Levels
             _objectiveCompletionToast.Finished -= CompleteLevel;
         }
 
+        public void NotifyHelperUpgraded()
+        {
+            if (_objectivesTracker != null)
+                _objectivesTracker.ReportHelperUpgraded();
+        }
+
         private void NotifyZoneCompleted(Trader _)
         {
             if (_objectivesTracker != null && _objectivesTracker.HasObjectives)
