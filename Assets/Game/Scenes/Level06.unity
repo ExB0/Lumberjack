@@ -2073,41 +2073,21 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 2066360617275012943, guid: 38b0ddc759dd14e49825a2bd613240f9, type: 3}
-      propertyPath: m_Name
-      value: Segments
-      objectReference: {fileID: 0}
-    - target: {fileID: 2461032139466986238, guid: 38b0ddc759dd14e49825a2bd613240f9, type: 3}
-      propertyPath: landParticlesPrefab
-      value: 
-      objectReference: {fileID: 198454556301955918, guid: 4456b72f334a7f74999eedcee78df4f6, type: 3}
-    - target: {fileID: 2461032139466986238, guid: 38b0ddc759dd14e49825a2bd613240f9, type: 3}
-      propertyPath: particleLocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 8943623601965210002, guid: 38b0ddc759dd14e49825a2bd613240f9, type: 3}
       propertyPath: m_Name
       value: IslandBridge
       objectReference: {fileID: 0}
     - target: {fileID: 9200830519715369162, guid: 38b0ddc759dd14e49825a2bd613240f9, type: 3}
-      propertyPath: _price
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 9200830519715369162, guid: 38b0ddc759dd14e49825a2bd613240f9, type: 3}
       propertyPath: _wallet
       value: 
       objectReference: {fileID: 719909170}
-    m_RemovedComponents:
-    - {fileID: 6583097635756683007, guid: 38b0ddc759dd14e49825a2bd613240f9, type: 3}
+    m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 8479303963449316092, guid: 38b0ddc759dd14e49825a2bd613240f9, type: 3}
       insertIndex: -1
       addedObject: {fileID: 0}
-    - targetCorrespondingSourceObject: {fileID: 2066360617275012943, guid: 38b0ddc759dd14e49825a2bd613240f9, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1580642277}
   m_SourcePrefab: {fileID: 100100000, guid: 38b0ddc759dd14e49825a2bd613240f9, type: 3}
 --- !u!1001 &1258093869
 PrefabInstance:
@@ -2517,29 +2497,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1571458586}
   m_CullTransparentMesh: 1
---- !u!1 &1580642275 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 2066360617275012943, guid: 38b0ddc759dd14e49825a2bd613240f9, type: 3}
-  m_PrefabInstance: {fileID: 1255414824}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &1580642277
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1580642275}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 95994dbd4f1e77a42abc5de862f24563, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  _particlePool: {fileID: 0}
-  _particlesPerBurst: 20
-  _randomizeParticlesPerBurst: 0
-  _delayBetweenSpawns: 0.05
-  _randomYRotation: 0
-  _maxLifetimeFallback: 5
 --- !u!1 &1618047538
 GameObject:
   m_ObjectHideFlags: 0

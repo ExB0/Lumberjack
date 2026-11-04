@@ -51,7 +51,7 @@ namespace Controller
             RefreshInputMode();
 
             _collisionChecker = new MovementCollisionChecker(agent, transform);
-            _movement = new NavMeshMovement(agent, transform);
+            _movement = new NavMeshMovement(agent, transform, animator != null ? animator.transform : null);
             _animation = new MoverAnimation(animator);
         }
 
@@ -94,7 +94,7 @@ namespace Controller
             if (_movementBlocked)
             {
                 UpdateMovementState(Vector3.zero);
-                UpdateAnimation(Vector3.zero, 0f, Time.deltaTime);
+                UpdateAnimation(Time.deltaTime);
                 return;
             }
 
@@ -104,7 +104,7 @@ namespace Controller
             Vector3 actualMovement = TryMove(requestedMovement);
 
             UpdateMovementState(actualMovement);
-            UpdateAnimation(actualMovement, expectedMovement, deltaTime);
+            UpdateAnimation(deltaTime);
         }
 
         private Vector3 GetRequestedMovement(float distance)
@@ -128,13 +128,9 @@ namespace Controller
             _isMoving = actualMovement.sqrMagnitude > 0.001f;
         }
 
-        private void UpdateAnimation(Vector3 actualMovement, float expectedMovement, float deltaTime)
+        private void UpdateAnimation(float deltaTime)
         {
-            float animationSpeed = expectedMovement > 0f
-                ? Mathf.Clamp01(actualMovement.magnitude / expectedMovement)
-                : 0f;
-
-            _animation.Update(_isMoving, animationSpeed, deltaTime);
+            _animation.Update(_isMoving, deltaTime);
         }
 
         public void SetSpeedMultiplier(float multiplier) =>
