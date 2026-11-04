@@ -159,6 +159,12 @@ namespace Player
         {
             yield return new WaitForSeconds(0.05f);
 
+            if (_animator != null)
+            {
+                _animator.SetFloat("Speed", 0f);
+                _animator.Play("Locomotion", 0, 0f);
+            }
+
             StopHarvesting();
 
             _cancelAfterHitCoroutine = null;
@@ -191,6 +197,14 @@ namespace Player
                 return;
 
             StopHarvesting();
+
+            if (_animator != null)
+            {
+
+                _animator.SetFloat("Speed", 0f);
+
+                _animator.Play("Locomotion", 0, 0f);
+            }
         }
 
         private void StartHarvesting(Resource resource)
