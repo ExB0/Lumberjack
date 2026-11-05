@@ -151,6 +151,13 @@ MonoBehaviour:
   _from: {fileID: 2085200297466972638}
   scrollSpeed: 2
   heightOffset: 0.5
+  followSurface: 1
+  surfaceMask:
+    serializedVersion: 2
+    m_Bits: 8
+  surfaceStep: 0.75
+  surfaceCastHeight: 50
+  surfaceCastDepth: 100
   lineGradient:
     serializedVersion: 2
     key0: {r: 1, g: 1, b: 1, a: 0}
@@ -445,12 +452,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3962759143946410409}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.46113664, y: 0.5360532, z: 0.46113664, w: 0.5360532}
-  m_LocalPosition: {x: 0.2973464, y: -0.5506077, z: 0}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.767, z: -0.509}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 8803907465428899758}
+  m_Father: {fileID: 2085200297466972638}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!135 &8843857527483808127
 SphereCollider:
@@ -692,6 +699,7 @@ Transform:
   - {fileID: 504629117209368502}
   - {fileID: 5713704722510370488}
   - {fileID: 4179627095686421207}
+  - {fileID: 6673738779987290082}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!54 &8555150160301817361
@@ -807,6 +815,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _detectRange: 1
+  _detectHalfAngle: 60
   _resourceLayerMask:
     serializedVersion: 2
     m_Bits: 128
@@ -1482,9 +1491,6 @@ PrefabInstance:
     - {fileID: 1494804889405772, guid: e0331453113676149a9c0b2bc03e60de, type: 3}
     - {fileID: 1655124150915004, guid: e0331453113676149a9c0b2bc03e60de, type: 3}
     m_AddedGameObjects:
-    - targetCorrespondingSourceObject: {fileID: 4646158394322304, guid: e0331453113676149a9c0b2bc03e60de, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 6673738779987290082}
     - targetCorrespondingSourceObject: {fileID: 4071742099063348, guid: e0331453113676149a9c0b2bc03e60de, type: 3}
       insertIndex: 0
       addedObject: {fileID: 1178051742727121590}
@@ -1501,11 +1507,6 @@ Transform:
 --- !u!4 &8803901541677583912 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4784349993088006, guid: e0331453113676149a9c0b2bc03e60de, type: 3}
-  m_PrefabInstance: {fileID: 8808269674675796526}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &8803907465428899758 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 4646158394322304, guid: e0331453113676149a9c0b2bc03e60de, type: 3}
   m_PrefabInstance: {fileID: 8808269674675796526}
   m_PrefabAsset: {fileID: 0}
 --- !u!4 &8805322568104238830 stripped
