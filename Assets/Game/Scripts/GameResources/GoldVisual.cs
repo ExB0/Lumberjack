@@ -2,6 +2,7 @@ using System;
 using DG.Tweening;
 using Spawners;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace GameResources
 {
@@ -14,8 +15,12 @@ namespace GameResources
         private float _hitDuration = 0.2f;
 
         [Header("Destroy")]
-        [SerializeField]
-        private float _fadeDuration = 0.5f;
+        [SerializeField, Min(0f), FormerlySerializedAs("_fadeDuration")]
+        private float _destroyDelay = 0.15f;
+
+        [Header("Fracture")]
+        [SerializeField] private GameObject _fracturedPrefab;
+        private RockFractureAnimation _fracture;
 
         private ParticleSpawner _hitParticlesSpawner;
         private ShardSpawner _shardSpawner;
@@ -28,6 +33,7 @@ namespace GameResources
 
         private void Awake()
         {
+            _fracture = new RockFractureAnimation(transform, _fracturedPrefab);
             _startScale = transform.localScale;
             _startLocalPosition = transform.localPosition;
             _startLocalRotation = transform.localRotation;
@@ -75,15 +81,13 @@ namespace GameResources
             _hitTween = null;
             transform.localScale = _startScale;
 
-            _destroyTween = transform.DOScale(Vector3.zero, Mathf.Max(0.01f, _fadeDuration))
-                                .SetEase(Ease.InBack)
-                                .SetRecyclable(false)
-                                .OnComplete(() => onComplete?.Invoke());
+            _destroyTween = _fracture.Play(_destroyDelay, onComplete);
         }
 
         public void ResetToStart()
         {
             StopTweens();
+            _fracture?.Reset();
             _isDestroying = false;
             transform.localPosition = _startLocalPosition;
             transform.localRotation = _startLocalRotation;

@@ -12,6 +12,10 @@ namespace GameResources
         [SerializeField] private float _shakeStrength = 0.2f;
         [SerializeField] private int _shakeVibrato = 10;
 
+        [Header("Fracture")]
+        [SerializeField] private GameObject _fracturedPrefab;
+        private RockFractureAnimation _fracture;
+
         private ParticleSpawner _hitParticlesSpawner;
         private ShardSpawner _shardSpawner;
         private Vector3 _startLocalPosition;
@@ -23,6 +27,7 @@ namespace GameResources
 
         private void Awake()
         {
+            _fracture = new RockFractureAnimation(transform, _fracturedPrefab);
             _startLocalPosition = transform.localPosition;
             _startLocalRotation = transform.localRotation;
             _startLocalScale = transform.localScale;
@@ -71,15 +76,13 @@ namespace GameResources
             _hitTween = null;
             transform.localPosition = _startLocalPosition;
 
-            _destroyTween = transform.DOScale(Vector3.zero, 0.3f)
-                                .SetEase(Ease.InBack)
-                                .SetRecyclable(false)
-                                .OnComplete(() => onComplete?.Invoke());
+            _destroyTween = _fracture.Play(0.2f, onComplete);
         }
 
         public void ResetToStart()
         {
             StopTweens();
+            _fracture?.Reset();
             _isDestroying = false;
             transform.localPosition = _startLocalPosition;
             transform.localRotation = _startLocalRotation;

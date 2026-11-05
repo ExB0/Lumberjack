@@ -2,6 +2,7 @@ using System;
 using UnityEngine;
 using GameManagers;
 using Loot;
+using DG.Tweening;
 
 namespace GameResources
 {
@@ -13,6 +14,16 @@ namespace GameResources
 
         [SerializeField] private ResourceConfig _config;
         [SerializeField] private LootFactory _lootFactory;
+
+        [Header("Sink After Destruction")]
+        [SerializeField, Min(0.01f)] private float _sinkDuration = 0.9f;
+        [SerializeField, Min(0f)] private float _sinkPadding = 0.15f;
+
+        private Renderer[] _renderers;
+        private Tween _sinkTween;
+        private float _sinkSurfaceY;
+
+        public bool IsDestroyAnimationPlaying { get; private set; }
 
         private int _health;
         private bool _isDestroyed;
@@ -60,6 +71,7 @@ namespace GameResources
             _startLocalRotation = transform.localRotation;
             _startLocalScale = transform.localScale;
 
+            _renderers = GetComponentsInChildren<Renderer>(true);
             _visual = GetComponent<IResourceVisual>();
             _outline = GetComponent<Outline>();
 
@@ -94,6 +106,9 @@ namespace GameResources
 
         private void OnDisable()
         {
+            _sinkTween?.Kill();
+            _sinkTween = null;
+            IsDestroyAnimationPlaying = false;
             _reservedBy = null;
 
             _lootBatch?.Close();
@@ -117,6 +132,9 @@ namespace GameResources
 
         internal void ResetForRespawn()
         {
+            _sinkTween?.Kill();
+            _sinkTween = null;
+            IsDestroyAnimationPlaying = false;
             _health = Mathf.Max(MinimumHealth, _config.MaxHealth);
             _isDestroyed = false;
             _reservedBy = null;
@@ -200,6 +218,15 @@ namespace GameResources
             }
 
             _isDestroyed = true;
+            IsDestroyAnimationPlaying = _config.DestroyWithAnimation && _visual != null;
+            _sinkSurfaceY = transform.position.y;
+            // Include embedded geometry so the whole model ends below its original base.
+            foreach (Renderer renderer in _renderers)
+            {
+                if (IsVisibleMesh(renderer))
+                    _sinkSurfaceY = Mathf.Min(_sinkSurfaceY, renderer.bounds.min.y);
+            }
+            HideOutline();
             _reservedBy = null;
 
             if (_config.LootOnDestroy)
@@ -215,7 +242,7 @@ namespace GameResources
 
             if (_config.DestroyWithAnimation && _visual != null)
             {
-                _visual.PlayDestroy(DestroyObject);
+                _visual.PlayDestroy(BeginSink);
             }
             else
             {
@@ -223,8 +250,35 @@ namespace GameResources
             }
         }
 
+        private static bool IsVisibleMesh(Renderer renderer)
+        {
+            return renderer != null && renderer.enabled && renderer.gameObject.activeInHierarchy &&
+                   (renderer is MeshRenderer || renderer is SkinnedMeshRenderer);
+        }
+
+        private void BeginSink()
+        {
+            // Fractured resources create their reusable chunk renderers on first destruction.
+            _renderers = GetComponentsInChildren<Renderer>(true);
+            float highestPoint = transform.position.y;
+            // Measure after the fall, in world space, to handle rotated/scaled resource parents.
+            foreach (Renderer renderer in _renderers)
+            {
+                if (IsVisibleMesh(renderer))
+                    highestPoint = Mathf.Max(highestPoint, renderer.bounds.max.y);
+            }
+
+            float depth = Mathf.Max(0f, highestPoint - _sinkSurfaceY) + Mathf.Max(0f, _sinkPadding);
+            _sinkTween = transform.DOMoveY(transform.position.y - depth, Mathf.Max(0.01f, _sinkDuration))
+                .SetEase(Ease.InOutSine)
+                .SetRecyclable(false)
+                .OnComplete(DestroyObject);
+        }
+
         private void DestroyObject()
         {
+            _sinkTween = null;
+            IsDestroyAnimationPlaying = false;
             if (GetComponentInParent<ResourceRespawnPoint>() != null)
             {
                 gameObject.SetActive(false);

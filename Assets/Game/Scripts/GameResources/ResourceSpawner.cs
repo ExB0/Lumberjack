@@ -159,6 +159,14 @@ namespace GameResources
                 return;
             }
 
+            // A short respawn delay must not interrupt falling or sinking.
+            if (state.Current.IsDestroyAnimationPlaying)
+            {
+                state.SetDelayTween(DOVirtual.DelayedCall(0.1f,
+                    () => BeginRespawn(state), false).SetRecyclable(false));
+                return;
+            }
+
             state.Current.ResetForRespawn();
 
             Vector3 target = state.Current.transform.position;
