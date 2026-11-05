@@ -632,7 +632,7 @@ MonoBehaviour:
   _playerCollector: {fileID: 1076259709}
   _traders: []
   _buildZones:
-  - {fileID: 0}
+  - {fileID: 130709575}
 --- !u!1001 &85267081
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1056,6 +1056,22 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4176354919613106, guid: b932914ce87c734468a4c00f71611068, type: 3}
   m_PrefabInstance: {fileID: 127927921}
   m_PrefabAsset: {fileID: 0}
+--- !u!4 &130709570 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6271998165052333861, guid: e24e0bf02fefe1a4a839984fff011101, type: 3}
+  m_PrefabInstance: {fileID: 930629016}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &130709575 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3935253195437493598, guid: e24e0bf02fefe1a4a839984fff011101, type: 3}
+  m_PrefabInstance: {fileID: 930629016}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b4b7c56de881991438260d6626e0d02d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1001 &138725247
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -7444,8 +7460,8 @@ MonoBehaviour:
     _requiredCollectionAmount: 10
     _waitForSale: 0
     _waitForInventory: 0
-  - _type: 7
-    _target: {fileID: 0}
+  - _type: 4
+    _target: {fileID: 130709570}
     _objectiveId: build_house
     _button: {fileID: 0}
     completionDistance: 1.3
