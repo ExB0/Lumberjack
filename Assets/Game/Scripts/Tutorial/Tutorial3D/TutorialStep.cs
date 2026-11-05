@@ -14,7 +14,8 @@ namespace Tutorial.Tutorial3D
         [InspectorName("Продать ресурс")] SellResource = 5,
         [InspectorName("Нажать кнопку")] ClickButton = 6,
         [InspectorName("Выполнить цель уровня")] CompleteObjective = 7,
-        [InspectorName("Уничтожить объект ресурса")] DestroyResource = 8
+        [InspectorName("Уничтожить объект ресурса")] DestroyResource = 8,
+        [InspectorName("Улучшить здание")] ImproveBuilding = 9
     }
 
     [Serializable]
@@ -31,8 +32,6 @@ namespace Tutorial.Tutorial3D
         [SerializeField, Min(1)] private int _requiredInventoryAmount = 10;
         [SerializeField] private LootType _collectionLootType;
         [SerializeField, Min(1)] private int _requiredCollectionAmount = 10;
-
-        // Retained only so the editor migration can read existing scenes and prefabs.
         [SerializeField, HideInInspector] private bool _waitForSale;
         [SerializeField, HideInInspector] private bool _waitForInventory;
 

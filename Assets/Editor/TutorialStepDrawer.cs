@@ -6,7 +6,7 @@ using UnityEngine;
 public sealed class TutorialStepDrawer : PropertyDrawer
 {
     private const float HelpHeight = 54f;
-    private static readonly string[] Empty = {};
+    private static readonly string[] Empty = { };
     private static readonly string[] Reach = { "_target", "completionDistance" };
     private static readonly string[] Collect = { "_target", "_collectionLootType", "_requiredCollectionAmount" };
     private static readonly string[] Inventory = { "_target", "_inventoryLootType", "_requiredInventoryAmount" };
@@ -14,6 +14,9 @@ public sealed class TutorialStepDrawer : PropertyDrawer
     private static readonly string[] Sell = { "_target", "_saleLootType", "_requiredSaleAmount" };
     private static readonly string[] Click = { "_button" };
     private static readonly string[] Objective = { "_target", "_objectiveId" };
+
+    // Новый массив для улучшения здания (используем те же поля)
+    private static readonly string[] Improve = { "_target", "_objectiveId" };
 
     public override float GetPropertyHeight(SerializedProperty property, GUIContent label)
     {
@@ -75,6 +78,7 @@ public sealed class TutorialStepDrawer : PropertyDrawer
             case TutorialStepType.SellResource: return Sell;
             case TutorialStepType.ClickButton: return Click;
             case TutorialStepType.CompleteObjective: return Objective;
+            case TutorialStepType.ImproveBuilding: return Improve; // <--- ДОБАВЛЕНО
             default: return Empty;
         }
     }
@@ -91,6 +95,7 @@ public sealed class TutorialStepDrawer : PropertyDrawer
                     case TutorialStepType.CollectResource:
                     case TutorialStepType.HaveResource: return "Начальная точка (необяз.)";
                     case TutorialStepType.CompleteObjective: return "Точка для стрелки (необяз.)";
+                    case TutorialStepType.ImproveBuilding: return "Здание (Transform)"; // <--- ДОБАВЛЕНО
                     default: return "Цель (Transform)";
                 }
             case "completionDistance": return "Дистанция завершения";
@@ -115,6 +120,7 @@ public sealed class TutorialStepDrawer : PropertyDrawer
             case TutorialStepType.ClickButton: return "Стрелка указывает на кнопку. Шаг завершается после её нажатия.";
             case TutorialStepType.CompleteObjective: return "Использует общий прогресс цели из Level Definition, включая действия до начала шага.";
             case TutorialStepType.DestroyResource: return "Укажите Transform объекта с компонентом Resource. Завершение — после его уничтожения.";
+            case TutorialStepType.ImproveBuilding: return "Укажите Transform здания (UpgradableBuilding) и ID цели. Завершение — после улучшения."; // <--- ДОБАВЛЕНО
             default: return "Выберите тип шага. Появятся только относящиеся к нему настройки.";
         }
     }

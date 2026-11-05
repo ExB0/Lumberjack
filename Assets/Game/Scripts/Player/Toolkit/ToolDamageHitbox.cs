@@ -3,7 +3,6 @@ using UnityEngine;
 
 namespace Player.Toolkit
 {
-    /// <summary>Forwards resource contacts from a weapon collider during its hit window.</summary>
     [RequireComponent(typeof(Collider))]
     public sealed class ToolDamageHitbox : MonoBehaviour
     {

@@ -87,6 +87,7 @@ GameObject:
   - component: {fileID: 939996819306519924}
   - component: {fileID: 8581401206356045778}
   - component: {fileID: 215668133702574224}
+  - component: {fileID: 1738124188005597161}
   m_Layer: 0
   m_Name: Upgrade Hint
   m_TagString: Untagged
@@ -103,8 +104,8 @@ Transform:
   m_GameObject: {fileID: 1280081164558384571}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 2.07, z: 0}
-  m_LocalScale: {x: 2, y: 2, z: 2}
+  m_LocalPosition: {x: 0, y: 2.35, z: 0}
+  m_LocalScale: {x: 0.3, y: 0.3, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 5098848826648075494}
@@ -150,7 +151,7 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
-  m_Sprite: {fileID: 21300000, guid: b3ba75d4e9af8144d8f6df83087fedf2, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 3d978d08065ac144c99d8c449bedd751, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -173,9 +174,24 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4bebd7a3a72956d49814d7ead6150f7b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _building: {fileID: 2348888210143363769}
   _icon: {fileID: 1280081164558384571}
   _billboard: 1
+--- !u!114 &1738124188005597161
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1280081164558384571}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2fad9979bb9905744adef0b790bcde74, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _mode: 0
+  _invertForward: 0
+  _smoothSpeed: 0
+  _useLateUpdate: 1
 --- !u!1 &8025293888168200108
 GameObject:
   m_ObjectHideFlags: 0
@@ -242,8 +258,8 @@ MonoBehaviour:
     _amount: 6
     _prefab: {fileID: 1337228125781108, guid: 169dd305c6848c246ab712725813f963, type: 3}
   _destroyPreviousVisual: 1
-  _hintAnchor: {fileID: 939996819306519924}
-  _hintHeight: 2.950526
+  _hintAnchor: {fileID: 215668133702574224}
+  _hintHeight: 1
 --- !u!114 &422400337722881839
 MonoBehaviour:
   m_ObjectHideFlags: 0

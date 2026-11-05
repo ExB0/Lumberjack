@@ -21,31 +21,25 @@ namespace Buildings
         [SerializeField] private bool _destroyPreviousVisual = true;
 
         [Header("Подсказка")]
-        [Tooltip("Точка, над которой показывается значок улучшения. По умолчанию — над домом.")]
-        [SerializeField] private Transform _hintAnchor;
+        [Tooltip("Ссылка на компонент подсказки (значок улучшения).")]
+        [SerializeField] private BuildingUpgradeHint _hintAnchor;
 
-        [SerializeField, Min(0f)] private float _hintHeight = 3f;
+        [Tooltip("Высота над верхней точкой здания.")]
+        [SerializeField, Min(0f)] private float _hintHeight = 1f;
 
         private GameObject _currentVisual;
+        private Renderer[] _cachedRenderers; 
         private BackpackStacks _backpack;
         private AppearEffect _appearEffect;
         private bool _isUpgrading;
 
         public event Action Changed;
-
         public event Action<int> Upgraded;
 
         public int Level { get; private set; }
-
-        public int MaxLevel =>
-            _stages != null ? _stages.Count : 0;
-
-        public bool IsMaxLevel =>
-            Level >= MaxLevel;
-
-        public bool IsReady =>
-            _currentVisual != null;
-
+        public int MaxLevel => _stages != null ? _stages.Count : 0;
+        public bool IsMaxLevel => Level >= MaxLevel;
+        public bool IsReady => _currentVisual != null;
         public BackpackStacks Backpack => _backpack;
 
         public BuildingUpgradeStage NextStage =>
@@ -57,45 +51,22 @@ namespace Buildings
         {
             get
             {
-                if (_isUpgrading || !IsReady || IsMaxLevel)
-                {
-                    return false;
-                }
-
+                if (_isUpgrading || !IsReady || IsMaxLevel) return false;
                 BuildingUpgradeStage stage = NextStage;
-
-                return stage != null &&
-                       LootSpend.CanAfford(
-                           _backpack,
-                           stage.LootType,
-                           stage.Amount);
+                return stage != null && LootSpend.CanAfford(_backpack, stage.LootType, stage.Amount);
             }
         }
-
-        public Vector3 HintPosition =>
-            _hintAnchor != null
-                ? _hintAnchor.position
-                : GetVisualCenter() + Vector3.up * _hintHeight;
 
         private void Awake()
         {
             _appearEffect = GetComponent<AppearEffect>();
-
-            if (_visualRoot == null)
-            {
-                _visualRoot = transform;
-            }
+            if (_visualRoot == null) _visualRoot = transform;
         }
 
         private void OnEnable()
         {
-            _appearEffect.Builted += SetBackpackStacks;
-
-
-            if (_backpack != null)
-            {
-                _backpack.ResourceChanged += OnResourceChanged;
-            }
+            if (_appearEffect != null) _appearEffect.Builted += SetBackpackStacks;
+            if (_backpack != null) _backpack.ResourceChanged += OnResourceChanged;
         }
 
         private void Start()
@@ -103,14 +74,18 @@ namespace Buildings
             AdoptChildVisual();
         }
 
+        private void LateUpdate()
+        {
+            if (_hintAnchor != null && _hintAnchor.gameObject.activeSelf)
+            {
+                _hintAnchor.SetWorldPosition(CalculateHintPosition());
+            }
+        }
+
         private void OnDisable()
         {
-            _appearEffect.Builted -= SetBackpackStacks;
-
-            if (_backpack != null)
-            {
-                _backpack.ResourceChanged -= OnResourceChanged;
-            }
+            if (_appearEffect != null) _appearEffect.Builted -= SetBackpackStacks;
+            if (_backpack != null) _backpack.ResourceChanged -= OnResourceChanged;
         }
 
         public bool TryUpgrade()
@@ -118,127 +93,83 @@ namespace Buildings
             if (!CanUpgrade)
             {
                 NotifyChanged();
-
                 return false;
             }
 
             BuildingUpgradeStage stage = NextStage;
-
-            if (!LootSpend.TrySpend(
-                    _backpack,
-                    stage.LootType,
-                    stage.Amount))
+            if (!LootSpend.TrySpend(_backpack, stage.LootType, stage.Amount))
             {
                 NotifyChanged();
-
                 return false;
             }
 
             _isUpgrading = true;
-
             try
             {
                 ApplyStage(stage);
-
                 Level++;
-                Debug.Log(Level);
                 Upgraded?.Invoke(Level);
             }
             finally
             {
                 _isUpgrading = false;
-
                 NotifyChanged();
             }
-
             return true;
         }
 
-        public int GetAvailableAmount(LootType lootType)
-        {
-            return LootSpend.GetAvailableAmount(_backpack, lootType);
-        }
+        public int GetAvailableAmount(LootType lootType) => LootSpend.GetAvailableAmount(_backpack, lootType);
 
         public bool Owns(Transform candidate)
         {
-            if (candidate == null)
-            {
-                return false;
-            }
-
-            if (_currentVisual != null &&
-                candidate.IsChildOf(_currentVisual.transform))
-            {
-                return true;
-            }
-
-            return _visualRoot != null &&
-                   candidate.IsChildOf(_visualRoot);
+            if (candidate == null) return false;
+            if (_currentVisual != null && candidate.IsChildOf(_currentVisual.transform)) return true;
+            return _visualRoot != null && candidate.IsChildOf(_visualRoot);
         }
 
         private void SetBackpackStacks(BackpackStacks backpackStacks, BuildingUpgradeBoard _)
         {
-            if (_backpack == backpackStacks) 
-                return;
-
-            if (_backpack != null)
-            {
-                _backpack.ResourceChanged -= OnResourceChanged;
-            }
+            if (_backpack == backpackStacks) return;
+            if (_backpack != null) _backpack.ResourceChanged -= OnResourceChanged;
 
             _backpack = backpackStacks;
-
-            if (_backpack != null)
-            {
-                _backpack.ResourceChanged += OnResourceChanged;
-            }
+            if (_backpack != null) _backpack.ResourceChanged += OnResourceChanged;
 
             NotifyChanged();
         }
 
         private void AdoptChildVisual()
         {
-            if (_currentVisual == null &&
-                _visualRoot != null &&
-                _visualRoot.childCount > 0)
+            if (_currentVisual == null && _visualRoot != null && _visualRoot.childCount > 0)
             {
-                _currentVisual = _visualRoot.GetChild(0).gameObject;
-                Level++;
-                EnsureClickCollider(_currentVisual);
-            }
+                for (int i = 0; i < _visualRoot.childCount; i++)
+                {
+                    GameObject child = _visualRoot.GetChild(i).gameObject;
+                    if (child.GetComponent<BuildingUpgradeHint>() != null) continue;
 
+                    _currentVisual = child;
+                    Level++;
+                    EnsureClickCollider(_currentVisual);
+                    CacheRenderers();
+                    break;
+                }
+            }
             NotifyChanged();
         }
 
         private void ApplyStage(BuildingUpgradeStage stage)
         {
             GameObject previous = _currentVisual;
+            if (stage.Prefab == null) return;
 
-            if (stage.Prefab == null)
-                return;
-
-            Transform parent = _visualRoot != null
-                ? _visualRoot
-                : transform;
-
-            Vector3 position = previous != null
-                ? previous.transform.position
-                : parent.position;
-
-            Quaternion rotation = previous != null
-                ? previous.transform.rotation
-                : parent.rotation;
+            Transform parent = _visualRoot != null ? _visualRoot : transform;
+            Vector3 position = previous != null ? previous.transform.position : parent.position;
+            Quaternion rotation = previous != null ? previous.transform.rotation : parent.rotation;
 
             if (previous != null)
             {
-                if (_destroyPreviousVisual)
-                {
-                    Destroy(previous);
-                }
-                else
-                {
-                    previous.SetActive(false);
-                }
+                if (_destroyPreviousVisual) Destroy(previous);
+                else previous.SetActive(false);
             }
 
             _appearEffect.PlayWithPrefab(stage.Prefab, position, rotation, (createdObject) =>
@@ -248,43 +179,46 @@ namespace Buildings
                     createdObject.name = stage.Prefab.name;
                     EnsureClickCollider(createdObject);
 
-                    // Назначаем новый визуал, когда анимация завершится
                     _currentVisual = createdObject;
-
-                    // Сообщаем об изменениях (обновит UI и кнопки)
+                    CacheRenderers();
                     NotifyChanged();
                 }
             });
         }
 
+        private void CacheRenderers()
+        {
+            if (_currentVisual != null)
+            {
+                _cachedRenderers = _currentVisual.GetComponentsInChildren<Renderer>(true);
+            }
+            else
+            {
+                _cachedRenderers = null;
+            }
+        }
+
         private static void EnsureClickCollider(GameObject instance)
         {
-            if (instance == null ||
-                instance.GetComponentInChildren<Collider>(true) != null)
-            {
-                return;
-            }
+            if (instance == null || instance.GetComponentInChildren<Collider>(true) != null) return;
 
             Renderer[] renderers = instance.GetComponentsInChildren<Renderer>(true);
+            if (renderers == null || renderers.Length == 0) return;
 
-            if (renderers.Length == 0)
+            Bounds bounds = default;
+            bool hasBounds = false;
+
+            foreach (var r in renderers)
             {
-                return;
+                if (r == null) continue;
+                if (!hasBounds) { bounds = r.bounds; hasBounds = true; }
+                else bounds.Encapsulate(r.bounds);
             }
 
-            Bounds bounds = renderers[0].bounds;
-
-            for (int i = 1; i < renderers.Length; i++)
-            {
-                if (renderers[i] != null)
-                {
-                    bounds.Encapsulate(renderers[i].bounds);
-                }
-            }
+            if (!hasBounds) return;
 
             Transform target = instance.transform;
             Vector3 scale = target.lossyScale;
-
             BoxCollider box = instance.AddComponent<BoxCollider>();
 
             box.center = target.InverseTransformPoint(bounds.center);
@@ -294,30 +228,56 @@ namespace Buildings
                 bounds.size.z / Mathf.Max(0.0001f, Mathf.Abs(scale.z)));
         }
 
-        private Vector3 GetVisualCenter()
-        {
-            if (_currentVisual == null)
-            {
-                return transform.position;
-            }
-
-            Renderer renderer = _currentVisual.GetComponentInChildren<Renderer>();
-
-            return renderer != null
-                ? renderer.bounds.center
-                : _currentVisual.transform.position;
-        }
-
-        private void OnResourceChanged(
-            LootType lootType,
-            int amount)
-        {
-            NotifyChanged();
-        }
+        private void OnResourceChanged(LootType lootType, int amount) => NotifyChanged();
 
         private void NotifyChanged()
         {
             Changed?.Invoke();
+            UpdateHint();
+        }
+
+        private void UpdateHint()
+        {
+            if (_hintAnchor == null) return;
+
+            bool shouldShow = IsReady && CanUpgrade;
+            _hintAnchor.SetVisible(shouldShow);
+        }
+
+        private Vector3 CalculateHintPosition()
+        {
+            if (_currentVisual == null || _cachedRenderers == null || _cachedRenderers.Length == 0)
+            {
+                return transform.position + Vector3.up * _hintHeight;
+            }
+
+            Bounds bounds = default;
+            bool hasBounds = false;
+
+            foreach (Renderer renderer in _cachedRenderers)
+            {
+                if (renderer == null || !renderer.enabled || !renderer.gameObject.activeInHierarchy) continue;
+
+                if (!hasBounds)
+                {
+                    bounds = renderer.bounds;
+                    hasBounds = true;
+                }
+                else
+                {
+                    bounds.Encapsulate(renderer.bounds);
+                }
+            }
+
+            if (!hasBounds)
+            {
+                return _currentVisual.transform.position + Vector3.up * _hintHeight;
+            }
+
+            Vector3 hintPos = bounds.center;
+            hintPos.y = bounds.max.y + _hintHeight;
+
+            return hintPos;
         }
     }
 }

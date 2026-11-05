@@ -19,13 +19,19 @@ namespace Player
 
         [Header("Detection")]
         [SerializeField, Min(0.1f)] private float _detectRange = 2f;
-        [SerializeField, Range(1f, 120f)] private float _detectHalfAngle = 60f; // ±° от forward
+        [SerializeField, Range(1f, 120f)] private float _detectHalfAngle = 60f;
         [SerializeField] private LayerMask _resourceLayerMask;
 
         [Header("Harvest")]
         [SerializeField, Min(1)] private int _damagePerHit = 1;
         [SerializeField] private bool _logHarvestIssues = true;
         [SerializeField, Min(0.01f)] private float _hitWindowDuration = 0.15f;
+
+        [Header("Axe Unlock")]
+        [Tooltip("Нужно ли подобрать топор, чтобы рубить?")]
+        [SerializeField] private bool _requiresAxe = true;
+
+        private bool _hasAxe = false;
 
         private Animator _animator;
         private Mover _mover;
@@ -43,22 +49,22 @@ namespace Player
             _animator = GetComponentInChildren<Animator>();
             _toolSelector = GetComponentInChildren<ResourceToolSelector>(true);
 
+            // Если топор не требуется по настройкам, сразу даем право рубить
+            if (!_requiresAxe)
+            {
+                _hasAxe = true;
+            }
+
             if (_mover == null)
             {
-                Debug.LogError(
-                    "Harvester: Mover is missing.",
-                    this);
-
+                Debug.LogError("Harvester: Mover is missing.", this);
                 enabled = false;
                 return;
             }
 
             if (_animator == null)
             {
-                Debug.LogError(
-                    "Harvester: Animator is missing.",
-                    this);
-
+                Debug.LogError("Harvester: Animator is missing.", this);
                 enabled = false;
             }
         }
@@ -81,8 +87,21 @@ namespace Player
             StopHarvesting();
         }
 
+        // Вызывается из AxePickup при подборе топора
+        public void EquipAxe()
+        {
+            if (_hasAxe) return;
+
+            _hasAxe = true;
+            Debug.Log("Harvester: Топор подобран! Теперь можно рубить деревья.");
+        }
+
         private void Update()
         {
+            // Если топора нет, мы не ищем ресурсы и не рубим
+            if (!_hasAxe)
+                return;
+
             if (_mover.IsMoving)
             {
                 StopHarvesting();
@@ -142,6 +161,7 @@ namespace Player
             _hasHitThisWindow = false;
             _hitWindowCoroutine = StartCoroutine(CloseHitWindowAfterDelay());
         }
+
         public void HitAndCancel()
         {
             if (!_isHarvesting)
@@ -199,9 +219,7 @@ namespace Player
 
             if (_animator != null)
             {
-
                 _animator.SetFloat("Speed", 0f);
-
                 _animator.Play("Locomotion", 0, 0f);
             }
         }
@@ -224,16 +242,12 @@ namespace Player
 
             if (resource.Config.LootType == LootType.Wood || resource.Config.LootType == LootType.Bamboo)
             {
-                _animator.SetBool(
-               HarvestParameter,
-               true);
+                _animator.SetBool(HarvestParameter, true);
             }
 
             if (resource.Config.LootType == LootType.Stone)
             {
-                _animator.SetBool(
-               IsPickaxeParameter,
-               true);
+                _animator.SetBool(IsPickaxeParameter, true);
             }
         }
 
@@ -290,25 +304,19 @@ namespace Player
 
             if (_animator != null)
             {
-                _animator.SetBool(
-                    HarvestParameter,
-                    false);
-                _animator.SetBool(
-                   IsPickaxeParameter,
-                   false);
+                _animator.SetBool(HarvestParameter, false);
+                _animator.SetBool(IsPickaxeParameter, false);
             }
         }
 
         private bool IsCurrentResourceValid()
         {
-            if (_currentResource == null ||
-                !_currentResource.IsAvailable)
+            if (_currentResource == null || !_currentResource.IsAvailable)
             {
                 return false;
             }
 
-            if (!TryGetResourceInFront(
-                    out Resource resource))
+            if (!TryGetResourceInFront(out Resource resource))
             {
                 return false;
             }
@@ -367,8 +375,7 @@ namespace Player
 
         private Vector3 GetRayOrigin()
         {
-            return transform.position +
-                   Vector3.up * RayHeight;
+            return transform.position + Vector3.up * RayHeight;
         }
 
         private void OnMovingChanged(bool isMoving)

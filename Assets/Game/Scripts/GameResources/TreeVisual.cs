@@ -21,6 +21,7 @@ namespace GameResources
 
         [Header("Destroy")]
         [SerializeField, Min(0f)] private float _destroyDelay = 0.3f;
+        [SerializeField] GameObject _destroyedVisual;
 
         [SerializeField] private Vector3 _hitLocalPosition = new Vector3(0f, 3f, 0f);
 
@@ -100,7 +101,7 @@ namespace GameResources
             {
                 return;
             }
-
+            
             _isDestroying = true;
             PlaySnow(true);
 
@@ -124,7 +125,7 @@ namespace GameResources
 
             float destroyDelay =
                 Mathf.Max(0f, _destroyDelay);
-
+            _destroyedVisual.SetActive(false);
             _fallSequence = DOTween.Sequence();
 
             _fallSequence
@@ -149,6 +150,7 @@ namespace GameResources
         public void ResetToStart()
         {
             StopTweens();
+            _destroyedVisual.SetActive(true);
             _isDestroying = false;
             _nextSnowTime = 0f;
             transform.localPosition = _startLocalPosition;
@@ -160,7 +162,7 @@ namespace GameResources
         {
             if (_snowParticles == null || (!falling && Time.time < _nextSnowTime))
                 return;
-
+            
             // Bound overlapping bursts; ordinary trees have no snow spawner.
             _nextSnowTime = Time.time + 0.25f;
             ParticleSystem particles = _snowParticles.Play(

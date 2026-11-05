@@ -6,6 +6,7 @@ using Player;
 using UnloadingArea;
 using UnloadingArea.Trading;
 using Tutorial.TutorialUI;
+using Buildings;
 
 namespace Tutorial.Tutorial3D
 {
@@ -204,53 +205,69 @@ namespace Tutorial.Tutorial3D
                     return new TutorialDistanceCondition(step.Target, step.completionDistance, _harvester);
 
                 case TutorialStepType.CollectResource:
-                {
-                    Collector collector = GetCollector();
-                    if (collector == null) return InvalidStep("Player Collector is missing.");
-                    _resourceLootType = step.CollectionLootType;
-                    return new TutorialCollectionCondition(collector, step.CollectionLootType, step.RequiredCollectionAmount);
-                }
+                    {
+                        Collector collector = GetCollector();
+                        if (collector == null) return InvalidStep("Player Collector is missing.");
+                        _resourceLootType = step.CollectionLootType;
+                        return new TutorialCollectionCondition(collector, step.CollectionLootType, step.RequiredCollectionAmount);
+                    }
 
                 case TutorialStepType.HaveResource:
-                {
-                    Collector collector = GetCollector();
-                    if (collector == null || collector.BackpackStacks == null)
-                        return InvalidStep("Player Backpack is missing.");
-                    _resourceLootType = step.InventoryLootType;
-                    return new TutorialInventoryCondition(collector.BackpackStacks, step.InventoryLootType,
-                        step.RequiredInventoryAmount);
-                }
+                    {
+                        Collector collector = GetCollector();
+                        if (collector == null || collector.BackpackStacks == null)
+                            return InvalidStep("Player Backpack is missing.");
+                        _resourceLootType = step.InventoryLootType;
+                        return new TutorialInventoryCondition(collector.BackpackStacks, step.InventoryLootType,
+                            step.RequiredInventoryAmount);
+                    }
 
                 case TutorialStepType.BuildStructure:
-                {
-                    UnloadZone zone = FindTargetComponent<UnloadZone>(step.Target);
-                    return zone != null ? new TutorialUnloadZoneBuiltCondition(zone)
-                        : InvalidStep("Target must reference the building UnloadZone.");
-                }
+                    {
+                        UnloadZone zone = FindTargetComponent<UnloadZone>(step.Target);
+                        return zone != null ? new TutorialUnloadZoneBuiltCondition(zone)
+                            : InvalidStep("Target must reference the building UnloadZone.");
+                    }
 
                 case TutorialStepType.SellResource:
-                {
-                    UnloadZone zone = FindTargetComponent<UnloadZone>(step.Target);
-                    Trader trader = zone != null ? zone.BuiltTrader : FindTargetComponent<Trader>(step.Target);
-                    Collector collector = GetCollector();
-                    if (zone == null && trader == null)
-                        return InvalidStep("Target must reference a Trader or its building UnloadZone.");
-                    if (collector == null || collector.BackpackStacks == null)
-                        return InvalidStep("Player Backpack is missing.");
-                    _isSaleStep = true;
-                    return new TutorialSaleCondition(trader, collector.BackpackStacks,
-                        step.SaleLootType, step.RequiredSaleAmount, zone);
-                }
+                    {
+                        UnloadZone zone = FindTargetComponent<UnloadZone>(step.Target);
+                        Trader trader = zone != null ? zone.BuiltTrader : FindTargetComponent<Trader>(step.Target);
+                        Collector collector = GetCollector();
+                        if (zone == null && trader == null)
+                            return InvalidStep("Target must reference a Trader or its building UnloadZone.");
+                        if (collector == null || collector.BackpackStacks == null)
+                            return InvalidStep("Player Backpack is missing.");
+                        _isSaleStep = true;
+                        return new TutorialSaleCondition(trader, collector.BackpackStacks,
+                            step.SaleLootType, step.RequiredSaleAmount, zone);
+                    }
 
                 case TutorialStepType.CompleteObjective:
                     return CreateObjectiveCondition(step);
 
                 case TutorialStepType.DestroyResource:
-                {
-                    Resource resource = FindTargetComponent<Resource>(step.Target);
-                    return resource != null ? new TutorialResourceDestroyedCondition(resource)
-                        : InvalidStep("Target must reference a Resource.");
-                }
+                    {
+                        Resource resource = FindTargetComponent<Resource>(step.Target);
+                        return resource != null ? new TutorialResourceDestroyedCondition(resource)
+                            : InvalidStep("Target must reference a Resource.");
+                    }
+
+                case TutorialStepType.ImproveBuilding:
+                    {
+                        if (!string.IsNullOrWhiteSpace(step.ObjectiveId))
+                        {
+                            return CreateObjectiveCondition(step);
+                        }
+
+                        UpgradableBuilding building = FindTargetComponent<UpgradableBuilding>(step.Target);
+                        if (building != null)
+                        {
+                            return new TutorialBuildingImproved(building);
+                        }
+
+                        return InvalidStep("Assign a Target with UpgradableBuilding or an Objective ID.");
+                    }
 
                 default:
                     return InvalidStep("Choose a step type in the Inspector.");
@@ -272,7 +289,6 @@ namespace Tutorial.Tutorial3D
                         return new TutorialObjectiveCondition(objective);
                     }
                 }
-
             }
 
             return InvalidStep($"Level objective '{step.ObjectiveId}' was not found. Check Tracker and Objective ID.");

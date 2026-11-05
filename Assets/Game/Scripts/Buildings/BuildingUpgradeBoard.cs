@@ -1,4 +1,3 @@
-using TMPro;
 using UI;
 using UnityEngine;
 
@@ -8,16 +7,8 @@ namespace Buildings
     {
         [Header("Тексты")]
         [SerializeField] private RequirementText _requirementText;
-
         [Header("Кнопки")]
         [SerializeField] private ButtonBuildingImprover _upgradeButton;
-
-        [Header("Тексты")]
-        [SerializeField] private string _levelFormat = "Уровень: {0} / {1}";
-        [SerializeField] private string _costFormat = "{0}: {1} / {2}";
-        [SerializeField] private string _maxLevelText = "Максимальный уровень";
-        [SerializeField] private string _upgradeButtonText = "Улучшить";
-        [SerializeField] private string _maxLevelButtonText = "Максимум";
 
         private UpgradableBuilding _building;
         private SmoothCanvas _smoothCanvas;
