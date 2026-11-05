@@ -237,20 +237,37 @@ namespace Animations
 
         private float GetObjectWidth(GameObject obj)
         {
+            const float FallbackWidth = 4f;
+
+            if (obj == null)
+                return FallbackWidth;
+
             Renderer[] renderers = obj.GetComponentsInChildren<Renderer>();
 
-            if (renderers.Length == 0)
-                return 4f;
+            if (renderers == null || renderers.Length == 0)
+                return FallbackWidth;
 
-            Bounds bounds = renderers[0].bounds;
+            Bounds bounds = default;
+            bool hasBounds = false;
 
-            for (int i = 1; i < renderers.Length; i++)
+            foreach (Renderer renderer in renderers)
             {
-                if (renderers[i] != null)
+                if (renderer == null)
+                    continue;
+
+                if (!hasBounds)
                 {
-                    bounds.Encapsulate(renderers[i].bounds);
+                    bounds = renderer.bounds;
+                    hasBounds = true;
+                }
+                else
+                {
+                    bounds.Encapsulate(renderer.bounds);
                 }
             }
+
+            if (!hasBounds)
+                return FallbackWidth;
 
             return Mathf.Max(bounds.size.x, bounds.size.z);
         }
