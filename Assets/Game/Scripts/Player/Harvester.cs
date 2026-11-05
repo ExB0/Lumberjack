@@ -1,10 +1,8 @@
 using Controller;
-using DG.Tweening;
 using GameResources;
 using Loot;
 using Player.Toolkit;
 using System.Collections;
-using Unity.VisualScripting.FullSerializer;
 using UnityEngine;
 
 namespace Player
@@ -21,6 +19,7 @@ namespace Player
 
         [Header("Detection")]
         [SerializeField, Min(0.1f)] private float _detectRange = 2f;
+        [SerializeField, Range(1f, 120f)] private float _detectHalfAngle = 60f; // ±° îò forward
         [SerializeField] private LayerMask _resourceLayerMask;
 
         [Header("Harvest")]
@@ -210,9 +209,9 @@ namespace Player
         private void StartHarvesting(Resource resource)
         {
             if (!ValidateHarvestStart(resource))
-            {
                 return;
-            }
+
+            FaceResource(resource);
 
             resource.ShowOutline();
             _currentResource = resource;
@@ -236,6 +235,20 @@ namespace Player
                IsPickaxeParameter,
                true);
             }
+        }
+
+        private void FaceResource(Resource resource)
+        {
+            if (_mover == null || resource == null)
+                return;
+
+            Vector3 direction = resource.transform.position - transform.position;
+            direction.y = 0f;
+
+            if (direction.sqrMagnitude < 0.0001f)
+                return;
+
+            _mover.FaceDirection(direction);
         }
 
         private bool ValidateHarvestStart(Resource resource)
@@ -303,31 +316,53 @@ namespace Player
             return resource == _currentResource;
         }
 
-        private bool TryGetResourceInFront(
-            out Resource resource)
+        private bool TryGetResourceInFront(out Resource resource)
         {
             resource = null;
 
-            bool hasHit = Physics.Raycast(
-                GetRayOrigin(),
-                transform.forward,
-                out RaycastHit hit,
+            Vector3 origin = GetRayOrigin();
+            Vector3 forward = transform.forward;
+            forward.y = 0f;
+
+            if (forward.sqrMagnitude < 0.0001f)
+                return false;
+
+            forward.Normalize();
+
+            float minDot = Mathf.Cos(_detectHalfAngle * Mathf.Deg2Rad);
+            float bestDot = minDot;
+            Resource best = null;
+
+            Collider[] hits = Physics.OverlapSphere(
+                origin,
                 _detectRange,
                 _resourceLayerMask,
                 QueryTriggerInteraction.Collide);
 
-            if (!hasHit)
+            foreach (Collider hit in hits)
             {
-                return false;
+                Resource candidate = hit.GetComponentInParent<Resource>();
+
+                if (candidate == null || !candidate.IsAvailable)
+                    continue;
+
+                Vector3 toResource = candidate.transform.position - origin;
+                toResource.y = 0f;
+
+                if (toResource.sqrMagnitude < 0.0001f)
+                    continue;
+
+                float dot = Vector3.Dot(forward, toResource.normalized);
+
+                if (dot < bestDot)
+                    continue;
+
+                bestDot = dot;
+                best = candidate;
             }
 
-            resource = hit.collider.GetComponentInParent<Resource>();
-            if (resource == null)
-            {
-                return false;
-            }
-
-            return resource.IsAvailable;
+            resource = best;
+            return resource != null;
         }
 
         private Vector3 GetRayOrigin()

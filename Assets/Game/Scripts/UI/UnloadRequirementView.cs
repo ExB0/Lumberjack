@@ -28,6 +28,11 @@ namespace UI
             Bind();
         }
 
+        private void OnDisable()
+        {
+            _requirementText.gameObject.SetActive(false);
+        }
+
         public void OnItemUnloaded(int amount, float animationDuration)
         {
             _totalUnloaded += amount;

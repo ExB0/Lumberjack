@@ -63,6 +63,16 @@ namespace Controller
             _inputReader = new MoveInputReader(GetComponent<KeyboardInput>(), _joystick, _isJoystick, _inputThreshold);
         }
 
+        public void FaceDirection(Vector3 worldDirection)
+        {
+            worldDirection.y = 0f;
+
+            if (worldDirection.sqrMagnitude <= 0.0001f)
+                return;
+
+            _movement.Face(worldDirection.normalized);
+        }
+
         private void OnEnable()
         {
             RefreshInputMode();

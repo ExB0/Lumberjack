@@ -7554,6 +7554,7 @@ GameObject:
   - component: {fileID: 1287938698}
   - component: {fileID: 1287938697}
   - component: {fileID: 1287938700}
+  - component: {fileID: 1287938701}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -7652,6 +7653,21 @@ MonoBehaviour:
   _distance: 18
   _smoothSpeed: 10
   _yaw: 0
+--- !u!114 &1287938701
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1287938696}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9e3e8b2a0ee1289428ccb8be6c7551a6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _target: {fileID: 1076259706}
+  _targetOffset: {x: 0, y: 1, z: 0}
+  _checkInterval: 1
 --- !u!1001 &1297146214
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -15041,10 +15057,10 @@ PrefabInstance:
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 3101211156457195240, guid: e274ba044880edb45aad267b7f149053, type: 3}
+    - targetCorrespondingSourceObject: {fileID: 3867911334042947852, guid: e274ba044880edb45aad267b7f149053, type: 3}
       insertIndex: -1
       addedObject: {fileID: 0}
-    - targetCorrespondingSourceObject: {fileID: 3867911334042947852, guid: e274ba044880edb45aad267b7f149053, type: 3}
+    - targetCorrespondingSourceObject: {fileID: 3101211156457195240, guid: e274ba044880edb45aad267b7f149053, type: 3}
       insertIndex: -1
       addedObject: {fileID: 0}
   m_SourcePrefab: {fileID: 100100000, guid: e274ba044880edb45aad267b7f149053, type: 3}
