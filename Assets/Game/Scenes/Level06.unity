@@ -236,7 +236,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _catalog: {fileID: 11400000, guid: 3136a566cbe2c4868a56fff747ccf466, type: 2}
-  _levelIndex: 4
+  _levelIndex: 6
   _requiredCount: 1
   _objectivesTracker: {fileID: 55244550}
   _objectiveCompletionToast: {fileID: 1365911401}
@@ -264,7 +264,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1ff451c00a1a90d2459f999e31544db9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _levelDefinition: {fileID: 11400000, guid: 2269a98ed29304d00b67b6c237487a1b, type: 2}
+  _levelDefinition: {fileID: 11400000, guid: dfd5550d929724ccfac3aeb0aa1a8247, type: 2}
   _playerCollector: {fileID: 1076259709}
   _traders:
   - {fileID: 0}
@@ -1199,6 +1199,19 @@ MonoBehaviour:
   _uiArrow: {fileID: 1811419376}
   _buttonFocus: {fileID: 1716872613}
   _steps:
+  - _type: 7
+    _target: {fileID: 0}
+    _objectiveId: earn_money
+    _button: {fileID: 1964860560}
+    completionDistance: 10
+    _saleLootType: 0
+    _requiredSaleAmount: 0
+    _inventoryLootType: 0
+    _requiredInventoryAmount: 0
+    _collectionLootType: 4
+    _requiredCollectionAmount: 10
+    _waitForSale: 0
+    _waitForInventory: 0
   - _type: 1
     _target: {fileID: 57711234}
     _objectiveId: 
@@ -1581,6 +1594,11 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1184190946 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8943623601965210002, guid: 38b0ddc759dd14e49825a2bd613240f9, type: 3}
+  m_PrefabInstance: {fileID: 1255414824}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1209184171
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2102,6 +2120,9 @@ PrefabInstance:
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8943623601965210002, guid: 38b0ddc759dd14e49825a2bd613240f9, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2033383127}
     - targetCorrespondingSourceObject: {fileID: 8479303963449316092, guid: 38b0ddc759dd14e49825a2bd613240f9, type: 3}
       insertIndex: -1
       addedObject: {fileID: 0}
@@ -2534,7 +2555,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 95994dbd4f1e77a42abc5de862f24563, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _particlePool: {fileID: 0}
+  _particlePool: {fileID: 1907733348}
   _particlesPerBurst: 20
   _randomizeParticlesPerBurst: 0
   _delayBetweenSpawns: 0.05
@@ -3338,6 +3359,17 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 0e636ec8cd9e9492d905f22fc66e9557, type: 3}
+--- !u!114 &1907733348 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 500420713510644991, guid: 38b0ddc759dd14e49825a2bd613240f9, type: 3}
+  m_PrefabInstance: {fileID: 1255414824}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5b48dc025649144bbd8db50bc84f2ab, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!114 &1917859282 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 8695062459195781871, guid: b8e8029f6c3cacc44b8ca66176661e51, type: 3}
@@ -3531,6 +3563,32 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1761695083010480900, guid: 38b0ddc759dd14e49825a2bd613240f9, type: 3}
   m_PrefabInstance: {fileID: 1255414824}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &2033383123 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 9200830519715369162, guid: 38b0ddc759dd14e49825a2bd613240f9, type: 3}
+  m_PrefabInstance: {fileID: 1255414824}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1184190946}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 743bb0480214b864aa954f07f22b3d83, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &2033383127
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1184190946}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: adb98165db4ad4f3bae47b255ab7cf12, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _purchase: {fileID: 2033383123}
+  _objectivesTracker: {fileID: 55244550}
+  _objectiveId: unlock_island
 --- !u!1 &2051943562 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 4050116877129499088, guid: 9ef30b57eaf1c4f4db486fa814d97b00, type: 3}
@@ -3791,6 +3849,10 @@ PrefabInstance:
       propertyPath: _mover
       value: 
       objectReference: {fileID: 1076259705}
+    - target: {fileID: 259063983994968080, guid: b8e8029f6c3cacc44b8ca66176661e51, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 262092505606496641, guid: b8e8029f6c3cacc44b8ca66176661e51, type: 3}
       propertyPath: m_Name
       value: UI Menu
@@ -3867,10 +3929,22 @@ PrefabInstance:
       propertyPath: _backpack
       value: 
       objectReference: {fileID: 1076259712}
+    - target: {fileID: 3871644078235018658, guid: b8e8029f6c3cacc44b8ca66176661e51, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 3979981524146596631, guid: b8e8029f6c3cacc44b8ca66176661e51, type: 3}
       propertyPath: _backpack
       value: 
       objectReference: {fileID: 1076259712}
+    - target: {fileID: 4062354664737259167, guid: b8e8029f6c3cacc44b8ca66176661e51, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4062354664737259167, guid: b8e8029f6c3cacc44b8ca66176661e51, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 4216986343628995916, guid: b8e8029f6c3cacc44b8ca66176661e51, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0

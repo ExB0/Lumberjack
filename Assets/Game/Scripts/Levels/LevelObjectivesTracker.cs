@@ -157,6 +157,12 @@ namespace Levels
             return AddProgress(objectiveId, LevelObjectiveType.BuildStructure, amount);
         }
 
+        public bool ReportIslandUnlocked(string objectiveId)
+        {
+            Initialize();
+            return AddProgress(objectiveId, LevelObjectiveType.UnlockIsland, 1);
+        }
+
         public void RegisterCollector(Collector collector)
         {
             if (collector == null || collector.gameObject.scene != gameObject.scene)

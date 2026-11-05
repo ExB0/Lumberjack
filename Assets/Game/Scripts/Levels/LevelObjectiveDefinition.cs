@@ -13,7 +13,8 @@ namespace Levels
         EarnMoneyFromSales,
         BuildStructure,
         BuyHelper,
-        UpgradeHelper
+        UpgradeHelper,
+        UnlockIsland
     }
 
     [Serializable]
