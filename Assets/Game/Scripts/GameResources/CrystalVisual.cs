@@ -78,7 +78,7 @@ namespace GameResources
                 return;
 
             _isDestroying = true;
-            //_shardSpawner?.Play(transform.position);
+
             _hitTween?.Kill();
             _hitTween = null;
             transform.localScale = _startScale;

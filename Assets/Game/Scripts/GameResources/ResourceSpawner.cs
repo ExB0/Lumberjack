@@ -31,7 +31,7 @@ namespace GameResources
 
                 ResourceSpawnState state = new(point);
                 _states.Add(state);
-                CreateVisual(state);
+                //CreateVisual(state);
 
                 state.SetCurrent(point.InitialResource);
                 if (state.Current == null)

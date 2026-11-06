@@ -34,7 +34,7 @@ namespace GameResources
         internal Ease EmergeEase => 
             _emergeEase;
 
-        internal GameObject RespawnVisualPrefab => 
+        internal GameObject RespawnVisualPrefab =>
             _respawnVisualPrefab;
 
         private void Awake()

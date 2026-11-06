@@ -52,6 +52,9 @@ namespace Spawners
             ParticleSystem instance = Object.Instantiate(_prefab, _parent);
             instance.gameObject.name = $"{_prefab.name}_Pooled";
 
+            //float scale = instance.transform.localScale.x;
+            //scale /= 2;
+            //instance.transform.localScale = Vector3.one * scale;
             return instance;
         }
 
