@@ -4,6 +4,7 @@ using Loot;
 using Player.Toolkit;
 using System.Collections;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace Player
 {
@@ -30,6 +31,7 @@ namespace Player
         [Header("Axe Unlock")]
         [Tooltip("Нужно ли подобрать топор, чтобы рубить?")]
         [SerializeField] private bool _requiresAxe = true;
+        [SerializeField] private string _axeRequiredSceneName = "Level01";
 
         private bool _hasAxe = false;
 
@@ -49,8 +51,11 @@ namespace Player
             _animator = GetComponentInChildren<Animator>();
             _toolSelector = GetComponentInChildren<ResourceToolSelector>(true);
 
-            // Если топор не требуется по настройкам, сразу даем право рубить
-            if (!_requiresAxe)
+            bool axeRequiredHere =
+                _requiresAxe &&
+                SceneManager.GetActiveScene().name == _axeRequiredSceneName;
+
+            if (!axeRequiredHere)
             {
                 _hasAxe = true;
             }
@@ -87,7 +92,6 @@ namespace Player
             StopHarvesting();
         }
 
-        // Вызывается из AxePickup при подборе топора
         public void EquipAxe()
         {
             if (_hasAxe) return;
@@ -98,7 +102,6 @@ namespace Player
 
         private void Update()
         {
-            // Если топора нет, мы не ищем ресурсы и не рубим
             if (!_hasAxe)
                 return;
 
