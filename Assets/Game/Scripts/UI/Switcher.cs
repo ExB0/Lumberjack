@@ -4,9 +4,16 @@ namespace UI
 {
     public class Switcher : MonoBehaviour
     {
-        private void Start()
+        [SerializeField] private GameObject _houseUnloadZone;
+
+        private void OnEnable()
         {
-            gameObject.SetActive(false);
+            _houseUnloadZone.SetActive(true);
+        }
+
+        private void OnDisable()
+        {
+            _houseUnloadZone.SetActive(false);
         }
     }
 }

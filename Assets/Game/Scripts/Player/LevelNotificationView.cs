@@ -1,8 +1,8 @@
 ﻿using System;
 using System.Collections;
-using TMPro;
 using UnityEngine;
 using Levels;
+using UnityEngine.UI;
 
 namespace UI
 {
@@ -13,7 +13,7 @@ namespace UI
 
         [Header("View")]
         [SerializeField] private GameObject _panel;           
-        [SerializeField] private TMP_Text _messageText;
+        [SerializeField] private Image _messageText;
 
         [Header("Settings")]
         [SerializeField] private float _showDuration = 2f;
@@ -75,7 +75,6 @@ namespace UI
         {
             if (_panel != null)
                 _panel.SetActive(visible);
-            else if (_messageText != null)
                 _messageText.gameObject.SetActive(visible);
         }
     }

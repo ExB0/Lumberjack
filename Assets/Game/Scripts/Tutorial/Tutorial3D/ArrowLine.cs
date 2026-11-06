@@ -47,9 +47,15 @@ namespace Tutorial.Tutorial3D
 
         private void Update()
         {
-            if (_target == null || !_target.gameObject.activeInHierarchy)
+            if (_target == null)
             {
                 Hide();
+                return;
+            }
+
+            if (!_target.gameObject.activeInHierarchy)
+            {
+                if (line != null) line.positionCount = 0;
                 return;
             }
 

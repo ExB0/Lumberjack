@@ -165,6 +165,30 @@ namespace Player
             return Stacks.TryGetValue(lootType, out stack);
         }
 
+        public void RemoveAmount(LootType lootType, int amount)
+        {
+            if (amount <= 0) return;
+
+            if (!Stacks.TryGetValue(lootType, out ResourceStack stack) || stack == null)
+                return;
+
+            // ВАЖНО: Если свойство Amount в ResourceStack имеет private set, 
+            // вам всё равно придется изменить его в ResourceStack на internal set 
+            // или добавить туда метод RemoveAmount. Иначе это не скомпилируется.
+            //stack.Amount -= amount;
+
+            // Если стек опустел, удаляем его
+            if (stack.IsEmpty || stack.Amount <= 0)
+            {
+                RemoveStack(lootType);
+            }
+            else
+            {
+                // Если ресурс еще остался, просто обновляем UI
+                NotifyResourceChanged(lootType);
+            }
+        }
+
         private ResourceStack CreateStack(LootType lootType)
         {
             GameObject stackObject =

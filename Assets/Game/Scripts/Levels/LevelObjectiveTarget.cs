@@ -10,12 +10,18 @@ namespace Levels
     {
         [SerializeField] private LevelObjectivesTracker _tracker;
         [SerializeField] private string _objectiveId;
-        [SerializeField] private GameObject _markerVisual;
+
+        [Header("Tutorial Sequence")]
+        [Tooltip("Объект, который нужно включить после достижения этой точки")]
+        [SerializeField] private GameObject _nextMarkerToEnable;
+
+        [Header("Collision Settings")]
+        [Tooltip("Слой игрока, при касании которого сработает цель")]
+        [SerializeField] private LayerMask _playerLayerMask;
 
         public event Action Reached;
 
         private Collider _trigger;
-        private TutorialController _tutorialController;
         private bool _alreadyReported;
 
         private void Awake()
@@ -36,12 +42,6 @@ namespace Levels
                 enabled = false;
                 return;
             }
-
-            // необязательный компонент — без ошибки, если его нет
-            //_tutorialController = GetComponent<TutorialController>();
-
-            //if (_markerVisual != null && _tutorialController != null)
-            //    _markerVisual.SetActive(_tutorialController.StartOnAwake);
         }
 
         private void OnEnable()
@@ -50,9 +50,6 @@ namespace Levels
 
             _tracker.Initialize();
             _tracker.ProgressChanged += OnProgressChanged;
-
-            foreach (var objective in _tracker.Objectives)
-                OnProgressChanged(objective);
         }
 
         private void OnDisable()
@@ -64,9 +61,7 @@ namespace Levels
         {
             if (objective.Definition.Id != _objectiveId) return;
 
-            if (_markerVisual != null)
-                _markerVisual.SetActive(!objective.IsComplete);
-
+            // Если цель уже выполнена, помечаем, чтобы не срабатывало дважды
             if (objective.IsComplete)
                 _alreadyReported = true;
         }
@@ -75,11 +70,25 @@ namespace Levels
         {
             if (_alreadyReported) return;
             if (_tracker == null) return;
+
+            // Проверка слоя Player
+            if ((_playerLayerMask.value & (1 << other.gameObject.layer)) == 0)
+                return;
+
             if (other.GetComponentInParent<Mover>() == null) return;
 
             _alreadyReported = true;
-            _tracker.ReportReached(_objectiveId); 
-            Reached?.Invoke();                    
+
+            // 1. Сообщаем трекеру о достижении цели
+            _tracker.ReportReached(_objectiveId);
+            Reached?.Invoke();
+
+            // 2. Включаем СЛЕДУЮЩИЙ маркер, если он указан
+            if (_nextMarkerToEnable != null)
+                _nextMarkerToEnable.SetActive(true);
+
+            // 3. Отключаем ТЕКУЩИЙ объект (себя), чтобы игрок больше в него не въехал
+            gameObject.SetActive(false);
         }
     }
 }

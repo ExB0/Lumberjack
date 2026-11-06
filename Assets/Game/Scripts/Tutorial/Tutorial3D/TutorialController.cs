@@ -125,8 +125,14 @@ namespace Tutorial.Tutorial3D
             }
             else
             {
-                if (_uiArrow != null) _uiArrow.Hide();
-                if (_arrow != null) _arrow.SetTarget(step.Target);
+                if (_uiArrow != null) 
+                    _uiArrow.Hide();
+
+                if (_arrow != null)
+                {
+                    _arrow.gameObject.SetActive(true);
+                    _arrow.SetTarget(step.Target);
+                }
             }
 
             if (_resourceLootType.HasValue)
@@ -191,7 +197,7 @@ namespace Tutorial.Tutorial3D
         {
             if (step == null)
                 return InvalidStep("Step is empty.");
-
+            Debug.Log(step.Type);
             switch (step.Type)
             {
                 case TutorialStepType.ClickButton:
