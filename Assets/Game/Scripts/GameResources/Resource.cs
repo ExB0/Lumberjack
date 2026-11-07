@@ -37,27 +37,26 @@ namespace GameResources
 
         public event Action<Resource> Unavailable;
 
-        public ResourceConfig Config => 
+        public ResourceConfig Config =>
             _config;
 
-        public LootType LootType => 
+        public LootType LootType =>
             _config != null ? _config.LootType : default;
 
-        public bool IsDestroyed => 
+        public bool IsDestroyed =>
             _isDestroyed;
 
-        public bool IsAvailable => 
+        public bool IsAvailable =>
             isActiveAndEnabled && _config != null && !_isDestroyed;
 
-        public ResourceLootBatch LootBatch => 
+        public ResourceLootBatch LootBatch =>
             _lootBatch ??= new ResourceLootBatch();
 
         public Transform ExtractionPoint
         {
             get
             {
-                ResourceRespawnPoint respawnPoint =
-                    GetComponentInParent<ResourceRespawnPoint>();
+                ResourceRespawnPoint respawnPoint = GetComponentInParent<ResourceRespawnPoint>();
 
                 return respawnPoint != null
                     ? respawnPoint.GetExtractionPoint()
@@ -77,31 +76,23 @@ namespace GameResources
 
             if (_outline == null)
             {
-                Debug.LogWarning(
-                    $"Resource {name}: Outline component is missing; resource highlighting is disabled.",
-                    this);
+                Debug.LogWarning($"Resource {name}: Outline component is missing; resource highlighting is disabled.", this);
             }
-            
+
             if (_visual == null)
             {
-                Debug.LogWarning(
-                    $"Resource {name}: resource visual is missing.",
-                    this);
+                Debug.LogWarning($"Resource {name}: resource visual is missing.", this);
             }
 
             if (_config == null)
             {
-                Debug.LogError(
-                    $"Resource {name}: ResourceConfig is missing.",
-                    this);
+                Debug.LogError($"Resource {name}: ResourceConfig is missing.", this);
 
                 enabled = false;
                 return;
             }
 
-            _health = Mathf.Max(
-                MinimumHealth,
-                _config.MaxHealth);
+            _health = Mathf.Max(MinimumHealth, _config.MaxHealth);
         }
 
         private void OnDisable()
@@ -183,7 +174,7 @@ namespace GameResources
                 return;
             }
 
-            _health = Mathf.Max(0,_health - damage);
+            _health = Mathf.Max(0, _health - damage);
 
             _visual?.PlayHit();
 
@@ -198,8 +189,6 @@ namespace GameResources
             {
                 DestroyResource();
             }
-
-            //approach_building approach_resources light_bonfire take_axe build_tent
         }
 
         public void ShowOutline()
@@ -222,7 +211,7 @@ namespace GameResources
             _isDestroyed = true;
             IsDestroyAnimationPlaying = _config.DestroyWithAnimation && _visual != null;
             _sinkSurfaceY = transform.position.y;
-           
+
             foreach (Renderer renderer in _renderers)
             {
                 if (IsVisibleMesh(renderer))
@@ -260,10 +249,9 @@ namespace GameResources
 
         private void BeginSink()
         {
-            // Fractured resources create their reusable chunk renderers on first destruction.
             _renderers = GetComponentsInChildren<Renderer>(true);
             float highestPoint = transform.position.y;
-            // Measure after the fall, in world space, to handle rotated/scaled resource parents.
+
             foreach (Renderer renderer in _renderers)
             {
                 if (IsVisibleMesh(renderer))
@@ -271,6 +259,7 @@ namespace GameResources
             }
 
             float depth = Mathf.Max(0f, highestPoint - _sinkSurfaceY) + Mathf.Max(0f, _sinkPadding);
+
             _sinkTween = transform.DOMoveY(transform.position.y - depth, Mathf.Max(0.01f, _sinkDuration))
                 .SetEase(Ease.InOutSine)
                 .SetRecyclable(false)
@@ -292,17 +281,11 @@ namespace GameResources
 
         private int GetRandomLootAmount()
         {
-            int minimumAmount = Mathf.Max(
-                MinimumLootAmount,
-                _config.DestroyLootMin);
+            int minimumAmount = Mathf.Max(MinimumLootAmount, _config.DestroyLootMin);
 
-            int maximumAmount = Mathf.Max(
-                minimumAmount,
-                _config.DestroyLootMax);
+            int maximumAmount = Mathf.Max(minimumAmount, _config.DestroyLootMax);
 
-            return UnityEngine.Random.Range(
-                minimumAmount,
-                maximumAmount + 1);
+            return UnityEngine.Random.Range(minimumAmount, maximumAmount + 1);
         }
 
         private void SpawnLoot(int count)

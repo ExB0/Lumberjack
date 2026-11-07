@@ -9,6 +9,8 @@ namespace Loot
         public IReadOnlyList<LootItem> Items => _items;
         public bool IsClosed { get; private set; }
 
+        public int Count => _items.Count;
+
         internal void Add(LootItem item)
         {
             if (!IsClosed && item != null)

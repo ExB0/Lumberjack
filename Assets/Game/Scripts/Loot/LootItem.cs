@@ -27,19 +27,19 @@ namespace Loot
 
         public float Height { get; private set; }
 
-        public LootType LootType => 
+        public LootType LootType =>
             _lootType;
 
-        public int Amount => 
+        public int Amount =>
             _amount;
 
-        public bool IsCollecting => 
+        public bool IsCollecting =>
             _owner != null || _isMoving;
 
-        public bool IsAvailable => 
+        public bool IsAvailable =>
             IsReady() && _stack == null;
 
-        public bool CanTransfer => 
+        public bool CanTransfer =>
             IsReady() && _stack != null;
 
         private void Awake()
@@ -124,13 +124,8 @@ namespace Loot
             }
 
             _isMoving = true;
-            
-            _collectionAnimator.Move(
-                target,
-                localPosition,
-                height,
-                duration,
-                success =>
+
+            _collectionAnimator.Move(target, localPosition, height, duration, success =>
                 {
                     _isMoving = false;
 
@@ -156,9 +151,9 @@ namespace Loot
 
         public void StopLevitating()
         {
-            if(_levitationAnimation == null) 
+            if (_levitationAnimation == null)
                 return;
-            
+
             _levitationAnimation.Stop();
         }
 
@@ -172,13 +167,13 @@ namespace Loot
 
         private void SetKinematic(bool value)
         {
-            if (_rigidbody != null) 
+            if (_rigidbody != null)
                 _rigidbody.isKinematic = value;
         }
 
         private void SetColliderEnabled(bool value)
         {
-            if (_collider != null) 
+            if (_collider != null)
                 _collider.enabled = value;
         }
 
@@ -189,13 +184,13 @@ namespace Loot
 
         private void ValidateComponents()
         {
-            if (_collider == null) 
+            if (_collider == null)
                 Debug.LogError($"{name}: Collider missing.", this);
 
-            if (_collectionAnimator == null) 
+            if (_collectionAnimator == null)
                 Debug.LogError($"{name}: CollectionAnimator missing.", this);
 
-            if (_levitationAnimation == null) 
+            if (_levitationAnimation == null)
                 Debug.LogError($"{name}: LevitationAnimation missing.", this);
         }
     }

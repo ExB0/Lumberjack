@@ -8,6 +8,7 @@ namespace Loot
 
         [Header("Configs")]
         [SerializeField] private LootSpawnConfig[] _configs;
+        [SerializeField] private int _maxCount = 40;
 
         public LootItem Spawn(
             LootType lootType,
@@ -52,7 +53,8 @@ namespace Loot
             float height,
             ResourceLootBatch batch)
         {
-            if (count <= 0 || amountPerItem <= 0) return;
+            if (count <= 0 || amountPerItem <= 0) 
+                return;
 
             for (int i = 0; i < count; i++)
             {

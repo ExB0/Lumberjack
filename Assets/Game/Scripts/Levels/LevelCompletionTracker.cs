@@ -41,7 +41,8 @@ namespace Levels
                 _objectivesTracker.AllObjectivesCompleted += OnAllObjectivesCompleted;
             }
 
-            _objectiveCompletionToast.Finished += CompleteLevel;
+            if (_objectiveCompletionToast != null)
+                _objectiveCompletionToast.Finished += CompleteLevel;
 
             foreach (UnloadZone zone in _unloadZones)
             {
@@ -61,7 +62,8 @@ namespace Levels
                 zone.Loaded -= NotifyZoneCompleted;
             }
 
-            _objectiveCompletionToast.Finished -= CompleteLevel;
+            if (_objectiveCompletionToast != null)
+                _objectiveCompletionToast.Finished -= CompleteLevel;
         }
 
         public void NotifyHelperUpgraded()
