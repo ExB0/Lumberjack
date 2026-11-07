@@ -1,10 +1,11 @@
+using Interactables;
+using Player;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Player;
+using UnityEngine;
 using UnloadingArea;
 using UnloadingArea.Trading;
-using UnityEngine;
 
 namespace Levels
 {
@@ -15,6 +16,7 @@ namespace Levels
 
         [Header("Player actions")]
         [SerializeField] private Collector _playerCollector;
+        [SerializeField] private CampfireResourceTaker _campfireResourceTaker;
 
         [Header("Level sources")]
         [SerializeField] private Trader[] _traders;
@@ -69,6 +71,9 @@ namespace Levels
 
             foreach (UnloadZone zone in _buildZones)
                 SubscribeToBuildZone(zone);
+
+            if (_campfireResourceTaker != null)
+                _campfireResourceTaker.Fired += HandleBonfireLit;
         }
 
         private void OnDisable()
@@ -98,6 +103,9 @@ namespace Levels
                     zone.Loaded -= SubscribeToTrader;
                 }
             }
+
+            if (_campfireResourceTaker != null)
+                _campfireResourceTaker.Fired -= HandleBonfireLit;
 
             _subscribedZones.Clear();
         }
@@ -324,6 +332,19 @@ namespace Levels
 
             objective = null;
             return false;
+        }
+
+        private void HandleBonfireLit(CampfireResourceTaker campfire)
+        {
+            Initialize();
+
+            foreach (LevelObjectiveState objective in _objectives)
+            {
+                if (objective.Definition.Type == LevelObjectiveType.LightBonfire)
+                {
+                    AddProgress(objective, 1);
+                }
+            }
         }
     }
 }

@@ -61,6 +61,11 @@ namespace UI
                 _placeholder.SetProgress(_totalUnloaded, _totalRequired);
         }
 
+        public void TurnOffText()
+        {
+            _requirementText.gameObject.SetActive(false);
+        }
+
         private void RefreshText()
         {
             if (_requirementText == null || _requirements == null)

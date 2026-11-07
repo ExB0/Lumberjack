@@ -28,7 +28,7 @@ MonoBehaviour:
     _type: 0
     _lootType: 0
     _requiredAmount: 1
-  - _id: reach_islan
+  - _id: approach_building
     _description: "\u041F\u043E\u043F\u0440\u043E\u0431\u043E\u0432\u0430\u0442\u044C
       \u043F\u043E\u0441\u0442\u0440\u043E\u0438\u0442\u044C"
     _descriptionRu: "\u041F\u043E\u043F\u0440\u043E\u0431\u043E\u0432\u0430\u0442\u044C
@@ -39,25 +39,52 @@ MonoBehaviour:
     _type: 0
     _lootType: 0
     _requiredAmount: 1
-  - _id: reach_isla
-    _description: "\u041F\u043E\u043F\u0440\u043E\u0431\u043E\u0432\u0430\u0442\u044C
-      \u043F\u043E\u0441\u0442\u0440\u043E\u0438\u0442\u044C"
-    _descriptionRu: "\u041F\u043E\u043F\u0440\u043E\u0431\u043E\u0432\u0430\u0442\u044C
-      \u043F\u043E\u0441\u0442\u0440\u043E\u0438\u0442\u044C"
-    _descriptionEn: Try to build
-    _descriptionTr: "\u0130n\u015Fa etmeye \xE7al\u0131\u015F\u0131n"
+  - _id: approach_resources
+    _description: "\u0421\u043E\u0431\u0440\u0430\u0442\u044C \u0440\u0435\u0441\u0443\u0440\u0441\u044B
+      \u0434\u043B\u044F \u043A\u043E\u0441\u0442\u0440\u0430"
+    _descriptionRu: "\u0421\u043E\u0431\u0440\u0430\u0442\u044C \u0440\u0435\u0441\u0443\u0440\u0441\u044B
+      \u0434\u043B\u044F \u043A\u043E\u0441\u0442\u0440\u0430"
+    _descriptionEn: Collect resources for a bonfire
+    _descriptionTr: "Kamp ate\u015Fi i\xE7in kaynak toplamak"
     _icon: {fileID: 724042924, guid: 14e73ebac22b5b0429ad4e45d9a15d85, type: 3}
     _type: 1
     _lootType: 0
     _requiredAmount: 4
-  - _id: reach_isl
-    _description: "\u041F\u043E\u043F\u0440\u043E\u0431\u043E\u0432\u0430\u0442\u044C
-      \u043F\u043E\u0441\u0442\u0440\u043E\u0438\u0442\u044C"
-    _descriptionRu: "\u041F\u043E\u043F\u0440\u043E\u0431\u043E\u0432\u0430\u0442\u044C
-      \u043F\u043E\u0441\u0442\u0440\u043E\u0438\u0442\u044C"
-    _descriptionEn: Try to build
-    _descriptionTr: "\u0130n\u015Fa etmeye \xE7al\u0131\u015F\u0131n"
+  - _id: light_bonfire
+    _description: "\u0420\u0430\u0437\u0436\u0435\u0447\u044C \u043A\u043E\u0441\u0442\u0435\u0440"
+    _descriptionRu: "\u0420\u0430\u0437\u0436\u0435\u0447\u044C \u043A\u043E\u0441\u0442\u0435\u0440"
+    _descriptionEn: Light a bonfire
+    _descriptionTr: "Ate\u015F yakmak"
+    _icon: {fileID: 724042924, guid: 14e73ebac22b5b0429ad4e45d9a15d85, type: 3}
+    _type: 8
+    _lootType: 0
+    _requiredAmount: 1
+  - _id: pickup_axe
+    _description: "\u041D\u0430\u0439\u0442\u0438 \u0442\u043E\u043F\u043E\u0440"
+    _descriptionRu: "\u041D\u0430\u0439\u0442\u0438 \u0442\u043E\u043F\u043E\u0440"
+    _descriptionEn: Find the axe
+    _descriptionTr: "Baltay\u0131 bul"
+    _icon: {fileID: 724042924, guid: 14e73ebac22b5b0429ad4e45d9a15d85, type: 3}
+    _type: 0
+    _lootType: 0
+    _requiredAmount: 1
+  - _id: collect_resources
+    _description: "\u0421\u043E\u0431\u0440\u0430\u0442\u044C \u0440\u0435\u0441\u0443\u0440\u0441\u044B
+      \u0434\u043B\u044F \u043F\u043E\u0441\u0442\u0440\u043E\u0439\u043A\u0438"
+    _descriptionRu: "\u0421\u043E\u0431\u0440\u0430\u0442\u044C \u0440\u0435\u0441\u0443\u0440\u0441\u044B
+      \u0434\u043B\u044F \u043F\u043E\u0441\u0442\u0440\u043E\u0439\u043A\u0438"
+    _descriptionEn: Collect resources to build
+    _descriptionTr: "\u0130n\u015Fa etmek i\xE7in kaynak toplamak"
     _icon: {fileID: 724042924, guid: 14e73ebac22b5b0429ad4e45d9a15d85, type: 3}
     _type: 1
     _lootType: 0
     _requiredAmount: 4
+  - _id: build_house
+    _description: "\u041F\u043E\u0441\u0442\u0440\u043E\u0438\u0442\u044C \u043F\u0430\u043B\u0430\u0442\u043A\u0443"
+    _descriptionRu: "\u041F\u043E\u0441\u0442\u0440\u043E\u0438\u0442\u044C \u043F\u0430\u043B\u0430\u0442\u043A\u0443"
+    _descriptionEn: Build a tent
+    _descriptionTr: "\xC7ad\u0131r in\u015Fa et"
+    _icon: {fileID: 724042924, guid: 14e73ebac22b5b0429ad4e45d9a15d85, type: 3}
+    _type: 4
+    _lootType: 0
+    _requiredAmount: 1

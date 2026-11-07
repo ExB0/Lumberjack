@@ -15,7 +15,8 @@ namespace Tutorial.Tutorial3D
         [InspectorName("Нажать кнопку")] ClickButton = 6,
         [InspectorName("Выполнить цель уровня")] CompleteObjective = 7,
         [InspectorName("Уничтожить объект ресурса")] DestroyResource = 8,
-        [InspectorName("Улучшить здание")] ImproveBuilding = 9
+        [InspectorName("Улучшить здание")] ImproveBuilding = 9,
+        [InspectorName("Разжечь костер")] LightBonfire = 10
     }
 
     [Serializable]

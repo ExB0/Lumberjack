@@ -15,6 +15,7 @@ public sealed class TutorialStepDrawer : PropertyDrawer
     private static readonly string[] Click = { "_button" };
     private static readonly string[] Objective = { "_target", "_objectiveId" };
     private static readonly string[] Improve = { "_target", "_objectiveId" };
+    private static readonly string[] LightBonfire = { "_target", "_objectiveId" };
 
     public override float GetPropertyHeight(SerializedProperty property, GUIContent label)
     {
@@ -76,7 +77,8 @@ public sealed class TutorialStepDrawer : PropertyDrawer
             case TutorialStepType.SellResource: return Sell;
             case TutorialStepType.ClickButton: return Click;
             case TutorialStepType.CompleteObjective: return Objective;
-            case TutorialStepType.ImproveBuilding: return Improve; // <--- ДОБАВЛЕНО
+            case TutorialStepType.ImproveBuilding: return Improve;
+            case TutorialStepType.LightBonfire: return LightBonfire;
             default: return Empty;
         }
     }
@@ -93,7 +95,8 @@ public sealed class TutorialStepDrawer : PropertyDrawer
                     case TutorialStepType.CollectResource:
                     case TutorialStepType.HaveResource: return "Начальная точка (необяз.)";
                     case TutorialStepType.CompleteObjective: return "Точка для стрелки (необяз.)";
-                    case TutorialStepType.ImproveBuilding: return "Здание (Transform)"; // <--- ДОБАВЛЕНО
+                    case TutorialStepType.ImproveBuilding: return "Здание (Transform)";
+                    case TutorialStepType.LightBonfire: return "Костёр (Transform)";
                     default: return "Цель (Transform)";
                 }
             case "completionDistance": return "Дистанция завершения";
@@ -118,7 +121,8 @@ public sealed class TutorialStepDrawer : PropertyDrawer
             case TutorialStepType.ClickButton: return "Стрелка указывает на кнопку. Шаг завершается после её нажатия.";
             case TutorialStepType.CompleteObjective: return "Использует общий прогресс цели из Level Definition, включая действия до начала шага.";
             case TutorialStepType.DestroyResource: return "Укажите Transform объекта с компонентом Resource. Завершение — после его уничтожения.";
-            case TutorialStepType.ImproveBuilding: return "Укажите Transform здания (UpgradableBuilding) и ID цели. Завершение — после улучшения."; // <--- ДОБАВЛЕНО
+            case TutorialStepType.ImproveBuilding: return "Укажите Transform здания (UpgradableBuilding) и ID цели. Завершение — после улучшения.";
+            case TutorialStepType.LightBonfire: return "Укажите Transform костра. Шаг завершается после его разжигания.";
             default: return "Выберите тип шага. Появятся только относящиеся к нему настройки.";
         }
     }

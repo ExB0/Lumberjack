@@ -18,6 +18,7 @@ namespace Levels
         [Header("Collision Settings")]
         [Tooltip("Слой игрока, при касании которого сработает цель")]
         [SerializeField] private LayerMask _playerLayerMask;
+        [SerializeField] private bool _isDisable = true;
 
         public event Action Reached;
 
@@ -61,7 +62,6 @@ namespace Levels
         {
             if (objective.Definition.Id != _objectiveId) return;
 
-            // Если цель уже выполнена, помечаем, чтобы не срабатывало дважды
             if (objective.IsComplete)
                 _alreadyReported = true;
         }
@@ -71,7 +71,6 @@ namespace Levels
             if (_alreadyReported) return;
             if (_tracker == null) return;
 
-            // Проверка слоя Player
             if ((_playerLayerMask.value & (1 << other.gameObject.layer)) == 0)
                 return;
 
@@ -79,16 +78,16 @@ namespace Levels
 
             _alreadyReported = true;
 
-            // 1. Сообщаем трекеру о достижении цели
             _tracker.ReportReached(_objectiveId);
             Reached?.Invoke();
 
-            // 2. Включаем СЛЕДУЮЩИЙ маркер, если он указан
             if (_nextMarkerToEnable != null)
                 _nextMarkerToEnable.SetActive(true);
 
-            // 3. Отключаем ТЕКУЩИЙ объект (себя), чтобы игрок больше в него не въехал
-            gameObject.SetActive(false);
+            if (_isDisable)
+            {
+                gameObject.SetActive(false);
+            }
         }
     }
 }

@@ -198,6 +198,8 @@ namespace GameResources
             {
                 DestroyResource();
             }
+
+            //approach_building approach_resources light_bonfire take_axe build_tent
         }
 
         public void ShowOutline()
@@ -220,7 +222,7 @@ namespace GameResources
             _isDestroyed = true;
             IsDestroyAnimationPlaying = _config.DestroyWithAnimation && _visual != null;
             _sinkSurfaceY = transform.position.y;
-            // Include embedded geometry so the whole model ends below its original base.
+           
             foreach (Renderer renderer in _renderers)
             {
                 if (IsVisibleMesh(renderer))

@@ -1,12 +1,13 @@
-using System;
-using Levels;
-using UnityEngine;
+using Buildings;
 using GameResources;
+using Interactables;
+using Levels;
 using Player;
+using System;
+using Tutorial.TutorialUI;
+using UnityEngine;
 using UnloadingArea;
 using UnloadingArea.Trading;
-using Tutorial.TutorialUI;
-using Buildings;
 
 namespace Tutorial.Tutorial3D
 {
@@ -197,7 +198,7 @@ namespace Tutorial.Tutorial3D
         {
             if (step == null)
                 return InvalidStep("Step is empty.");
-            Debug.Log(step.Type);
+
             switch (step.Type)
             {
                 case TutorialStepType.ClickButton:
@@ -273,6 +274,17 @@ namespace Tutorial.Tutorial3D
                         }
 
                         return InvalidStep("Assign a Target with UpgradableBuilding or an Objective ID.");
+                    }
+                case TutorialStepType.LightBonfire:
+                    {
+                        if (!string.IsNullOrWhiteSpace(step.ObjectiveId))
+                            return CreateObjectiveCondition(step);
+
+                        CampfireResourceTaker campfire = FindTargetComponent<CampfireResourceTaker>(step.Target);
+                        if (campfire != null)
+                            return new TutorialBonfireLitCondition(campfire);
+
+                        return InvalidStep("Assign a Target with CampfireResourceTaker or an Objective ID.");
                     }
 
                 default:

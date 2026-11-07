@@ -97,7 +97,6 @@ namespace Player
             if (_hasAxe) return;
 
             _hasAxe = true;
-            Debug.Log("Harvester: Топор подобран! Теперь можно рубить деревья.");
         }
 
         private void Update()
