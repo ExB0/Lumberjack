@@ -202,12 +202,12 @@ namespace GameResources
 
         public void ShowOutline()
         {
-            _outline?.Show();
+            _outline.Show();
         }
 
         public void HideOutline()
         {
-            _outline?.Hide();
+            _outline.Hide();
         }
 
         private void DestroyResource()

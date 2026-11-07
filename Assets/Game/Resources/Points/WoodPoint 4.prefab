@@ -12,7 +12,6 @@ GameObject:
   - component: {fileID: 8682049617461467677}
   - component: {fileID: 7949933644553910171}
   - component: {fileID: 7592192231900354072}
-  - component: {fileID: 7525968445893676503}
   m_Layer: 0
   m_Name: WoodPoint 4
   m_TagString: Untagged
@@ -28,17 +27,16 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5773088602003607445}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: 0.933734, z: -0, w: 0.35796764}
-  m_LocalPosition: {x: 4.459999, y: -0.40999985, z: -3.4099998}
-  m_LocalScale: {x: 1.2, y: 1.2, z: 1.2}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 2774402191804382506}
   - {fileID: 5019038406884375496}
-  - {fileID: 6690081415669775552}
   - {fileID: 8209251235892466064}
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 138.049, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &8682049617461467677
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -88,24 +86,6 @@ NavMeshObstacle:
   m_CarveOnlyStationary: 1
   m_Center: {x: 0, y: 2, z: 0}
   m_TimeToStationary: 0.5
---- !u!114 &7525968445893676503
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5773088602003607445}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5fea29bb7c508c244a1f805a5fd3fc4d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  _outlineMode: 1
-  _outlineColor: {r: 1, g: 1, b: 1, a: 1}
-  _outlineWidth: 2
-  _precomputeOutline: 0
-  _bakeKeys: []
-  _bakeValues: []
 --- !u!1 &5899482251190008114
 GameObject:
   m_ObjectHideFlags: 0
@@ -176,12 +156,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6620639009911914383}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 1.63, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalRotation: {x: -0, y: -0.4500721, z: -0, w: 0.89299226}
+  m_LocalPosition: {x: 0, y: 0.7049999, z: 0}
+  m_LocalScale: {x: 0.2, y: 0.2, z: 0.2}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 3670148295080542639}
+  m_Father: {fileID: 2774402191804382506}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &5270216897739965492
 MonoBehaviour:
@@ -252,12 +232,13 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: 0.4500721, z: -0, w: 0.89299226}
   m_LocalPosition: {x: 0, y: 0.22, z: 0}
-  m_LocalScale: {x: 2, y: 2, z: 2}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 7976182845340846137}
   - {fileID: 955184606979005677}
   - {fileID: 1500938810823707701}
+  - {fileID: 6690081415669775552}
   m_Father: {fileID: 3670148295080542639}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1931660458758692699
@@ -280,7 +261,7 @@ MonoBehaviour:
   _destroyedVisual: {fileID: 2278741464694314639}
   _hitLocalPosition: {x: 0, y: 3, z: 0}
   _snowParticles: {fileID: 5270216897739965492}
-  _snowLocalPosition: {x: 0, y: 3.7, z: 0}
+  _snowLocalPosition: {x: 0, y: 10, z: 0}
 --- !u!114 &5555589213068978064
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -334,8 +315,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.31866634, y: 1.8007314, z: 0.38285995}
-  m_Center: {x: -0.0032130815, y: 0.7849561, z: 0.08201218}
+  m_Size: {x: 0.53458416, y: 2.3798454, z: 0.4764682}
+  m_Center: {x: 0.1330599, y: 1.0745555, z: -0.26213822}
 --- !u!1001 &777933251445193478
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -346,15 +327,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: 157a6922188ca39448ad5701095f603d, type: 3}
       propertyPath: m_LocalScale.x
-      value: 100
+      value: 200
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 157a6922188ca39448ad5701095f603d, type: 3}
       propertyPath: m_LocalScale.y
-      value: 100
+      value: 200
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 157a6922188ca39448ad5701095f603d, type: 3}
       propertyPath: m_LocalScale.z
-      value: 100
+      value: 200
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 157a6922188ca39448ad5701095f603d, type: 3}
       propertyPath: m_LocalPosition.x
@@ -420,15 +401,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: f1fb1566892a97e4484d77f2715bda47, type: 3}
       propertyPath: m_LocalScale.x
-      value: 100
+      value: 200
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: f1fb1566892a97e4484d77f2715bda47, type: 3}
       propertyPath: m_LocalScale.y
-      value: 100
+      value: 200
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: f1fb1566892a97e4484d77f2715bda47, type: 3}
       propertyPath: m_LocalScale.z
-      value: 100
+      value: 200
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: f1fb1566892a97e4484d77f2715bda47, type: 3}
       propertyPath: m_LocalPosition.x
@@ -594,15 +575,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: 7ce20bfc61227b6428ac3b65feab4f1b, type: 3}
       propertyPath: m_LocalScale.x
-      value: 100
+      value: 200
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 7ce20bfc61227b6428ac3b65feab4f1b, type: 3}
       propertyPath: m_LocalScale.y
-      value: 100
+      value: 200
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 7ce20bfc61227b6428ac3b65feab4f1b, type: 3}
       propertyPath: m_LocalScale.z
-      value: 100
+      value: 200
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 7ce20bfc61227b6428ac3b65feab4f1b, type: 3}
       propertyPath: m_LocalPosition.x
