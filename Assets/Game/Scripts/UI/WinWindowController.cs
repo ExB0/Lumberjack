@@ -1,11 +1,14 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using YG;
 
 namespace UI
 {
     public class WinWindowController : MonoBehaviour
     {
         [SerializeField] private GameObject _winWindow;
+
+        private bool _pausedByWindow;
 
         public static WinWindowController Instance { get; private set; }
 
@@ -36,11 +39,25 @@ namespace UI
         public void Show()
         {
             _winWindow.SetActive(true);
+
+            if (!YG2.isPauseGame)
+            {
+                _pausedByWindow = true;
+                // Keep the victory sound and window buttons available while gameplay is paused.
+                YG2.PauseGame(true, editTimeScale: true, editAudioPause: false,
+                    editCursor: true, editEventSystem: false);
+            }
         }
 
         public void Hide()
         {
             _winWindow.SetActive(false);
+
+            if (_pausedByWindow)
+            {
+                _pausedByWindow = false;
+                YG2.PauseGame(false);
+            }
         }
 
         private void OnSceneLoaded(Scene scene, LoadSceneMode mode)

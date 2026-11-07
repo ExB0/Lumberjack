@@ -111,6 +111,7 @@ namespace Controller
             float deltaTime = Time.deltaTime;
             float expectedMovement = GetSpeed() * deltaTime;
             Vector3 requestedMovement = GetRequestedMovement(expectedMovement);
+
             Vector3 actualMovement = TryMove(requestedMovement);
 
             UpdateMovementState(actualMovement);

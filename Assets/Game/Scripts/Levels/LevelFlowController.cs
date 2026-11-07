@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using YG;
 
 namespace Levels
 {
@@ -9,7 +10,7 @@ namespace Levels
 
         public void RestartCurrentLevel()
         {
-            Time.timeScale = 1f;
+            YG2.PauseGame(false);
             SceneManager.LoadScene(SceneManager.GetActiveScene().name);
         }
 
@@ -24,14 +25,14 @@ namespace Levels
                 return;
             }
 
-            Time.timeScale = 1f;
+            YG2.PauseGame(false);
             LevelProgressService.SetCurrentLevelIndex(next.Index);
             LevelSceneLoader.Load(next);
         }
 
         public void LoadMainMenu()
         {
-            Time.timeScale = 1f;
+            YG2.PauseGame(false);
             SceneManager.LoadScene("MainMenu");
         }
 
@@ -39,7 +40,7 @@ namespace Levels
         {
             if (level == null) return;
 
-            Time.timeScale = 1f;
+            YG2.PauseGame(false);
             LevelProgressService.SetCurrentLevelIndex(level.Index);
             LevelSceneLoader.Load(level);
         }
