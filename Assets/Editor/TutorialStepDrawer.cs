@@ -14,8 +14,6 @@ public sealed class TutorialStepDrawer : PropertyDrawer
     private static readonly string[] Sell = { "_target", "_saleLootType", "_requiredSaleAmount" };
     private static readonly string[] Click = { "_button" };
     private static readonly string[] Objective = { "_target", "_objectiveId" };
-
-    // Новый массив для улучшения здания (используем те же поля)
     private static readonly string[] Improve = { "_target", "_objectiveId" };
 
     public override float GetPropertyHeight(SerializedProperty property, GUIContent label)

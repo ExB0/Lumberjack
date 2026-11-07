@@ -14,7 +14,8 @@ namespace Levels
         BuildStructure,
         BuyHelper,
         UpgradeHelper,
-        UnlockIsland
+        UnlockIsland,
+        LightBonfire,
     }
 
     [Serializable]
