@@ -9,7 +9,6 @@ namespace Player.Toolkit
         [SerializeField] private Collider _hitCollider;
 
         private Harvester _harvester;
-        private Helper.Helper _helper;
         private bool _isHitWindowOpen;
 
         private void Awake()
@@ -18,12 +17,11 @@ namespace Player.Toolkit
                 _hitCollider = GetComponent<Collider>();
 
             _harvester = GetComponentInParent<Harvester>();
-            _helper = GetComponentInParent<Helper.Helper>();
 
             if (_hitCollider != null)
                 _hitCollider.isTrigger = true;
 
-            if (_harvester == null && _helper == null)
+            if (_harvester == null && GetComponentInParent<Helper.Helper>() == null)
             {
                 Debug.LogError($"{nameof(ToolDamageHitbox)} on {name} could not find a parent harvester.", this);
             }
@@ -63,7 +61,7 @@ namespace Player.Toolkit
 
         private void TryReportResourceContact(Collider other, bool verifyOverlap)
         {
-            if (!_isHitWindowOpen || (_harvester == null && _helper == null) || other == null)
+            if (!_isHitWindowOpen || _harvester == null || other == null)
                 return;
 
             Resource resource = other.GetComponentInParent<Resource>();
@@ -83,10 +81,7 @@ namespace Player.Toolkit
                 return;
             }
 
-            if (_harvester != null)
-                _harvester.TryApplyToolDamage(this, resource);
-            else
-                _helper.TryApplyToolDamage(this, resource);
+            _harvester.TryApplyToolDamage(this, resource);
         }
     }
 }

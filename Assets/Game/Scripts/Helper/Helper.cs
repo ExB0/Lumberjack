@@ -9,7 +9,6 @@ using UnityEngine.AI;
 using UnloadingArea.Trading;
 using GameResources;
 using Player.Toolkit;
-using System.Collections;
 
 namespace Helper
 {
@@ -39,7 +38,7 @@ namespace Helper
 
         [SerializeField, Min(0.05f)] private float _approachDistance = 0.2f;
         [SerializeField, Min(1f)] private float _missingHitTimeout = 5f;
-        [SerializeField, Min(0.01f)] private float _hitWindowDuration = 0.15f;
+        [SerializeField, Min(0.1f)] private float _harvestRange = 2f;
         [SerializeField, Min(MinimumRetryDelay)] private float _retryDelay = 0.2f;
 
         private HelperMovement _movement;
@@ -50,12 +49,9 @@ namespace Helper
         private Resource _targetResource;
         private Transform _targetExtractionPoint;
         private ResourceToolSelector _toolSelector;
-        private Coroutine _hitWindowCoroutine;
         private ResourceLootBatch _lootBatch;
         private CancellationTokenSource _operation;
         private bool _isRunning;
-        private bool _isHitWindowOpen;
-        private bool _hasHitThisWindow;
         private float _lastHitTime;
         private float _nextExcludedResetTime;
 
@@ -139,7 +135,6 @@ namespace Helper
         public void StopWork()
         {
             _operation?.Cancel();
-            CloseHitWindow();
 
             if (_toolSelector != null)
                 _toolSelector.Hide();
@@ -165,35 +160,15 @@ namespace Helper
                 return;
             }
 
-            CloseHitWindow();
-            if (_toolSelector == null || !_toolSelector.SetHitWindow(true))
+            Vector3 offset = _targetResource.transform.position - transform.position;
+            if (offset.sqrMagnitude > _harvestRange * _harvestRange)
                 return;
 
-            _isHitWindowOpen = true;
-            _hasHitThisWindow = false;
-            _hitWindowCoroutine = StartCoroutine(CloseHitWindowAfterDelay());
-        }
-
-        public void TryApplyToolDamage(ToolDamageHitbox hitbox, Resource resource)
-        {
-            if (State != HelperState.Harvesting ||
-                !_isHitWindowOpen ||
-                _hasHitThisWindow ||
-                hitbox == null ||
-                _toolSelector == null ||
-                !_toolSelector.IsSelected(hitbox) ||
-                resource == null ||
-                resource != _targetResource ||
-                !resource.IsAvailable)
-            {
-                return;
-            }
-
-            _hasHitThisWindow = true;
+            FaceTargetResource();
             _lastHitTime = Time.time;
-            resource.TakeDamage(_damagePerHit);
+            _targetResource.TakeDamage(_damagePerHit);
         }
-        
+
         public void ApplyUpgrades(
             float speed,
             int capacity,
@@ -388,8 +363,6 @@ namespace Helper
         {
             _movement.Stop();
 
-            FaceTargetResource();
-
             _lastHitTime = Time.time;
 
             if (_toolSelector == null || !_toolSelector.ShowFor(_lootType))
@@ -398,6 +371,11 @@ namespace Helper
                 return false;
             }
 
+            // Navigation must not overwrite the facing used by the tool swing.
+            NavMeshAgent agent = GetComponent<NavMeshAgent>();
+            bool restoreUpdateRotation = agent.updateRotation;
+            agent.updateRotation = false;
+            FaceTargetResource();
             SetState(HelperState.Harvesting);
 
             try
@@ -411,7 +389,7 @@ namespace Helper
                         _missingHitTimeout)
                     {
                         Debug.LogWarning(
-                            "Helper: harvest AnimationHit was not received.",
+                            "Helper: no animation hit applied to the target resource during harvest.",
                             this);
 
                         return false;
@@ -426,36 +404,14 @@ namespace Helper
             }
             finally
             {
-                CloseHitWindow();
+                if (agent != null)
+                    agent.updateRotation = restoreUpdateRotation;
                 if (_toolSelector != null)
                     _toolSelector.Hide();
                 SetState(HelperState.Idle);
             }
         }
 
-        private IEnumerator CloseHitWindowAfterDelay()
-        {
-            yield return new WaitForSeconds(_hitWindowDuration);
-
-            _hitWindowCoroutine = null;
-            _isHitWindowOpen = false;
-            if (_toolSelector != null)
-                _toolSelector.SetHitWindow(false);
-        }
-
-        private void CloseHitWindow()
-        {
-            if (_hitWindowCoroutine != null)
-            {
-                StopCoroutine(_hitWindowCoroutine);
-                _hitWindowCoroutine = null;
-            }
-
-            _isHitWindowOpen = false;
-            if (_toolSelector != null)
-                _toolSelector.SetHitWindow(false);
-        }
-        
         private async UniTask CollectBatchAsync(
             CancellationToken token)
         {

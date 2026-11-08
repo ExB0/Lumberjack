@@ -11,6 +11,7 @@ Shader "Lumberjack/Illustrated Island Ground"
         _WaterLevel ("Water level", Float) = 7.14
         _GrassHeight ("Grass height above water", Float) = 2.35
         _PathWidth ("Path half width", Float) = 1.12
+        [Toggle] _BridgePathEnabled ("Branch from central clearing to bridge", Float) = 0
     }
     SubShader
     {
@@ -21,7 +22,7 @@ Shader "Lumberjack/Illustrated Island Ground"
         #pragma target 3.0
         struct Input { float3 worldPos; };
         fixed4 _GrassColor, _GrassLight, _SandColor, _SandLight, _PathColor, _PathLight;
-        float _WaterLevel, _GrassHeight, _PathWidth;
+        float _WaterLevel, _GrassHeight, _PathWidth, _BridgePathEnabled;
 
         float hash21(float2 p)
         {
@@ -67,6 +68,16 @@ Shader "Lumberjack/Illustrated Island Ground"
             d=sqrt(d);
             d=min(d,length((p-float2(50,44))*float2(.78,1.0))-.95);
             d=min(d,length((p-float2(44,62))*float2(1.0,.8))-.65);
+            if (_BridgePathEnabled > .5)
+            {
+                float bridgeDistance=segmentDistance(p,float2(50,44),float2(55.5,45));
+                bridgeDistance=min(bridgeDistance,segmentDistance(p,float2(55.5,45),float2(61,47.4)));
+                bridgeDistance=min(bridgeDistance,segmentDistance(p,float2(61,47.4),float2(67,50.5)));
+                bridgeDistance=min(bridgeDistance,segmentDistance(p,float2(67,50.5),float2(73.5,53.5)));
+                bridgeDistance=min(bridgeDistance,segmentDistance(p,float2(73.5,53.5),float2(80.5,55.5)));
+                bridgeDistance=min(bridgeDistance,segmentDistance(p,float2(80.5,55.5),float2(88.16,56.52)));
+                d=min(d,sqrt(bridgeDistance));
+            }
             return d;
         }
         void surf(Input IN, inout SurfaceOutput o)
