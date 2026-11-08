@@ -24,6 +24,7 @@ namespace Levels
 
         private Collider _trigger;
         private bool _alreadyReported;
+        private bool _arrivalReported;
 
         private void Awake()
         {
@@ -51,6 +52,16 @@ namespace Levels
 
             _tracker.Initialize();
             _tracker.ProgressChanged += OnProgressChanged;
+
+            // The objective may have completed while this marker was inactive.
+            foreach (LevelObjectiveState objective in _tracker.Objectives)
+            {
+                if (objective.Definition.Id == _objectiveId)
+                {
+                    OnProgressChanged(objective);
+                    break;
+                }
+            }
         }
 
         private void OnDisable()
@@ -63,12 +74,12 @@ namespace Levels
             if (objective.Definition.Id != _objectiveId) return;
 
             if (objective.IsComplete)
-                _alreadyReported = true;
+                CompleteTarget();
         }
 
         private void OnTriggerEnter(Collider other)
         {
-            if (_alreadyReported) return;
+            if (_alreadyReported || _arrivalReported) return;
             if (_tracker == null) return;
 
             if ((_playerLayerMask.value & (1 << other.gameObject.layer)) == 0)
@@ -76,10 +87,17 @@ namespace Levels
 
             if (other.GetComponentInParent<Mover>() == null) return;
 
-            _alreadyReported = true;
-
-            _tracker.ReportReached(_objectiveId);
+            _arrivalReported = true;
             Reached?.Invoke();
+
+            // Only arrival objectives complete on contact. Collection, building and
+            // bonfire objectives advance the chain through ProgressChanged.
+            _tracker.ReportReached(_objectiveId);
+        }
+
+        private void CompleteTarget()
+        {
+            _alreadyReported = true;
 
             if (_nextMarkerToEnable != null)
                 _nextMarkerToEnable.SetActive(true);
