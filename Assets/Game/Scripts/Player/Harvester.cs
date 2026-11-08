@@ -250,7 +250,7 @@ namespace Player
                 _animator.SetBool(HarvestParameter, true);
             }
 
-            if (resource.Config.LootType == LootType.Stone)
+            if (resource.Config.LootType == LootType.Stone || resource.Config.LootType == LootType.Iron)
             {
                 _animator.SetBool(IsPickaxeParameter, true);
             }
