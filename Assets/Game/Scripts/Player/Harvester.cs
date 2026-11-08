@@ -94,7 +94,10 @@ namespace Player
 
         public void EquipAxe()
         {
-            if (_hasAxe) return;
+            if (_hasAxe) 
+                return;
+
+            _toolSelector.ShowFor(LootType.Wood);
 
             _hasAxe = true;
         }

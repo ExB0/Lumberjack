@@ -4,31 +4,52 @@ using Player;
 [RequireComponent(typeof(Collider))]
 public class AxePickup : MonoBehaviour
 {
-    [Header("Настройки подбора")]
-    [Tooltip("Модель топора, которая исчезнет после подбора")]
-    [SerializeField] private GameObject _visualModel;
-
     [Tooltip("Эффект или звук при подборе (необязательно)")]
     [SerializeField] private GameObject _pickupEffect;
 
+    private bool _isPickedUp = false;
+    private Collider _triggerCollider;
+    private FlyingAxe _flyingAxe;
+    private ParticleSystem _particleSystem;
+
     private void Awake()
     {
-        // Принудительно делаем коллайдер триггером
-        GetComponent<Collider>().isTrigger = true;
+        _triggerCollider = GetComponent<Collider>();
+        _flyingAxe = GetComponentInChildren<FlyingAxe>();
+        _particleSystem = GetComponentInChildren<ParticleSystem>();
+        _triggerCollider.isTrigger = true;
     }
 
     private void OnTriggerEnter(Collider other)
     {
-        // Ищем компонент Harvester на игроке (или его родителях)
-        Harvester harvester = other.GetComponentInParent<Harvester>();
+        if (_isPickedUp)
+            return;
 
-        if (harvester != null)
+        if (other.TryGetComponent(out Harvester harvester) == false)
+            return;
+
+        _isPickedUp = true;
+        _triggerCollider.enabled = false;
+
+        if (_flyingAxe == null)
         {
-           
+            Debug.LogWarning("На топоре нет компонента FlyingAxe!");
+            harvester.EquipAxe();
+            Destroy(gameObject);
+            return;
+        }
+
+        _flyingAxe.Launch(other.transform, () =>
+        {
             harvester.EquipAxe();
 
-            // Уничтожаем объект топора со сцены
-            Destroy(_visualModel);
-        }
+            if (_particleSystem == null)
+            {
+                Debug.LogWarning("Нет компонента ParticleSystem!");
+                return;
+            }
+
+            _particleSystem.gameObject.SetActive(false);
+        });
     }
 }
