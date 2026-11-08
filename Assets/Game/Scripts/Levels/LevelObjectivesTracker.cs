@@ -203,7 +203,7 @@ namespace Levels
             foreach (LevelObjectiveState objective in _objectives)
             {
                 if (objective.Definition.Type == LevelObjectiveType.BuyHelper &&
-                    objective.Definition.LootType == lootType)
+                    (objective.Definition.AnyLootType || objective.Definition.LootType == lootType))
                 {
                     AddProgress(objective, 1);
                 }

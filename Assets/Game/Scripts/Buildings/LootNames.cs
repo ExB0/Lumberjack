@@ -16,6 +16,8 @@ namespace Buildings
                     return "Кристалл";
                 case LootType.Gold:
                     return "Золото";
+                case LootType.Iron:
+                    return "Железо";
                 case LootType.Coins:
                     return "Монеты";
                 case LootType.Coin:

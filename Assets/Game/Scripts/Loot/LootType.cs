@@ -9,5 +9,6 @@ namespace Loot
         Coins,
         Coin,
         Bamboo = 6,
+        Iron = 7,
     }
 }
