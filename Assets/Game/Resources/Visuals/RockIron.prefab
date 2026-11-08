@@ -40,7 +40,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 572942277952794463}
-  m_Mesh: {fileID: 4300000, guid: a52e2d101bf32694d9012060774e97fd, type: 3}
+  m_Mesh: {fileID: 4300000, guid: 1f381f7b093fa43a4a725652b1533bc7, type: 2}
 --- !u!23 &9143133781946847255
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -123,7 +123,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1780970199157749807}
-  m_Mesh: {fileID: 4300000, guid: a52e2d101bf32694d9012060774e97fd, type: 3}
+  m_Mesh: {fileID: 4300000, guid: 1f381f7b093fa43a4a725652b1533bc7, type: 2}
 --- !u!23 &6704640224850518974
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -206,7 +206,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1913095896933106576}
-  m_Mesh: {fileID: 4300000, guid: a52e2d101bf32694d9012060774e97fd, type: 3}
+  m_Mesh: {fileID: 4300000, guid: 1f381f7b093fa43a4a725652b1533bc7, type: 2}
 --- !u!23 &8618625886446547779
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -260,9 +260,8 @@ GameObject:
   - component: {fileID: 7987632016085532626}
   - component: {fileID: 8648662689206413126}
   - component: {fileID: 904220837508604003}
-  - component: {fileID: 6033744716207345535}
-  - component: {fileID: 1622847076896662321}
   - component: {fileID: 6854281527303630916}
+  - component: {fileID: 62621948384282855}
   m_Layer: 7
   m_Name: RockIron
   m_TagString: Untagged
@@ -309,6 +308,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _config: {fileID: 11400000, guid: 9e2f2c46c3bc84cdfbcb9081d9c1ae81, type: 2}
   _lootFactory: {fileID: 0}
+  _sinkDuration: 0.9
+  _sinkPadding: 0.15
 --- !u!114 &904220837508604003
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -327,34 +328,6 @@ MonoBehaviour:
   _precomputeOutline: 0
   _bakeKeys: []
   _bakeValues: []
---- !u!114 &6033744716207345535
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2305430095227355314}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c6aaa4b4e71ad450c85b00969d9e4204, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  _hitScalePunch: 0.2
-  _hitDuration: 0.2
-  _fadeDuration: 0.5
-  _fracturedPrefab: {fileID: 3229738172352661772, guid: 3dea5c932314c45868bba480398a2100, type: 3}
---- !u!114 &1622847076896662321
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2305430095227355314}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b598ed98a35d436eb60c6db70acfd886, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!114 &6854281527303630916
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -379,6 +352,22 @@ MonoBehaviour:
   _lifetime: 3
   _initialSizePerPrefab: 4
   _maxSizePerPrefab: 16
+--- !u!114 &62621948384282855
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2305430095227355314}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 242dbc160618b48629ac2935f9aef154, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _hitScalePunch: 0.12
+  _hitDuration: 0.16
+  _destroyDelay: 0.15
+  _fracturedPrefab: {fileID: 3229738172352661772, guid: 3dea5c932314c45868bba480398a2100, type: 3}
 --- !u!1 &3968039565886504154
 GameObject:
   m_ObjectHideFlags: 0
@@ -419,7 +408,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3968039565886504154}
-  m_Mesh: {fileID: 4300000, guid: a52e2d101bf32694d9012060774e97fd, type: 3}
+  m_Mesh: {fileID: 4300000, guid: 1f381f7b093fa43a4a725652b1533bc7, type: 2}
 --- !u!23 &3564167150431818105
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -502,7 +491,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5583635176289259783}
-  m_Mesh: {fileID: 4300000, guid: a52e2d101bf32694d9012060774e97fd, type: 3}
+  m_Mesh: {fileID: 4300000, guid: 1f381f7b093fa43a4a725652b1533bc7, type: 2}
 --- !u!23 &6538974456583164783
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -632,7 +621,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7266539235416321959}
-  m_Mesh: {fileID: 4300000, guid: a52e2d101bf32694d9012060774e97fd, type: 3}
+  m_Mesh: {fileID: 4300000, guid: 1f381f7b093fa43a4a725652b1533bc7, type: 2}
 --- !u!23 &5764558708026020077
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -715,7 +704,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7816382343398542742}
-  m_Mesh: {fileID: 4300000, guid: a52e2d101bf32694d9012060774e97fd, type: 3}
+  m_Mesh: {fileID: 4300000, guid: 1f381f7b093fa43a4a725652b1533bc7, type: 2}
 --- !u!23 &6295803863621376333
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -798,7 +787,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8956046142979974048}
-  m_Mesh: {fileID: 4300000, guid: a52e2d101bf32694d9012060774e97fd, type: 3}
+  m_Mesh: {fileID: 4300000, guid: 1f381f7b093fa43a4a725652b1533bc7, type: 2}
 --- !u!23 &3017882505202504026
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -889,6 +878,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -5754084199372789682, guid: fdb5020eafcb4b344b131f14dc27fb40, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: f077daeac3f704513ad8dbd0a68ebd22, type: 2}
     - target: {fileID: 919132149155446097, guid: fdb5020eafcb4b344b131f14dc27fb40, type: 3}
       propertyPath: m_Name
       value: RockMedium
