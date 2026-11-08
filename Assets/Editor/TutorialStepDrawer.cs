@@ -14,6 +14,7 @@ public sealed class TutorialStepDrawer : PropertyDrawer
     private static readonly string[] Sell = { "_target", "_saleLootType", "_requiredSaleAmount" };
     private static readonly string[] Click = { "_button" };
     private static readonly string[] Objective = { "_target", "_objectiveId" };
+    private static readonly string[] BalanceObjective = { "_target", "_objectiveId", "_wallet", "_requiredMoney" };
     private static readonly string[] Improve = { "_target", "_objectiveId" };
     private static readonly string[] LightBonfire = { "_target", "_objectiveId" };
 
@@ -77,6 +78,7 @@ public sealed class TutorialStepDrawer : PropertyDrawer
             case TutorialStepType.SellResource: return Sell;
             case TutorialStepType.ClickButton: return Click;
             case TutorialStepType.CompleteObjective: return Objective;
+            case TutorialStepType.ObjectiveWithBalance: return BalanceObjective;
             case TutorialStepType.ImproveBuilding: return Improve;
             case TutorialStepType.LightBonfire: return LightBonfire;
             default: return Empty;
@@ -102,6 +104,8 @@ public sealed class TutorialStepDrawer : PropertyDrawer
             case "completionDistance": return "Дистанция завершения";
             case "_button": return "Кнопка";
             case "_objectiveId": return "ID цели уровня";
+            case "_wallet": return "Кошелёк игрока";
+            case "_requiredMoney": return "Минимальный баланс";
             case "_saleLootType":
             case "_inventoryLootType":
             case "_collectionLootType": return "Ресурс";
@@ -119,6 +123,7 @@ public sealed class TutorialStepDrawer : PropertyDrawer
             case TutorialStepType.BuildStructure: return "Укажите Transform зоны с UnloadZone. Завершение — после появления здания.";
             case TutorialStepType.SellResource: return "Укажите Transform торговца или зоны его постройки. Считает продажу этому торговцу после начала шага.";
             case TutorialStepType.ClickButton: return "Стрелка указывает на кнопку. Шаг завершается после её нажатия.";
+            case TutorialStepType.ObjectiveWithBalance: return "Стрелка видна, пока в кошельке достаточно денег. После траты скрывается. Шаг завершается по указанной цели уровня.";
             case TutorialStepType.CompleteObjective: return "Использует общий прогресс цели из Level Definition, включая действия до начала шага.";
             case TutorialStepType.DestroyResource: return "Укажите Transform объекта с компонентом Resource. Завершение — после его уничтожения.";
             case TutorialStepType.ImproveBuilding: return "Укажите Transform здания (UpgradableBuilding) и ID цели. Завершение — после улучшения.";

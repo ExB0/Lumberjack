@@ -1,0 +1,9 @@
+# Step-local balance objective — 2026-11-08
+
+Added TutorialStepType.ObjectiveWithBalance=11 (appended; existing enum values unchanged), displayed as «Цель при нужном балансе». Each such step owns its PlayerWallet reference and required money. It uses the existing objective condition for completion and only displays its own world arrow while the current balance meets its threshold. MoneyChanged is subscribed when that step begins and unsubscribed during condition disposal, step transition, disable and finish. Controller-wide wallet/threshold serialized fields were removed.
+
+Updated existing TutorialStepDrawer to display Target, Objective ID, Wallet and Minimum Balance inside the new type. No extra MonoBehaviour or per-frame money poll. Level06 step configured with BridgeActivationArea, unlock_island, Wallet and200. Other step types remain unrestricted.
+
+Validation: Unity compiled with no errors. Live Play Mode tested0/199 hidden,200 visible, spend150 hidden, restore200 visible; appended a temporary ordinary ReachTarget step and transitioned to it: its arrow stayed visible through0/199/200/0 and no old balance restriction leaked. Restarted original step and verified disable/re-enable subscription behavior. ReportIslandUnlocked completed the new step; subsequent wallet income did not revive guidance. No level completion save triggered because earn_money remained incomplete. All temporary steps and money changes discarded on exiting Play Mode. Inspector visually checked: all four fields and explanatory help text appear inside expanded new step; global balance fields gone. No WebGL build.
+
+Changed files: TutorialStep.cs, TutorialController.cs, Assets/Editor/TutorialStepDrawer.cs, Level06.unity. Level06 saved; Tutorial Waypoint selected and new step expanded. Backups preserve the preceding controller/scene. This supersedes the controller-wide balance gate.

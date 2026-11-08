@@ -21,6 +21,10 @@ namespace Tutorial.Tutorial3D
         [SerializeField] private TutorialStep[] _steps;
         [SerializeField] private bool _startOnAwake = true;
 
+        private PlayerWallet _balanceWallet;
+        private bool CanShowWorldArrow => _balanceWallet == null ||
+            _balanceWallet.Money >= _steps[_currentStepIndex].RequiredMoney;
+
         private int _currentStepIndex = -1;
         private ITutorialStepCondition _currentCondition;
         private Loot.LootType? _resourceLootType;
@@ -132,11 +136,11 @@ namespace Tutorial.Tutorial3D
                 if (_arrow != null)
                 {
                     _arrow.gameObject.SetActive(true);
-                    _arrow.SetTarget(step.Target);
+                    _arrow.SetTarget(CanShowWorldArrow ? step.Target : null);
                 }
             }
 
-            if (_resourceLootType.HasValue)
+            if (_resourceLootType.HasValue && CanShowWorldArrow)
             {
                 _guidedResource = FindTargetComponent<Resource>(step.Target);
                 if (_guidedResource != null && _guidedResource.IsAvailable)
@@ -151,12 +155,13 @@ namespace Tutorial.Tutorial3D
             Transform target = _steps[_currentStepIndex].Target;
             UnloadZone zone = FindTargetComponent<UnloadZone>(target);
             Trader trader = zone != null ? zone.BuiltTrader : FindTargetComponent<Trader>(target);
-            _arrow.SetTarget(trader != null ? trader.transform : null);
+            _arrow.SetTarget(CanShowWorldArrow && trader != null ? trader.transform : null);
         }
 
         private void RefreshResourceTarget()
         {
             if (!_resourceLootType.HasValue || _arrow == null) return;
+            if (!CanShowWorldArrow) { _arrow.Hide(); return; }
             if (_currentCondition != null && _currentCondition.IsComplete) { _arrow.Hide(); return; }
             if (_guidedResource != null && _guidedResource.IsAvailable) return;
 
@@ -250,6 +255,19 @@ namespace Tutorial.Tutorial3D
                             step.SaleLootType, step.RequiredSaleAmount, zone);
                     }
 
+                case TutorialStepType.ObjectiveWithBalance:
+                    {
+                        if (step.Wallet == null || step.Target == null)
+                            return InvalidStep("Assign Wallet and an arrow Target for the balance step.");
+                        ITutorialStepCondition condition = CreateObjectiveCondition(step);
+                        if (condition != null)
+                        {
+                            _balanceWallet = step.Wallet;
+                            _balanceWallet.MoneyChanged += OnGuidanceMoneyChanged;
+                        }
+                        return condition;
+                    }
+
                 case TutorialStepType.CompleteObjective:
                     return CreateObjectiveCondition(step);
 
@@ -336,8 +354,31 @@ namespace Tutorial.Tutorial3D
                 ShowStep(_currentStepIndex);
         }
 
+        private void OnGuidanceMoneyChanged(int money)
+        {
+            if (!IsRunning || _arrow == null || _steps[_currentStepIndex].Type == TutorialStepType.ClickButton)
+                return;
+
+            if (!CanShowWorldArrow)
+                _arrow.Hide();
+            else if (_resourceLootType.HasValue)
+            {
+                if (_guidedResource != null && _guidedResource.IsAvailable)
+                    _arrow.SetTarget(_guidedResource.transform);
+                else
+                    RefreshResourceTarget();
+            }
+            else if (_isSaleStep)
+                RefreshSaleTarget();
+            else
+                _arrow.SetTarget(_steps[_currentStepIndex].Target);
+        }
+
         private void DisposeCurrentCondition()
         {
+            if (_balanceWallet != null)
+                _balanceWallet.MoneyChanged -= OnGuidanceMoneyChanged;
+            _balanceWallet = null;
             if (_buttonFocus != null) _buttonFocus.Hide();
             _currentCondition?.Dispose();
             _currentCondition = null;

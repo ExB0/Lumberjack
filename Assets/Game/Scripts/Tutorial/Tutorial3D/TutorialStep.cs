@@ -16,7 +16,8 @@ namespace Tutorial.Tutorial3D
         [InspectorName("Выполнить цель уровня")] CompleteObjective = 7,
         [InspectorName("Уничтожить объект ресурса")] DestroyResource = 8,
         [InspectorName("Улучшить здание")] ImproveBuilding = 9,
-        [InspectorName("Разжечь костер")] LightBonfire = 10
+        [InspectorName("Разжечь костер")] LightBonfire = 10,
+        [InspectorName("Цель при нужном балансе")] ObjectiveWithBalance = 11
     }
 
     [Serializable]
@@ -25,6 +26,8 @@ namespace Tutorial.Tutorial3D
         [SerializeField] private TutorialStepType _type;
         [SerializeField] private Transform _target;
         [SerializeField] private string _objectiveId;
+        [SerializeField] private Player.PlayerWallet _wallet;
+        [SerializeField, Min(0)] private int _requiredMoney = 200;
         [SerializeField] private UnityEngine.UI.Button _button;
         [Min(0f)] public float completionDistance = 1f;
         [SerializeField] private LootType _saleLootType;
@@ -37,6 +40,8 @@ namespace Tutorial.Tutorial3D
         [SerializeField, HideInInspector] private bool _waitForInventory;
 
         public TutorialStepType Type => _type;
+        public Player.PlayerWallet Wallet => _wallet;
+        public int RequiredMoney => Mathf.Max(0, _requiredMoney);
         public LootType InventoryLootType => _inventoryLootType;
         public int RequiredInventoryAmount => Mathf.Max(1, _requiredInventoryAmount);
         public LootType CollectionLootType => _collectionLootType;
