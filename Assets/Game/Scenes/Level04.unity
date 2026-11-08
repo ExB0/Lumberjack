@@ -352,6 +352,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _levelDefinition: {fileID: 11400000, guid: 2269a98ed29304d00b67b6c237487a1b, type: 2}
   _playerCollector: {fileID: 1076259709}
+  _campfireResourceTaker: {fileID: 0}
   _traders:
   - {fileID: 0}
   _buildZones:
@@ -530,6 +531,7 @@ Transform:
   - {fileID: 2082460911}
   - {fileID: 1483630936}
   - {fileID: 1405915729}
+  - {fileID: 1814482797}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &85339707
@@ -5270,6 +5272,8 @@ MonoBehaviour:
   - _type: 6
     _target: {fileID: 0}
     _objectiveId: 
+    _wallet: {fileID: 0}
+    _requiredMoney: 200
     _button: {fileID: 1221694514}
     completionDistance: 0
     _saleLootType: 0
@@ -5295,7 +5299,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _tracker: {fileID: 55244550}
   _objectiveId: reach_island
-  _markerVisual: {fileID: 0}
+  _nextMarkerToEnable: {fileID: 0}
+  _playerLayerMask:
+    serializedVersion: 2
+    m_Bits: 0
+  _isDisable: 1
 --- !u!135 &887201046
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -14649,6 +14657,72 @@ Canvas:
   m_SortingLayerID: 0
   m_SortingOrder: 3
   m_TargetDisplay: 0
+--- !u!1001 &1814482796
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 85339706}
+    m_Modifications:
+    - target: {fileID: 5182084292655945917, guid: 826a9ba3bff7e457aa110224064013a9, type: 3}
+      propertyPath: _target
+      value: 
+      objectReference: {fileID: 1076259706}
+    - target: {fileID: 8480661659189615390, guid: 826a9ba3bff7e457aa110224064013a9, type: 3}
+      propertyPath: m_Name
+      value: AmbientWind
+      objectReference: {fileID: 0}
+    - target: {fileID: 8482766281211296377, guid: 826a9ba3bff7e457aa110224064013a9, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8482766281211296377, guid: 826a9ba3bff7e457aa110224064013a9, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8482766281211296377, guid: 826a9ba3bff7e457aa110224064013a9, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8482766281211296377, guid: 826a9ba3bff7e457aa110224064013a9, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8482766281211296377, guid: 826a9ba3bff7e457aa110224064013a9, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8482766281211296377, guid: 826a9ba3bff7e457aa110224064013a9, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8482766281211296377, guid: 826a9ba3bff7e457aa110224064013a9, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8482766281211296377, guid: 826a9ba3bff7e457aa110224064013a9, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8482766281211296377, guid: 826a9ba3bff7e457aa110224064013a9, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8482766281211296377, guid: 826a9ba3bff7e457aa110224064013a9, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 826a9ba3bff7e457aa110224064013a9, type: 3}
+--- !u!4 &1814482797 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 8482766281211296377, guid: 826a9ba3bff7e457aa110224064013a9, type: 3}
+  m_PrefabInstance: {fileID: 1814482796}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1825234193
 PrefabInstance:
   m_ObjectHideFlags: 0
