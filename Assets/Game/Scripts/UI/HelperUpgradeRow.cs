@@ -70,6 +70,18 @@ namespace UI
             bool maximum =
                 configured && level >= _upgrades.MaximumLevel;
 
+            if (_levelText != null)
+            {
+                string label = YG2.lang switch
+                {
+                    "ru" => "Уровень",
+                    "tr" => "Seviye",
+                    _ => "Level"
+                };
+
+                _levelText.text = configured ? $"{label}: {level + 1}" : "—";
+            }
+
             if (_priceText != null)
             {
                 _priceText.text = !configured
