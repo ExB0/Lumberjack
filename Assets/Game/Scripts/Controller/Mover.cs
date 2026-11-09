@@ -101,12 +101,12 @@ namespace Controller
 
         private void UpdateMovement()
         {
-            if (_movementBlocked)
-            {
-                UpdateMovementState(Vector3.zero);
-                UpdateAnimation(Vector3.zero, 0f, Time.deltaTime);
-                return;
-            }
+            //if (_movementBlocked)
+            //{
+            //    UpdateMovementState(Vector3.zero);
+            //    UpdateAnimation(Vector3.zero, 0f, Time.deltaTime);
+            //    return;
+            //}
 
             float deltaTime = Time.deltaTime;
             float expectedMovement = GetSpeed() * deltaTime;
