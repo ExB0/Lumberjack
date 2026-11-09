@@ -13,6 +13,8 @@ GameObject:
   - component: {fileID: 1674232411621720946}
   - component: {fileID: 8353925431185077649}
   - component: {fileID: 4843652324528048417}
+  - component: {fileID: 477036815384867028}
+  - component: {fileID: 1243953942351885605}
   m_Layer: 0
   m_Name: TableStone
   m_TagString: Untagged
@@ -49,6 +51,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2e8b11735fc0b914d9cfc3ca045979f6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _particleSystem: {fileID: 0}
   _targetScale: {x: 1, y: 1, z: 1}
   _scaleDuration: 0.5
   _scaleEase: 27
@@ -100,12 +103,38 @@ NavMeshObstacle:
   m_Enabled: 1
   serializedVersion: 3
   m_Shape: 1
-  m_Extents: {x: 1, y: 0.5, z: 1}
+  m_Extents: {x: 1, y: 0.5, z: 0.5}
   m_MoveThreshold: 0.1
   m_Carve: 1
   m_CarveOnlyStationary: 1
-  m_Center: {x: 0, y: -0.5, z: -0.43}
+  m_Center: {x: 0.08, y: -0.5, z: -0.43}
   m_TimeToStationary: 0.5
+--- !u!114 &477036815384867028
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4806421936939697607}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a3ec15947be8a744b99c99d45a715eeb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &1243953942351885605
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4806421936939697607}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb1133bcf5c54ad4687d2eb822304619, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _maxSampleDistance: 5
+  _snapOnStart: 1
 --- !u!1 &8505321704172836696
 GameObject:
   m_ObjectHideFlags: 0

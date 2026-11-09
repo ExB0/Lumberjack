@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using YG;
 using Levels;
 using Player;
 
@@ -37,8 +36,6 @@ namespace Helper
 
         [SerializeField, Min(1)] private int _maximumLevel = 10;
 
-        // Только состояние текущего экземпляра сцены.
-        // Эти поля не сериализуются и не попадают в сохранение.
         private readonly int[] _levels = new int[3];
         private readonly HashSet<Helper> _helpers = new();
 
@@ -139,7 +136,7 @@ namespace Helper
             };
 
             long price =
-                (long)Mathf.Max(1, firstPrice) *
+                Mathf.Max(1, firstPrice) *
                 (GetLevel(type) + 1L);
 
             return (int)Math.Min(price, int.MaxValue);
