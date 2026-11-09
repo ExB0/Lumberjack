@@ -35,6 +35,7 @@ public sealed class Outline : MonoBehaviour
     [FormerlySerializedAs("precomputeOutline")] private bool _precomputeOutline;
     [FormerlySerializedAs("bakeKeys"), SerializeField, HideInInspector] private List<Mesh> _bakeKeys = new();
     [FormerlySerializedAs("bakeValues"), SerializeField, HideInInspector] private List<ListVector3> _bakeValues = new();
+    [SerializeField] private bool _playOnAwake = false;
 
     private Renderer[] _renderers = Array.Empty<Renderer>();
     private Material _outlineMaskMaterial;
@@ -76,6 +77,12 @@ public sealed class Outline : MonoBehaviour
     {
         get => _precomputeOutline;
         set => _precomputeOutline = value;
+    }
+
+    private void Awake()
+    {
+        if (_playOnAwake)
+            Show();
     }
 
     private void OnEnable()

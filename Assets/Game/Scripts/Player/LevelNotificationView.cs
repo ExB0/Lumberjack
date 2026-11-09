@@ -19,6 +19,8 @@ namespace UI
         [SerializeField] private float _showDuration = 2f;
         [SerializeField] private bool _useUnscaledTime = true;
 
+        private TypewriterEffect _typewriterEffect;
+
         public event Action Hidden;
 
         private Coroutine _routine;
@@ -31,7 +33,11 @@ namespace UI
                 enabled = false;
                 return;
             }
-
+            if (_messageText != null)
+            {
+                _typewriterEffect = _messageText.GetComponent<TypewriterEffect>();
+            }
+           
             SetVisible(false);
         }
 
@@ -52,8 +58,15 @@ namespace UI
 
         private void OnReached()
         {
-            if (_routine != null) StopCoroutine(_routine);
+            if (_routine != null) 
+                StopCoroutine(_routine);
+
             _routine = StartCoroutine(ShowRoutine());
+
+            if (_typewriterEffect != null)
+            {
+                _typewriterEffect.StartTyping(_showDuration);
+            }
         }
 
         private IEnumerator ShowRoutine()
@@ -75,6 +88,8 @@ namespace UI
         {
             if (_panel != null)
                 _panel.SetActive(visible);
+
+            if (_messageText != null)
                 _messageText.gameObject.SetActive(visible);
         }
     }

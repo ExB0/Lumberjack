@@ -31,8 +31,6 @@ namespace Levels
             _unloadZones = GetComponentsInChildren<UnloadZone>(true);
             if (_objectivesTracker == null)
                 _objectivesTracker = GetComponent<LevelObjectivesTracker>();
-
-            Debug.Log(_unloadZones.Length);
         }
 
         private void OnEnable()

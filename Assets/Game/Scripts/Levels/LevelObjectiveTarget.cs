@@ -53,7 +53,6 @@ namespace Levels
             _tracker.Initialize();
             _tracker.ProgressChanged += OnProgressChanged;
 
-            // The objective may have completed while this marker was inactive.
             foreach (LevelObjectiveState objective in _tracker.Objectives)
             {
                 if (objective.Definition.Id == _objectiveId)
@@ -90,8 +89,6 @@ namespace Levels
             _arrivalReported = true;
             Reached?.Invoke();
 
-            // Only arrival objectives complete on contact. Collection, building and
-            // bonfire objectives advance the chain through ProgressChanged.
             _tracker.ReportReached(_objectiveId);
         }
 
