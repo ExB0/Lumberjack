@@ -82,6 +82,11 @@ namespace Tutorial.TutorialUI
             if (step == null || step.Button == null)
                 return;
 
+            if (step.Button.enabled == false)
+            {
+                step.Button.enabled = true;
+            }
+
             step.Button.onClick.AddListener(CompleteCurrentStep);
         }
 
