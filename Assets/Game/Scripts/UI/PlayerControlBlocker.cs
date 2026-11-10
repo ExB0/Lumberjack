@@ -10,7 +10,9 @@ namespace UI
         private void OnEnable()
         {
             if (_mover != null)
+            {
                 _mover.SetMovementBlocked(true);
+            }
         }
 
         private void OnDisable()
