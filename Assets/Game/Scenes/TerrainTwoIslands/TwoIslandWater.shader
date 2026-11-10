@@ -8,6 +8,9 @@ Shader "Lumberjack/Two Island Water"
         _HeightScale ("Terrain height scale", Float) = 40
         _TerrainY ("Terrain base height", Float) = 0
         _IslandBounds ("Island XZ origin and size", Vector) = (0,0,100,100)
+        [Toggle(_VORONOI_WATER)] _VoronoiWater ("Voronoi surface", Float) = 0
+        _WaterTex ("Voronoi pattern", 2D) = "white" {}
+        _VoronoiStrength ("Voronoi strength", Range(0,1)) = 0.5
     }
     SubShader
     {
@@ -22,12 +25,18 @@ Shader "Lumberjack/Two Island Water"
             #pragma vertex vert
             #pragma fragment frag
             #pragma multi_compile_fog
+            #pragma shader_feature_local_fragment _VORONOI_WATER
             #include "UnityCG.cginc"
             #include "Lighting.cginc"
             sampler2D _IslandHeightMap;
             float _HeightScale, _TerrainY;
             float4 _IslandBounds;
             float4 _DeepColor, _ShallowColor;
+            #if defined(_VORONOI_WATER)
+            sampler2D _WaterTex;
+            float4 _WaterTex_ST;
+            float _VoronoiStrength;
+            #endif
             struct v2f
             {
                 float4 pos : SV_POSITION;
@@ -62,8 +71,14 @@ Shader "Lumberjack/Two Island Water"
                 float3 light = normalize(_WorldSpaceLightPos0.xyz);
                 float3 halfVector = normalize(view + light);
                 float spec = pow(saturate(dot(normal, halfVector)), 120) * .38;
-                float3 colour = lerp(_ShallowColor.rgb, _DeepColor.rgb, smoothstep(.3, 5.5, depth));
-                // No periodic tint bands across the sea.
+                float deepWater = smoothstep(.3, 5.5, depth);
+                float3 colour = lerp(_ShallowColor.rgb, _DeepColor.rgb, deepWater);
+                #if defined(_VORONOI_WATER)
+                float2 patternUV = p * _WaterTex_ST.xy + _WaterTex_ST.zw;
+                patternUV += float2(w1, w2) * .015;
+                float pattern = 1 - tex2D(_WaterTex, patternUV).r;
+                colour = lerp(colour, float3(.66, .66, .66), pattern * _VoronoiStrength * deepWater);
+                #endif
                 colour += spec * _LightColor0.rgb;
                 float foam = (1 - smoothstep(.08, .43 + w1 * .07, depth)) * smoothstep(0, .09, depth);
                 colour = lerp(colour, float3(.78,.93,.88), foam * .78);
