@@ -5,10 +5,6 @@ namespace Animations
 {
     public class WindmillPropeller : MonoBehaviour
     {
-        [Header("Настройки пропеллера")]
-        [Tooltip("Объект, который будет вращаться (если пусто, будет крутиться сам объект со скриптом)")]
-        [SerializeField] private Transform _propellerTransform;
-
         [Tooltip("Ось вращения. Обычно Z (0, 0, 1) или X (1, 0, 0). Зависит от модели.")]
         [SerializeField] private Vector3 _rotationAxis = new Vector3(0, 0, 1);
 
@@ -19,10 +15,10 @@ namespace Animations
         [SerializeField] private bool _clockwise = true;
 
         private Tween _rotationTween;
+        private Transform _propellerTransform;
 
         private void Start()
         {
-            if (_propellerTransform == null)
                 _propellerTransform = transform;
 
             StartRotation();
