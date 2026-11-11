@@ -5,13 +5,13 @@ namespace Animations
 {
     public class WindmillPropeller : MonoBehaviour
     {
-        [Tooltip("Ось вращения. Обычно Z (0, 0, 1) или X (1, 0, 0). Зависит от модели.")]
+        [Tooltip("пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ. пїЅпїЅпїЅпїЅпїЅпїЅ Z (0, 0, 1) пїЅпїЅпїЅ X (1, 0, 0). пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ.")]
         [SerializeField] private Vector3 _rotationAxis = new Vector3(0, 0, 1);
 
-        [Tooltip("Скорость вращения (в градусах в секунду)")]
+        [Tooltip("пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ (пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ)")]
         [SerializeField] private float _degreesPerSecond = 90f;
 
-        [Tooltip("В какую сторону крутить: true - по часовой, false - против")]
+        [Tooltip("пїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ: true - пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ, false - пїЅпїЅпїЅпїЅпїЅпїЅ")]
         [SerializeField] private bool _clockwise = true;
 
         private Tween _rotationTween;
