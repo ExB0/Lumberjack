@@ -85,7 +85,7 @@ namespace UI
                 return;
 
             _stringBuilder.Clear();
-
+            Debug.Log(requirements);
             for (int i = 0; i < requirements.Count; i++)
             {
                 TraderRequirement traderRequirement = requirements[i];
@@ -98,7 +98,7 @@ namespace UI
                 _stringBuilder.Append('=');
                 _stringBuilder.Append(traderRequirement.PricePerUnit);
                 _stringBuilder.Append(' ');
-                AppendIcon(LootType.Coin, GetSizePercent());
+                //AppendIcon(LootType.Coin, GetSizePercent());
 
                 if (i < requirements.Count - 1)
                     _stringBuilder.Append('\n');
