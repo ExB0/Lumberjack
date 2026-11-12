@@ -17,17 +17,23 @@ namespace Animations
 
         private void OnEnable()
         {
-            StartRotation();
+            Play();
         }
 
         private void OnDisable()
         {
-            StopRotation();
+            Stop();
         }
 
-        private void StartRotation()
+        public void Stop()
         {
-            StopRotation();
+            _rotationTween?.Kill();
+            _rotationTween = null;
+        }
+
+        public void Play()
+        {
+            Stop();
 
             _rotationTween = transform
                 .DOLocalRotate(
@@ -39,10 +45,14 @@ namespace Animations
                 .SetRecyclable(false);
         }
 
-        private void StopRotation()
+        public void TurnOff()
         {
-            _rotationTween?.Kill();
-            _rotationTween = null;
+            gameObject.SetActive(false);
+        }
+
+        public void TurnOn()
+        {
+            gameObject.SetActive(true);
         }
     }
 }

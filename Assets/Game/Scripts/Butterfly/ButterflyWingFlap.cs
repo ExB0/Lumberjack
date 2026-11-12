@@ -17,10 +17,8 @@ public class ButterflyWingFlap : MonoBehaviour
 
     void Start()
     {
-        // Запоминаем стартовый поворот крыла
         Vector3 startRot = transform.localEulerAngles;
 
-        // Создаем бесконечную анимацию: от начального угла до (начальный + взмах) и обратно
         wingTween = DOTween.Sequence()
             .Append(transform.DOLocalRotate(startRot + (rotationAxis * flapAngle), flapDuration / 2).SetEase(Ease.InOutSine))
             .Append(transform.DOLocalRotate(startRot, flapDuration / 2).SetEase(Ease.InOutSine))
