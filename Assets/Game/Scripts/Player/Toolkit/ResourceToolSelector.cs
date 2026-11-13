@@ -87,10 +87,12 @@ namespace Player.Toolkit
             {
                 LootType.Wood => _woodTool,
                 LootType.Bamboo => _woodTool,
+                LootType.Birch => _woodTool,
                 LootType.Stone => _stoneTool,
                 LootType.Crystal => _crystalTool,
                 LootType.Gold => _crystalTool,
                 LootType.Iron => _stoneTool,
+                LootType.Amber => _stoneTool,
                 _ => null
             };
         }

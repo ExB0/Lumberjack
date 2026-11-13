@@ -245,12 +245,12 @@ namespace Player
                 LogHarvestIssue($"No tool configured for {resource.LootType}; harvesting will continue without showing a tool.", resource);
             }
 
-            if (resource.Config.LootType == LootType.Wood || resource.Config.LootType == LootType.Bamboo)
+            if (resource.LootType is LootType.Wood or LootType.Bamboo or LootType.Birch)
             {
                 _animator.SetBool(HarvestParameter, true);
             }
 
-            if (resource.Config.LootType == LootType.Stone || resource.Config.LootType == LootType.Iron)
+            if (resource.LootType is LootType.Stone or LootType.Iron or LootType.Amber)
             {
                 _animator.SetBool(IsPickaxeParameter, true);
             }

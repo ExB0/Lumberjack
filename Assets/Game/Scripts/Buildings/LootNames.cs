@@ -24,6 +24,10 @@ namespace Buildings
                     return "Монета";
                 case LootType.Bamboo:
                     return "Бамбук";
+                case LootType.Birch:
+                    return "Берёзовая древесина";
+                case LootType.Amber:
+                    return "Янтарь";
                 default:
                     return type.ToString();
             }
