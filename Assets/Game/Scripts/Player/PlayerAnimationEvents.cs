@@ -22,10 +22,20 @@ namespace Player
                 _legSpawnersControler.FootstepDust.Play(_harvester.transform.position);
         }
 
-        public void SpawnLeftFootprint() =>
-            _legSpawnersControler.FootprintSpawner?.SpawnLeftFootprint();
+        public void SpawnLeftFootprint()
+        {
+            if(_legSpawnersControler == null) 
+                return;
 
-        public void SpawnRightFootprint() =>
-            _legSpawnersControler.FootprintSpawner?.SpawnRightFootprint();
+            _legSpawnersControler.FootprintSpawner.SpawnLeftFootprint();
+        }
+
+        public void SpawnRightFootprint()
+        {
+            if (_legSpawnersControler == null)
+                return;
+
+            _legSpawnersControler.FootprintSpawner.SpawnRightFootprint();
+        }
     }
 }

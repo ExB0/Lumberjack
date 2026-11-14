@@ -14,7 +14,8 @@ namespace UI.MainMenu.Buttons
 
             if (_tasker == null)
             {
-                Debug.LogError($"[{name}] LevelSelectionController не назначен!", this);
+                //Debug.LogError($"[{name}] LevelSelectionController не назначен!", this);
+                gameObject.SetActive(false);
                 return;
             }
 

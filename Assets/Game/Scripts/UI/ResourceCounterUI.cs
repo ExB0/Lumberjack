@@ -1,7 +1,5 @@
 using UnityEngine;
-
 using TMPro;
-
 using Loot;
 using Player;
 
@@ -14,9 +12,9 @@ namespace UI
         [Header("Resource")]
         [SerializeField] private LootType _lootType;
         [SerializeField] private BackpackStacks _backpack;
-        [SerializeField] private TMP_Text _amountText;
 
         private CanvasGroup _group;
+        private TMP_Text _amountText;
         private UnityEngine.UI.LayoutElement _layout;
 
         private void Awake()
@@ -28,8 +26,12 @@ namespace UI
                 _layout = gameObject.AddComponent<
                     UnityEngine.UI.LayoutElement>();
 
-            if (_amountText == null)
-                _amountText = GetComponentInChildren<TMP_Text>(true);
+            _amountText = GetComponentInChildren<TMP_Text>(true);
+        }
+
+        private void Start()
+        {
+            Refresh();
         }
 
         private void OnEnable()
@@ -37,11 +39,6 @@ namespace UI
             if (_backpack != null)
                 _backpack.ResourceChanged += OnResourceChanged;
 
-            Refresh();
-        }
-
-        private void Start()
-        {
             Refresh();
         }
 

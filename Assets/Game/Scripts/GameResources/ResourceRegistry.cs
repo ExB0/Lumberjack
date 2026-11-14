@@ -6,9 +6,9 @@ namespace GameResources
 {
     public sealed class ResourceRegistry : MonoBehaviour
     {
-        private readonly List<Resource> Resources = new();
+        private readonly List<Resource> _resources = new();
 
-        public int Count => Resources.Count;
+        public int Count => _resources.Count;
 
         public void Register(Resource resource)
         {
@@ -23,7 +23,7 @@ namespace GameResources
             }
 
             if (!resource.IsAvailable) return;
-            if (!Resources.Contains(resource)) Resources.Add(resource);
+            if (!_resources.Contains(resource)) _resources.Add(resource);
         }
 
         public void Unregister(Resource resource)
@@ -33,7 +33,7 @@ namespace GameResources
                 return;
             }
 
-            Resources.Remove(resource);
+            _resources.Remove(resource);
         }
 
         public bool TryReserveNearest(
@@ -53,13 +53,13 @@ namespace GameResources
             float nearestSquaredDistance =
                 float.PositiveInfinity;
 
-            for (int i = Resources.Count - 1; i >= 0; i--)
+            for (int i = _resources.Count - 1; i >= 0; i--)
             {
-                Resource candidate = Resources[i];
+                Resource candidate = _resources[i];
 
                 if (candidate == null)
                 {
-                    Resources.RemoveAt(i);
+                    _resources.RemoveAt(i);
                     continue;
                 }
 

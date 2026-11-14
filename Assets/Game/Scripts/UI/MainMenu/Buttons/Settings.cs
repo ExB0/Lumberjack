@@ -14,7 +14,8 @@ namespace UI.MainMenu.Buttons
 
             if (_configurater == null)
             {
-                Debug.LogError($"[{name}] Configurater не назначен!", this);
+                //Debug.LogError($"[{name}] Configurater не назначен!", this);
+                gameObject.SetActive(false);
                 return;
             }
 

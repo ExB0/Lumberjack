@@ -24,11 +24,6 @@ namespace Spawners.Footprints
             _mover = GetComponentInParent<Mover>();
             Transform playerTransform = _mover != null ? _mover.transform : transform.root;
 
-            if (_leftFoot == null)
-                _leftFoot = FindChildRecursive(playerTransform, "Toes_L");
-            if (_rightFoot == null)
-                _rightFoot = FindChildRecursive(playerTransform, "Toes_R");
-
             if (_leftFootprint == null || _rightFootprint == null)
             {
                 Debug.LogError($"{nameof(FootprintSpawner)} on {name} needs left and right footprint sprites.", this);
@@ -69,23 +64,6 @@ namespace Spawners.Footprints
             Quaternion rotation = Quaternion.LookRotation(-normal, facing);
 
             _pool.Spawn(sprite, position, rotation, _footprintScale, _color);
-        }
-
-        private static Transform FindChildRecursive(Transform parent, string childName)
-        {
-            if (parent == null)
-                return null;
-            if (parent.name == childName)
-                return parent;
-
-            for (int i = 0; i < parent.childCount; i++)
-            {
-                Transform found = FindChildRecursive(parent.GetChild(i), childName);
-                if (found != null)
-                    return found;
-            }
-
-            return null;
         }
     }
 }
