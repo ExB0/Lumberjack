@@ -37,7 +37,8 @@ namespace GameResources
             foreach (MeshRenderer renderer in _originalRenderers)
                 if (renderer != null) renderer.enabled = false;
             _fragments.SetActive(true);
-            _dust?.Play(true);
+            if (_dust != null)
+                _dust.Play(true);
 
             Sequence sequence = DOTween.Sequence().SetRecyclable(false);
             float radius = 0f;
@@ -73,7 +74,9 @@ namespace GameResources
             for (int i = 0; i < _originalRenderers.Length; i++)
                 if (_originalRenderers[i] != null) _originalRenderers[i].enabled = _originalEnabled[i];
             if (_fragments == null) return;
-            _dust?.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            // Unity's missing component wrappers need its overloaded null check.
+            if (_dust != null)
+                _dust.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             _fragments.SetActive(false);
             for (int i = 0; i < _positions.Length; i++)
                 _fragments.transform.GetChild(i).SetLocalPositionAndRotation(_positions[i], _rotations[i]);
