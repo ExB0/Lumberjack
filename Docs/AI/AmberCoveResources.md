@@ -6,8 +6,11 @@ ResourceRegistry manage discovery, loot dependencies and respawning.
 
 - BirchPoint and BirchTwinPoint reuse Resource, TreeVisual and ResourceRespawnPoint.
   Birch uses the wood hit sound, axe animation and wood tool.
+  Both contain the existing ForgePulse Tree prefab with autumn foliage and light
+  bark material overrides; the source tree geometry is unchanged.
 - AmberPoint reuses Resource, RockVisual and ResourceRespawnPoint. Amber uses the
   stone hit sound, pickaxe animation and stone tool, with AmberRubble for destruction.
+  Its visible model is the existing RockMedium cluster with a honey-colored material.
 - Both configs use three health, three to five drops on destruction, and one unit
   per drop, matching Wood and Stone. Scene points respawn after 30 seconds.
 - Hit particles and shard prefabs use birch/amber colors. Loot uses the standard
