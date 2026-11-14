@@ -13,6 +13,7 @@ Shader "Lumberjack/Illustrated Island Ground"
         _PathWidth ("Path half width", Float) = 1.12
         [Toggle] _BridgePathEnabled ("Branch from central clearing to bridge", Float) = 0
         [Toggle] _LeftPathEnabled ("Branch from central clearing to left shore", Float) = 0
+        [Toggle] _WestBridgePathEnabled ("Branch from main path to west bridge", Float) = 0
     }
     SubShader
     {
@@ -23,7 +24,7 @@ Shader "Lumberjack/Illustrated Island Ground"
         #pragma target 3.0
         struct Input { float3 worldPos; };
         fixed4 _GrassColor, _GrassLight, _SandColor, _SandLight, _PathColor, _PathLight;
-        float _WaterLevel, _GrassHeight, _PathWidth, _BridgePathEnabled, _LeftPathEnabled;
+        float _WaterLevel, _GrassHeight, _PathWidth, _BridgePathEnabled, _LeftPathEnabled, _WestBridgePathEnabled;
 
         float hash21(float2 p)
         {
@@ -87,6 +88,15 @@ Shader "Lumberjack/Illustrated Island Ground"
                 leftDistance=min(leftDistance,segmentDistance(p,float2(33.5,54),float2(28.5,59)));
                 leftDistance=min(leftDistance,segmentDistance(p,float2(28.5,59),float2(26,62)));
                 d=min(d,sqrt(leftDistance));
+            }
+            if (_WestBridgePathEnabled > .5)
+            {
+                float westDistance = segmentDistance(p, float2(46,55), float2(40,54.5));
+                westDistance = min(westDistance, segmentDistance(p, float2(40,54.5), float2(34,52.5)));
+                westDistance = min(westDistance, segmentDistance(p, float2(34,52.5), float2(28,52)));
+                westDistance = min(westDistance, segmentDistance(p, float2(28,52), float2(22,53.5)));
+                westDistance = min(westDistance, segmentDistance(p, float2(22,53.5), float2(15.45,56.52)));
+                d = min(d, sqrt(westDistance));
             }
             return d;
         }
