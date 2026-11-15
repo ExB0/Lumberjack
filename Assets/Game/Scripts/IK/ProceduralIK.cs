@@ -27,6 +27,8 @@ public class ProceduralIK : MonoBehaviour
 
     private Animator _animator;
 
+    public Transform RightHandTarget => _rightHandTarget;
+
     private void Awake()
     {
         _animator = GetComponent<Animator>();
@@ -46,6 +48,11 @@ public class ProceduralIK : MonoBehaviour
     public void SetRightHandPositionWeight(float weight)
     {
         _rightPositionWeight = Mathf.Clamp01(weight);
+    }
+
+    public void SetLeftHandPositionWeight(float weight)
+    {
+        _leftPositionWeight = Mathf.Clamp01(weight);
     }
 
     private void ApplyHead(Transform target)
