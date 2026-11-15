@@ -68,7 +68,7 @@ namespace UI
 
             if (_typewriterEffect != null)
             {
-                _typewriterEffect.StartTyping(_showDuration);
+                _typewriterEffect.StartTyping(_showDuration, _useUnscaledTime);
             }
         }
 

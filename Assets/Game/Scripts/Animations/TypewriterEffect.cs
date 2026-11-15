@@ -8,9 +8,9 @@ public class TypewriterEffect : MonoBehaviour
     [Tooltip("Компонент текста, в котором будет появляться текст")]
     [SerializeField] private TextMeshProUGUI textComponent;
 
-    private Tween typeTween;
-    private string _fullText;
-    private float _offsetDuration = 1f;
+    [SerializeField, Min(0f)] private float _typingDuration;
+
+    private Tween _typingTween;
 
     private void Awake()
     {
@@ -20,22 +20,38 @@ public class TypewriterEffect : MonoBehaviour
         }
     }
 
-    public void StartTyping(float duration)
+    public void StartTyping(float showDuration, bool useUnscaledTime)
     {
-        if (typeTween != null && typeTween.IsActive())
+        _typingTween?.Kill();
+
+        if (textComponent == null)
+            return;
+
+        float duration = _typingDuration > 0f ? _typingDuration : showDuration - 1f;
+        duration = Mathf.Clamp(duration, 0f, showDuration);
+        if (duration <= 0f)
         {
-            typeTween.Kill();
+            textComponent.maxVisibleCharacters = int.MaxValue;
+            return;
         }
 
-        _fullText = textComponent.text;
+        textComponent.maxVisibleCharacters = 0;
+        textComponent.ForceMeshUpdate();
+        _typingTween = DOTween.To(
+                () => textComponent.maxVisibleCharacters,
+                visibleCharacters => textComponent.maxVisibleCharacters = visibleCharacters,
+                textComponent.textInfo.characterCount,
+                duration)
+            .SetEase(Ease.Linear)
+            .SetUpdate(useUnscaledTime);
+    }
 
-        textComponent.text = "";
+    private void OnDisable()
+    {
+        _typingTween?.Kill();
+        _typingTween = null;
 
-        typeTween = DOTween.To(() => 0, x =>
-        {
-            int charCount = Mathf.Clamp(x, 0, _fullText.Length);
-            textComponent.text = _fullText.Substring(0, charCount);
-        }, _fullText.Length, duration - _offsetDuration)
-        .SetEase(Ease.Linear);
+        if (textComponent != null)
+            textComponent.maxVisibleCharacters = int.MaxValue;
     }
 }
