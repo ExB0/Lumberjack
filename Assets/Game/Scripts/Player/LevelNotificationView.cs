@@ -1,8 +1,9 @@
-﻿using System;
+using System;
 using System.Collections;
 using UnityEngine;
 using Levels;
 using UnityEngine.UI;
+using UnityEngine.Events;
 
 namespace UI
 {
@@ -18,6 +19,8 @@ namespace UI
         [Header("Settings")]
         [SerializeField] private float _showDuration = 2f;
         [SerializeField] private bool _useUnscaledTime = true;
+
+        [SerializeField] private UnityEvent _onHidden = new UnityEvent();
 
         private TypewriterEffect _typewriterEffect;
 
@@ -81,7 +84,8 @@ namespace UI
             SetVisible(false);
             _routine = null;
 
-            Hidden?.Invoke(); 
+            Hidden?.Invoke();
+            _onHidden?.Invoke();
         }
 
         private void SetVisible(bool visible)
