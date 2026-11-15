@@ -38,6 +38,9 @@ namespace Paths
         [Tooltip("Локальный масштаб частиц")]
         [SerializeField] private Vector3 _particleLocalScale = Vector3.one;
 
+        [SerializeField] private GameObject _navigationBlocker;
+
+        private int _remainingLandings;
         private List<Segment> _segments;
         private Dictionary<Segment, Vector3> _startPositions;
         private Dictionary<Segment, Quaternion> _startRotations;
@@ -84,13 +87,14 @@ namespace Paths
 
         public void StartFall()
         {
-            if (_isPlaying) return;
+            if (_isPlaying || _remainingLandings > 0) return;
             StartCoroutine(FallSequence());
         }
 
         private IEnumerator FallSequence()
         {
             _isPlaying = true;
+            _remainingLandings = _segments.FindAll(segment => segment != null).Count;
 
             foreach (Segment segment in _segments)
             {
@@ -180,6 +184,10 @@ namespace Paths
             {
                 yield return StartCoroutine(ImpactSquash(segment, endPos));
             }
+
+            _remainingLandings--;
+            if (_remainingLandings == 0 && _navigationBlocker != null)
+                _navigationBlocker.SetActive(false);
         }
 
         private IEnumerator ImpactSquash(Segment segment, Vector3 groundPos)
@@ -231,6 +239,9 @@ namespace Paths
         {
             StopAllCoroutines();
             _isPlaying = false;
+            _remainingLandings = 0;
+            if (_navigationBlocker != null)
+                _navigationBlocker.SetActive(true);
 
             foreach (Segment segment in _segments)
             {
