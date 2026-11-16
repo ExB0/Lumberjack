@@ -1,6 +1,6 @@
+using DG.Tweening;
 using System;
 using System.Collections;
-using DG.Tweening;
 using UnityEngine;
 
 namespace Movement
@@ -37,12 +37,14 @@ namespace Movement
         private Vector3 _initialWinchPosition;
         private Quaternion _initialCraneRotation;
         private Sequence _craneSequence;
+        private bool _isPaused = false;
 
         public event Action OnCraneActionCompleted;
         public event Action OnUnprocessedLoaded;
         public event Action OnUnprocessedUnloaded;
         public event Action OnProcessedLoaded;
         public event Action OnProcessedUnloaded;
+        public event Action<float, float> OnWinchMoving;
 
         private void Awake()
         {
@@ -62,8 +64,27 @@ namespace Movement
             StartCoroutine(AlternativeWorkCycleRoutine());
         }
 
+        public void PauseWork()
+        {
+            _isPaused = true;
+        }
+
+        public void ResumeWork()
+        {
+            if (!_isPaused) return;
+
+            _isPaused = false;
+
+            StopAllCoroutines();
+            _craneSequence?.Kill();
+
+            StartCoroutine(WorkCycleRoutine());
+        }
+
         private IEnumerator WorkCycleRoutine()
         {
+            yield return new WaitUntil(() => !_isPaused); // Ждем снятия паузы
+
             yield return LowerWinch(_loadingWinchY).WaitForCompletion();
             OnUnprocessedLoaded?.Invoke();
 
@@ -72,20 +93,21 @@ namespace Movement
             yield return RaiseWinch().WaitForCompletion();
 
             yield return MoveCraneToAngle(_unloadingAngle).WaitForCompletion();
-
+            OnCraneActionCompleted?.Invoke();
             yield return new WaitForSeconds(_unloadTime);
             OnUnprocessedUnloaded?.Invoke();
 
             yield return RaiseWinch().WaitForCompletion();
-            OnCraneActionCompleted?.Invoke();
 
             yield return ReturnToStart().WaitForCompletion();
         }
 
         private IEnumerator AlternativeWorkCycleRoutine()
         {
+            yield return new WaitUntil(() => !_isPaused); // Ждем снятия паузы
+
             yield return MoveCraneToAngle(_unloadingAngle).WaitForCompletion();
-           
+
             yield return new WaitForSeconds(_loadTime);
             OnProcessedLoaded?.Invoke();
 
@@ -143,23 +165,28 @@ namespace Movement
             _craneSequence?.Kill();
             _craneSequence = DOTween.Sequence();
             _craneSequence.Append(CreateRaiseTween());
+
             return _craneSequence;
         }
 
         private Tween CreateRotateTweenAngle(float targetAngle)
         {
             float finalAngle = targetAngle + _rotationOffset;
-            Debug.Log($"[RotateToAngle] Заданный угол: {targetAngle}. Итоговый: {finalAngle:F1}");
+
             return transform.DORotate(new Vector3(0, finalAngle, 0), _rotationDuration).SetEase(Ease.InOutQuad);
         }
 
         private Tween CreateLowerTween(float targetY)
         {
+            OnWinchMoving?.Invoke(targetY, _winchDuration);
+
             return _winchTarget.DOLocalMoveY(targetY, _winchDuration).SetEase(Ease.InOutQuad);
         }
 
         private Tween CreateRaiseTween()
         {
+            OnWinchMoving?.Invoke(_initialWinchPosition.y, _winchDuration);
+
             return _winchTarget.DOLocalMoveY(_initialWinchPosition.y, _winchDuration).SetEase(Ease.InOutQuad);
         }
     }

@@ -23,12 +23,9 @@ namespace Animations
         [SerializeField] private float _weightStep = 0.05f;
 
         private Animator _animator;
-        private WaitForSeconds _waitStartWork;
-        private WaitForSeconds _waitEndOfWork;
         private ProceduralIK _proceduralIK;
         private YAxisMover _yAxisMover;
         private Coroutine _waitCoroutine;
-        private Coroutine _mainHammerCoroutine;
 
         private float _rightHandWeight = 0f;
         private bool _isAttacking = false;
@@ -40,8 +37,6 @@ namespace Animations
         {
             _animator = GetComponent<Animator>();
             _proceduralIK = GetComponent<ProceduralIK>();
-            _waitStartWork = new WaitForSeconds(_startDelay);
-            _waitEndOfWork = new WaitForSeconds(_hammerDuration);
 
             if (_proceduralIK.RightHandTarget.TryGetComponent(out YAxisMover yAxisMover))
             {
@@ -76,7 +71,7 @@ namespace Animations
             if (_isHammeringStarted) return;
 
             _isHammeringStarted = true;
-            _mainHammerCoroutine = StartCoroutine(HammerRoutine());
+            _animator.SetBool(IsHammering, true);
             Debug.Log("Персонаж начал стучать!");
         }
 
@@ -128,12 +123,6 @@ namespace Animations
             onComplete?.Invoke();
         }
 
-        private IEnumerator HammerRoutine()
-        {
-            yield return _waitStartWork;
-            _animator.SetBool(IsHammering, true);
-        }
-
         private IEnumerator WaitBetweenStrokes()
         {
             yield return new WaitForSeconds(0.3f);
@@ -145,7 +134,6 @@ namespace Animations
             _isHammeringStarted = false;
             _isAttacking = false;
 
-            if (_mainHammerCoroutine != null) StopCoroutine(_mainHammerCoroutine);
             if (_waitCoroutine != null) StopCoroutine(_waitCoroutine);
             StopAllCoroutines();
 

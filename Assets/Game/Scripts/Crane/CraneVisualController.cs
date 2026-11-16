@@ -1,4 +1,5 @@
 using UnityEngine;
+using static Unity.Collections.AllocatorManager;
 
 namespace Movement
 {
@@ -13,9 +14,9 @@ namespace Movement
 
         [Tooltip("Рендерер обработанного камня (для альтернативного цикла)")]
         [SerializeField] private MeshRenderer _processedRenderer;
-        [SerializeField] private GameObject _processed;
 
         private CraneController _craneController;
+        private Block _block;
 
         private void Awake()
         {
@@ -56,8 +57,17 @@ namespace Movement
         {
             if (_processedRenderer != null)
                 _processedRenderer.enabled = false;
-            _processed.SetActive(true);
+
             ShowProcessed();
+        }
+
+        private void OnEnableProcessedBloc()
+        {
+            if (_cart != null && _cart.TryDequeue(out Block processedBlock))
+            {
+                _block = processedBlock;
+                _block.gameObject.SetActive(true);
+            }
         }
 
         private void HandleUnloadingStarted()
@@ -75,7 +85,7 @@ namespace Movement
 
         private void ShowProcessed()
         {
-            _processed.SetActive(true);
+            OnEnableProcessedBloc();
         }
 
         private void HideUnprocessed()
