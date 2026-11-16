@@ -1,4 +1,5 @@
 using Movement;
+using System;
 using System.Collections;
 using UnityEngine;
 
@@ -27,9 +28,13 @@ namespace Animations
         private ProceduralIK _proceduralIK;
         private YAxisMover _yAxisMover;
         private Coroutine _waitCoroutine;
+        private Coroutine _mainHammerCoroutine;
 
         private float _rightHandWeight = 0f;
         private bool _isAttacking = false;
+        private bool _isHammeringStarted = false;
+
+        public event Action StopHammered;
 
         private void Awake()
         {
@@ -46,11 +51,6 @@ namespace Animations
             {
                 Debug.LogError("На RightHandTarget не найден компонент YAxisMover!", this);
             }
-        }
-
-        private void Start()
-        {
-            //StartCoroutine(HammerRoutine());
         }
 
         private void OnEnable()
@@ -71,9 +71,18 @@ namespace Animations
                 _scaleDecreaser.OnTargetScaleReached -= StopHammerRoutine;
         }
 
+        public void StartHammering()
+        {
+            if (_isHammeringStarted) return;
+
+            _isHammeringStarted = true;
+            _mainHammerCoroutine = StartCoroutine(HammerRoutine());
+            Debug.Log("Персонаж начал стучать!");
+        }
+
         public void ChangeScaleOnHit()
         {
-            if (_isAttacking)
+            if (_isAttacking || !_isHammeringStarted)
                 return;
 
             _isAttacking = true;
@@ -81,7 +90,11 @@ namespace Animations
             StartCoroutine(LerpWeightRoutine(1f, () =>
             {
                 _yAxisMover.StartMovement();
-                _scaleDecreaser.DecreaseScaleOnHit();
+
+                if (_scaleDecreaser != null)
+                {
+                    _scaleDecreaser.DecreaseScaleOnHit();
+                }
             }));
         }
 
@@ -92,7 +105,10 @@ namespace Animations
                 _yAxisMover.ResetPosition();
                 _isAttacking = false;
 
-                _waitCoroutine = StartCoroutine(WaitBetweenStrokes());
+                if (_isHammeringStarted)
+                {
+                    _waitCoroutine = StartCoroutine(WaitBetweenStrokes());
+                }
             }));
         }
 
@@ -126,6 +142,11 @@ namespace Animations
 
         private void StopHammerRoutine()
         {
+            _isHammeringStarted = false;
+            _isAttacking = false;
+
+            if (_mainHammerCoroutine != null) StopCoroutine(_mainHammerCoroutine);
+            if (_waitCoroutine != null) StopCoroutine(_waitCoroutine);
             StopAllCoroutines();
 
             if (_yAxisMover != null)
@@ -140,10 +161,17 @@ namespace Animations
                 _proceduralIK.SetRightHandPositionWeight(_rightHandWeight);
             }
 
-            _isAttacking = false;
             _animator.SetBool(IsHammering, false);
 
+            StartCoroutine(WaitToReturn());
             Debug.Log("Удары остановлены. Молоток сброшен.");
+        }
+
+        private IEnumerator WaitToReturn()
+        {
+            yield return new WaitForSeconds(1f);
+            StopHammered?.Invoke();
+            _isHammeringStarted = false;
         }
     }
 }
