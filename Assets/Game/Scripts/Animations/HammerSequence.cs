@@ -13,19 +13,18 @@ namespace Animations
         [SerializeField] private ScaleDecreaser _scaleDecreaser;
 
         [Header("Тайминги")]
-        [Tooltip("Сколько секунд ждать перед началом ударов")]
         [SerializeField] private float _startDelay = 5f;
-        [Tooltip("Сколько секунд персонаж будет бить молотком")]
         [SerializeField] private float _hammerDuration = 30f;
 
         [Header("Настройки IK")]
-        [Tooltip("Скорость изменения веса руки (шаг за FixedUpdate)")]
         [SerializeField] private float _weightStep = 0.05f;
 
         private Animator _animator;
         private ProceduralIK _proceduralIK;
         private YAxisMover _yAxisMover;
         private Coroutine _waitCoroutine;
+        private Coroutine _lerpCoroutine;
+        private Coroutine _returnCoroutine;
 
         private float _rightHandWeight = 0f;
         private bool _isAttacking = false;
@@ -72,7 +71,10 @@ namespace Animations
 
             _isHammeringStarted = true;
             _animator.SetBool(IsHammering, true);
-            Debug.Log("Персонаж начал стучать!");
+            Debug.Log("[Hammer] Персонаж начал стучать!");
+
+            // Если нужно, чтобы первый удар пошел сразу
+            // ChangeScaleOnHit(); 
         }
 
         public void ChangeScaleOnHit()
@@ -82,7 +84,7 @@ namespace Animations
 
             _isAttacking = true;
 
-            StartCoroutine(LerpWeightRoutine(1f, () =>
+            _lerpCoroutine = StartCoroutine(LerpWeightRoutine(1f, () =>
             {
                 _yAxisMover.StartMovement();
 
@@ -95,7 +97,7 @@ namespace Animations
 
         private void OnMovementCompleted()
         {
-            StartCoroutine(LerpWeightRoutine(0f, () =>
+            _lerpCoroutine = StartCoroutine(LerpWeightRoutine(0f, () =>
             {
                 _yAxisMover.ResetPosition();
                 _isAttacking = false;
@@ -107,7 +109,7 @@ namespace Animations
             }));
         }
 
-        private IEnumerator LerpWeightRoutine(float targetWeight, System.Action onComplete)
+        private IEnumerator LerpWeightRoutine(float targetWeight, Action onComplete)
         {
             while (!Mathf.Approximately(_rightHandWeight, targetWeight))
             {
@@ -131,11 +133,16 @@ namespace Animations
 
         private void StopHammerRoutine()
         {
+            // Защита от двойного вызова
+            if (!_isHammeringStarted) return;
+
             _isHammeringStarted = false;
             _isAttacking = false;
 
+            // Останавливаем только конкретные корутины, а не всё подряд
             if (_waitCoroutine != null) StopCoroutine(_waitCoroutine);
-            StopAllCoroutines();
+            if (_lerpCoroutine != null) StopCoroutine(_lerpCoroutine);
+            if (_returnCoroutine != null) StopCoroutine(_returnCoroutine);
 
             if (_yAxisMover != null)
             {
@@ -151,15 +158,14 @@ namespace Animations
 
             _animator.SetBool(IsHammering, false);
 
-            StartCoroutine(WaitToReturn());
-            Debug.Log("Удары остановлены. Молоток сброшен.");
+            _returnCoroutine = StartCoroutine(WaitToReturn());
+            Debug.Log("[Hammer] Удары остановлены. Молоток сброшен.");
         }
 
         private IEnumerator WaitToReturn()
         {
             yield return new WaitForSeconds(1f);
             StopHammered?.Invoke();
-            _isHammeringStarted = false;
         }
     }
 }

@@ -1,3 +1,4 @@
+
 using System;
 using System.Collections.Generic;
 using DG.Tweening;
@@ -6,24 +7,22 @@ using UnityEngine;
 public class Cart : MonoBehaviour
 {
     [Header("Настройки в инспекторе")]
-    [Tooltip("Блоки, которые изначально лежат в тележке. Заполните в инспекторе.")]
+    [Tooltip("Блоки, которые изначально лежат в тележке")]
     [SerializeField] private Block[] _initialBlocks;
 
-    [Tooltip("Точка, в которой кран забирает блок. Сюда будет вставать следующий блок.")]
+    [Tooltip("Точка, в которой кран забирает блок")]
     [SerializeField] private Transform _targetPosition;
 
-    [Tooltip("Время сдвига тележки в секундах.")]
+    [Tooltip("Время сдвига тележки")]
     [SerializeField] private float _moveDuration = 0.5f;
 
     [Header("Настройки вместимости")]
-    [Tooltip("Максимальное количество блоков в тележке")]
     [SerializeField] private int _maxCapacity = 3;
 
     private Queue<Block> _blocksQueue;
 
     public int BlocksCount => _blocksQueue.Count;
 
-    // События, на которые будет подписываться менеджер
     public event Action OnCartEmpty;
     public event Action OnCartFull;
 
@@ -39,10 +38,11 @@ public class Cart : MonoBehaviour
             block = _blocksQueue.Dequeue();
 
             MoveToNextBlock();
-            Debug.Log(_blocksQueue.Count);
-            // Если тележка опустела
+
             if (_blocksQueue.Count == 0)
             {
+                Debug.Log("[Cart] Все блоки забраны. Телега заполнена.");
+
                 OnCartEmpty?.Invoke();
             }
 
@@ -65,26 +65,34 @@ public class Cart : MonoBehaviour
 
             Block nextBlock = _blocksQueue.Peek();
 
-            float offsetX = _targetPosition.position.x - nextBlock.transform.position.x;
+            // ВЫЧИСЛЯЕМ АБСОЛЮТНУЮ ЦЕЛЬ:
+            // Берем X точки захвата и вычитаем локальный X блока (то, насколько он смещен от центра тележки).
+            // Это дает нам точную координату X, в которой должна оказаться тележка.
+            float targetCartX = _targetPosition.position.x - nextBlock.transform.localPosition.x;
 
-            transform.DOMoveX(transform.position.x + offsetX, _moveDuration).SetEase(Ease.InOutQuad);
+            // Останавливаем предыдущую анимацию движения (чтобы они не спорили)
+            transform.DOKill();
+
+            // Едем в рассчитанную точку
+            transform.DOMoveX(targetCartX, _moveDuration).SetEase(Ease.InOutQuad);
         }
     }
 
     public void ResetCart()
     {
+        transform.DOKill();
+
         _blocksQueue = new Queue<Block>(_initialBlocks);
 
-        foreach (var block in _initialBlocks)
+        foreach (Block block in _blocksQueue)
         {
             if (block != null)
                 block.gameObject.SetActive(false);
         }
 
-        if (_targetPosition != null)
-        {
-            transform.DOMoveX(_targetPosition.position.x, _moveDuration).SetEase(Ease.InOutQuad);
-        }
+        Debug.Log(
+            $"[Cart] Очередь восстановлена. Блоков: {_blocksQueue.Count}"
+        );
     }
 
     public Block Peek()
@@ -97,17 +105,16 @@ public class Cart : MonoBehaviour
 
     public void Enqueue(Block block)
     {
-        // Добавляем проверку на вместимость
-        if (block != null && _blocksQueue.Count < _maxCapacity)
-        {
-            _blocksQueue.Enqueue(block);
+        if (block == null)
+            return;
 
-            // Если тележка заполнена
-            if (_blocksQueue.Count >= _maxCapacity)
-            {
-                OnCartFull?.Invoke();
-            }
-        }
+        if (_blocksQueue.Count >= _maxCapacity)
+            return;
+
+        _blocksQueue.Enqueue(block);
+
+        if (_blocksQueue.Count >= _maxCapacity)
+            OnCartFull?.Invoke();
     }
 
     public bool HasBlocks()

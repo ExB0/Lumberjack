@@ -1,3 +1,5 @@
+
+using System;
 using DG.Tweening;
 using UnityEngine;
 
@@ -6,7 +8,7 @@ public class CartManager : MonoBehaviour
     [Header("Ссылки")]
     [SerializeField] private Cart _cart;
 
-    [Tooltip("Точка по X, куда тележка должна уехать для разгрузки/обновления")]
+    [Tooltip("Точка разгрузки тележки")]
     [SerializeField] private Transform _unloadPoint;
 
     [Header("Настройки движения")]
@@ -14,20 +16,17 @@ public class CartManager : MonoBehaviour
     [SerializeField] private float _waitTimeAtUnload = 2f;
 
     private float _initialCartX;
-    private bool _isProcessing = false;
+
+    private bool _isProcessing;
+
+    private Sequence _cartSequence;
+
+    public event Action OnCartReady;
 
     private void Awake()
     {
         if (_cart != null)
-        {
-            // Запоминаем только координату X для возврата
             _initialCartX = _cart.transform.position.x;
-        }
-    }
-
-    private void Start()
-    {
-        HandleCartEmpty();
     }
 
     private void OnEnable()
@@ -36,44 +35,76 @@ public class CartManager : MonoBehaviour
             _cart.OnCartEmpty += HandleCartEmpty;
     }
 
+    private void Start()
+    {
+        if (_cart == null)
+        {
+            Debug.LogError("[CartManager] Телега не назначена!", this);
+            return;
+        }
+
+        Debug.Log("[CartManager] Телега готова к первой загрузке.");
+
+        OnCartReady?.Invoke();
+    }
+
     private void OnDisable()
     {
         if (_cart != null)
             _cart.OnCartEmpty -= HandleCartEmpty;
+
+        _cartSequence?.Kill();
     }
 
     private void HandleCartEmpty()
     {
-        if (_isProcessing) return;
+        if (_isProcessing)
+            return;
+
+        if (_cart == null || _unloadPoint == null)
+        {
+            Debug.LogError("[CartManager] Не назначены ссылки!", this);
+            return;
+        }
+
         _isProcessing = true;
 
-        Debug.Log("[CartManager] Тележка опустела. Уезжаем на разгрузку.");
+        Debug.Log("[CartManager] Телега заполнена. Отправляем на разгрузку.");
 
-        Sequence sequence = DOTween.Sequence();
+        _cartSequence?.Kill();
 
-        // 1. Едем в точку разгрузки (только по оси X)
-        sequence.Append(_cart.transform.DOMoveX(_unloadPoint.position.x, _travelDuration).SetEase(Ease.InOutQuad));
+        _cartSequence = DOTween.Sequence();
 
-        // 2. Ждем на точке разгрузки
-        sequence.AppendInterval(_waitTimeAtUnload);
+        _cartSequence.Append(
+            _cart.transform.DOMoveX(
+                _unloadPoint.position.x,
+                _travelDuration
+            ).SetEase(Ease.InOutQuad)
+        );
 
-        // 3. Выполняем сброс данных тележки
-        sequence.AppendCallback(() =>
+        _cartSequence.AppendInterval(_waitTimeAtUnload);
+
+        _cartSequence.AppendCallback(() =>
         {
             _cart.ResetCart();
-            Debug.Log("[CartManager] Тележка обновлена.");
+
+            Debug.Log("[CartManager] Телега разгружена. Блоки восстановлены.");
         });
 
-        // 4. Едем обратно на стартовую позицию (только по оси X)
-        // Ждем _moveDuration из Cart, так как ResetCart тоже запускает анимацию
-        sequence.AppendInterval(_cart.GetComponent<Cart>().GetType() != null ? 0.5f : 0f);
-        sequence.Append(_cart.transform.DOMoveX(_initialCartX, _travelDuration).SetEase(Ease.InOutQuad));
+        _cartSequence.Append(
+            _cart.transform.DOMoveX(
+                _initialCartX,
+                _travelDuration
+            ).SetEase(Ease.InOutQuad)
+        );
 
-        // 5. Завершаем процесс
-        sequence.OnComplete(() =>
+        _cartSequence.OnComplete(() =>
         {
             _isProcessing = false;
-            Debug.Log("[CartManager] Тележка вернулась на место.");
+
+            Debug.Log("[CartManager] Телега вернулась. Готова к загрузке.");
+
+            OnCartReady?.Invoke();
         });
     }
 }

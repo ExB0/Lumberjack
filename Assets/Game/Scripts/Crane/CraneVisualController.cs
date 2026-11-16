@@ -1,3 +1,4 @@
+using Animations;
 using UnityEngine;
 using static Unity.Collections.AllocatorManager;
 
@@ -6,7 +7,8 @@ namespace Movement
     [RequireComponent(typeof(CraneController))]
     public class CraneVisualController : MonoBehaviour
     {
-        [SerializeField] private Cart _cart; 
+        [SerializeField] private Cart _cart;
+        [SerializeField] private ScaleDecreaser _stoneDecreaser;
         [Header("Ссылки на рендереры")]
         [Tooltip("Рендерер необработанного камня (для стандартного цикла)")]
         [SerializeField] private MeshRenderer _unprocessedRenderer;
@@ -43,6 +45,9 @@ namespace Movement
         {
             if (_unprocessedRenderer != null)
                 _unprocessedRenderer.enabled = true;
+
+            if (_stoneDecreaser != null) 
+                _stoneDecreaser.ResetScale();
         }
 
         private void OnEnableProcessedBlock()

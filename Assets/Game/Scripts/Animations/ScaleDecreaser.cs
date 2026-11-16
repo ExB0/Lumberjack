@@ -13,7 +13,7 @@ namespace Animations
         [SerializeField] private float _minScale = 0.1f;
 
         [Header("Целевой масштаб")]
-        [Tooltip("Стартовый масштаб (для справки)")]
+        [Tooltip("Стартовый масштаб камня")]
         [SerializeField] private float _startScale = 2.5f;
 
         [Tooltip("Масштаб, при достижении которого сработает событие")]
@@ -21,46 +21,50 @@ namespace Animations
 
         public event Action OnTargetScaleReached;
 
-        private Transform _transform;
         private bool _isTargetReached = false;
+
         private void Awake()
         {
-            _transform = transform;
+            // Если стартовый масштаб забыли указать в инспекторе, берем текущий
+            if (_startScale <= 0)
+                _startScale = transform.localScale.x;
         }
 
         public void DecreaseScaleOnHit()
         {
-            Vector3 newScale = _transform.localScale - Vector3.one * _scaleStep;
+            Vector3 newScale = transform.localScale - Vector3.one * _scaleStep;
 
             newScale.x = Mathf.Max(newScale.x, _minScale);
             newScale.y = Mathf.Max(newScale.y, _minScale);
             newScale.z = Mathf.Max(newScale.z, _minScale);
 
-            _transform.localScale = newScale;
+            transform.localScale = newScale;
 
             CheckTargetScale();
         }
 
         public void ChangeScaleOnHit()
         {
-            _transform.localScale -= Vector3.one * _scaleStep;
+            transform.localScale -= Vector3.one * _scaleStep;
             CheckTargetScale();
         }
 
         private void CheckTargetScale()
         {
-            if (!_isTargetReached && _transform.localScale.x <= _targetScale)
+            if (!_isTargetReached && transform.localScale.x <= _targetScale)
             {
                 _isTargetReached = true;
-
                 OnTargetScaleReached?.Invoke();
+                Debug.Log($"Достигнут целевой масштаб: {transform.localScale.x}");
             }
         }
 
         public void ResetScale()
         {
-            _transform.localScale = Vector3.one * _startScale;
+            // Используем transform напрямую, чтобы избежать ошибки, если Awake еще не прошел
+            transform.localScale = Vector3.one * _startScale;
             _isTargetReached = false;
+            Debug.Log("[ScaleDecreaser] Камень восстановлен.");
         }
     }
 }
