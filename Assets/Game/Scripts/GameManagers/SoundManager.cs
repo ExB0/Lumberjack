@@ -155,6 +155,11 @@ namespace GameManagers
             _soundEffects.PlayHitSound(clip);
         }
 
+        public void PlayUiSound(AudioClip clip)
+        {
+            if (_soundEffects != null)
+                _soundEffects.PlayUiSound(clip);
+        }
 
         private void ValidateServices()
         {

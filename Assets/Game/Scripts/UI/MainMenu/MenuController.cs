@@ -1,10 +1,13 @@
 ﻿using UI.MainMenu.Buttons;
 using UnityEngine;
+using GameManagers;
 
 namespace UI.MainMenu
 {
     public class MenuController : MonoBehaviour
     {
+        [SerializeField] private AudioClip _buttonClick;
+
         private SmoothCanvas _canvas;
         private MenuButton[] _menuButtons;
         
@@ -29,6 +32,13 @@ namespace UI.MainMenu
 
         public void Hide() =>
            _canvas.Hide();
+
+        public void PlayButtonClick()
+        {
+            var soundManager = SoundManager.Instance;
+            if (soundManager != null)
+                soundManager.PlayUiSound(_buttonClick);
+        }
 
         private void SubscribeToButtons(bool add)
         {

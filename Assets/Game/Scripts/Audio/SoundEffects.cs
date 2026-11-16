@@ -12,6 +12,7 @@ namespace Audio
         [SerializeField] private AudioSource _hitSound;
         [SerializeField] private AudioSource _winSound;
         [SerializeField] private AudioSource _collectSound;
+        [SerializeField] private AudioSource _uiSound;
 
         public void PlayWinSound()
         {
@@ -21,6 +22,12 @@ namespace Audio
         public void PlayCollectSound()
         {
             PlayRandomized(_collectSound);
+        }
+
+        public void PlayUiSound(AudioClip clip)
+        {
+            if (_uiSound != null && clip != null)
+                _uiSound.PlayOneShot(clip);
         }
 
         public void PlayHitSound(AudioClip clip)
