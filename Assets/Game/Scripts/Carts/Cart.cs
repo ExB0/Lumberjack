@@ -41,8 +41,6 @@ public class Cart : MonoBehaviour
 
             if (_blocksQueue.Count == 0)
             {
-                Debug.Log("[Cart] Все блоки забраны. Телега заполнена.");
-
                 OnCartEmpty?.Invoke();
             }
 
@@ -65,15 +63,10 @@ public class Cart : MonoBehaviour
 
             Block nextBlock = _blocksQueue.Peek();
 
-            // ВЫЧИСЛЯЕМ АБСОЛЮТНУЮ ЦЕЛЬ:
-            // Берем X точки захвата и вычитаем локальный X блока (то, насколько он смещен от центра тележки).
-            // Это дает нам точную координату X, в которой должна оказаться тележка.
             float targetCartX = _targetPosition.position.x - nextBlock.transform.localPosition.x;
 
-            // Останавливаем предыдущую анимацию движения (чтобы они не спорили)
             transform.DOKill();
 
-            // Едем в рассчитанную точку
             transform.DOMoveX(targetCartX, _moveDuration).SetEase(Ease.InOutQuad);
         }
     }
@@ -89,36 +82,5 @@ public class Cart : MonoBehaviour
             if (block != null)
                 block.gameObject.SetActive(false);
         }
-
-        Debug.Log(
-            $"[Cart] Очередь восстановлена. Блоков: {_blocksQueue.Count}"
-        );
-    }
-
-    public Block Peek()
-    {
-        if (_blocksQueue.Count > 0)
-            return _blocksQueue.Peek();
-
-        return null;
-    }
-
-    public void Enqueue(Block block)
-    {
-        if (block == null)
-            return;
-
-        if (_blocksQueue.Count >= _maxCapacity)
-            return;
-
-        _blocksQueue.Enqueue(block);
-
-        if (_blocksQueue.Count >= _maxCapacity)
-            OnCartFull?.Invoke();
-    }
-
-    public bool HasBlocks()
-    {
-        return _blocksQueue.Count > 0;
     }
 }

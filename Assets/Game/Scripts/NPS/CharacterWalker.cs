@@ -1,29 +1,17 @@
 using System;
 using System.Collections;
 using Animations;
-using DG.Tweening;
 using UnityEngine;
-using UnityEngine.AI;
 
 namespace Movement
 {
-    [RequireComponent(typeof(Animator))]
-    [RequireComponent(typeof(NavMeshAgent))]
+    [RequireComponent(typeof(CharacterMover))]
     public class CharacterWalker : MonoBehaviour
     {
-        private const string _walkStateName = "HumanF@Walk01_Forward";
-        private const string _idleStateName = "HumanM@Idle01";
-        private const float _arrivalThreshold = 0.1f;
-        private const float _durationAnimationMixing = 0.2f;
-
-        [Header("Настройки поворота")]
-        [SerializeField] private float _rotationDuration = 0.3f;
         [SerializeField] private CraneController _craneController;
         [SerializeField] private Transform _target;
 
-        private Animator _animator;
-        private NavMeshAgent _agent;
-        private bool _isWalking;
+        private CharacterMover _mover;
         private Vector3 _startPosition;
         private Quaternion _startRotation;
         private Coroutine _movementCoroutine;
@@ -33,13 +21,11 @@ namespace Movement
 
         private void Awake()
         {
-            _animator = GetComponent<Animator>();
-            _agent = GetComponent<NavMeshAgent>();
+            _mover = GetComponent<CharacterMover>();
             _hammerSequence = GetComponent<HammerSequence>();
 
-            _agent.updateRotation = false;
-
-            SpawnOnNavMesh();
+            // Просим мувер поставить нас на сетку при старте
+            _mover.WarpToNavMesh();
 
             _startPosition = transform.position;
             _startRotation = transform.rotation;
@@ -71,45 +57,27 @@ namespace Movement
 
         private void MoveTo(Vector3 destination, bool shouldHammer)
         {
-            if (!TrySetOnNavMesh())
-                return;
-
             StopCurrentMovement();
             _movementCoroutine = StartCoroutine(MovementRoutine(destination, shouldHammer));
         }
 
         private IEnumerator MovementRoutine(Vector3 targetPosition, bool shouldHammer)
         {
-            Vector3 direction = targetPosition - transform.position;
-            direction.y = 0;
+            // 1. Делегируем движение муверу и ждем, пока он дойдет
+            yield return _mover.MoveTo(targetPosition);
 
-            if (direction.sqrMagnitude > 0.01f)
+            // 2. Логика после прибытия
+            if (shouldHammer)
             {
-                yield return RotateToRoutine(Quaternion.LookRotation(direction));
+                _hammerSequence.StartHammering();
             }
 
-            BeginWalking(targetPosition);
+            OnDestinationReached?.Invoke();
 
-            yield return WaitForDestinationReached();
-
-            StopWalking(shouldHammer);
-
-            yield return RotateToRoutine(_startRotation);
+            // 3. Возвращаемся в исходный поворот (делегируем муверу)
+            yield return _mover.RotateTo(_startRotation);
 
             _movementCoroutine = null;
-        }
-
-        private bool TrySetOnNavMesh()
-        {
-            if (_agent.isOnNavMesh) return true;
-
-            if (NavMesh.SamplePosition(transform.position, out NavMeshHit hit, 2f, NavMesh.AllAreas))
-            {
-                _agent.Warp(hit.position);
-                return true;
-            }
-
-            return false;
         }
 
         private void StopCurrentMovement()
@@ -120,58 +88,8 @@ namespace Movement
                 _movementCoroutine = null;
             }
 
-            transform.DOKill();
-        }
-
-        private IEnumerator RotateToRoutine(Quaternion targetRotation)
-        {
-            transform.DOKill();
-
-            yield return transform.DORotateQuaternion(targetRotation, _rotationDuration)
-                .SetEase(Ease.InOutQuad)
-                .WaitForCompletion();
-        }
-
-        private void BeginWalking(Vector3 targetPosition)
-        {
-            _isWalking = true;
-            _agent.isStopped = false;
-            _agent.SetDestination(targetPosition);
-            _animator.CrossFade(_walkStateName, _durationAnimationMixing);
-        }
-
-        private IEnumerator WaitForDestinationReached()
-        {
-            yield return new WaitUntil(() =>
-                !_agent.pathPending &&
-                _agent.remainingDistance <= _agent.stoppingDistance + _arrivalThreshold);
-        }
-
-        private void StopWalking(bool shouldHammer)
-        {
-            if (!_isWalking) return;
-
-            _isWalking = false;
-            _agent.isStopped = true;
-            _agent.ResetPath();
-            _animator.CrossFade(_idleStateName, _durationAnimationMixing);
-
-            if (shouldHammer)
-            {
-                _hammerSequence.StartHammering();
-            }
-
-            OnDestinationReached?.Invoke();
-        }
-
-        private void SpawnOnNavMesh()
-        {
-            _agent.enabled = false;
-            if (NavMesh.SamplePosition(transform.position, out NavMeshHit hit, 5f, NavMesh.AllAreas))
-            {
-                transform.position = hit.position;
-            }
-            _agent.enabled = true;
+            // Просим мувер остановиться (сбросить анимации и остановить агента)
+            _mover.StopMovement();
         }
     }
 }

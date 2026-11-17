@@ -25,7 +25,6 @@ namespace Animations
 
         private void Awake()
         {
-            // Если стартовый масштаб забыли указать в инспекторе, берем текущий
             if (_startScale <= 0)
                 _startScale = transform.localScale.x;
         }
@@ -55,16 +54,13 @@ namespace Animations
             {
                 _isTargetReached = true;
                 OnTargetScaleReached?.Invoke();
-                Debug.Log($"Достигнут целевой масштаб: {transform.localScale.x}");
             }
         }
 
         public void ResetScale()
         {
-            // Используем transform напрямую, чтобы избежать ошибки, если Awake еще не прошел
             transform.localScale = Vector3.one * _startScale;
             _isTargetReached = false;
-            Debug.Log("[ScaleDecreaser] Камень восстановлен.");
         }
     }
 }

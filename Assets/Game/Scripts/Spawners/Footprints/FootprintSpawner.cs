@@ -1,5 +1,6 @@
 ﻿using Controller;
 using UnityEngine;
+using UnityEngine.AI;
 
 namespace Spawners.Footprints
 {
@@ -11,10 +12,15 @@ namespace Spawners.Footprints
         [SerializeField] private Sprite _rightFootprint;
         [SerializeField] private Transform _leftFoot;
         [SerializeField] private Transform _rightFoot;
+        [SerializeField] private NavMeshAgent _agent;
         [SerializeField, Min(0.001f)] private float _footprintScale = 0.08f;
         [SerializeField, Min(0.01f)] private float _groundOffset = 0.015f;
         [SerializeField, Min(0.01f)] private float _navMeshSampleDistance = 1.5f;
         [SerializeField] private Color _color = new(1f, 1f, 1f, 0.65f);
+
+        [Header("Movement Detection")]
+        [Tooltip("Минимальная скорость агента (NavMeshAgent), при которой считаем, что он движется.")]
+        [SerializeField, Min(0f)] private float _minVelocity = 0.05f;
 
         private Mover _mover;
         private FootprintPool _pool;
@@ -22,7 +28,6 @@ namespace Spawners.Footprints
         private void Awake()
         {
             _mover = GetComponentInParent<Mover>();
-            Transform playerTransform = _mover != null ? _mover.transform : transform.root;
 
             if (_leftFootprint == null || _rightFootprint == null)
             {
@@ -40,9 +45,21 @@ namespace Spawners.Footprints
         public void SpawnRightFootprint() =>
             Spawn(_rightFoot, _rightFootprint);
 
+        private bool IsMoving
+        {
+            get
+            {
+                if (_mover != null && _mover.IsMoving) return true;
+
+                if (_agent != null && _agent.velocity.sqrMagnitude > _minVelocity * _minVelocity) return true;
+
+                return false;
+            }
+        }
+
         private void Spawn(Transform foot, Sprite sprite)
         {
-            if (!isActiveAndEnabled || _pool == null || _mover == null || !_mover.IsMoving || foot == null || sprite == null)
+            if (!isActiveAndEnabled || _pool == null || !IsMoving || foot == null || sprite == null)
                 return;
 
             Vector3 position = foot.position;
@@ -54,14 +71,30 @@ namespace Spawners.Footprints
                 position = hit.point;
                 normal = hit.normal;
             }
-           
-            Vector3 facing = Vector3.ProjectOnPlane(_mover.transform.forward, normal).normalized;
-            if (facing.sqrMagnitude < 0.001f)
-                facing = Vector3.ProjectOnPlane(_mover.transform.right, normal).normalized;
+
+            Vector3 facing = Vector3.zero;
+
+            if (_mover != null)
+            {
+                facing = _mover.transform.forward;
+            }
+            else if (_agent != null && _agent.velocity.sqrMagnitude > 0.001f)
+            {
+                facing = _agent.velocity;
+            }
+            else
+            {
+                facing = transform.root.forward;
+            }
+
+            Vector3 planarFacing = Vector3.ProjectOnPlane(facing, normal).normalized;
+
+            if (planarFacing.sqrMagnitude < 0.001f)
+                planarFacing = Vector3.ProjectOnPlane(transform.root.right, normal).normalized;
 
             position += normal * _groundOffset;
 
-            Quaternion rotation = Quaternion.LookRotation(-normal, facing);
+            Quaternion rotation = Quaternion.LookRotation(-normal, planarFacing);
 
             _pool.Spawn(sprite, position, rotation, _footprintScale, _color);
         }

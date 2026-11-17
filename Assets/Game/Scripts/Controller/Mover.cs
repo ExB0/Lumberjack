@@ -128,8 +128,8 @@ namespace Controller
         {
             _movement.Face(requestedMovement);
 
-            if (requestedMovement.sqrMagnitude <= 0f || _collisionChecker.IsBlocked(requestedMovement))
-                return Vector3.zero;
+            //if (requestedMovement.sqrMagnitude <= 0f || _collisionChecker.IsBlocked(requestedMovement))
+            //    return Vector3.zero;
 
             return _movement.Move(requestedMovement);
         }

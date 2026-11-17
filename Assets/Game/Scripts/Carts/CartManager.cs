@@ -1,4 +1,3 @@
-
 using System;
 using DG.Tweening;
 using UnityEngine;
@@ -43,8 +42,6 @@ public class CartManager : MonoBehaviour
             return;
         }
 
-        Debug.Log("[CartManager] Телега готова к первой загрузке.");
-
         OnCartReady?.Invoke();
     }
 
@@ -69,8 +66,6 @@ public class CartManager : MonoBehaviour
 
         _isProcessing = true;
 
-        Debug.Log("[CartManager] Телега заполнена. Отправляем на разгрузку.");
-
         _cartSequence?.Kill();
 
         _cartSequence = DOTween.Sequence();
@@ -87,8 +82,6 @@ public class CartManager : MonoBehaviour
         _cartSequence.AppendCallback(() =>
         {
             _cart.ResetCart();
-
-            Debug.Log("[CartManager] Телега разгружена. Блоки восстановлены.");
         });
 
         _cartSequence.Append(
@@ -101,8 +94,6 @@ public class CartManager : MonoBehaviour
         _cartSequence.OnComplete(() =>
         {
             _isProcessing = false;
-
-            Debug.Log("[CartManager] Телега вернулась. Готова к загрузке.");
 
             OnCartReady?.Invoke();
         });

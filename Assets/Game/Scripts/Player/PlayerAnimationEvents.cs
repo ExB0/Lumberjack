@@ -18,15 +18,15 @@ namespace Player
 
         public void AnimationFootstep()
         {
-            if (_legSpawnersControler.FootstepDust != null && _harvester != null)
-                _legSpawnersControler.FootstepDust.Play(_harvester.transform.position);
+            if (_legSpawnersControler.FootstepDust != null)
+                _legSpawnersControler.FootstepDust.Play(transform.position);
         }
 
         public void SpawnLeftFootprint()
         {
-            if(_legSpawnersControler == null) 
+            if (_legSpawnersControler == null) 
                 return;
-
+            
             _legSpawnersControler.FootprintSpawner.SpawnLeftFootprint();
         }
 

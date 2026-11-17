@@ -36,19 +36,11 @@ public class CartCraneManager : MonoBehaviour
 
     private void HandleCartFull()
     {
-        Debug.Log(
-            "[CartCraneManager] Все блоки забраны. Останавливаем кран."
-        );
-
         _crane.PauseWork();
     }
 
     private void HandleCartReady()
     {
-        Debug.Log(
-            "[CartCraneManager] Телега готова. Запускаем кран."
-        );
-
         _crane.ResumeWork();
     }
 }

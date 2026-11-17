@@ -64,8 +64,6 @@ namespace Movement
             if (_isPaused || _pauseRequested)
                 return;
 
-            Debug.Log("[Crane] Телега заполнена. Завершаем текущий цикл перед остановкой.");
-
             _pauseRequested = true;
 
             if (_activeCoroutine == null)
@@ -76,19 +74,14 @@ namespace Movement
         {
             if (_pauseRequested)
             {
-                Debug.Log("[Crane] Телега вернулась до завершения цикла. Продолжаем работу.");
-
                 _pauseRequested = false;
                 return;
             }
 
             if (!_isPaused)
             {
-                Debug.LogWarning("[Crane] Кран уже работает.");
                 return;
             }
-
-            Debug.Log("[Crane] Телега готова. Возобновляем работу.");
 
             _isPaused = false;
 
@@ -99,8 +92,6 @@ namespace Movement
         {
             _pauseRequested = false;
             _isPaused = true;
-
-            Debug.Log("[Crane] Кран остановлен в начальной позиции.");
         }
 
         private void StartWorkCycle()
@@ -110,19 +101,11 @@ namespace Movement
 
             if (_useAlternativeCycle)
             {
-                Debug.Log("[Crane] Запуск альтернативного цикла.");
-
-                _activeCoroutine = StartCoroutine(
-                    AlternativeWorkCycleRoutine()
-                );
+                _activeCoroutine = StartCoroutine(AlternativeWorkCycleRoutine());
             }
             else
             {
-                Debug.Log("[Crane] Запуск обычного цикла.");
-
-                _activeCoroutine = StartCoroutine(
-                    WorkCycleRoutine()
-                );
+                _activeCoroutine = StartCoroutine(WorkCycleRoutine());
             }
         }
 
@@ -156,17 +139,11 @@ namespace Movement
 
             _useAlternativeCycle = true;
 
-            Debug.Log("[Crane] Запуск цикла загрузки обработанного камня.");
-
-            _activeCoroutine = StartCoroutine(
-                AlternativeWorkCycleRoutine()
-            );
+            _activeCoroutine = StartCoroutine(AlternativeWorkCycleRoutine());
         }
 
         private IEnumerator WorkCycleRoutine()
         {
-            Debug.Log("[Crane] Обычный цикл: получение необработанного камня.");
-
             yield return LowerWinch(_loadingWinchY).WaitForCompletion();
 
             if (_isPaused)
@@ -196,8 +173,6 @@ namespace Movement
 
             yield return ReturnToStart().WaitForCompletion();
 
-            Debug.Log("[Crane] Обычный цикл завершен. Ожидаем обработку камня.");
-
             _activeCoroutine = null;
 
             if (_pauseRequested)
@@ -206,8 +181,6 @@ namespace Movement
 
         private IEnumerator AlternativeWorkCycleRoutine()
         {
-            Debug.Log("[Crane] Альтернативный цикл: загрузка обработанного камня.");
-
             yield return MoveCraneToAngle(_unloadingAngle).WaitForCompletion();
 
             if (_isPaused)
@@ -245,8 +218,6 @@ namespace Movement
 
             yield return ReturnToStart().WaitForCompletion();
 
-            Debug.Log("[Crane] Альтернативный цикл завершен. Возвращаемся к обычному циклу.");
-
             _useAlternativeCycle = false;
             _activeCoroutine = null;
 
@@ -265,12 +236,8 @@ namespace Movement
 
             _craneSequence = DOTween.Sequence();
 
-            _craneSequence.Append(
-                transform.DORotateQuaternion(
-                    _initialCraneRotation,
-                    _rotationDuration
-                ).SetEase(Ease.InOutQuad)
-            );
+            _craneSequence.Append(transform.DORotateQuaternion(_initialCraneRotation, _rotationDuration)
+                .SetEase(Ease.InOutQuad));
 
             return _craneSequence;
         }
@@ -324,33 +291,24 @@ namespace Movement
         {
             float finalAngle = targetAngle + _rotationOffset;
 
-            return transform.DORotate(
-                new Vector3(0, finalAngle, 0),
-                _rotationDuration
-            ).SetEase(Ease.InOutQuad);
+            return transform.DORotate(new Vector3(0, finalAngle, 0), _rotationDuration)
+                .SetEase(Ease.InOutQuad);
         }
 
         private Tween CreateLowerTween(float targetY)
         {
             OnWinchMoving?.Invoke(targetY, _winchDuration);
 
-            return _winchTarget.DOLocalMoveY(
-                targetY,
-                _winchDuration
-            ).SetEase(Ease.InOutQuad);
+            return _winchTarget.DOLocalMoveY(targetY, _winchDuration)
+                .SetEase(Ease.InOutQuad);
         }
 
         private Tween CreateRaiseTween()
         {
-            OnWinchMoving?.Invoke(
-                _initialWinchPosition.y,
-                _winchDuration
-            );
+            OnWinchMoving?.Invoke(_initialWinchPosition.y, _winchDuration);
 
-            return _winchTarget.DOLocalMoveY(
-                _initialWinchPosition.y,
-                _winchDuration
-            ).SetEase(Ease.InOutQuad);
+            return _winchTarget.DOLocalMoveY(_initialWinchPosition.y, _winchDuration)
+                .SetEase(Ease.InOutQuad);
         }
 
         private void OnDestroy()
