@@ -70,8 +70,8 @@ namespace Weather
                 emission.rateOverTime = layer.rate * intensity * gust;
                 if (intensity > 0f && !layer.particles.isPlaying)
                     layer.particles.Play(false);
-                else if (intensity <= 0f && layer.particles.isPlaying)
-                    layer.particles.Stop(false, ParticleSystemStopBehavior.StopEmitting);
+                else if (intensity <= 0f && layer.particles.IsAlive(false))
+                    layer.particles.Stop(false, ParticleSystemStopBehavior.StopEmittingAndClear);
             }
         }
     }

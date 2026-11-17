@@ -64,9 +64,9 @@ namespace Weather
                 if (!_particles.isPlaying)
                     _particles.Play(false);
             }
-            else if (_particles.isPlaying)
+            else if (_particles.IsAlive(false))
             {
-                _particles.Stop(false, ParticleSystemStopBehavior.StopEmitting);
+                _particles.Stop(false, ParticleSystemStopBehavior.StopEmittingAndClear);
             }
         }
 

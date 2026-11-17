@@ -45,8 +45,9 @@ Shader "Lumberjack/Illustrated Island Ground"
             float2 delta=p-a-ab*saturate(dot(p-a,ab)/dot(ab,ab));
             return dot(delta,delta);
         }
-        float pathDistance(float2 p)
+        float pathDistance(float2 p, out float shorePath)
         {
+            shorePath = 1e4;
             float d=segmentDistance(p,float2(35.0000,24.0000),float2(36.4609,26.0234));
             d=min(d,segmentDistance(p,float2(36.4609,26.0234),float2(38.5625,28.9375)));
             d=min(d,segmentDistance(p,float2(38.5625,28.9375),float2(40.8828,32.1328)));
@@ -77,7 +78,16 @@ Shader "Lumberjack/Illustrated Island Ground"
                 bridgeDistance=min(bridgeDistance,segmentDistance(p,float2(61,47.4),float2(67,50.5)));
                 bridgeDistance=min(bridgeDistance,segmentDistance(p,float2(67,50.5),float2(73.5,53.5)));
                 bridgeDistance=min(bridgeDistance,segmentDistance(p,float2(73.5,53.5),float2(80.5,55.5)));
-                bridgeDistance=min(bridgeDistance,segmentDistance(p,float2(80.5,55.5),float2(88.16,56.52)));
+                if (_WestBridgePathEnabled > .5)
+                {
+                    bridgeDistance=min(bridgeDistance,segmentDistance(p,float2(80.5,55.5),float2(85.5,55.86)));
+                    bridgeDistance=min(bridgeDistance,segmentDistance(p,float2(85.5,55.86),float2(93.3,55.86)));
+                    shorePath=sqrt(bridgeDistance);
+                }
+                else
+                {
+                    bridgeDistance=min(bridgeDistance,segmentDistance(p,float2(80.5,55.5),float2(88.16,56.52)));
+                }
                 d=min(d,sqrt(bridgeDistance));
             }
             if (_LeftPathEnabled > .5)
@@ -91,12 +101,14 @@ Shader "Lumberjack/Illustrated Island Ground"
             }
             if (_WestBridgePathEnabled > .5)
             {
-                float westDistance = segmentDistance(p, float2(46,55), float2(40,54.5));
-                westDistance = min(westDistance, segmentDistance(p, float2(40,54.5), float2(34,52.5)));
-                westDistance = min(westDistance, segmentDistance(p, float2(34,52.5), float2(28,52)));
-                westDistance = min(westDistance, segmentDistance(p, float2(28,52), float2(22,53.5)));
-                westDistance = min(westDistance, segmentDistance(p, float2(22,53.5), float2(15.45,56.52)));
-                d = min(d, sqrt(westDistance));
+                float westDistance = segmentDistance(p, float2(46,55), float2(41,54.6));
+                westDistance = min(westDistance, segmentDistance(p, float2(41,54.6), float2(36,54.72)));
+                westDistance = min(westDistance, segmentDistance(p, float2(36,54.72), float2(31,55.25)));
+                westDistance = min(westDistance, segmentDistance(p, float2(31,55.25), float2(26,55.51)));
+                westDistance = min(westDistance, segmentDistance(p, float2(26,55.51), float2(10.45,55.51)));
+                float westPath = sqrt(westDistance) + .24 * smoothstep(17, 23, p.x);
+                shorePath = min(shorePath, westPath);
+                d = min(d, westPath);
             }
             return d;
         }
@@ -110,7 +122,9 @@ Shader "Lumberjack/Illustrated Island Ground"
             float coast=IN.worldPos.y-_WaterLevel-_GrassHeight + (noise21(p*1.7)-.5)*.32 + (small-.5)*.11;
             float edgeAA=max(fwidth(coast)*.8,.012);
             float grassMask=smoothstep(-edgeAA,edgeAA,coast);
-            float pathField=pathDistance(p)-_PathWidth + (noise21(p*.55+71)-.5)*1.10 + (noise21(p*2.1+19)-.5)*.28 + (small-.5)*.18;
+            float shorePath;
+            float edgeNoise=(noise21(p*.55+71)-.5)*1.10 + (noise21(p*2.1+19)-.5)*.28 + (small-.5)*.18;
+            float pathField=pathDistance(p,shorePath)-_PathWidth+edgeNoise;
             float pathAA=max(fwidth(pathField)*.7,.018);
             float pathMask=1-smoothstep(-pathAA,pathAA,pathField);
             float greenPatch=smoothstep(.44,.49,noise21(p*.70+17));
@@ -128,6 +142,8 @@ Shader "Lumberjack/Illustrated Island Ground"
             float3 dirt=lerp(_PathColor.rgb,_PathLight.rgb,dirtTone);
             dirt*=1-smoothstep(.80,.86,small)*.055;
             float3 meadow=lerp(grass,dirt,pathMask);
+            float shoreTrail = 1-smoothstep(-.12,.22,shorePath-_PathWidth+edgeNoise);
+            sand = lerp(sand, lerp(sand,dirt,.55), shoreTrail);
             o.Albedo=lerp(sand,meadow,grassMask);
             o.Alpha=1;
         }
