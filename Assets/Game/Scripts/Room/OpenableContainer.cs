@@ -15,17 +15,15 @@ public class OpenableContainer : MonoBehaviour
     [SerializeField] private float _animationDuration = 0.6f;
     [SerializeField] private Ease _openEase = Ease.OutBack;
     [SerializeField] private Ease _closeEase = Ease.InOutQuad;
+    [SerializeField] private bool _isOpen = false;
 
     private Quaternion _closedRotation;
     private Quaternion _openRotation;
-    private bool _isOpen = false;
+    
     private bool _isAnimating = false;
-
-    public bool IsOpen => _isOpen;
 
     private void Awake()
     {
-        // Если дверь не назначена, считаем, что открывается сам корневой объект
         if (_doorTransform == null)
             _doorTransform = transform;
 
@@ -33,7 +31,6 @@ public class OpenableContainer : MonoBehaviour
         _openRotation = _closedRotation * Quaternion.Euler(_openLocalEulerAngles);
     }
 
-    // Вызывается из RoomInteractor при клике
     public void Toggle()
     {
         if (_isAnimating) return;
@@ -44,7 +41,6 @@ public class OpenableContainer : MonoBehaviour
         Quaternion targetRotation = _isOpen ? _openRotation : _closedRotation;
         Ease targetEase = _isOpen ? _openEase : _closeEase;
 
-        // Убиваем предыдущие твины, если они были
         _doorTransform.DOKill();
 
         _doorTransform.DOLocalRotateQuaternion(targetRotation, _animationDuration)

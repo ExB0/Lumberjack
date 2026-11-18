@@ -8,12 +8,18 @@ namespace UI
 
         private void OnEnable()
         {
-            _houseUnloadZone.SetActive(true);
+            if (_houseUnloadZone != null)
+            {
+                _houseUnloadZone.SetActive(true);
+            }
         }
 
         private void OnDisable()
         {
-            _houseUnloadZone.SetActive(false);
+            if (_houseUnloadZone != null)
+            {
+                _houseUnloadZone.SetActive(false);
+            }
         }
     }
 }

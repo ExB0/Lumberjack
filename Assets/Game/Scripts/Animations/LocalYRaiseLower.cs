@@ -10,9 +10,6 @@ public class LocalYRaiseLower : MonoBehaviour
     [SerializeField] private ContinuousRotation _physicalContinuousRotation;
     [SerializeField] private ContinuousRotation _visuallyContinuousRotation;
 
-    [Tooltip("Если включено — при остановке частиц очищать уже существующие")]
-    [SerializeField] private bool clearOnStop = false;
-
     [Header("Timing")]
     [Tooltip("Сколько ждать до начала подъёма")]
     [SerializeField] private float startDelay = 1f;

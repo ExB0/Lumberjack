@@ -5,7 +5,6 @@ public class ButterflyFlight : MonoBehaviour
     [SerializeField] private Transform _zoneCenter;
     [SerializeField] private float _flightRadius = 3f;
     [SerializeField] private float _flightSpeed = 1.5f;
-    [SerializeField] private float _floatSpeed = 0.8f;
     [SerializeField] private float _verticalLoops = 2f;
     [SerializeField] private float _rotationSpeed = 4f;
     [SerializeField] private float _floatAmplitude = 0.5f;

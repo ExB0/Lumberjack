@@ -15,7 +15,6 @@ namespace Spawners.Footprints
         [SerializeField] private NavMeshAgent _agent;
         [SerializeField, Min(0.001f)] private float _footprintScale = 0.08f;
         [SerializeField, Min(0.01f)] private float _groundOffset = 0.015f;
-        [SerializeField, Min(0.01f)] private float _navMeshSampleDistance = 1.5f;
         [SerializeField] private Color _color = new(1f, 1f, 1f, 0.65f);
 
         [Header("Movement Detection")]

@@ -1,6 +1,5 @@
 using System;
 using Controller;
-using Tutorial.Tutorial3D;
 using UnityEngine;
 
 namespace Levels
@@ -71,7 +70,7 @@ namespace Levels
         private void OnProgressChanged(LevelObjectiveState objective)
         {
             if (objective.Definition.Id != _objectiveId) return;
-
+         
             if (objective.IsComplete)
                 CompleteTarget();
         }
@@ -90,6 +89,8 @@ namespace Levels
             Reached?.Invoke();
 
             _tracker.ReportReached(_objectiveId);
+
+            CompleteTarget();
         }
 
         private void CompleteTarget()

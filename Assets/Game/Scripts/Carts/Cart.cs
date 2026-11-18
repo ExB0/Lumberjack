@@ -16,15 +16,11 @@ public class Cart : MonoBehaviour
     [Tooltip("Время сдвига тележки")]
     [SerializeField] private float _moveDuration = 0.5f;
 
-    [Header("Настройки вместимости")]
-    [SerializeField] private int _maxCapacity = 3;
-
     private Queue<Block> _blocksQueue;
 
     public int BlocksCount => _blocksQueue.Count;
 
     public event Action OnCartEmpty;
-    public event Action OnCartFull;
 
     private void Awake()
     {

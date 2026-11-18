@@ -1,79 +1,100 @@
-using Player;
 using UnityEngine;
+using DG.Tweening;
+using YG;
 
-[RequireComponent(typeof(Collider))]
 public class ItemPickupIK : MonoBehaviour
 {
-    [Header("Detection")]
-    [Tooltip("Тег объекта, который может подобрать предмет (обычно Player)")]
-    [SerializeField] private string _playerTag = "Player";
+    [Header("References")]
+    [SerializeField] private ProceduralIK _ik;
 
-    [Header("Pickup")]
-    [Tooltip("Скорость изменения веса в секунду (1 = за 1 секунду)")]
+    [Header("Settings")]
     [SerializeField] private float _pickupSpeed = 0.5f;
 
-    [Tooltip("Сбрасывать вес, если игрок вышел из триггера до полного подбора")]
-    [SerializeField] private bool _resetOnExit = true;
+    [Header("After Pickup")]
+    [Tooltip("Объект, который нужно включить после подбора предмета (например, точка LevelObjectiveTarget)")]
+    [SerializeField] private GameObject _targetToEnable;
 
-    private ProceduralIK _ik;
+    [Tooltip("Разрешить поджигать сено после подбора этого предмета?")]
+    [SerializeField] private bool _allowBurningHay = true;
+
+    private Transform _originalHandTarget;
+    private Transform _currentItem;
     private float _currentWeight;
-    private bool _isPicking;
+    private Tween _weightTween;
+
+    private void Awake()
+    {
+        if (_ik == null) _ik = GetComponent<ProceduralIK>();
+
+        _originalHandTarget = _ik.RightHandTarget;
+    }
 
     private void OnTriggerEnter(Collider other)
     {
-        if (other.TryGetComponent(out Harvester harvester) == false) 
-            return;
+        if (other.TryGetComponent(out Item item))
+        {
+            if (_currentItem != null) return;
 
-        var ik = harvester.GetComponentInParent<ProceduralIK>();
+            _currentItem = item.transform;
 
-        if (ik == null)
-            return;
+            _ik.SetRightHandTarget(_currentItem);
 
-        _ik = ik;
-        _isPicking = true;
+            _weightTween?.Kill();
+
+            _weightTween = DOTween.To(() => _currentWeight, x =>
+            {
+                _currentWeight = x;
+                _ik.SetRightHandPositionWeight(_currentWeight);
+            }, 1f, 1f / _pickupSpeed).OnComplete(PickupComplete);
+        }
     }
 
     private void OnTriggerExit(Collider other)
     {
-        if (other.TryGetComponent(out Harvester harvester) == false)
-            return;
-
-        if (harvester.GetComponentInParent<ProceduralIK>() != _ik)
-            return;
-
-        _isPicking = false;
-    }
-
-    private void Update()
-    {
-        if (_ik == null)
-            return;
-
-        if (!_isPicking && !_resetOnExit)
-            return;
-
-        float dir = _isPicking ? 1f : -1f;
-        _currentWeight = Mathf.Clamp01(_currentWeight + dir * _pickupSpeed * Time.deltaTime);
-        _ik.SetRightHandPositionWeight(_currentWeight);
-
-        if (_isPicking && _currentWeight >= 1f)
+        if (other.TryGetComponent(out Item item))
         {
-            CompletePickup();
-        }
-        else if (!_isPicking && _currentWeight <= 0f)
-        {
-            _ik = null;
+            if (_currentItem == item.transform)
+            {
+                _currentItem = null;
+                _ik.SetRightHandTarget(_originalHandTarget);
+
+                _weightTween?.Kill();
+
+                _weightTween = DOTween.To(() => _currentWeight, x =>
+                {
+                    _currentWeight = x;
+                    _ik.SetRightHandPositionWeight(_currentWeight);
+                }, 0f, 1f / _pickupSpeed);
+            }
         }
     }
 
-    private void CompletePickup()
+    private void PickupComplete()
     {
-        // Сбрасываем значение и отвязываемся
-        _ik.SetRightHandPositionWeight(0f);
-        _ik = null;
+        if (_currentItem != null)
+        {
+            Destroy(_currentItem.gameObject);
+        }
+
+        if (_allowBurningHay && YG2.saves != null)
+        {
+            YG2.saves.CanBurnHay = true;
+            YG2.SaveProgress();
+        }
+
+        if (_targetToEnable != null)
+        {
+            _targetToEnable.SetActive(true);
+        }
+
         _currentWeight = 0f;
-        _isPicking = false;
+        _ik.SetRightHandPositionWeight(0f);
+        _ik.SetRightHandTarget(_originalHandTarget);
+        _currentItem = null;
+    }
 
-        Destroy(gameObject);
+    private void OnDestroy()
+    {
+        _weightTween?.Kill();
     }
 }

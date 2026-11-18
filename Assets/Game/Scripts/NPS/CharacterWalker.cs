@@ -24,7 +24,6 @@ namespace Movement
             _mover = GetComponent<CharacterMover>();
             _hammerSequence = GetComponent<HammerSequence>();
 
-            // ѕросим мувер поставить нас на сетку при старте
             _mover.WarpToNavMesh();
 
             _startPosition = transform.position;
@@ -50,7 +49,6 @@ namespace Movement
 
         public void ReturnToStartPosition()
         {
-            Debug.Log("[Walker] ¬озврат на стартовую позицию...");
             MoveTo(_startPosition, shouldHammer: false);
             _craneController.RemoveFinishedStone();
         }
@@ -63,10 +61,8 @@ namespace Movement
 
         private IEnumerator MovementRoutine(Vector3 targetPosition, bool shouldHammer)
         {
-            // 1. ƒелегируем движение муверу и ждем, пока он дойдет
             yield return _mover.MoveTo(targetPosition);
 
-            // 2. Ћогика после прибыти€
             if (shouldHammer)
             {
                 _hammerSequence.StartHammering();
@@ -74,7 +70,6 @@ namespace Movement
 
             OnDestinationReached?.Invoke();
 
-            // 3. ¬озвращаемс€ в исходный поворот (делегируем муверу)
             yield return _mover.RotateTo(_startRotation);
 
             _movementCoroutine = null;
@@ -88,7 +83,6 @@ namespace Movement
                 _movementCoroutine = null;
             }
 
-            // ѕросим мувер остановитьс€ (сбросить анимации и остановить агента)
             _mover.StopMovement();
         }
     }

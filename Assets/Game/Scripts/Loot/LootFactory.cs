@@ -8,7 +8,6 @@ namespace Loot
 
         [Header("Configs")]
         [SerializeField] private LootSpawnConfig[] _configs;
-        [SerializeField] private int _maxCount = 40;
 
         public LootItem Spawn(
             LootType lootType,

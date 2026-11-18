@@ -22,7 +22,6 @@ public class RoomInteractor : MonoBehaviour
     {
         if (_roomCamera == null) return;
 
-        // Если сейчас какой-то предмет в центре экрана, клик только по нему
         if (FindableItem.CurrentInspectedItem != null)
         {
             FindableItem.CurrentInspectedItem.FlyAwayAndDestroy();
@@ -34,7 +33,6 @@ public class RoomInteractor : MonoBehaviour
 
         if (Physics.Raycast(ray, out hit, _interactDistance, _interactableLayer))
         {
-            // 1. Это предмет для поиска?
             FindableItem item = hit.collider.GetComponent<FindableItem>();
             if (item != null && item.CurrentState == FindableItem.ItemState.Idle)
             {
@@ -42,16 +40,12 @@ public class RoomInteractor : MonoBehaviour
                 return;
             }
 
-            // 2. Это шкаф/сундук?
             OpenableContainer container = hit.collider.GetComponent<OpenableContainer>();
             if (container != null)
             {
                 container.Toggle();
-                Debug.Log($"Клик");
                 return;
             }
-
-            Debug.Log($"Клик по объекту: {hit.collider.name} (нет подходящего компонента)");
         }
     }
 }

@@ -73,7 +73,6 @@ public static class Level01ObjectivesStyle
         importer.textureType=TextureImporterType.Sprite; importer.spriteImportMode=SpriteImportMode.Multiple;
         importer.mipmapEnabled=false; importer.alphaIsTransparency=true; importer.spritePixelsPerUnit=100;
         importer.textureCompression=TextureImporterCompression.Uncompressed;
-        importer.spritesheet=new[]{new SpriteMetaData { name=Path.GetFileNameWithoutExtension(file), rect=new Rect(left,bottom,right-left+1,top-bottom+1), pivot=new Vector2(.5f,.5f), alignment=(int)SpriteAlignment.Center, border=Vector4.one*border }};
         importer.SaveAndReimport(); Object.DestroyImmediate(tex);
         return SpriteAt(path);
     }

@@ -6,21 +6,23 @@ namespace Movement
     public class WaypointWalker : MonoBehaviour
     {
         [Header("Настройки маршрута")]
-        [Tooltip("Массив точек, по которым будет ходить персонаж")]
+        [Tooltip("Массив точек. ПОСЛЕДНЯЯ точка используется только для события с пожаром!")]
         [SerializeField] private Transform[] _waypoints;
 
-        [Tooltip("Зациклить маршрут? (если выключено, персонаж пройдет маршрут 1 раз)")]
+        [Tooltip("Зациклить маршрут?")]
         [SerializeField] private bool _loop = true;
 
         [Tooltip("Задержка в секундах в каждой точке")]
         [SerializeField] private float _waitTimeAtPoint = 2f;
 
         [Header("Взаимодействие с камерой")]
-        [Tooltip("Смотреть на камеру при остановке на точке?")]
         [SerializeField] private bool _lookAtCameraOnStop = true;
-
-        [Tooltip("Ссылка на камеру. Если пусто, скрипт попытается найти главную камеру (Main Camera)")]
         [SerializeField] private Transform _cameraTransform;
+
+        [Header("Анимация")]
+        [SerializeField] private Animator _animator;
+        [Tooltip("Имя параметра (Bool) для анимации разговора")]
+        [SerializeField] private string _talkAnimParam = "isPlayTalk";
 
         private CharacterMover _mover;
         private Coroutine _patrolCoroutine;
@@ -28,27 +30,36 @@ namespace Movement
         private void Awake()
         {
             _mover = GetComponent<CharacterMover>();
+            if (_animator == null) _animator = GetComponent<Animator>();
 
             if (_cameraTransform == null && Camera.main != null)
-            {
                 _cameraTransform = Camera.main.transform;
-            }
         }
 
         private void Start()
         {
-            if (_waypoints.Length > 0 && _mover != null)
+            if (_waypoints.Length > 1 && _mover != null)
             {
                 StartPatrol();
             }
         }
 
-        public void StartPatrol()
+        private void OnEnable()
+        {
+            //if (_waypoints.Length > 1 && _mover != null)
+            //{
+            //    StartPatrol();
+            //}
+
+            StartPatrol();
+        }
+
+        public void StartPatrol(int startIndex = 0)
         {
             if (_patrolCoroutine != null)
                 StopCoroutine(_patrolCoroutine);
 
-            _patrolCoroutine = StartCoroutine(PatrolRoutine());
+            _patrolCoroutine = StartCoroutine(PatrolRoutine(startIndex));
         }
 
         public void StopPatrol()
@@ -61,9 +72,70 @@ namespace Movement
             }
         }
 
-        private IEnumerator PatrolRoutine()
+        public void GoToLastPointAndTalk()
         {
-            int currentIndex = 0;
+            if (_waypoints.Length == 0) return;
+
+            StopPatrol();
+            StartCoroutine(GoToLastPointRoutine());
+        }
+
+        public void ReturnToPatrol()
+        {
+            StopAllCoroutines();
+
+            if (_animator != null)
+                _animator.SetBool(_talkAnimParam, false);
+
+            int closestIndex = 0;
+            float minDistance = float.MaxValue;
+            int patrolLength = _waypoints.Length - 1;
+
+            for (int i = 0; i < patrolLength; i++)
+            {
+                float dist = Vector3.Distance(transform.position, _waypoints[i].position);
+                if (dist < minDistance)
+                {
+                    minDistance = dist;
+                    closestIndex = i;
+                }
+            }
+
+            StartPatrol(closestIndex);
+        }
+
+        private IEnumerator GoToLastPointRoutine()
+        {
+            Transform lastPoint = _waypoints[_waypoints.Length - 1];
+
+            yield return _mover.MoveTo(lastPoint.position);
+
+            if (_lookAtCameraOnStop && _cameraTransform != null)
+            {
+                Vector3 directionToCamera = _cameraTransform.position - transform.position;
+                directionToCamera.y = 0;
+                if (directionToCamera.sqrMagnitude > 0.01f)
+                {
+                    Quaternion lookRotation = Quaternion.LookRotation(directionToCamera);
+                    yield return _mover.RotateTo(lookRotation);
+                }
+            }
+
+            if (_animator != null)
+                _animator.SetBool(_talkAnimParam, true);
+
+            while (true)
+            {
+                yield return null;
+            }
+        }
+
+        private IEnumerator PatrolRoutine(int startIndex)
+        {
+            int currentIndex = startIndex;
+            int patrolLength = _waypoints.Length - 1;
+
+            if (patrolLength <= 0) yield break;
 
             while (true)
             {
@@ -74,13 +146,10 @@ namespace Movement
                 if (_lookAtCameraOnStop && _cameraTransform != null)
                 {
                     Vector3 directionToCamera = _cameraTransform.position - transform.position;
-
                     directionToCamera.y = 0;
-
                     if (directionToCamera.sqrMagnitude > 0.01f)
                     {
                         Quaternion lookRotation = Quaternion.LookRotation(directionToCamera);
-
                         yield return _mover.RotateTo(lookRotation);
                     }
                 }
@@ -92,7 +161,7 @@ namespace Movement
 
                 currentIndex++;
 
-                if (currentIndex >= _waypoints.Length)
+                if (currentIndex >= patrolLength)
                 {
                     if (_loop)
                     {
@@ -110,19 +179,22 @@ namespace Movement
 
         private void OnDrawGizmosSelected()
         {
-            if (_waypoints == null || _waypoints.Length < 2) return;
+            if (_waypoints == null || _waypoints.Length == 0) return;
 
-            Gizmos.color = Color.green;
             for (int i = 0; i < _waypoints.Length; i++)
             {
                 if (_waypoints[i] == null) continue;
 
+                Gizmos.color = (i == _waypoints.Length - 1) ? Color.red : Color.green;
                 Gizmos.DrawWireSphere(_waypoints[i].position, 0.5f);
 
-                int nextIndex = (i + 1) % _waypoints.Length;
-                if (_waypoints[nextIndex] != null)
+                if (i < _waypoints.Length - 1)
                 {
-                    Gizmos.DrawLine(_waypoints[i].position, _waypoints[nextIndex].position);
+                    int nextIndex = (i + 1) % (_waypoints.Length - 1);
+                    if (_waypoints[nextIndex] != null && i != _waypoints.Length - 2)
+                    {
+                        Gizmos.DrawLine(_waypoints[i].position, _waypoints[nextIndex].position);
+                    }
                 }
             }
         }

@@ -11,13 +11,6 @@ namespace Animations
 
         [SerializeField] private ScaleDecreaser _scaleDecreaser;
 
-        [Header("Тайминги")]
-        [SerializeField] private float _startDelay = 5f;
-        [SerializeField] private float _hammerDuration = 30f;
-
-        [Header("Настройки IK")]
-        [SerializeField] private float _weightStep = 0.05f;
-
         private Animator _animator;
         private Coroutine _returnCoroutine;
 

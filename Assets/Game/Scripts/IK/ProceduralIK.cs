@@ -50,6 +50,11 @@ public class ProceduralIK : MonoBehaviour
         _rightPositionWeight = Mathf.Clamp01(weight);
     }
 
+    public void SetRightHandTarget(Transform rightHandTarget)
+    {
+        _rightHandTarget = rightHandTarget;
+    }
+
     public void SetLeftHandPositionWeight(float weight)
     {
         _leftPositionWeight = Mathf.Clamp01(weight);

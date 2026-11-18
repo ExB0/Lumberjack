@@ -7,9 +7,6 @@ namespace Buildings
         [Tooltip("Визуал значка. Если пусто — используется этот объект (тогда скрываются только рендереры).")]
         [SerializeField] private GameObject _icon;
 
-        [Tooltip("Поворачивать значок к камере.")]
-        [SerializeField] private bool _billboard = true;
-
         private Renderer[] _ownRenderers;
 
         private void Awake()
