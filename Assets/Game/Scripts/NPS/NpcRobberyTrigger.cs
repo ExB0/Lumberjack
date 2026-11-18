@@ -5,12 +5,15 @@ using DG.Tweening;
 using Controller;
 using Player;
 using Movement;
+using YG;
+using Levels;
 
 public class NpcRobberyTrigger : MonoBehaviour
 {
     [Header("UI Elements")]
     [Tooltip("Панель с текстом, которая будет появляться")]
     [SerializeField] private CanvasGroup _panelCanvasGroup;
+    [SerializeField] private LevelObjectiveTarget _target;
 
     [Tooltip("Белый экран на весь экран для эффекта 'просветления'")]
     [SerializeField] private Image _whiteFlashScreen;
@@ -28,6 +31,14 @@ public class NpcRobberyTrigger : MonoBehaviour
     {
         if (_panelCanvasGroup != null) _panelCanvasGroup.alpha = 0f;
         if (_whiteFlashScreen != null) _whiteFlashScreen.color = new Color(1, 1, 1, 0);
+    }
+
+    private void OnEnable()
+    {
+        //if (YG2.saves.QuestCompleted)
+        //{
+        //    _target.gameObject.SetActive(false);
+        //}
     }
 
     private void OnTriggerEnter(Collider other)

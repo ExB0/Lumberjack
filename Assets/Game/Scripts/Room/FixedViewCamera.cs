@@ -23,7 +23,6 @@ public class FixedViewCamera : MonoBehaviour
     {
         _camera = GetComponent<Camera>();
 
-        // Запоминаем изначальные настройки (как вы её настроили в редакторе под эталонное разрешение)
         _baseFOV = _camera.fieldOfView;
         _baseOrthoSize = _camera.orthographicSize;
 
@@ -34,7 +33,6 @@ public class FixedViewCamera : MonoBehaviour
 
     private void Update()
     {
-        // Применяем изменения только если разрешение окна/экрана изменилось (для оптимизации)
         if (Screen.width != _lastScreenWidth || Screen.height != _lastScreenHeight)
         {
             ApplyFix();
@@ -48,7 +46,6 @@ public class FixedViewCamera : MonoBehaviour
 
         float currentAspect = (float)Screen.width / Screen.height;
 
-        // Если пропорции экрана совпадают с эталоном, ничего менять не нужно
         if (Mathf.Approximately(currentAspect, _referenceAspect))
         {
             ResetToBase();
@@ -71,13 +68,11 @@ public class FixedViewCamera : MonoBehaviour
 
         if (_lockMode == LockMode.LockWidth)
         {
-            // Фиксируем ширину: size = (постоянная ширина / 2) / текущий аспект
             float constantWidth = _baseOrthoSize * 2f * _referenceAspect;
             newSize = constantWidth / 2f / currentAspect;
         }
         else if (_lockMode == LockMode.LockHeight)
         {
-            // Высота фиксирована, size остается прежним
             newSize = _baseOrthoSize;
         }
 
@@ -90,15 +85,12 @@ public class FixedViewCamera : MonoBehaviour
 
         if (_lockMode == LockMode.LockWidth)
         {
-            // Вычисляем постоянный горизонтальный угол обзора (Horizontal FOV)
             float baseHorizontalFOV = 2f * Mathf.Atan(Mathf.Tan(_baseFOV * 0.5f * Mathf.Deg2Rad) * _referenceAspect) * Mathf.Rad2Deg;
 
-            // Вычисляем новый вертикальный FOV (так как Unity использует вертикальный FOV в Camera.fieldOfView)
             newFOV = 2f * Mathf.Atan(Mathf.Tan(baseHorizontalFOV * 0.5f * Mathf.Deg2Rad) / currentAspect) * Mathf.Rad2Deg;
         }
         else if (_lockMode == LockMode.LockHeight)
         {
-            // Если фиксируем высоту, вертикальный FOV остается прежним
             newFOV = _baseFOV;
         }
 

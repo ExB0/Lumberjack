@@ -78,8 +78,8 @@ public class ItemPickupIK : MonoBehaviour
 
         if (_allowBurningHay && YG2.saves != null)
         {
-            YG2.saves.CanBurnHay = true;
-            YG2.SaveProgress();
+            //YG2.saves.CanBurnHay = true;
+            //YG2.SaveProgress();
         }
 
         if (_targetToEnable != null)

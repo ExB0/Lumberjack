@@ -35,14 +35,16 @@ public class HayFire : MonoBehaviour
 
     private void Start()
     {
-        if (YG2.saves.IsHayBurned)
-        {
-            SetBurnedState();
-        }
-        else
-        {
-            SetNormalState();
-        }
+        //if (YG2.saves.IsHayBurned)
+        //{
+        //    SetBurnedState();
+        //}
+        //else
+        //{
+        //    SetNormalState();
+        //}
+
+        SetNormalState();
     }
 
     private void OnEnable()
@@ -63,17 +65,18 @@ public class HayFire : MonoBehaviour
 
     private void OnTargetReached()
     {
-        if (YG2.saves.CanBurnHay && !_isBurning && !YG2.saves.IsHayBurned)
-        {
-            _burnCoroutine = StartCoroutine(BurnRoutine());
-        }
+        //if (YG2.saves.CanBurnHay && !_isBurning && !YG2.saves.IsHayBurned)
+        //{
+        //    _burnCoroutine = StartCoroutine(BurnRoutine());
+        //}
+
+        _burnCoroutine = StartCoroutine(BurnRoutine());
     }
 
     private IEnumerator BurnRoutine()
     {
         _isBurning = true;
 
-        // 1. Включаем огонь
         if (_fireParticles != null)
         {
             foreach (var ps in _fireParticles)
@@ -83,21 +86,17 @@ public class HayFire : MonoBehaviour
             }
         }
 
-        // 2. Отправляем NPC к последней точке смотреть на пожар
         if (_npcWalker != null)
         {
             _npcWalker.GoToLastPointAndTalk();
         }
 
-        // 3. Ждем, пока сено горит
         yield return new WaitForSeconds(_burnDuration);
 
-        // 4. Сохраняем прогресс и меняем визуал
-        YG2.saves.IsHayBurned = true;
+        //YG2.saves.IsHayBurned = true;
         YG2.SaveProgress();
         SetBurnedState();
 
-        // 5. Отправляем NPC обратно на маршрут
         if (_npcWalker != null)
         {
             _npcWalker.ReturnToPatrol();
@@ -150,8 +149,10 @@ public class HayFire : MonoBehaviour
 
         _isBurning = false;
 
-        YG2.saves.IsHayBurned = false;
-        YG2.saves.CanBurnHay = true;
+        //YG2.saves.IsHayBurned = false;
+        //YG2.saves.CanBurnHay = false;
+        //YG2.saves.CanOpenDoor = false;
+
         YG2.SaveProgress();
 
         SetNormalState();

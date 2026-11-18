@@ -1,8 +1,10 @@
 ﻿using System.Collections;
-using System.Collections.Generic; // Обязательно для работы List
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using YG;
+using Player;
+using Levels;
 
 public class RoomSearchManager : MonoBehaviour
 {
@@ -15,15 +17,29 @@ public class RoomSearchManager : MonoBehaviour
     [SerializeField] private GameObject _playerModel;
     [SerializeField] private GameObject _bridge;
     [SerializeField] private TextMeshPro _price;
-    //[SerializeField] private GameObject _door;
+    [SerializeField] private LevelObjectiveTarget _target;
+
+    [Header("Награда")]
+    [Tooltip("Кошелек игрока, куда будут зачислены деньги")]
+    [SerializeField] private PlayerWallet _playerWallet;
+    [Tooltip("Сколько денег начислить за прохождение комнаты")]
+    [SerializeField] private int _moneyReward = 50;
 
     [Header("Предметы для поиска")]
     [SerializeField] private FindableItem[] _itemsToFind;
 
-    private List<FindableItem> _activeItems = new ();
-
-    private int _itemsFoundCount = 0;
+    private List<FindableItem> _activeItems;
     private bool _isSearching = false;
+
+    private void Awake()
+    {
+        _activeItems = new();
+
+        //if (YG2.saves.CanBurnHay == false)
+        //{
+        //    _target.gameObject.SetActive(false);
+        //}
+    }
 
     private void Start()
     {
@@ -34,36 +50,34 @@ public class RoomSearchManager : MonoBehaviour
             item.Setup(this, _roomCamera);
         }
 
-        YG2.saves.CanOpenDoor = false;
+        //if (!YG2.saves.CanOpenDoor)
+        //{
+        //    _bridge.SetActive(false);
+        //}
+        //else
+        //{
+        //    _bridge.SetActive(true);
+        //}
 
-        if (YG2.saves.CanOpenDoor == false)
-        {
-            _bridge.SetActive(false);
-            //_door.SetActive(false);
-        }
-        else if (YG2.saves.CanOpenDoor)
-        {
-            _bridge.SetActive(true);
-        }
-
-        gameObject.SetActive(false);
+        _bridge.SetActive(true);
     }
 
     private void OnDisable()
     {
-        if (YG2.saves.CanOpenDoor)
-        {
-            _bridge.SetActive(true);
-            _price.gameObject.SetActive(true);
-            //_door.SetActive(true);
-        }
+        //if (YG2.saves.CanOpenDoor)
+        //{
+        //    _bridge.SetActive(true);
+        //    _price.gameObject.SetActive(true);
+        //}
+
+        //_bridge.SetActive(true);
+        //_price.gameObject.SetActive(true);
     }
 
     public void StartSearch()
     {
         if (_isSearching) return;
         _isSearching = true;
-        _itemsFoundCount = 0;
 
         _roomCamera.gameObject.SetActive(true);
         _mainCamera.gameObject.SetActive(false);
@@ -73,12 +87,8 @@ public class RoomSearchManager : MonoBehaviour
             script.enabled = false;
         }
 
-        if (_playerModel != null) _playerModel.SetActive(false);
-    }
-
-    public void OnItemPickedUp()
-    {
-        _itemsFoundCount++;
+        if (_playerModel != null)
+            _playerModel.SetActive(false);
     }
 
     public void OnItemDestroyed(FindableItem destroyedItem)
@@ -104,7 +114,17 @@ public class RoomSearchManager : MonoBehaviour
     {
         _isSearching = false;
 
-        YG2.saves.CanOpenDoor = true;
+        if (_playerWallet != null && _moneyReward > 0)
+        {
+            _playerWallet.AddMoney(_moneyReward);
+        }
+        else if (_playerWallet == null)
+        {
+            Debug.LogWarning("RoomSearchManager: Кошелек игрока не назначен в инспекторе, награда не выдана!");
+        }
+
+        //YG2.saves.CanOpenDoor = true;
+        YG2.SaveProgress();
 
         _mainCamera.gameObject.SetActive(true);
 
@@ -113,7 +133,7 @@ public class RoomSearchManager : MonoBehaviour
             script.enabled = true;
         }
 
-        if (_playerModel != null) 
+        if (_playerModel != null)
             _playerModel.SetActive(true);
 
         gameObject.SetActive(false);
