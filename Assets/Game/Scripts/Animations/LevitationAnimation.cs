@@ -55,7 +55,8 @@ namespace Animations
             CacheStartTransform();
             PlaySway();
 
-            if (_rotateWhileLevitating) PlayTilt();
+            if (_rotateWhileLevitating) 
+                PlayTilt();
         }
 
         public void Stop()
@@ -67,6 +68,19 @@ namespace Animations
             _tiltTween = null;
 
             RestoreStartTransform();
+        }
+
+        public void ResumeLevitation()
+        {
+            _swayTween?.Kill();
+            _tiltTween?.Kill();
+
+            CacheStartTransform();
+
+            PlaySway();
+
+            if (_rotateWhileLevitating)
+                PlayTilt();
         }
 
         private void PlaySway()
