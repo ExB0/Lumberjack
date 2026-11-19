@@ -43,6 +43,7 @@ namespace Player.Toolkit
                 return;
 
             Bounds bounds = _hitCollider.bounds;
+
             Collider[] overlaps = Physics.OverlapBox(
                 bounds.center,
                 bounds.extents,

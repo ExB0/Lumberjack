@@ -1,0 +1,82 @@
+using UnityEngine;
+using System.Collections;
+
+namespace NPC
+{
+    public class NPCFisher : MonoBehaviour
+    {
+        [Header("References")]
+        [SerializeField] private Animator _animator;
+        [SerializeField] private GameObject _fishingRod;
+
+        [Header("Timing Settings (seconds)")]
+        [Tooltip("Случайная пауза перед забросом (X - мин, Y - макс)")]
+        [SerializeField] private Vector2 _waitBeforeCast = new Vector2(2f, 5f);
+
+        [Tooltip("Случайная пауза ожидания поклевки (X - мин, Y - макс)")]
+        [SerializeField] private Vector2 _waitForBite = new Vector2(5f, 15f);
+
+        [Tooltip("Время, отведенное на анимацию вытягивания рыбы")]
+        [SerializeField, Min(0.1f)] private float _durationOfPulling = 4f;
+
+        [Header("Animation Sync Settings")]
+        [Tooltip("Задержка после появления удочки в руке, перед началом анимации заброса")]
+        [SerializeField, Min(0f)] private float _rodEquipDelay = 0.3f;
+
+        [Tooltip("Время, за которое проигрывается анимация заброса (Cast) до ожидания")]
+        [SerializeField, Min(0.1f)] private float _castAnimationTime = 2.5f;
+
+        private static readonly int CastHash = Animator.StringToHash("Cast");
+        private static readonly int BiteHash = Animator.StringToHash("Bite");
+
+        private Coroutine _fishingRoutine;
+
+        private void Awake()
+        {
+            if (_animator == null)
+                _animator = GetComponent<Animator>();
+        }
+
+        private void OnEnable()
+        {
+            _fishingRoutine = StartCoroutine(FishingRoutine());
+        }
+
+        private void OnDisable()
+        {
+            if (_fishingRoutine != null)
+                StopCoroutine(_fishingRoutine);
+
+            if (_fishingRod != null)
+                _fishingRod.SetActive(false);
+        }
+
+        private IEnumerator FishingRoutine()
+        {
+            while (true)
+            {
+                float delay = Random.Range(_waitBeforeCast.x, _waitBeforeCast.y);
+                yield return new WaitForSeconds(delay);
+
+                if (_fishingRod != null)
+                    _fishingRod.SetActive(true);
+
+                yield return new WaitForSeconds(_rodEquipDelay);
+
+                _animator.SetTrigger(CastHash);
+
+                yield return new WaitForSeconds(_castAnimationTime);
+
+                float biteDelay = Random.Range(_waitForBite.x, _waitForBite.y);
+                yield return new WaitForSeconds(biteDelay);
+
+                _animator.SetTrigger(BiteHash);
+
+                yield return new WaitForSeconds(_durationOfPulling);
+
+                if (_fishingRod != null)
+                    _fishingRod.SetActive(false);
+            }
+        }
+    }
+}
