@@ -88,6 +88,8 @@ namespace Player.Toolkit
                 LootType.Wood => _woodTool,
                 LootType.Bamboo => _woodTool,
                 LootType.Birch => _woodTool,
+                LootType.Palm => _woodTool,
+                LootType.Spruce => _woodTool,
                 LootType.Stone => _stoneTool,
                 LootType.Crystal => _crystalTool,
                 LootType.Gold => _crystalTool,

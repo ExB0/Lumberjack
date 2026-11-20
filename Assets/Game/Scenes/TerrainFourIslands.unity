@@ -774,7 +774,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 2133147562559721095, guid: b8684b72db1b0d54f99e698cc31f184f, type: 3}
       propertyPath: _configs.Array.size
-      value: 2
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 2133147562559721095, guid: b8684b72db1b0d54f99e698cc31f184f, type: 3}
+      propertyPath: _configs.Array.data[2]._prefab
+      value: 
+      objectReference: {fileID: 3745337460263815014, guid: 91197e58b062e4c40a68cf89be9b8811, type: 3}
+    - target: {fileID: 2133147562559721095, guid: b8684b72db1b0d54f99e698cc31f184f, type: 3}
+      propertyPath: _configs.Array.data[2]._lootType
+      value: 10
       objectReference: {fileID: 0}
     - target: {fileID: 2370532736914657980, guid: b8684b72db1b0d54f99e698cc31f184f, type: 3}
       propertyPath: m_LocalPosition.x
@@ -3297,7 +3305,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _lootType: 6
   _backpack: {fileID: 336908666}
-  _amountText: {fileID: 1634922588}
 --- !u!114 &1337284368
 MonoBehaviour:
   m_ObjectHideFlags: 0

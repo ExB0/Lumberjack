@@ -245,7 +245,7 @@ namespace Player
                 LogHarvestIssue($"No tool configured for {resource.LootType}; harvesting will continue without showing a tool.", resource);
             }
 
-            if (resource.LootType is LootType.Wood or LootType.Bamboo or LootType.Birch)
+            if (resource.LootType is LootType.Wood or LootType.Bamboo or LootType.Birch or LootType.Palm or LootType.Spruce)
             {
                 _animator.SetBool(HarvestParameter, true);
             }

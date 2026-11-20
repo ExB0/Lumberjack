@@ -171,10 +171,10 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4616103586742059338}
-  - component: {fileID: 6816851057945833385}
   - component: {fileID: 4514655913354195373}
   - component: {fileID: 2490183407039950146}
   - component: {fileID: 9128497317104935696}
+  - component: {fileID: 6986276516820462334}
   m_Layer: 7
   m_Name: Palm1
   m_TagString: Untagged
@@ -200,26 +200,6 @@ Transform:
   - {fileID: 3959499099244202566}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &6816851057945833385
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7542984931909253608}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 436abcdd0ac5f437a9079cccb73afc94, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  _shakeAngle: 8
-  _shakeDuration: 0.15
-  _fallAngle: 85
-  _fallDuration: 0.6
-  _destroyDelay: 0.3
-  _hitLocalPosition: {x: 0, y: 3, z: 0}
-  _snowParticles: {fileID: 0}
-  _snowLocalPosition: {x: 0, y: 3.7, z: 0}
 --- !u!114 &4514655913354195373
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -232,8 +212,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 023e9252f526f3f4490c734a1c962945, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _config: {fileID: 11400000, guid: 59bef3f0c258b354e87f53040146eac6, type: 2}
+  _config: {fileID: 11400000, guid: f98a755bd4bb44ccbb1e959329dab3ea, type: 2}
   _lootFactory: {fileID: 0}
+  _sinkDuration: 0.9
+  _sinkPadding: 0.15
 --- !u!65 &2490183407039950146
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -273,3 +255,24 @@ MonoBehaviour:
   _precomputeOutline: 0
   _bakeKeys: []
   _bakeValues: []
+  _playOnAwake: 0
+--- !u!114 &6986276516820462334
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7542984931909253608}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a1deec0ed230c495cac4ba015562b1ee, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _stumpPrefab: {fileID: 4659629389571552206, guid: d0db2ac5f27ba4c4e9d05cd7ba5dcc58, type: 3}
+  _cutLocalPosition: {x: 0, y: 0.35, z: 0}
+  _hitLocalPosition: {x: 0, y: 3, z: 0}
+  _shakeAngle: 4
+  _shakeDuration: 0.18
+  _fallDuration: 0.85
+  _maximumFallAngle: 95
+  _destroyDelay: 0.3

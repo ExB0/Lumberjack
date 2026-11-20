@@ -1,0 +1,6 @@
+Level11 dependency integration
+Changed scene: Assets/Game/Scenes/Level11.unity
+Added Save Manager from Level10. Connected all 7 build zones. Moved LootFactory under LevelSystems preserving world transform. Configured 7 button click listeners and repaired Exit -> LevelFlowController.LoadMainMenu.
+Play Mode: SaveManager data initialized, 90 resources registered, 7 build zones subscribed, actual wood pickup stored 1 and advanced collect goal to 1/10000, build event from an additional zone completed build_house, 2 task rows rendered, toast returned to alpha 0. Zero Console errors.
+Existing warnings: unreadable outline meshes Palm_Trunk_6, SM_Prop_Crystal_01, Winter_Palm_Trunk_1; MCP port reconnect warnings.
+Full completion not tested. Direct scene startup has no SoundManager or WinWindowController, also absent from LevelSystems in source scenes. No changes to global bootstrap/MainMenu, previous levels, level goals, catalog, runtime code, or save data. Exited Play Mode.

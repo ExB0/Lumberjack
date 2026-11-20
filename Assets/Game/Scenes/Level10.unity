@@ -198,6 +198,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 154938277}
     m_Modifications:
+    - target: {fileID: 2283100358095790777, guid: 3349ea529d33b45089c961c2cecb4307, type: 3}
+      propertyPath: _config
+      value: 
+      objectReference: {fileID: 11400000, guid: 1b51cf35a20ff44c5b5014f48c69491c, type: 2}
     - target: {fileID: 5387572491938300529, guid: 3349ea529d33b45089c961c2cecb4307, type: 3}
       propertyPath: m_Name
       value: WinterWoodPoint 12
@@ -470,8 +474,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.49120295, y: 1.661197, z: 0.49458706}
-  m_Center: {x: -0.19657218, y: 0.7151998, z: 0.00023523215}
+  m_Size: {x: 0.58516127, y: 2.0317128, z: 0.5439634}
+  m_Center: {x: 0.027504649, y: 0.9004909, z: -0.11208464}
 --- !u!114 &22571550
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1564,6 +1568,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 154938277}
     m_Modifications:
+    - target: {fileID: 2283100358095790777, guid: 3349ea529d33b45089c961c2cecb4307, type: 3}
+      propertyPath: _config
+      value: 
+      objectReference: {fileID: 11400000, guid: 1b51cf35a20ff44c5b5014f48c69491c, type: 2}
     - target: {fileID: 5387572491938300529, guid: 3349ea529d33b45089c961c2cecb4307, type: 3}
       propertyPath: m_Name
       value: WinterWoodPoint 08
@@ -1912,9 +1920,17 @@ PrefabInstance:
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
-    m_AddedGameObjects: []
+    m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: 4464310867855280559, guid: 6bc8b7dca2dbc478193ed51c4bed196f, type: 3}
+      insertIndex: 1
+      addedObject: {fileID: 354213367}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 6bc8b7dca2dbc478193ed51c4bed196f, type: 3}
+--- !u!224 &127420087 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 4464310867855280559, guid: 6bc8b7dca2dbc478193ed51c4bed196f, type: 3}
+  m_PrefabInstance: {fileID: 127420086}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &128840869
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1923,6 +1939,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 154938277}
     m_Modifications:
+    - target: {fileID: 2283100358095790777, guid: 3349ea529d33b45089c961c2cecb4307, type: 3}
+      propertyPath: _config
+      value: 
+      objectReference: {fileID: 11400000, guid: 1b51cf35a20ff44c5b5014f48c69491c, type: 2}
     - target: {fileID: 5387572491938300529, guid: 3349ea529d33b45089c961c2cecb4307, type: 3}
       propertyPath: m_Name
       value: WinterWoodPoint 05
@@ -2195,7 +2215,7 @@ GameObject:
   - component: {fileID: 142186214}
   - component: {fileID: 142186213}
   m_Layer: 0
-  m_Name: SM_Generic_Tree_02_Trunk
+  m_Name: SM_Generic_Tree_03_Trunk
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2209,7 +2229,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 142186211}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.7071068, y: -0, z: -0, w: 0.7071068}
+  m_LocalRotation: {x: 0.07112454, y: -0.7035206, z: -0.7035208, w: -0.07112457}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 200, y: 200, z: 200}
   m_ConstrainProportionsScale: 0
@@ -2236,7 +2256,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 8042523858295616542, guid: a9594bdcaf3d6614189dedd2a9ee9a92, type: 3}
+  - {fileID: -8375842263050927667, guid: 620c9fff14503d545acdbedcfdd91e2b, type: 3}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -2265,7 +2285,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 142186211}
-  m_Mesh: {fileID: 2889588990453566730, guid: a9594bdcaf3d6614189dedd2a9ee9a92, type: 3}
+  m_Mesh: {fileID: -5463130801117907525, guid: dc1f7d412b6c318488f732d63cf7d15a, type: 3}
 --- !u!1 &146473820
 GameObject:
   m_ObjectHideFlags: 0
@@ -3311,7 +3331,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 2133147562559721095, guid: b8684b72db1b0d54f99e698cc31f184f, type: 3}
       propertyPath: _configs.Array.size
-      value: 2
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 2133147562559721095, guid: b8684b72db1b0d54f99e698cc31f184f, type: 3}
+      propertyPath: _configs.Array.data[2]._prefab
+      value: 
+      objectReference: {fileID: 478531747696025046, guid: 4542a0444d27246dbbdecb01031a3631, type: 3}
+    - target: {fileID: 2133147562559721095, guid: b8684b72db1b0d54f99e698cc31f184f, type: 3}
+      propertyPath: _configs.Array.data[2]._lootType
+      value: 11
       objectReference: {fileID: 0}
     - target: {fileID: 2370532736914657980, guid: b8684b72db1b0d54f99e698cc31f184f, type: 3}
       propertyPath: m_LocalPosition.x
@@ -3992,10 +4020,110 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1530329280}
     m_Modifications:
+    - target: {fileID: 50521989902719893, guid: d2da08b0c0447524ba1cbb0c724cc853, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: -330071771153095265, guid: 598bf9bd3f2ecfa45a1b6712bd77c0df, type: 3}
+    - target: {fileID: 60460713516157156, guid: d2da08b0c0447524ba1cbb0c724cc853, type: 3}
+      propertyPath: m_Size.x
+      value: 0.5274403
+      objectReference: {fileID: 0}
+    - target: {fileID: 60460713516157156, guid: d2da08b0c0447524ba1cbb0c724cc853, type: 3}
+      propertyPath: m_Size.y
+      value: 2.8111567
+      objectReference: {fileID: 0}
+    - target: {fileID: 60460713516157156, guid: d2da08b0c0447524ba1cbb0c724cc853, type: 3}
+      propertyPath: m_Size.z
+      value: 0.5973081
+      objectReference: {fileID: 0}
+    - target: {fileID: 60460713516157156, guid: d2da08b0c0447524ba1cbb0c724cc853, type: 3}
+      propertyPath: m_Center.x
+      value: 0.031597063
+      objectReference: {fileID: 0}
+    - target: {fileID: 60460713516157156, guid: d2da08b0c0447524ba1cbb0c724cc853, type: 3}
+      propertyPath: m_Center.y
+      value: 1.290212
+      objectReference: {fileID: 0}
+    - target: {fileID: 60460713516157156, guid: d2da08b0c0447524ba1cbb0c724cc853, type: 3}
+      propertyPath: m_Center.z
+      value: 0.18923621
+      objectReference: {fileID: 0}
+    - target: {fileID: 395179018996968898, guid: d2da08b0c0447524ba1cbb0c724cc853, type: 3}
+      propertyPath: m_Name
+      value: SM_Generic_Tree_01_Stump
+      objectReference: {fileID: 0}
+    - target: {fileID: 1022358440526231416, guid: d2da08b0c0447524ba1cbb0c724cc853, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 200
+      objectReference: {fileID: 0}
+    - target: {fileID: 1022358440526231416, guid: d2da08b0c0447524ba1cbb0c724cc853, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 200
+      objectReference: {fileID: 0}
+    - target: {fileID: 1022358440526231416, guid: d2da08b0c0447524ba1cbb0c724cc853, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 200
+      objectReference: {fileID: 0}
+    - target: {fileID: 1022358440526231416, guid: d2da08b0c0447524ba1cbb0c724cc853, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: 1022358440526231416, guid: d2da08b0c0447524ba1cbb0c724cc853, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: 1022358440526231416, guid: d2da08b0c0447524ba1cbb0c724cc853, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1022358440526231416, guid: d2da08b0c0447524ba1cbb0c724cc853, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1508184673423575920, guid: d2da08b0c0447524ba1cbb0c724cc853, type: 3}
+      propertyPath: _config
+      value: 
+      objectReference: {fileID: 11400000, guid: 59bef3f0c258b354e87f53040146eac6, type: 2}
+    - target: {fileID: 2196359454233971735, guid: d2da08b0c0447524ba1cbb0c724cc853, type: 3}
+      propertyPath: m_Materials.Array.data[0]
+      value: 
+      objectReference: {fileID: -6638989745372262947, guid: 8d911d06e8bfcc746bc4f0de6a92653a, type: 3}
+    - target: {fileID: 2834886440078258015, guid: d2da08b0c0447524ba1cbb0c724cc853, type: 3}
+      propertyPath: m_Materials.Array.data[0]
+      value: 
+      objectReference: {fileID: -1876357824937214022, guid: 620c9fff14503d545acdbedcfdd91e2b, type: 3}
     - target: {fileID: 4048859174899525681, guid: d2da08b0c0447524ba1cbb0c724cc853, type: 3}
       propertyPath: m_Name
       value: WoodPoint 2 - Lower Right 09
       objectReference: {fileID: 0}
+    - target: {fileID: 4152316659673020637, guid: d2da08b0c0447524ba1cbb0c724cc853, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4681210225311036750, guid: b3babf480b2943d42b992c93f756ce77, type: 3}
+    - target: {fileID: 4348073994071576202, guid: d2da08b0c0447524ba1cbb0c724cc853, type: 3}
+      propertyPath: m_Name
+      value: SM_Generic_Tree_01_Crown
+      objectReference: {fileID: 0}
+    - target: {fileID: 4712828755010119798, guid: d2da08b0c0447524ba1cbb0c724cc853, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4681210225311036750, guid: b3babf480b2943d42b992c93f756ce77, type: 3}
+    - target: {fileID: 4999923104492439957, guid: d2da08b0c0447524ba1cbb0c724cc853, type: 3}
+      propertyPath: m_Materials.Array.data[0]
+      value: 
+      objectReference: {fileID: -6638989745372262947, guid: 8d911d06e8bfcc746bc4f0de6a92653a, type: 3}
+    - target: {fileID: 6801482046052362304, guid: d2da08b0c0447524ba1cbb0c724cc853, type: 3}
+      propertyPath: m_Name
+      value: SM_Generic_Tree_01_Trunk
+      objectReference: {fileID: 0}
+    - target: {fileID: 7099850987591613791, guid: d2da08b0c0447524ba1cbb0c724cc853, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: -5016598828412668191, guid: 41f6853188c327841b2464feba85fe68, type: 3}
+    - target: {fileID: 7386927590940810428, guid: d2da08b0c0447524ba1cbb0c724cc853, type: 3}
+      propertyPath: m_Materials.Array.data[0]
+      value: 
+      objectReference: {fileID: -6638989745372262947, guid: 8d911d06e8bfcc746bc4f0de6a92653a, type: 3}
     - target: {fileID: 7981470652224741022, guid: d2da08b0c0447524ba1cbb0c724cc853, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.85
@@ -4048,6 +4176,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 9044177968219340137, guid: d2da08b0c0447524ba1cbb0c724cc853, type: 3}
+      propertyPath: m_Name
+      value: SM_Generic_Tree_01_Stump
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -4070,7 +4202,7 @@ GameObject:
   - component: {fileID: 316531989}
   - component: {fileID: 316531988}
   m_Layer: 0
-  m_Name: SM_Generic_Tree_02_Crown
+  m_Name: SM_Generic_Tree_03_Crown
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4084,7 +4216,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 316531986}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.7071068, y: -0, z: -0, w: 0.7071068}
+  m_LocalRotation: {x: 0.07112454, y: -0.7035206, z: -0.7035208, w: -0.07112457}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 200, y: 200, z: 200}
   m_ConstrainProportionsScale: 0
@@ -4111,7 +4243,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 204500023037219292, guid: 8d911d06e8bfcc746bc4f0de6a92653a, type: 3}
+  - {fileID: 5748804600066210373, guid: 620c9fff14503d545acdbedcfdd91e2b, type: 3}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -4140,7 +4272,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 316531986}
-  m_Mesh: {fileID: 8942801854355106293, guid: 9b03c8e05b7d1b04e96a6a8befc9637a, type: 3}
+  m_Mesh: {fileID: -458547089665081915, guid: e82fbd546160e7a44ba05b2ec2fb6cdb, type: 3}
 --- !u!1 &322709734
 GameObject:
   m_ObjectHideFlags: 0
@@ -4184,6 +4316,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 154938277}
     m_Modifications:
+    - target: {fileID: 2283100358095790777, guid: 3349ea529d33b45089c961c2cecb4307, type: 3}
+      propertyPath: _config
+      value: 
+      objectReference: {fileID: 11400000, guid: 1b51cf35a20ff44c5b5014f48c69491c, type: 2}
     - target: {fileID: 5387572491938300529, guid: 3349ea529d33b45089c961c2cecb4307, type: 3}
       propertyPath: m_Name
       value: WinterWoodPoint 18
@@ -4647,6 +4783,131 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4436715420506658, guid: e1820a200f03cec468ffc85b587c2d06, type: 3}
   m_PrefabInstance: {fileID: 351083119}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &354213366
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 354213367}
+  - component: {fileID: 354213372}
+  - component: {fileID: 354213371}
+  - component: {fileID: 354213370}
+  - component: {fileID: 354213369}
+  - component: {fileID: 354213368}
+  m_Layer: 0
+  m_Name: Spruce
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &354213367
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 354213366}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 935792015}
+  m_Father: {fileID: 127420087}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 150, y: 150}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &354213368
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 354213366}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 306cc8c2b49d7114eaa3623786fc2126, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_IgnoreLayout: 0
+  m_MinWidth: -1
+  m_MinHeight: -1
+  m_PreferredWidth: -1
+  m_PreferredHeight: -1
+  m_FlexibleWidth: -1
+  m_FlexibleHeight: -1
+  m_LayoutPriority: 1
+--- !u!225 &354213369
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 354213366}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
+--- !u!114 &354213370
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 354213366}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaa39db3ca614a94c878978a244c6f72, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _lootType: 11
+  _backpack: {fileID: 336908666}
+--- !u!114 &354213371
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 354213366}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 21300000, guid: 9bc4435cca0344ccfb70b50345c60e14, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 1
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &354213372
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 354213366}
+  m_CullTransparentMesh: 1
 --- !u!1001 &356581895
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -5015,7 +5276,7 @@ GameObject:
   - component: {fileID: 384150665}
   - component: {fileID: 384150664}
   m_Layer: 0
-  m_Name: SM_Generic_Tree_02_Stump (1)
+  m_Name: SM_Generic_Tree_03_Stump
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5029,9 +5290,9 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 384150662}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.6314409, y: 0.31824905, z: 0.31824905, w: 0.6314409}
+  m_LocalRotation: {x: 0.07112454, y: -0.7035206, z: -0.7035208, w: -0.07112457}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 199.99998, y: 200.00003, z: 200.00002}
+  m_LocalScale: {x: 200, y: 200, z: 200}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1441391488}
@@ -5056,7 +5317,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 8042523858295616542, guid: d9745c6ffbd09974c881894d14cf4489, type: 3}
+  - {fileID: -8375842263050927667, guid: 620c9fff14503d545acdbedcfdd91e2b, type: 3}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -5085,7 +5346,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 384150662}
-  m_Mesh: {fileID: -7773490361300711358, guid: d9745c6ffbd09974c881894d14cf4489, type: 3}
+  m_Mesh: {fileID: 8271745746053488, guid: 1a3ddeb2846361b4abfb040d0f897a28, type: 3}
 --- !u!1001 &395222052
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -5451,7 +5712,7 @@ GameObject:
   - component: {fileID: 428729864}
   - component: {fileID: 428729863}
   m_Layer: 0
-  m_Name: SM_Generic_Tree_02_Stump
+  m_Name: SM_Generic_Tree_03_Stump
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5465,7 +5726,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 428729861}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.7071068, y: -0, z: -0, w: 0.7071068}
+  m_LocalRotation: {x: 0.07112454, y: -0.7035206, z: -0.7035208, w: -0.07112457}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 200, y: 200, z: 200}
   m_ConstrainProportionsScale: 0
@@ -5505,7 +5766,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 8042523858295616542, guid: d9745c6ffbd09974c881894d14cf4489, type: 3}
+  - {fileID: -8375842263050927667, guid: 620c9fff14503d545acdbedcfdd91e2b, type: 3}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -5534,7 +5795,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 428729861}
-  m_Mesh: {fileID: -7773490361300711358, guid: d9745c6ffbd09974c881894d14cf4489, type: 3}
+  m_Mesh: {fileID: 8271745746053488, guid: 1a3ddeb2846361b4abfb040d0f897a28, type: 3}
 --- !u!1001 &434173416
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -5543,6 +5804,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 154938277}
     m_Modifications:
+    - target: {fileID: 2283100358095790777, guid: 3349ea529d33b45089c961c2cecb4307, type: 3}
+      propertyPath: _config
+      value: 
+      objectReference: {fileID: 11400000, guid: 1b51cf35a20ff44c5b5014f48c69491c, type: 2}
     - target: {fileID: 5387572491938300529, guid: 3349ea529d33b45089c961c2cecb4307, type: 3}
       propertyPath: m_Name
       value: WinterWoodPoint 15
@@ -5622,7 +5887,7 @@ GameObject:
   - component: {fileID: 454123190}
   - component: {fileID: 454123189}
   m_Layer: 0
-  m_Name: SM_Generic_Tree_02_Stump
+  m_Name: SM_Generic_Tree_01_Stump
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5676,7 +5941,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 8042523858295616542, guid: d9745c6ffbd09974c881894d14cf4489, type: 3}
+  - {fileID: -6638989745372262947, guid: 8d911d06e8bfcc746bc4f0de6a92653a, type: 3}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -5705,7 +5970,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 454123187}
-  m_Mesh: {fileID: -7773490361300711358, guid: d9745c6ffbd09974c881894d14cf4489, type: 3}
+  m_Mesh: {fileID: 4681210225311036750, guid: b3babf480b2943d42b992c93f756ce77, type: 3}
 --- !u!1001 &465005143
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -6158,6 +6423,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 154938277}
     m_Modifications:
+    - target: {fileID: 2283100358095790777, guid: 3349ea529d33b45089c961c2cecb4307, type: 3}
+      propertyPath: _config
+      value: 
+      objectReference: {fileID: 11400000, guid: 1b51cf35a20ff44c5b5014f48c69491c, type: 2}
     - target: {fileID: 5387572491938300529, guid: 3349ea529d33b45089c961c2cecb4307, type: 3}
       propertyPath: m_Name
       value: WinterWoodPoint 11
@@ -6737,7 +7006,7 @@ GameObject:
   - component: {fileID: 577291895}
   - component: {fileID: 577291894}
   m_Layer: 0
-  m_Name: SM_Generic_Tree_02_Crown
+  m_Name: SM_Generic_Tree_01_Crown
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6778,7 +7047,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 204500023037219292, guid: 8d911d06e8bfcc746bc4f0de6a92653a, type: 3}
+  - {fileID: -1876357824937214022, guid: 620c9fff14503d545acdbedcfdd91e2b, type: 3}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -6807,7 +7076,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 577291892}
-  m_Mesh: {fileID: 8942801854355106293, guid: 9b03c8e05b7d1b04e96a6a8befc9637a, type: 3}
+  m_Mesh: {fileID: -330071771153095265, guid: 598bf9bd3f2ecfa45a1b6712bd77c0df, type: 3}
 --- !u!1 &585817638
 GameObject:
   m_ObjectHideFlags: 0
@@ -6995,6 +7264,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 154938277}
     m_Modifications:
+    - target: {fileID: 2283100358095790777, guid: 3349ea529d33b45089c961c2cecb4307, type: 3}
+      propertyPath: _config
+      value: 
+      objectReference: {fileID: 11400000, guid: 1b51cf35a20ff44c5b5014f48c69491c, type: 2}
     - target: {fileID: 5387572491938300529, guid: 3349ea529d33b45089c961c2cecb4307, type: 3}
       propertyPath: m_Name
       value: WinterWoodPoint 13
@@ -7287,8 +7560,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.49120295, y: 1.661197, z: 0.49458706}
-  m_Center: {x: -0.19657218, y: 0.7151998, z: 0.00023523215}
+  m_Size: {x: 0.58516127, y: 2.0317128, z: 0.5439634}
+  m_Center: {x: 0.027504649, y: 0.9004909, z: -0.11208464}
 --- !u!114 &635632682
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -8960,7 +9233,7 @@ GameObject:
   - component: {fileID: 788250631}
   - component: {fileID: 788250630}
   m_Layer: 0
-  m_Name: SM_Generic_Tree_02_Stump
+  m_Name: SM_Generic_Tree_03_Stump
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8974,7 +9247,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 788250628}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.7071068, y: -0, z: -0, w: 0.7071068}
+  m_LocalRotation: {x: 0.07112454, y: -0.7035206, z: -0.7035208, w: -0.07112457}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 200, y: 200, z: 200}
   m_ConstrainProportionsScale: 0
@@ -9014,7 +9287,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 8042523858295616542, guid: d9745c6ffbd09974c881894d14cf4489, type: 3}
+  - {fileID: -8375842263050927667, guid: 620c9fff14503d545acdbedcfdd91e2b, type: 3}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -9043,7 +9316,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 788250628}
-  m_Mesh: {fileID: -7773490361300711358, guid: d9745c6ffbd09974c881894d14cf4489, type: 3}
+  m_Mesh: {fileID: 8271745746053488, guid: 1a3ddeb2846361b4abfb040d0f897a28, type: 3}
 --- !u!1001 &794239309
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -9375,6 +9648,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 154938277}
     m_Modifications:
+    - target: {fileID: 2283100358095790777, guid: 3349ea529d33b45089c961c2cecb4307, type: 3}
+      propertyPath: _config
+      value: 
+      objectReference: {fileID: 11400000, guid: 1b51cf35a20ff44c5b5014f48c69491c, type: 2}
     - target: {fileID: 5387572491938300529, guid: 3349ea529d33b45089c961c2cecb4307, type: 3}
       propertyPath: m_Name
       value: WinterWoodPoint 21
@@ -9584,6 +9861,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 154938277}
     m_Modifications:
+    - target: {fileID: 2283100358095790777, guid: 3349ea529d33b45089c961c2cecb4307, type: 3}
+      propertyPath: _config
+      value: 
+      objectReference: {fileID: 11400000, guid: 1b51cf35a20ff44c5b5014f48c69491c, type: 2}
     - target: {fileID: 5387572491938300529, guid: 3349ea529d33b45089c961c2cecb4307, type: 3}
       propertyPath: m_Name
       value: WinterWoodPoint 17
@@ -10204,6 +10485,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 154938277}
     m_Modifications:
+    - target: {fileID: 2283100358095790777, guid: 3349ea529d33b45089c961c2cecb4307, type: 3}
+      propertyPath: _config
+      value: 
+      objectReference: {fileID: 11400000, guid: 1b51cf35a20ff44c5b5014f48c69491c, type: 2}
     - target: {fileID: 5387572491938300529, guid: 3349ea529d33b45089c961c2cecb4307, type: 3}
       propertyPath: m_Name
       value: WinterWoodPoint 10
@@ -10454,7 +10739,7 @@ GameObject:
   - component: {fileID: 860064505}
   - component: {fileID: 860064504}
   m_Layer: 0
-  m_Name: SM_Generic_Tree_02_Crown
+  m_Name: SM_Generic_Tree_03_Crown
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10468,7 +10753,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 860064502}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.7071068, y: -0, z: -0, w: 0.7071068}
+  m_LocalRotation: {x: 0.07112454, y: -0.7035206, z: -0.7035208, w: -0.07112457}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 200, y: 200, z: 200}
   m_ConstrainProportionsScale: 0
@@ -10495,7 +10780,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 204500023037219292, guid: 8d911d06e8bfcc746bc4f0de6a92653a, type: 3}
+  - {fileID: 5748804600066210373, guid: 620c9fff14503d545acdbedcfdd91e2b, type: 3}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -10524,7 +10809,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 860064502}
-  m_Mesh: {fileID: 8942801854355106293, guid: 9b03c8e05b7d1b04e96a6a8befc9637a, type: 3}
+  m_Mesh: {fileID: -458547089665081915, guid: e82fbd546160e7a44ba05b2ec2fb6cdb, type: 3}
 --- !u!1 &872462532
 GameObject:
   m_ObjectHideFlags: 0
@@ -10537,7 +10822,7 @@ GameObject:
   - component: {fileID: 872462535}
   - component: {fileID: 872462534}
   m_Layer: 0
-  m_Name: SM_Generic_Tree_02_Crown
+  m_Name: SM_Generic_Tree_01_Crown
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10578,7 +10863,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 204500023037219292, guid: 8d911d06e8bfcc746bc4f0de6a92653a, type: 3}
+  - {fileID: -1876357824937214022, guid: 620c9fff14503d545acdbedcfdd91e2b, type: 3}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -10607,7 +10892,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 872462532}
-  m_Mesh: {fileID: 8942801854355106293, guid: 9b03c8e05b7d1b04e96a6a8befc9637a, type: 3}
+  m_Mesh: {fileID: -330071771153095265, guid: 598bf9bd3f2ecfa45a1b6712bd77c0df, type: 3}
 --- !u!1001 &874617343
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -10865,7 +11150,7 @@ GameObject:
   - component: {fileID: 921198972}
   - component: {fileID: 921198971}
   m_Layer: 0
-  m_Name: SM_Generic_Tree_02_Stump (1)
+  m_Name: SM_Generic_Tree_01_Stump
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10879,9 +11164,9 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 921198969}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.6314409, y: 0.31824905, z: 0.31824905, w: 0.6314409}
+  m_LocalRotation: {x: -0.7071068, y: -0, z: -0, w: 0.7071068}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 199.99998, y: 200.00003, z: 200.00002}
+  m_LocalScale: {x: 200, y: 200, z: 200}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1370822653}
@@ -10906,7 +11191,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 8042523858295616542, guid: d9745c6ffbd09974c881894d14cf4489, type: 3}
+  - {fileID: -6638989745372262947, guid: 8d911d06e8bfcc746bc4f0de6a92653a, type: 3}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -10935,7 +11220,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 921198969}
-  m_Mesh: {fileID: -7773490361300711358, guid: d9745c6ffbd09974c881894d14cf4489, type: 3}
+  m_Mesh: {fileID: 4681210225311036750, guid: b3babf480b2943d42b992c93f756ce77, type: 3}
 --- !u!1001 &925875241
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -11014,6 +11299,140 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4270380075018246, guid: 02b50c2f99aa6f64b90172cff30899e9, type: 3}
   m_PrefabInstance: {fileID: 925875241}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &935792014
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 935792015}
+  - component: {fileID: 935792017}
+  - component: {fileID: 935792016}
+  m_Layer: 0
+  m_Name: Text (TMP)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &935792015
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 935792014}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 354213367}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: -20}
+  m_SizeDelta: {x: 200, y: 100}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &935792016
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 935792014}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_text: 100
+  m_isRightToLeft: 0
+  m_fontAsset: {fileID: 11400000, guid: 5302535af1044152a457ed104f1f4b91, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: b246c4190f4e46ec9352fe15a7b09ce0, type: 2}
+  m_fontSharedMaterials: []
+  m_fontMaterial: {fileID: 0}
+  m_fontMaterials: []
+  m_fontColor32:
+    serializedVersion: 2
+    rgba: 4278190080
+  m_fontColor: {r: 0, g: 0, b: 0, a: 1}
+  m_enableVertexGradient: 0
+  m_colorMode: 3
+  m_fontColorGradient:
+    topLeft: {r: 1, g: 1, b: 1, a: 1}
+    topRight: {r: 1, g: 1, b: 1, a: 1}
+    bottomLeft: {r: 1, g: 1, b: 1, a: 1}
+    bottomRight: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColorGradientPreset: {fileID: 0}
+  m_spriteAsset: {fileID: 0}
+  m_tintAllSprites: 0
+  m_StyleSheet: {fileID: 0}
+  m_TextStyleHashCode: -1183493901
+  m_overrideHtmlColors: 0
+  m_faceColor:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontSize: 57.7
+  m_fontSizeBase: 36
+  m_fontWeight: 400
+  m_enableAutoSizing: 1
+  m_fontSizeMin: 18
+  m_fontSizeMax: 72
+  m_fontStyle: 0
+  m_HorizontalAlignment: 2
+  m_VerticalAlignment: 512
+  m_textAlignment: 65535
+  m_characterSpacing: 0
+  m_wordSpacing: 0
+  m_lineSpacing: 0
+  m_lineSpacingMax: 0
+  m_paragraphSpacing: 0
+  m_charWidthMaxAdj: 0
+  m_enableWordWrapping: 1
+  m_wordWrappingRatios: 0.4
+  m_overflowMode: 0
+  m_linkedTextComponent: {fileID: 0}
+  parentLinkedComponent: {fileID: 0}
+  m_enableKerning: 1
+  m_enableExtraPadding: 0
+  checkPaddingRequired: 0
+  m_isRichText: 1
+  m_parseCtrlCharacters: 1
+  m_isOrthographic: 1
+  m_isCullingEnabled: 0
+  m_horizontalMapping: 0
+  m_verticalMapping: 0
+  m_uvLineOffset: 0
+  m_geometrySortingOrder: 0
+  m_IsTextObjectScaleStatic: 0
+  m_VertexBufferAutoSizeReduction: 0
+  m_useMaxVisibleDescender: 1
+  m_pageToDisplay: 1
+  m_margin: {x: 49.654236, y: 74.56012, z: 50.94757, w: -56.164062}
+  m_isUsingLegacyAnimationComponent: 0
+  m_isVolumetricText: 0
+  m_hasFontAssetChanged: 0
+  m_baseMaterial: {fileID: 0}
+  m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!222 &935792017
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 935792014}
+  m_CullTransparentMesh: 1
 --- !u!1 &941239802
 GameObject:
   m_ObjectHideFlags: 0
@@ -11329,6 +11748,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 154938277}
     m_Modifications:
+    - target: {fileID: 2283100358095790777, guid: 3349ea529d33b45089c961c2cecb4307, type: 3}
+      propertyPath: _config
+      value: 
+      objectReference: {fileID: 11400000, guid: 1b51cf35a20ff44c5b5014f48c69491c, type: 2}
     - target: {fileID: 5387572491938300529, guid: 3349ea529d33b45089c961c2cecb4307, type: 3}
       propertyPath: m_Name
       value: WinterWoodPoint 02
@@ -11659,7 +12082,7 @@ GameObject:
   - component: {fileID: 968672656}
   - component: {fileID: 968672655}
   m_Layer: 0
-  m_Name: SM_Generic_Tree_02_Trunk
+  m_Name: SM_Generic_Tree_01_Trunk
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11700,7 +12123,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 8042523858295616542, guid: a9594bdcaf3d6614189dedd2a9ee9a92, type: 3}
+  - {fileID: -6638989745372262947, guid: 8d911d06e8bfcc746bc4f0de6a92653a, type: 3}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -11729,7 +12152,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 968672653}
-  m_Mesh: {fileID: 2889588990453566730, guid: a9594bdcaf3d6614189dedd2a9ee9a92, type: 3}
+  m_Mesh: {fileID: -5016598828412668191, guid: 41f6853188c327841b2464feba85fe68, type: 3}
 --- !u!1001 &971287563
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -12525,6 +12948,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 154938277}
     m_Modifications:
+    - target: {fileID: 2283100358095790777, guid: 3349ea529d33b45089c961c2cecb4307, type: 3}
+      propertyPath: _config
+      value: 
+      objectReference: {fileID: 11400000, guid: 1b51cf35a20ff44c5b5014f48c69491c, type: 2}
     - target: {fileID: 5387572491938300529, guid: 3349ea529d33b45089c961c2cecb4307, type: 3}
       propertyPath: m_Name
       value: WinterWoodPoint 06
@@ -13309,8 +13736,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.49120295, y: 1.661197, z: 0.49458706}
-  m_Center: {x: -0.19657218, y: 0.7151998, z: 0.00023523215}
+  m_Size: {x: 0.5274403, y: 2.8111567, z: 0.5973081}
+  m_Center: {x: 0.031597063, y: 1.290212, z: 0.18923621}
 --- !u!114 &1077951876
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -13425,8 +13852,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.49120295, y: 1.661197, z: 0.49458706}
-  m_Center: {x: -0.19657218, y: 0.7151998, z: 0.00023523215}
+  m_Size: {x: 0.5274403, y: 2.8111567, z: 0.5973081}
+  m_Center: {x: 0.031597063, y: 1.290212, z: 0.18923621}
 --- !u!114 &1081035663
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -16756,7 +17183,7 @@ GameObject:
   - component: {fileID: 1319662376}
   - component: {fileID: 1319662375}
   m_Layer: 0
-  m_Name: SM_Generic_Tree_02_Stump (1)
+  m_Name: SM_Generic_Tree_01_Stump
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -16770,9 +17197,9 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1319662373}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.6314409, y: 0.31824905, z: 0.31824905, w: 0.6314409}
+  m_LocalRotation: {x: -0.7071068, y: -0, z: -0, w: 0.7071068}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 199.99998, y: 200.00003, z: 200.00002}
+  m_LocalScale: {x: 200, y: 200, z: 200}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 28950044}
@@ -16797,7 +17224,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 8042523858295616542, guid: d9745c6ffbd09974c881894d14cf4489, type: 3}
+  - {fileID: -6638989745372262947, guid: 8d911d06e8bfcc746bc4f0de6a92653a, type: 3}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -16826,7 +17253,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1319662373}
-  m_Mesh: {fileID: -7773490361300711358, guid: d9745c6ffbd09974c881894d14cf4489, type: 3}
+  m_Mesh: {fileID: 4681210225311036750, guid: b3babf480b2943d42b992c93f756ce77, type: 3}
 --- !u!1001 &1334020578
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -17170,6 +17597,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 154938277}
     m_Modifications:
+    - target: {fileID: 2283100358095790777, guid: 3349ea529d33b45089c961c2cecb4307, type: 3}
+      propertyPath: _config
+      value: 
+      objectReference: {fileID: 11400000, guid: 1b51cf35a20ff44c5b5014f48c69491c, type: 2}
     - target: {fileID: 5387572491938300529, guid: 3349ea529d33b45089c961c2cecb4307, type: 3}
       propertyPath: m_Name
       value: WinterWoodPoint 01
@@ -18542,6 +18973,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 154938277}
     m_Modifications:
+    - target: {fileID: 2283100358095790777, guid: 3349ea529d33b45089c961c2cecb4307, type: 3}
+      propertyPath: _config
+      value: 
+      objectReference: {fileID: 11400000, guid: 1b51cf35a20ff44c5b5014f48c69491c, type: 2}
     - target: {fileID: 5387572491938300529, guid: 3349ea529d33b45089c961c2cecb4307, type: 3}
       propertyPath: m_Name
       value: WinterWoodPoint 19
@@ -18694,7 +19129,7 @@ GameObject:
   - component: {fileID: 1476298334}
   - component: {fileID: 1476298333}
   m_Layer: 0
-  m_Name: SM_Generic_Tree_02_Trunk
+  m_Name: SM_Generic_Tree_01_Trunk
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -18735,7 +19170,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 8042523858295616542, guid: a9594bdcaf3d6614189dedd2a9ee9a92, type: 3}
+  - {fileID: -6638989745372262947, guid: 8d911d06e8bfcc746bc4f0de6a92653a, type: 3}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -18764,7 +19199,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1476298331}
-  m_Mesh: {fileID: 2889588990453566730, guid: a9594bdcaf3d6614189dedd2a9ee9a92, type: 3}
+  m_Mesh: {fileID: -5016598828412668191, guid: 41f6853188c327841b2464feba85fe68, type: 3}
 --- !u!4 &1483630936 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3628680652056506018, guid: a9db3dd9d79494f22ad2b412d15f396b, type: 3}
@@ -19025,10 +19460,142 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1530329280}
     m_Modifications:
+    - target: {fileID: 50521989902719893, guid: d2da08b0c0447524ba1cbb0c724cc853, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: -458547089665081915, guid: e82fbd546160e7a44ba05b2ec2fb6cdb, type: 3}
+    - target: {fileID: 60460713516157156, guid: d2da08b0c0447524ba1cbb0c724cc853, type: 3}
+      propertyPath: m_Size.x
+      value: 0.58516127
+      objectReference: {fileID: 0}
+    - target: {fileID: 60460713516157156, guid: d2da08b0c0447524ba1cbb0c724cc853, type: 3}
+      propertyPath: m_Size.y
+      value: 2.0317128
+      objectReference: {fileID: 0}
+    - target: {fileID: 60460713516157156, guid: d2da08b0c0447524ba1cbb0c724cc853, type: 3}
+      propertyPath: m_Size.z
+      value: 0.5439634
+      objectReference: {fileID: 0}
+    - target: {fileID: 60460713516157156, guid: d2da08b0c0447524ba1cbb0c724cc853, type: 3}
+      propertyPath: m_Center.x
+      value: 0.027504649
+      objectReference: {fileID: 0}
+    - target: {fileID: 60460713516157156, guid: d2da08b0c0447524ba1cbb0c724cc853, type: 3}
+      propertyPath: m_Center.y
+      value: 0.9004909
+      objectReference: {fileID: 0}
+    - target: {fileID: 60460713516157156, guid: d2da08b0c0447524ba1cbb0c724cc853, type: 3}
+      propertyPath: m_Center.z
+      value: -0.11208464
+      objectReference: {fileID: 0}
+    - target: {fileID: 395179018996968898, guid: d2da08b0c0447524ba1cbb0c724cc853, type: 3}
+      propertyPath: m_Name
+      value: SM_Generic_Tree_03_Stump
+      objectReference: {fileID: 0}
+    - target: {fileID: 1022358440526231416, guid: d2da08b0c0447524ba1cbb0c724cc853, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 200
+      objectReference: {fileID: 0}
+    - target: {fileID: 1022358440526231416, guid: d2da08b0c0447524ba1cbb0c724cc853, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 200
+      objectReference: {fileID: 0}
+    - target: {fileID: 1022358440526231416, guid: d2da08b0c0447524ba1cbb0c724cc853, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 200
+      objectReference: {fileID: 0}
+    - target: {fileID: 1022358440526231416, guid: d2da08b0c0447524ba1cbb0c724cc853, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: -0.07112457
+      objectReference: {fileID: 0}
+    - target: {fileID: 1022358440526231416, guid: d2da08b0c0447524ba1cbb0c724cc853, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0.07112454
+      objectReference: {fileID: 0}
+    - target: {fileID: 1022358440526231416, guid: d2da08b0c0447524ba1cbb0c724cc853, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0.7035206
+      objectReference: {fileID: 0}
+    - target: {fileID: 1022358440526231416, guid: d2da08b0c0447524ba1cbb0c724cc853, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0.7035208
+      objectReference: {fileID: 0}
+    - target: {fileID: 1508184673423575920, guid: d2da08b0c0447524ba1cbb0c724cc853, type: 3}
+      propertyPath: _config
+      value: 
+      objectReference: {fileID: 11400000, guid: 59bef3f0c258b354e87f53040146eac6, type: 2}
+    - target: {fileID: 2196359454233971735, guid: d2da08b0c0447524ba1cbb0c724cc853, type: 3}
+      propertyPath: m_Materials.Array.data[0]
+      value: 
+      objectReference: {fileID: -8375842263050927667, guid: 620c9fff14503d545acdbedcfdd91e2b, type: 3}
+    - target: {fileID: 2834886440078258015, guid: d2da08b0c0447524ba1cbb0c724cc853, type: 3}
+      propertyPath: m_Materials.Array.data[0]
+      value: 
+      objectReference: {fileID: 5748804600066210373, guid: 620c9fff14503d545acdbedcfdd91e2b, type: 3}
+    - target: {fileID: 3971232513295143984, guid: d2da08b0c0447524ba1cbb0c724cc853, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: -0.07112457
+      objectReference: {fileID: 0}
+    - target: {fileID: 3971232513295143984, guid: d2da08b0c0447524ba1cbb0c724cc853, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0.07112454
+      objectReference: {fileID: 0}
+    - target: {fileID: 3971232513295143984, guid: d2da08b0c0447524ba1cbb0c724cc853, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0.7035206
+      objectReference: {fileID: 0}
+    - target: {fileID: 3971232513295143984, guid: d2da08b0c0447524ba1cbb0c724cc853, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0.7035208
+      objectReference: {fileID: 0}
     - target: {fileID: 4048859174899525681, guid: d2da08b0c0447524ba1cbb0c724cc853, type: 3}
       propertyPath: m_Name
       value: WoodPoint 2 - Lower Right 03
       objectReference: {fileID: 0}
+    - target: {fileID: 4152316659673020637, guid: d2da08b0c0447524ba1cbb0c724cc853, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 8271745746053488, guid: 1a3ddeb2846361b4abfb040d0f897a28, type: 3}
+    - target: {fileID: 4348073994071576202, guid: d2da08b0c0447524ba1cbb0c724cc853, type: 3}
+      propertyPath: m_Name
+      value: SM_Generic_Tree_03_Crown
+      objectReference: {fileID: 0}
+    - target: {fileID: 4712828755010119798, guid: d2da08b0c0447524ba1cbb0c724cc853, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 8271745746053488, guid: 1a3ddeb2846361b4abfb040d0f897a28, type: 3}
+    - target: {fileID: 4999923104492439957, guid: d2da08b0c0447524ba1cbb0c724cc853, type: 3}
+      propertyPath: m_Materials.Array.data[0]
+      value: 
+      objectReference: {fileID: -8375842263050927667, guid: 620c9fff14503d545acdbedcfdd91e2b, type: 3}
+    - target: {fileID: 6136268077258879738, guid: d2da08b0c0447524ba1cbb0c724cc853, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: -0.07112457
+      objectReference: {fileID: 0}
+    - target: {fileID: 6136268077258879738, guid: d2da08b0c0447524ba1cbb0c724cc853, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0.07112454
+      objectReference: {fileID: 0}
+    - target: {fileID: 6136268077258879738, guid: d2da08b0c0447524ba1cbb0c724cc853, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0.7035206
+      objectReference: {fileID: 0}
+    - target: {fileID: 6136268077258879738, guid: d2da08b0c0447524ba1cbb0c724cc853, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0.7035208
+      objectReference: {fileID: 0}
+    - target: {fileID: 6801482046052362304, guid: d2da08b0c0447524ba1cbb0c724cc853, type: 3}
+      propertyPath: m_Name
+      value: SM_Generic_Tree_03_Trunk
+      objectReference: {fileID: 0}
+    - target: {fileID: 7099850987591613791, guid: d2da08b0c0447524ba1cbb0c724cc853, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: -5463130801117907525, guid: dc1f7d412b6c318488f732d63cf7d15a, type: 3}
+    - target: {fileID: 7386927590940810428, guid: d2da08b0c0447524ba1cbb0c724cc853, type: 3}
+      propertyPath: m_Materials.Array.data[0]
+      value: 
+      objectReference: {fileID: -8375842263050927667, guid: 620c9fff14503d545acdbedcfdd91e2b, type: 3}
     - target: {fileID: 7981470652224741022, guid: d2da08b0c0447524ba1cbb0c724cc853, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.15
@@ -19080,6 +19647,26 @@ PrefabInstance:
     - target: {fileID: 7981470652224741022, guid: d2da08b0c0447524ba1cbb0c724cc853, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8559248722277492691, guid: d2da08b0c0447524ba1cbb0c724cc853, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: -0.07112457
+      objectReference: {fileID: 0}
+    - target: {fileID: 8559248722277492691, guid: d2da08b0c0447524ba1cbb0c724cc853, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0.07112454
+      objectReference: {fileID: 0}
+    - target: {fileID: 8559248722277492691, guid: d2da08b0c0447524ba1cbb0c724cc853, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0.7035206
+      objectReference: {fileID: 0}
+    - target: {fileID: 8559248722277492691, guid: d2da08b0c0447524ba1cbb0c724cc853, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0.7035208
+      objectReference: {fileID: 0}
+    - target: {fileID: 9044177968219340137, guid: d2da08b0c0447524ba1cbb0c724cc853, type: 3}
+      propertyPath: m_Name
+      value: SM_Generic_Tree_03_Stump
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -19388,6 +19975,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 154938277}
     m_Modifications:
+    - target: {fileID: 2283100358095790777, guid: 3349ea529d33b45089c961c2cecb4307, type: 3}
+      propertyPath: _config
+      value: 
+      objectReference: {fileID: 11400000, guid: 1b51cf35a20ff44c5b5014f48c69491c, type: 2}
     - target: {fileID: 5387572491938300529, guid: 3349ea529d33b45089c961c2cecb4307, type: 3}
       propertyPath: m_Name
       value: WinterWoodPoint 16
@@ -20831,6 +21422,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 154938277}
     m_Modifications:
+    - target: {fileID: 2283100358095790777, guid: 3349ea529d33b45089c961c2cecb4307, type: 3}
+      propertyPath: _config
+      value: 
+      objectReference: {fileID: 11400000, guid: 1b51cf35a20ff44c5b5014f48c69491c, type: 2}
     - target: {fileID: 5387572491938300529, guid: 3349ea529d33b45089c961c2cecb4307, type: 3}
       propertyPath: m_Name
       value: WinterWoodPoint 03
@@ -21431,7 +22026,7 @@ GameObject:
   - component: {fileID: 1648650867}
   - component: {fileID: 1648650866}
   m_Layer: 0
-  m_Name: SM_Generic_Tree_02_Stump
+  m_Name: SM_Generic_Tree_01_Stump
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -21485,7 +22080,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 8042523858295616542, guid: d9745c6ffbd09974c881894d14cf4489, type: 3}
+  - {fileID: -6638989745372262947, guid: 8d911d06e8bfcc746bc4f0de6a92653a, type: 3}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -21514,7 +22109,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1648650864}
-  m_Mesh: {fileID: -7773490361300711358, guid: d9745c6ffbd09974c881894d14cf4489, type: 3}
+  m_Mesh: {fileID: 4681210225311036750, guid: b3babf480b2943d42b992c93f756ce77, type: 3}
 --- !u!1001 &1651146270
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -22488,6 +23083,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 154938277}
     m_Modifications:
+    - target: {fileID: 2283100358095790777, guid: 3349ea529d33b45089c961c2cecb4307, type: 3}
+      propertyPath: _config
+      value: 
+      objectReference: {fileID: 11400000, guid: 1b51cf35a20ff44c5b5014f48c69491c, type: 2}
     - target: {fileID: 5387572491938300529, guid: 3349ea529d33b45089c961c2cecb4307, type: 3}
       propertyPath: m_Name
       value: WinterWoodPoint 14
@@ -22562,6 +23161,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 154938277}
     m_Modifications:
+    - target: {fileID: 2283100358095790777, guid: 3349ea529d33b45089c961c2cecb4307, type: 3}
+      propertyPath: _config
+      value: 
+      objectReference: {fileID: 11400000, guid: 1b51cf35a20ff44c5b5014f48c69491c, type: 2}
     - target: {fileID: 5387572491938300529, guid: 3349ea529d33b45089c961c2cecb4307, type: 3}
       propertyPath: m_Name
       value: WinterWoodPoint 09
@@ -23038,6 +23641,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 154938277}
     m_Modifications:
+    - target: {fileID: 2283100358095790777, guid: 3349ea529d33b45089c961c2cecb4307, type: 3}
+      propertyPath: _config
+      value: 
+      objectReference: {fileID: 11400000, guid: 1b51cf35a20ff44c5b5014f48c69491c, type: 2}
     - target: {fileID: 5387572491938300529, guid: 3349ea529d33b45089c961c2cecb4307, type: 3}
       propertyPath: m_Name
       value: WinterWoodPoint 20
@@ -23830,6 +24437,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 154938277}
     m_Modifications:
+    - target: {fileID: 2283100358095790777, guid: 3349ea529d33b45089c961c2cecb4307, type: 3}
+      propertyPath: _config
+      value: 
+      objectReference: {fileID: 11400000, guid: 1b51cf35a20ff44c5b5014f48c69491c, type: 2}
     - target: {fileID: 5387572491938300529, guid: 3349ea529d33b45089c961c2cecb4307, type: 3}
       propertyPath: m_Name
       value: WinterWoodPoint 04
@@ -24150,7 +24761,7 @@ GameObject:
   - component: {fileID: 1870780065}
   - component: {fileID: 1870780064}
   m_Layer: 0
-  m_Name: SM_Generic_Tree_02_Stump (1)
+  m_Name: SM_Generic_Tree_03_Stump
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -24164,9 +24775,9 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1870780062}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.6314409, y: 0.31824905, z: 0.31824905, w: 0.6314409}
+  m_LocalRotation: {x: 0.07112454, y: -0.7035206, z: -0.7035208, w: -0.07112457}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 199.99998, y: 200.00003, z: 200.00002}
+  m_LocalScale: {x: 200, y: 200, z: 200}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1997736444}
@@ -24191,7 +24802,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 8042523858295616542, guid: d9745c6ffbd09974c881894d14cf4489, type: 3}
+  - {fileID: -8375842263050927667, guid: 620c9fff14503d545acdbedcfdd91e2b, type: 3}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -24220,7 +24831,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1870780062}
-  m_Mesh: {fileID: -7773490361300711358, guid: d9745c6ffbd09974c881894d14cf4489, type: 3}
+  m_Mesh: {fileID: 8271745746053488, guid: 1a3ddeb2846361b4abfb040d0f897a28, type: 3}
 --- !u!1001 &1884156773
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -24365,9 +24976,37 @@ PrefabInstance:
     m_TransformParent: {fileID: 1530329280}
     m_Modifications:
     - target: {fileID: 2283100358095790777, guid: de5927ec6d3ff4bd19587a32e5b1cfdf, type: 3}
+      propertyPath: _config
+      value: 
+      objectReference: {fileID: 11400000, guid: 59bef3f0c258b354e87f53040146eac6, type: 2}
+    - target: {fileID: 2283100358095790777, guid: de5927ec6d3ff4bd19587a32e5b1cfdf, type: 3}
       propertyPath: _lootFactory
       value: 
       objectReference: {fileID: 832262292}
+    - target: {fileID: 5086176636038748394, guid: de5927ec6d3ff4bd19587a32e5b1cfdf, type: 3}
+      propertyPath: m_Size.x
+      value: 0.5274403
+      objectReference: {fileID: 0}
+    - target: {fileID: 5086176636038748394, guid: de5927ec6d3ff4bd19587a32e5b1cfdf, type: 3}
+      propertyPath: m_Size.y
+      value: 2.8111567
+      objectReference: {fileID: 0}
+    - target: {fileID: 5086176636038748394, guid: de5927ec6d3ff4bd19587a32e5b1cfdf, type: 3}
+      propertyPath: m_Size.z
+      value: 0.5973081
+      objectReference: {fileID: 0}
+    - target: {fileID: 5086176636038748394, guid: de5927ec6d3ff4bd19587a32e5b1cfdf, type: 3}
+      propertyPath: m_Center.x
+      value: 0.031597063
+      objectReference: {fileID: 0}
+    - target: {fileID: 5086176636038748394, guid: de5927ec6d3ff4bd19587a32e5b1cfdf, type: 3}
+      propertyPath: m_Center.y
+      value: 1.290212
+      objectReference: {fileID: 0}
+    - target: {fileID: 5086176636038748394, guid: de5927ec6d3ff4bd19587a32e5b1cfdf, type: 3}
+      propertyPath: m_Center.z
+      value: 0.18923621
+      objectReference: {fileID: 0}
     - target: {fileID: 5086176636038748394, guid: de5927ec6d3ff4bd19587a32e5b1cfdf, type: 3}
       propertyPath: m_IsTrigger
       value: 0
@@ -24659,7 +25298,7 @@ GameObject:
   - component: {fileID: 1930029262}
   - component: {fileID: 1930029261}
   m_Layer: 0
-  m_Name: SM_Generic_Tree_02_Trunk
+  m_Name: SM_Generic_Tree_03_Trunk
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -24673,7 +25312,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1930029259}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.7071068, y: -0, z: -0, w: 0.7071068}
+  m_LocalRotation: {x: 0.07112454, y: -0.7035206, z: -0.7035208, w: -0.07112457}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 200, y: 200, z: 200}
   m_ConstrainProportionsScale: 0
@@ -24700,7 +25339,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 8042523858295616542, guid: a9594bdcaf3d6614189dedd2a9ee9a92, type: 3}
+  - {fileID: -8375842263050927667, guid: 620c9fff14503d545acdbedcfdd91e2b, type: 3}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -24729,7 +25368,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1930029259}
-  m_Mesh: {fileID: 2889588990453566730, guid: a9594bdcaf3d6614189dedd2a9ee9a92, type: 3}
+  m_Mesh: {fileID: -5463130801117907525, guid: dc1f7d412b6c318488f732d63cf7d15a, type: 3}
 --- !u!1001 &1944002969
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -30151,6 +30790,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 154938277}
     m_Modifications:
+    - target: {fileID: 2283100358095790777, guid: 3349ea529d33b45089c961c2cecb4307, type: 3}
+      propertyPath: _config
+      value: 
+      objectReference: {fileID: 11400000, guid: 1b51cf35a20ff44c5b5014f48c69491c, type: 2}
     - target: {fileID: 5387572491938300529, guid: 3349ea529d33b45089c961c2cecb4307, type: 3}
       propertyPath: m_Name
       value: WinterWoodPoint 07
@@ -30749,6 +31392,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 154938277}
     m_Modifications:
+    - target: {fileID: 2283100358095790777, guid: 3349ea529d33b45089c961c2cecb4307, type: 3}
+      propertyPath: _config
+      value: 
+      objectReference: {fileID: 11400000, guid: 1b51cf35a20ff44c5b5014f48c69491c, type: 2}
     - target: {fileID: 5387572491938300529, guid: 3349ea529d33b45089c961c2cecb4307, type: 3}
       propertyPath: m_Name
       value: WinterWoodPoint 22
