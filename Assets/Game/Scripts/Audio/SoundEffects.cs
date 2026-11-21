@@ -13,6 +13,7 @@ namespace Audio
         [SerializeField] private AudioSource _winSound;
         [SerializeField] private AudioSource _collectSound;
         [SerializeField] private AudioSource _uiSound;
+        [SerializeField] private AudioSource _footstepSound;
 
         public void PlayWinSound()
         {
@@ -38,6 +39,21 @@ namespace Audio
             _hitSound.pitch = Random.Range(MinPitchVariation, MaxPitchVariation);
             _hitSound.volume = Random.Range(MinVolumeVariation, MaxVolumeVariation);
             _hitSound.PlayOneShot(clip);
+        }
+
+        public void PlayFootstepSound(AudioClip clip, float volume, float pitch)
+        {
+            if (_footstepSound == null || clip == null)
+                return;
+
+            _footstepSound.pitch = pitch;
+            _footstepSound.PlayOneShot(clip, Mathf.Clamp01(volume));
+        }
+
+        public void StopFootstepSound()
+        {
+            if (_footstepSound != null)
+                _footstepSound.Stop();
         }
 
         private void PlayRandomized(AudioSource source)

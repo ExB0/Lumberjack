@@ -7,6 +7,7 @@ namespace Player
     {
         [SerializeField] private Harvester _harvester;
         [SerializeField] private LegSpawnersControler _legSpawnersControler;
+        [SerializeField] private PlayerFootsteps _footsteps;
 
         public void AnimationHit()
         {
@@ -18,7 +19,10 @@ namespace Player
 
         public void AnimationFootstep()
         {
-            if (_legSpawnersControler.FootstepDust != null)
+            if (_footsteps != null)
+                _footsteps.PlayStep();
+
+            if (_legSpawnersControler != null && _legSpawnersControler.FootstepDust != null)
                 _legSpawnersControler.FootstepDust.Play(transform.position);
         }
 

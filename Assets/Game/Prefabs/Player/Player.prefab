@@ -673,6 +673,7 @@ GameObject:
   - component: {fileID: 6012489221805250658}
   - component: {fileID: 63334236378634417}
   - component: {fileID: 7230183385577231703}
+  - component: {fileID: 3256500362019975881}
   m_Layer: 9
   m_Name: Player
   m_TagString: Untagged
@@ -839,6 +840,23 @@ MonoBehaviour:
   _groundLayers:
     serializedVersion: 2
     m_Bits: 8
+--- !u!114 &3256500362019975881
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7997842029542398642}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ae295962d61684c678f0e6193a0ffd65, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  _groundLayers:
+    serializedVersion: 2
+    m_Bits: 9
+  _rayHeight: 0.6
+  _rayDistance: 1.8
 --- !u!1 &8881404401175975651
 GameObject:
   m_ObjectHideFlags: 0
@@ -1538,3 +1556,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _harvester: {fileID: 63334236378634417}
   _legSpawnersControler: {fileID: 4820051208686180698}
+  _footsteps: {fileID: 3256500362019975881}

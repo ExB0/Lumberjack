@@ -1,12 +1,15 @@
 using System;
 using UnityEngine;
 using Audio;
+using UnityEngine.SceneManagement;
 
 namespace GameManagers
 {
     public class SoundManager : MonoBehaviour
     {
         private const int DefaultMusicIndex = 0;
+        private const int GameplayMusicIndex = 1;
+        private const string MenuSceneName = "MainMenu";
 
         public static SoundManager Instance { get; private set; }
 
@@ -14,6 +17,8 @@ namespace GameManagers
         [SerializeField] private AudioSettingsManager _audioSettings;
         [SerializeField] private MusicPlayer _musicPlayer;
         [SerializeField] private SoundEffects _soundEffects;
+
+        private bool _initialized;
 
         public float CurrentVolume => _audioSettings != null ? _audioSettings.CurrentVolume : 1f;
         public bool IsSoundEnabled => _audioSettings != null ? _audioSettings.IsSoundEnabled : true;
@@ -65,10 +70,35 @@ namespace GameManagers
             if (_audioSettings != null)
                 _audioSettings.LoadSettings();
 
-            if (_musicPlayer != null)
-                _musicPlayer.PlayMusic(DefaultMusicIndex);
+            _initialized = true;
+            PlaySceneMusic(SceneManager.GetActiveScene());
         }
-        
+
+        private void OnEnable()
+        {
+            if (Instance == this)
+                SceneManager.sceneLoaded += OnSceneLoaded;
+        }
+
+        private void OnDisable()
+        {
+            SceneManager.sceneLoaded -= OnSceneLoaded;
+        }
+
+        private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            if (_initialized && mode == LoadSceneMode.Single)
+                PlaySceneMusic(scene);
+        }
+
+        private void PlaySceneMusic(Scene scene)
+        {
+            if (_musicPlayer != null)
+                _musicPlayer.PlayMusic(scene.name == MenuSceneName
+                    ? DefaultMusicIndex
+                    : GameplayMusicIndex);
+        }
+
         private void OnDestroy()
         {
             if (Instance == this)
@@ -159,6 +189,18 @@ namespace GameManagers
         {
             if (_soundEffects != null)
                 _soundEffects.PlayUiSound(clip);
+        }
+
+        public void PlayFootstepSound(AudioClip clip, float volume, float pitch)
+        {
+            if (_soundEffects != null)
+                _soundEffects.PlayFootstepSound(clip, volume, pitch);
+        }
+
+        public void StopFootstepSound()
+        {
+            if (_soundEffects != null)
+                _soundEffects.StopFootstepSound();
         }
 
         private void ValidateServices()
