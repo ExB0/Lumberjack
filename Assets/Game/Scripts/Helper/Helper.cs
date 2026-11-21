@@ -26,6 +26,9 @@ namespace Helper
         private static readonly int HarvestParameter =
             Animator.StringToHash("Harvest");
 
+        private static readonly int IsPickaxeParameter =
+            Animator.StringToHash("IsPickaxe");
+
         private readonly HashSet<Resource> ExcludedResources = new();
         private readonly HashSet<LootItem> AttemptedLoot = new();
 
@@ -726,9 +729,11 @@ namespace Helper
                 RunParameter,
                 isMoving);
 
+            bool isHarvesting = state == HelperState.Harvesting;
             _animator.SetBool(
-                HarvestParameter,
-                state == HelperState.Harvesting);
+                IsPickaxeParameter,
+                isHarvesting && _toolSelector != null && _toolSelector.IsPickaxeSelected);
+            _animator.SetBool(HarvestParameter, isHarvesting);
         }
     }
 }

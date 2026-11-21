@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Unity.AI.Navigation;
 using UnityEngine;
 using UnityEngine.AI;
 using GameResources;
@@ -24,6 +25,7 @@ namespace Helper
         [SerializeField] private LevelCompletionTracker _levelTracker;
         [SerializeField] private RewardPool _rewardPool;
         [SerializeField] private Transform _helpersRoot;
+        [SerializeField] private NavMeshSurface _navigationSurface;
         [SerializeField] private List<HelperOffer> _offers = new();
         [SerializeField, Min(MinimumSpawnSampleRadius)] private float _spawnSampleRadius = 0.5f;
 
@@ -367,7 +369,7 @@ namespace Helper
 
             NavMeshQueryFilter filter = new()
             {
-                agentTypeID = template.agentTypeID,
+                agentTypeID = _navigationSurface != null ? _navigationSurface.agentTypeID : template.agentTypeID,
                 areaMask = template.areaMask
             };
 
@@ -392,12 +394,12 @@ namespace Helper
                     ? _helpersRoot
                     : transform;
 
-            Helper helper =
-                Instantiate(
-                    offer.Prefab,
-                    hit.position,
-                    offer.Trader.HelperSpawnPoint.rotation,
-                    parent);
+            Quaternion rotation = offer.Trader.HelperSpawnPoint.rotation;
+            Helper helper = filter.agentTypeID == template.agentTypeID
+                ? Instantiate(offer.Prefab, hit.position, rotation, parent)
+                : SpawnWithAgentType(offer.Prefab, hit.position, rotation, parent, filter.agentTypeID);
+
+            helper.name = offer.Prefab.name;
 
             NavMeshAgent agent =
                 helper.GetComponent<NavMeshAgent>();
@@ -420,6 +422,31 @@ namespace Helper
             }
 
             return helper;
+        }
+
+        private Helper SpawnWithAgentType(
+            Helper prefab,
+            Vector3 position,
+            Quaternion rotation,
+            Transform parent,
+            int agentTypeId)
+        {
+            // Keep the agent inactive until its type matches the level's baked surface.
+            GameObject staging = new GameObject("Helper Spawn");
+            staging.SetActive(false);
+            staging.transform.SetParent(parent, false);
+
+            try
+            {
+                Helper helper = Instantiate(prefab, position, rotation, staging.transform);
+                helper.GetComponent<NavMeshAgent>().agentTypeID = agentTypeId;
+                helper.transform.SetParent(parent, true);
+                return helper;
+            }
+            finally
+            {
+                Destroy(staging);
+            }
         }
 
         private void RollbackPurchase(

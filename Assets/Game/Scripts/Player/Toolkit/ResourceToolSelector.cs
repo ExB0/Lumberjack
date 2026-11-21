@@ -12,6 +12,10 @@ namespace Player.Toolkit
 
         private Transform _selectedTool;
 
+        public bool IsPickaxeSelected =>
+            _selectedTool != null &&
+            (_selectedTool == _stoneTool || _selectedTool == _crystalTool);
+
         public void Configure(
             Transform woodTool,
             Transform stoneTool,
