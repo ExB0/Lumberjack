@@ -15,14 +15,11 @@ public class BuildingIconUI : MonoBehaviour
     {
         _rawImage = GetComponent<RawImage>();
 
-        _renderCamera.fieldOfView = _building.GetFOV();
+        SetFOV();
 
-        Vector3 position = _renderCamera.transform.localPosition;
-        position.y = _building.GetPositionY();
+        SetPositionY();
 
-        _renderCamera.transform.localPosition = position;
-
-        _renderCamera.gameObject.SetActive(false);
+        TurnOnRenderCamera();
     }
 
     private void OnEnable()
@@ -30,21 +27,17 @@ public class BuildingIconUI : MonoBehaviour
         if (_building == null || !_building.IsReady)
             return;
 
-        _renderCamera.gameObject.SetActive(true);
+        TurnOnRenderCamera();
 
-        //_renderCamera.fieldOfView = _building.CalculateFitFOV(_renderCamera);
-        _renderCamera.fieldOfView = _building.GetFOV();
+        SetFOV();
 
-        Vector3 position = _renderCamera.transform.localPosition;
-        position.y = _building.GetPositionY();
-
-        _renderCamera.transform.localPosition = position;
+        SetPositionY();
 
         RenderIcon();
 
         _rawImage.texture = _renderCamera.targetTexture;
 
-        _renderCamera.gameObject.SetActive(false);
+        TurnOffRenderCamera();
     }
 
     public void SetUpgradableBuilding(UpgradableBuilding upgradableBuilding)
@@ -64,6 +57,19 @@ public class BuildingIconUI : MonoBehaviour
         }
     }
 
+    private void SetFOV()
+    {
+        _renderCamera.fieldOfView = _building.GetFOV();
+    }
+
+    private void SetPositionY()
+    {
+        Vector3 position = _renderCamera.transform.localPosition;
+        position.y = _building.GetPositionY();
+
+        _renderCamera.transform.localPosition = position;
+    }
+
     private void RenderIcon()
     {
         RenderTexture target = _renderCamera.targetTexture;
@@ -80,5 +86,15 @@ public class BuildingIconUI : MonoBehaviour
         RenderTexture.active = previous;
 
         _renderCamera.Render();
+    }
+
+    private void TurnOffRenderCamera()
+    {
+        _renderCamera.gameObject.SetActive(false);
+    }
+
+    private void TurnOnRenderCamera()
+    {
+        _renderCamera.gameObject.SetActive(true);
     }
 }
