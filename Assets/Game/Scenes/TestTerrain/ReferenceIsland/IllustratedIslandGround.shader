@@ -14,6 +14,7 @@ Shader "Lumberjack/Illustrated Island Ground"
         [Toggle] _BridgePathEnabled ("Branch from central clearing to bridge", Float) = 0
         [Toggle] _LeftPathEnabled ("Branch from central clearing to left shore", Float) = 0
         [Toggle] _WestBridgePathEnabled ("Branch from main path to west bridge", Float) = 0
+        [Toggle] _TraderPathsEnabled ("Branches to meadow traders", Float) = 0
     }
     SubShader
     {
@@ -25,6 +26,7 @@ Shader "Lumberjack/Illustrated Island Ground"
         struct Input { float3 worldPos; };
         fixed4 _GrassColor, _GrassLight, _SandColor, _SandLight, _PathColor, _PathLight;
         float _WaterLevel, _GrassHeight, _PathWidth, _BridgePathEnabled, _LeftPathEnabled, _WestBridgePathEnabled;
+        float _TraderPathsEnabled;
 
         float hash21(float2 p)
         {
@@ -109,6 +111,14 @@ Shader "Lumberjack/Illustrated Island Ground"
                 float westPath = sqrt(westDistance) + .24 * smoothstep(17, 23, p.x);
                 shorePath = min(shorePath, westPath);
                 d = min(d, westPath);
+            }
+            if (_TraderPathsEnabled > .5)
+            {
+                float traderDistance = segmentDistance(p, float2(44,62), float2(40,61.7));
+                traderDistance = min(traderDistance, segmentDistance(p, float2(40,61.7), float2(35.8,62.4)));
+                traderDistance = min(traderDistance, segmentDistance(p, float2(35.8,62.4), float2(31.55,64.14)));
+                traderDistance = min(traderDistance, segmentDistance(p, float2(46.875,68.5), float2(48.43,70.95)));
+                d = min(d, sqrt(traderDistance));
             }
             return d;
         }

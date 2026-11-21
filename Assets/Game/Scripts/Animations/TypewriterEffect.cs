@@ -12,6 +12,17 @@ public class TypewriterEffect : MonoBehaviour
 
     private Tween _typingTween;
 
+    public bool IsTyping { get; private set; }
+
+    public void CompleteTyping()
+    {
+        _typingTween?.Kill();
+        _typingTween = null;
+        IsTyping = false;
+        if (textComponent != null)
+            textComponent.maxVisibleCharacters = int.MaxValue;
+    }
+
     private void Awake()
     {
         if (textComponent == null)
@@ -22,7 +33,7 @@ public class TypewriterEffect : MonoBehaviour
 
     public void StartTyping(float showDuration, bool useUnscaledTime)
     {
-        _typingTween?.Kill();
+        CompleteTyping();
 
         if (textComponent == null)
             return;
@@ -37,21 +48,19 @@ public class TypewriterEffect : MonoBehaviour
 
         textComponent.maxVisibleCharacters = 0;
         textComponent.ForceMeshUpdate();
+        IsTyping = true;
         _typingTween = DOTween.To(
                 () => textComponent.maxVisibleCharacters,
                 visibleCharacters => textComponent.maxVisibleCharacters = visibleCharacters,
                 textComponent.textInfo.characterCount,
                 duration)
             .SetEase(Ease.Linear)
-            .SetUpdate(useUnscaledTime);
+            .SetUpdate(useUnscaledTime)
+            .OnComplete(() => IsTyping = false);
     }
 
     private void OnDisable()
     {
-        _typingTween?.Kill();
-        _typingTween = null;
-
-        if (textComponent != null)
-            textComponent.maxVisibleCharacters = int.MaxValue;
+        CompleteTyping();
     }
 }

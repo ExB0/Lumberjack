@@ -14,6 +14,11 @@ Shader "Lumberjack/Desert Ground With Sand Trail"
   _TrailP3 ("Trail bend 3", Vector) = (134,59,0,0)
   _TrailP4 ("Trail bend 4", Vector) = (140,64,0,0)
   _TrailP5 ("Trader entrance", Vector) = (142,70,0,0)
+  [Toggle] _TraderBranchEnabled ("Branch to second trader", Float) = 0
+  _BranchP0 ("Branch junction", Vector) = (125,57,0,0)
+  _BranchP1 ("Branch bend 1", Vector) = (137,55.7,0,0)
+  _BranchP2 ("Branch bend 2", Vector) = (144,56,0,0)
+  _BranchP3 ("Second trader entrance", Vector) = (150,59,0,0)
  }
  SubShader {
   Tags { "RenderType"="Opaque" }
@@ -24,6 +29,8 @@ Shader "Lumberjack/Desert Ground With Sand Trail"
   fixed4 _Earth, _EarthLight, _Sand, _TrailColor, _TrailLight;
   float _WaterLevel, _TrailWidth;
   float4 _TrailP0, _TrailP1, _TrailP2, _TrailP3, _TrailP4, _TrailP5;
+  float _TraderBranchEnabled;
+  float4 _BranchP0, _BranchP1, _BranchP2, _BranchP3;
   float hash(float2 p) { p=frac(p*float2(123.34,456.21)); p+=dot(p,p+45.32); return frac(p.x*p.y); }
   float noise(float2 p) { float2 a=floor(p),f=frac(p); f=f*f*(3-2*f); return lerp(lerp(hash(a),hash(a+float2(1,0)),f.x),lerp(hash(a+float2(0,1)),hash(a+1),f.x),f.y); }
   float segmentDistance(float2 p, float2 a, float2 b) {
@@ -44,6 +51,11 @@ Shader "Lumberjack/Desert Ground With Sand Trail"
    d=min(d,segmentDistance(p,_TrailP2.xy,_TrailP3.xy));
    d=min(d,segmentDistance(p,_TrailP3.xy,_TrailP4.xy));
    d=min(d,segmentDistance(p,_TrailP4.xy,_TrailP5.xy));
+   if (_TraderBranchEnabled > .5) {
+    d=min(d,segmentDistance(p,_BranchP0.xy,_BranchP1.xy));
+    d=min(d,segmentDistance(p,_BranchP1.xy,_BranchP2.xy));
+    d=min(d,segmentDistance(p,_BranchP2.xy,_BranchP3.xy));
+   }
    float ragged=d+(noise(p*1.8)-.5)*.3+(noise(p*.55)-.5)*.25;
    float trail=1-smoothstep(_TrailWidth-.25,_TrailWidth+.3,ragged);
    float shoulder=1-smoothstep(_TrailWidth+.05,_TrailWidth+.75,ragged);

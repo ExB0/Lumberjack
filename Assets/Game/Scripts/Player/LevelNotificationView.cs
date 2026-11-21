@@ -27,6 +27,50 @@ namespace UI
         public event Action Hidden;
 
         private Coroutine _routine;
+        private int _openedFrame;
+
+        public bool IsVisible { get; private set; }
+
+        private void Update()
+        {
+            if (!IsVisible || Time.frameCount == _openedFrame)
+                return;
+
+            bool pressed = Input.touchCount > 0
+                ? Input.GetTouch(0).phase == TouchPhase.Began
+                : Input.GetMouseButtonDown(0);
+
+            if (pressed || Input.GetKeyDown(KeyCode.Space) ||
+                Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter))
+                Advance();
+        }
+
+        public void Advance()
+        {
+            if (!IsVisible)
+                return;
+
+            if (_typewriterEffect != null && _typewriterEffect.IsTyping)
+                _typewriterEffect.CompleteTyping();
+            else
+                Close();
+        }
+
+        private void Close()
+        {
+            if (!IsVisible)
+                return;
+
+            if (_routine != null)
+            {
+                StopCoroutine(_routine);
+                _routine = null;
+            }
+
+            SetVisible(false);
+            Hidden?.Invoke();
+            _onHidden?.Invoke();
+        }
 
         private void Awake()
         {
@@ -61,6 +105,7 @@ namespace UI
 
         private void OnReached()
         {
+            _openedFrame = Time.frameCount;
             if (_routine != null) 
                 StopCoroutine(_routine);
 
@@ -81,15 +126,13 @@ namespace UI
             else
                 yield return new WaitForSeconds(_showDuration);
 
-            SetVisible(false);
             _routine = null;
-
-            Hidden?.Invoke();
-            _onHidden?.Invoke();
+            Close();
         }
 
         private void SetVisible(bool visible)
         {
+            IsVisible = visible;
             if (_panel != null)
                 _panel.SetActive(visible);
 
