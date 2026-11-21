@@ -5,6 +5,7 @@ using UnityEngine;
 
 using Loot;
 using Player;
+using GameManagers;
 
 namespace UnloadingArea
 {
@@ -211,7 +212,12 @@ namespace UnloadingArea
             _activeTransfers = Mathf.Max(0, _activeTransfers - 1);
 
             if (isCommitted)
+            {
                 OnTransferCommitted(backpack, requirement, amount, wallet);
+
+                if (SoundManager.Instance != null)
+                    SoundManager.Instance.PlayUnloadSound();
+            }
 
             onCompleted?.Invoke(isCommitted);
         }

@@ -14,6 +14,7 @@ namespace Audio
         [SerializeField] private AudioSource _collectSound;
         [SerializeField] private AudioSource _uiSound;
         [SerializeField] private AudioSource _footstepSound;
+        [SerializeField] private AudioSource _unloadSound;
 
         public void PlayWinSound()
         {
@@ -23,6 +24,12 @@ namespace Audio
         public void PlayCollectSound()
         {
             PlayRandomized(_collectSound);
+        }
+
+        public void PlayUnloadSound()
+        {
+            if (_unloadSound != null && !_unloadSound.isPlaying)
+                _unloadSound.Play();
         }
 
         public void PlayUiSound(AudioClip clip)

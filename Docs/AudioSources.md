@@ -43,3 +43,19 @@ Source: https://opengameart.org/content/woodland-fantasy
 Licensed under Creative Commons Attribution 3.0: https://creativecommons.org/licenses/by/3.0/
 
 Asset: `Assets/Game/Musics/WoodlandFantasy.wav`. The original MP3 was decoded to a stereo PCM WAV for Unity import. Composition unchanged; source volume 0.20 matches the approved quiet version. Existing MusicPlayer crossfades on menu/game transitions and loops the full composition.
+
+## Tropical waterfall ambience
+
+- Asset: `Assets/Game/Sounds/Ambience/WaterfallLoop.wav`.
+- Recording: *Small stream #1*, gamin, BigSoundBank sound 0213.
+- Source: https://bigsoundbank.com/small-stream-1-s0213.html
+- License: CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/).
+- Adaptation: downloaded MP3, excerpt 9–34 seconds; mono, 90 Hz high-pass and 2.4 kHz low-pass, one-second equal-power overlap for a 24-second cyclic loop, peak gain 0.50.
+- Setup: one looping 3D AudioSource in Tropical Island / Animated Waterfall / Waterfall Ambience, placed at the foam bounds centre plus one metre. Volume 0.18; linear attenuation, full level within 25 m and silent from 65 m; Doppler disabled. Distance accounts for the existing camera-mounted listener. Routed through the existing SFX master mixer, so saved global volume and mute apply in the normal menu-start flow. No runtime script or extra manager.
+
+## Resource unloading
+
+- Asset: `Assets/Game/Sounds/UnloadSound.wav`, the approved short 75 ms rounded pop (preview `Unload_ShortPlop_03.wav`).
+- Original procedural sound design: falling sinusoidal tone (360–190 Hz), damped partial and low-pass-filtered noise; 4 ms onset, 18 ms end fade, peak 0.115. No external recording in this version.
+- Hook: `LootInteractor.CompleteTransfer` calls the existing SoundManager / SoundEffects only after a committed resource transfer. Includes construction zones, traders and the tutorial resource taker; cancelled transfers remain silent.
+- One persistent 2D source under the existing SoundEffects owner in MainMenu, routed to SFX master; no auto-play and no loop. If the 75 ms clip is still playing, further simultaneous transfers do not stack additional voices.
