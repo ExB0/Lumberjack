@@ -10,16 +10,11 @@ public class BuildingIconUI : MonoBehaviour
 
     private RawImage _rawImage;
     private UpgradableBuilding _building;
+    private bool _isFirstActivation;
 
     private void Awake()
     {
         _rawImage = GetComponent<RawImage>();
-
-        SetFOV();
-
-        SetPositionY();
-
-        TurnOnRenderCamera();
     }
 
     private void OnEnable()
@@ -32,6 +27,9 @@ public class BuildingIconUI : MonoBehaviour
         SetFOV();
 
         SetPositionY();
+
+
+        _isFirstActivation = true;
 
         RenderIcon();
 
@@ -59,13 +57,25 @@ public class BuildingIconUI : MonoBehaviour
 
     private void SetFOV()
     {
-        _renderCamera.fieldOfView = _building.GetFOV();
+        float fov = _building.GetFOV();
+
+        if (fov == 0)
+        {
+            return;
+        }
+
+        _renderCamera.fieldOfView = fov;
     }
 
     private void SetPositionY()
     {
         Vector3 position = _renderCamera.transform.localPosition;
         position.y = _building.GetPositionY();
+
+        if(position.y == 0)
+        {
+            return ;
+        }
 
         _renderCamera.transform.localPosition = position;
     }
@@ -76,7 +86,7 @@ public class BuildingIconUI : MonoBehaviour
 
         if (target == null)
             return;
-        
+
         RenderTexture previous = RenderTexture.active;
 
         RenderTexture.active = target;
@@ -91,10 +101,12 @@ public class BuildingIconUI : MonoBehaviour
     private void TurnOffRenderCamera()
     {
         _renderCamera.gameObject.SetActive(false);
+        //Debug.Log("TurnOffRenderCamera");
     }
 
     private void TurnOnRenderCamera()
     {
         _renderCamera.gameObject.SetActive(true);
+        //Debug.Log("TurnOnRenderCamera");
     }
 }

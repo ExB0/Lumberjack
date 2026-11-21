@@ -225,13 +225,25 @@ namespace Animations
             if (_particleSystem != null)
             {
                 Vector3 spawnPosition = transform.position;
-                ParticleSystem ps = Instantiate(_particleSystem, spawnPosition, Quaternion.identity, transform);
+
+                ParticleSystem rootPs = Instantiate(_particleSystem, spawnPosition, Quaternion.identity, transform);
 
                 float buildingWidth = GetObjectWidth(createdObject);
+                float targetRadius = buildingWidth;
 
-                ps.transform.localScale = Vector3.one * (buildingWidth * 0.2f);
+                ParticleSystem[] allSystems = rootPs.GetComponentsInChildren<ParticleSystem>();
 
-                ps.Play();
+                foreach (ParticleSystem ps in allSystems)
+                {
+                    var shape = ps.shape;
+                    shape.radius = targetRadius;
+
+                    var emission = ps.emission;
+
+                    emission.rateOverTime = new ParticleSystem.MinMaxCurve(buildingWidth * 10f);
+
+                    ps.Play();
+                }
             }
         }
 
