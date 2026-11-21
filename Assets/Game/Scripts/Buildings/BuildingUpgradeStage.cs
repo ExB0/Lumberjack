@@ -16,10 +16,17 @@ namespace Buildings
         [Tooltip("Префаб здания после этого улучшения. Пусто — визуал остаётся прежним.")]
         [SerializeField] private GameObject _prefab;
 
+        [SerializeField] private int _fOV;
+        [SerializeField] private float _positionY;
+
         public LootType LootType => _lootType;
 
         public int Amount => Mathf.Max(1, _amount);
 
         public GameObject Prefab => _prefab;
+
+        public int FOV => _fOV;
+
+        public float PositionY => _positionY;
     }
 }

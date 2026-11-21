@@ -388,12 +388,15 @@ namespace UnloadingArea
 
         private void OnStructureCreated(GameObject instance)
         {
-            // Some construction prefabs (e.g. the cottage) are the finished building
-            // themselves and do not spawn a separate unit via UnitSwitcher.
             BuiltStructure = instance != null ? instance : _construction.gameObject;
             BuiltTrader = BuiltStructure.GetComponentInChildren<Trader>(true);
             if (BuiltTrader != null)
                 Loaded?.Invoke(BuiltTrader);
+            //BuiltStructure.transform.SetParent();
+            if (BuiltStructure.TryGetComponent(out UpgradableBuilding upgradableBuilding))
+            {
+                _upgradeBoard.SetUpgradableBuilding(upgradableBuilding);
+            }
 
             Built?.Invoke(BuiltStructure);
         }

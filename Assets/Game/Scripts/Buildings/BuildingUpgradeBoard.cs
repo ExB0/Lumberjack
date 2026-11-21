@@ -9,6 +9,7 @@ namespace Buildings
         [SerializeField] private RequirementText _requirementText;
         [Header("Кнопки")]
         [SerializeField] private ButtonBuildingImprover _upgradeButton;
+        [SerializeField] private BuildingIconUI _upgradeIcon;
 
         private UpgradableBuilding _building;
         private SmoothCanvas _smoothCanvas;
@@ -77,6 +78,11 @@ namespace Buildings
             _building.TryUpgrade();
 
             _smoothCanvas.Hide();
+        }
+
+        public void SetUpgradableBuilding(UpgradableBuilding upgradableBuilding)
+        {
+            _upgradeIcon.SetUpgradableBuilding(upgradableBuilding);
         }
 
         private void ReleaseBuilding()

@@ -20,6 +20,10 @@ namespace Buildings
         [Tooltip("Удалять предыдущий визуал. Если выключено — он просто выключается.")]
         [SerializeField] private bool _destroyPreviousVisual = true;
 
+        [Header("Настройки превью (для картинки)")]
+        [Tooltip("Точка, где будет создаваться новый визуал для камеры. Если пусто - создастся на месте старого.")]
+        [SerializeField] private Transform _previewPoint;
+
         [Header("Подсказка")]
         [Tooltip("Ссылка на компонент подсказки (значок улучшения).")]
         [SerializeField] private BuildingUpgradeHint _hintAnchor;
@@ -28,10 +32,12 @@ namespace Buildings
         [SerializeField, Min(0f)] private float _hintHeight = 1f;
 
         private GameObject _currentVisual;
-        private Renderer[] _cachedRenderers; 
+        private Renderer[] _cachedRenderers;
         private BackpackStacks _backpack;
         private AppearEffect _appearEffect;
         private bool _isUpgrading;
+        private int _fOV;
+        private float _positionY;
 
         public event Action Changed;
         public event Action<int> Upgraded;
@@ -41,6 +47,8 @@ namespace Buildings
         public bool IsMaxLevel => Level >= MaxLevel;
         public bool IsReady => _currentVisual != null;
         public BackpackStacks Backpack => _backpack;
+
+        public GameObject CurrentVisual => _currentVisual;
 
         public BuildingUpgradeStage NextStage =>
             _stages != null && Level >= 0 && Level < _stages.Count
@@ -60,7 +68,9 @@ namespace Buildings
         private void Awake()
         {
             _appearEffect = GetComponent<AppearEffect>();
-            if (_visualRoot == null) _visualRoot = transform;
+
+            if (_visualRoot == null)
+                _visualRoot = transform;
         }
 
         private void OnEnable()
@@ -88,6 +98,16 @@ namespace Buildings
             if (_backpack != null) _backpack.ResourceChanged -= OnResourceChanged;
         }
 
+        public int GetFOV()
+        {
+            return _fOV;
+        }
+
+        public float GetPositionY()
+        {
+            return _positionY;
+        }
+
         public bool TryUpgrade()
         {
             if (!CanUpgrade)
@@ -97,6 +117,10 @@ namespace Buildings
             }
 
             BuildingUpgradeStage stage = NextStage;
+
+            _fOV = stage.FOV;
+            _positionY = stage.PositionY;
+
             if (!LootSpend.TrySpend(_backpack, stage.LootType, stage.Amount))
             {
                 NotifyChanged();
@@ -163,8 +187,10 @@ namespace Buildings
             if (stage.Prefab == null) return;
 
             Transform parent = _visualRoot != null ? _visualRoot : transform;
-            Vector3 position = previous != null ? previous.transform.position : parent.position;
-            Quaternion rotation = previous != null ? previous.transform.rotation : parent.rotation;
+
+            Vector3 position = _previewPoint != null ? _previewPoint.position : (previous != null ? previous.transform.position : parent.position);
+            Quaternion rotation = _previewPoint != null ? _previewPoint.rotation : (previous != null ? previous.transform.rotation : parent.rotation);
+            Transform targetParent = _previewPoint != null ? _previewPoint : parent;
 
             if (previous != null)
             {
@@ -177,6 +203,9 @@ namespace Buildings
                 if (createdObject != null)
                 {
                     createdObject.name = stage.Prefab.name;
+
+                    if (_previewPoint != null) createdObject.transform.SetParent(_previewPoint, true);
+
                     EnsureClickCollider(createdObject);
 
                     _currentVisual = createdObject;
@@ -279,5 +308,167 @@ namespace Buildings
 
             return hintPos;
         }
+
+
+
+        public float CalculateFitFOV(Camera cam, float padding = 1.2f)
+        {
+            if (cam == null || _currentVisual == null)
+                return 55;
+
+            const float targetFOV = 55;
+
+            Renderer[] renderers = _currentVisual.GetComponentsInChildren<Renderer>(true);
+
+            Bounds bounds = default;
+            bool hasBounds = false;
+
+            foreach (Renderer renderer in renderers)
+            {
+                if (renderer == null || !renderer.enabled ||
+                    !renderer.gameObject.activeInHierarchy)
+                    continue;
+
+                if (!hasBounds)
+                {
+                    bounds = renderer.bounds;
+                    hasBounds = true;
+                }
+                else
+                {
+                    bounds.Encapsulate(renderer.bounds);
+                }
+            }
+
+            if (!hasBounds)
+                return targetFOV;
+
+            Transform camTransform = cam.transform;
+
+            Vector3 originalPosition = camTransform.position;
+
+            Vector3 forward = camTransform.forward;
+            Vector3 right = camTransform.right;
+            Vector3 up = camTransform.up;
+
+            float halfFOV = targetFOV * 0.5f * Mathf.Deg2Rad;
+            float tanVertical = Mathf.Tan(halfFOV) / padding;
+            float tanHorizontal = tanVertical * cam.aspect;
+
+            Vector3 center = bounds.center;
+            Vector3 extents = bounds.extents;
+
+            Vector3[] corners = new Vector3[8];
+            int index = 0;
+
+            for (int x = -1; x <= 1; x += 2)
+            {
+                for (int y = -1; y <= 1; y += 2)
+                {
+                    for (int z = -1; z <= 1; z += 2)
+                    {
+                        corners[index++] = center + Vector3.Scale(
+                            extents,
+                            new Vector3(x, y, z)
+                        );
+                    }
+                }
+            }
+
+            bool Fits(float cameraZ)
+            {
+                Vector3 cameraPosition = new Vector3(
+                    originalPosition.x,
+                    originalPosition.y,
+                    cameraZ
+                );
+
+                foreach (Vector3 corner in corners)
+                {
+                    Vector3 offset = corner - cameraPosition;
+
+                    float depth = Vector3.Dot(offset, forward);
+                    float horizontal = Mathf.Abs(Vector3.Dot(offset, right));
+                    float vertical = Mathf.Abs(Vector3.Dot(offset, up));
+
+                    if (depth <= cam.nearClipPlane)
+                        return false;
+
+                    if (horizontal > depth * tanHorizontal ||
+                        vertical > depth * tanVertical)
+                        return false;
+                }
+
+                return true;
+            }
+
+            float direction = forward.z >= 0f ? -1f : 1f;
+
+            float startZ = originalPosition.z;
+            float step = 1f;
+
+            float minZ = startZ;
+            float maxZ = startZ;
+
+            if (!Fits(startZ))
+            {
+                float testZ = startZ;
+
+                for (int i = 0; i < 30; i++)
+                {
+                    testZ += direction * step;
+
+                    if (Fits(testZ))
+                    {
+                        if (direction < 0f)
+                            minZ = testZ;
+                        else
+                            maxZ = testZ;
+
+                        break;
+                    }
+
+                    if (direction < 0f)
+                        minZ = testZ;
+                    else
+                        maxZ = testZ;
+
+                    step *= 2f;
+                }
+
+                if (!Fits(direction < 0f ? minZ : maxZ))
+                    return targetFOV;
+
+                for (int i = 0; i < 25; i++)
+                {
+                    float middle = (minZ + maxZ) * 0.5f;
+
+                    if (Fits(middle))
+                    {
+                        if (direction < 0f)
+                            minZ = middle;
+                        else
+                            maxZ = middle;
+                    }
+                    else
+                    {
+                        if (direction < 0f)
+                            maxZ = middle;
+                        else
+                            minZ = middle;
+                    }
+                }
+
+                camTransform.position = new Vector3(
+                    originalPosition.x,
+                    originalPosition.y,
+                    direction < 0f ? minZ : maxZ
+                );
+            }
+
+            return targetFOV;
+        }
+
+
     }
 }
