@@ -111,6 +111,8 @@ namespace Helper
             _wallet = wallet;
             _lootType = lootType;
 
+            GetComponentInChildren<HelperCloakPrint>(true)?.Show(lootType);
+
             _collector.SetAutomaticPickup(false);
 
             _animator.applyRootMotion = false;
