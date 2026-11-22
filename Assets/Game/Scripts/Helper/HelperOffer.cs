@@ -17,12 +17,14 @@ namespace Helper
         [SerializeField, Min(MinimumPrice)] private int _price = 100;
         [SerializeField] private UnloadZone _buildingZone;
         [SerializeField] private Trader _alreadyBuiltTrader;
+        [SerializeField] private bool _startHired;
 
         public LootType Type => _type;
         public Helper Prefab => _prefab;
         public int Price => Mathf.Max(MinimumPrice, _price);
         public UnloadZone BuildingZone => _buildingZone;
         public Trader AlreadyBuiltTrader => _alreadyBuiltTrader;
+        public bool StartHired => _startHired;
 
         public Trader Trader { get; internal set; }
 

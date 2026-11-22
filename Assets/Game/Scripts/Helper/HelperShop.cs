@@ -52,6 +52,26 @@ namespace Helper
             }
         }
 
+        private void Start()
+        {
+            if (!_isValid)
+                return;
+
+            foreach (HelperOffer offer in OffersByType.Values)
+            {
+                if (!offer.StartHired || offer.Purchased || !IsTraderOpen(offer))
+                    continue;
+
+                Helper helper = CreateHelper(offer, offer.Type);
+                if (helper == null)
+                    continue;
+
+                ActivateHelper(offer, helper);
+                PurchaseCommitted?.Invoke(offer.Type, helper);
+                Changed?.Invoke();
+            }
+        }
+
         private void OnEnable()
         {
             SubscribeToServices();
@@ -181,20 +201,7 @@ namespace Helper
 
                 isPaid = true;
 
-                offer.Trader.ConfigureRewards(
-                    _wallet,
-                    _rewardPool);
-
-                offer.Purchased = true;
-
-                Helpers.Add(helper);
-
-                if (_upgrades != null)
-                {
-                    _upgrades.Register(helper);
-                }
-
-                helper.StartWork();
+                ActivateHelper(offer, helper);
 
                 isSuccessful = true;
 
@@ -356,9 +363,17 @@ namespace Helper
             HelperSpawnContext context = new(_registry, _wallet, parent, agentType, _spawnSampleRadius);
 
             TradingTable table = offer.Trader.GetComponentInParent<TradingTable>();
-            return table != null
-                ? table.CreateHelper(context, type)
-                : context.Create(offer.Prefab, offer.Trader, type);
+            Helper prefab = table != null ? table.HelperPrefab : offer.Prefab;
+            return context.Create(prefab, offer.Trader, type);
+        }
+
+        private void ActivateHelper(HelperOffer offer, Helper helper)
+        {
+            offer.Trader.ConfigureRewards(_wallet, _rewardPool);
+            offer.Purchased = true;
+            Helpers.Add(helper);
+            _upgrades.Register(helper);
+            helper.StartWork();
         }
 
         private void RollbackPurchase(
