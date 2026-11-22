@@ -27680,13 +27680,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1320413998388052231, guid: e24e0bf02fefe1a4a839984fff011101, type: 3}
       propertyPath: m_text
-      value: '<voffset=0.7em><size=120%><sprite name="Wood"><space=0.2em></size></voffset>0/10
+      value: '<voffset=0.7em><size=120%><sprite name="Iron"><space=0.2em></size></voffset>0/20
 
         <voffset=0.7em><size=120%><sprite
-        name="Stone"><space=0.2em></size></voffset>0/10
-
-        <voffset=0.7em><size=120%><sprite
-        name="Gold"><space=0.2em></size></voffset>0/10'
+        name="Gold"><space=0.2em></size></voffset>0/20'
       objectReference: {fileID: 0}
     - target: {fileID: 1320413998388052231, guid: e24e0bf02fefe1a4a839984fff011101, type: 3}
       propertyPath: m_fontSize
@@ -27810,23 +27807,23 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5856336713437115998, guid: e24e0bf02fefe1a4a839984fff011101, type: 3}
       propertyPath: _requirements.Array.size
-      value: 3
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 5856336713437115998, guid: e24e0bf02fefe1a4a839984fff011101, type: 3}
+      propertyPath: _requirements.Array.data[0]._lootType
+      value: 7
       objectReference: {fileID: 0}
     - target: {fileID: 5856336713437115998, guid: e24e0bf02fefe1a4a839984fff011101, type: 3}
       propertyPath: _requirements.Array.data[1]._lootType
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 5856336713437115998, guid: e24e0bf02fefe1a4a839984fff011101, type: 3}
-      propertyPath: _requirements.Array.data[2]._lootType
       value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 5856336713437115998, guid: e24e0bf02fefe1a4a839984fff011101, type: 3}
-      propertyPath: _requirements.Array.data[1]._requiredAmount
-      value: 10
+      propertyPath: _requirements.Array.data[0]._requiredAmount
+      value: 20
       objectReference: {fileID: 0}
     - target: {fileID: 5856336713437115998, guid: e24e0bf02fefe1a4a839984fff011101, type: 3}
-      propertyPath: _requirements.Array.data[2]._requiredAmount
-      value: 10
+      propertyPath: _requirements.Array.data[1]._requiredAmount
+      value: 20
       objectReference: {fileID: 0}
     - target: {fileID: 5965156324432019569, guid: e24e0bf02fefe1a4a839984fff011101, type: 3}
       propertyPath: m_Name

@@ -103,7 +103,7 @@ GameObject:
   - component: {fileID: 4967463847119482453}
   - component: {fileID: 2753160523779480617}
   m_Layer: 7
-  m_Name: Snow Caps
+  m_Name: Spruce Trunk
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -131,7 +131,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4959126132563583775}
-  m_Mesh: {fileID: 4300000, guid: 3518128d8755644c4a1c24bc439e37c1, type: 2}
+  m_Mesh: {fileID: 2889588990453566730, guid: a9594bdcaf3d6614189dedd2a9ee9a92, type: 3}
 --- !u!23 &2753160523779480617
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -152,7 +152,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: aa18dc24356f948bf85c1a53ba9e096a, type: 2}
+  - {fileID: 8042523858295616542, guid: a9594bdcaf3d6614189dedd2a9ee9a92, type: 3}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -312,13 +312,45 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 974934158839018437, guid: 9ecde5afc43a39d428ca3cc70cd6c959, type: 3}
-      propertyPath: m_Materials.Array.data[1]
-      value: 
-      objectReference: {fileID: 2100000, guid: 2176a89d0858e4cf5abc3f1aa8c2e59b, type: 2}
+      propertyPath: m_Materials.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 974934158839018437, guid: 9ecde5afc43a39d428ca3cc70cd6c959, type: 3}
+      propertyPath: m_Materials.Array.data[0]
+      value:
+      objectReference: {fileID: 2100000, guid: 5a4ba824a92f1e44b81f8b008fac1d6e, type: 2}
+    - target: {fileID: 2147238109364979882, guid: 9ecde5afc43a39d428ca3cc70cd6c959, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 199.10123
+      objectReference: {fileID: 0}
+    - target: {fileID: 2147238109364979882, guid: 9ecde5afc43a39d428ca3cc70cd6c959, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 199.10123
+      objectReference: {fileID: 0}
+    - target: {fileID: 2147238109364979882, guid: 9ecde5afc43a39d428ca3cc70cd6c959, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 199.10123
+      objectReference: {fileID: 0}
+    - target: {fileID: 2147238109364979882, guid: 9ecde5afc43a39d428ca3cc70cd6c959, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.61135745
+      objectReference: {fileID: 0}
+    - target: {fileID: 2147238109364979882, guid: 9ecde5afc43a39d428ca3cc70cd6c959, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: 2147238109364979882, guid: 9ecde5afc43a39d428ca3cc70cd6c959, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0.7071068
+      objectReference: {fileID: 0}
     - target: {fileID: 2206959799134528645, guid: 9ecde5afc43a39d428ca3cc70cd6c959, type: 3}
       propertyPath: _interactionPoint
       value: 
       objectReference: {fileID: 0}
+    - target: {fileID: 3054388576879806223, guid: 9ecde5afc43a39d428ca3cc70cd6c959, type: 3}
+      propertyPath: m_Mesh
+      value:
+      objectReference: {fileID: 8942801854355106293, guid: 9b03c8e05b7d1b04e96a6a8befc9637a, type: 3}
     - target: {fileID: 9055626908042766981, guid: 9ecde5afc43a39d428ca3cc70cd6c959, type: 3}
       propertyPath: m_Name
       value: Tree
