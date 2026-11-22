@@ -31,7 +31,6 @@ namespace GameResources
 
                 ResourceSpawnState state = new(point);
                 _states.Add(state);
-                //CreateVisual(state);
 
                 state.SetCurrent(point.InitialResource);
                 if (state.Current == null)
@@ -142,6 +141,9 @@ namespace GameResources
             _registry.Unregister(resource);
             if (!isActiveAndEnabled) return;
             if (state.DelayTween != null || state.EmergeTween != null) return;
+
+            if (state.Visual == null && (resource.LootType == LootType.Bamboo || resource.LootType == LootType.Palm))
+                CreateVisual(state);
 
             if (state.Visual != null) state.Visual.SetActive(true);
             state.SetDelayTween(DOVirtual.DelayedCall(state.Point.RespawnDelay,
