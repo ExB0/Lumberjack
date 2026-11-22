@@ -12,7 +12,8 @@ namespace Helper
         private const int MinimumPrice = 0;
 
         [SerializeField] private LootType _type;
-        [SerializeField] private Helper _prefab;
+        [SerializeField, Tooltip("Prefab used for traders without a TradingTable.")]
+        private Helper _prefab;
         [SerializeField, Min(MinimumPrice)] private int _price = 100;
         [SerializeField] private UnloadZone _buildingZone;
         [SerializeField] private Trader _alreadyBuiltTrader;

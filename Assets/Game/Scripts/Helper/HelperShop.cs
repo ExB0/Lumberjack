@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using Unity.AI.Navigation;
 using UnityEngine;
-using UnityEngine.AI;
+using Environment;
 using GameResources;
 using Levels;
 using Loot;
@@ -123,14 +123,15 @@ namespace Helper
 
             HelperOffer offer = OffersByType[type];
 
-            if (offer.Prefab == null ||
-                offer.Trader == null ||
+            if (offer.Trader == null ||
                 !offer.Trader.isActiveAndEnabled)
             {
                 return false;
             }
 
-            if (!offer.Trader.Supports(type))
+            TradingTable table = offer.Trader.GetComponentInParent<TradingTable>();
+            Helper prefab = table != null ? table.HelperPrefab : offer.Prefab;
+            if (prefab == null || !offer.Trader.Supports(type))
             {
                 return false;
             }
@@ -348,105 +349,16 @@ namespace Helper
             }
         }
 
-        private Helper CreateHelper(
-            HelperOffer offer,
-            LootType type)
+        private Helper CreateHelper(HelperOffer offer, LootType type)
         {
-            NavMeshAgent template =
-                offer.Prefab.GetComponent<NavMeshAgent>();
+            Transform parent = _helpersRoot != null ? _helpersRoot : transform;
+            int? agentType = _navigationSurface != null ? _navigationSurface.agentTypeID : null;
+            HelperSpawnContext context = new(_registry, _wallet, parent, agentType, _spawnSampleRadius);
 
-            if (template == null ||
-                !template.enabled ||
-                !offer.Prefab.enabled ||
-                !offer.Prefab.gameObject.activeSelf)
-            {
-                Debug.LogError(
-                    "HelperShop: Helper prefab configuration is invalid.",
-                    offer.Prefab);
-
-                return null;
-            }
-
-            NavMeshQueryFilter filter = new()
-            {
-                agentTypeID = _navigationSurface != null ? _navigationSurface.agentTypeID : template.agentTypeID,
-                areaMask = template.areaMask
-            };
-
-            bool positionFound =
-                NavMesh.SamplePosition(
-                    offer.Trader.HelperSpawnPoint.position,
-                    out NavMeshHit hit,
-                    _spawnSampleRadius,
-                    filter);
-
-            if (!positionFound)
-            {
-                Debug.LogWarning(
-                    "HelperShop: Helper spawn point is outside NavMesh.",
-                    offer.Trader);
-
-                return null;
-            }
-
-            Transform parent =
-                _helpersRoot != null
-                    ? _helpersRoot
-                    : transform;
-
-            Quaternion rotation = offer.Trader.HelperSpawnPoint.rotation;
-            Helper helper = filter.agentTypeID == template.agentTypeID
-                ? Instantiate(offer.Prefab, hit.position, rotation, parent)
-                : SpawnWithAgentType(offer.Prefab, hit.position, rotation, parent, filter.agentTypeID);
-
-            helper.name = offer.Prefab.name;
-
-            NavMeshAgent agent =
-                helper.GetComponent<NavMeshAgent>();
-
-            if (agent == null ||
-                !agent.isOnNavMesh ||
-                !helper.Initialize(
-                    _registry,
-                    offer.Trader,
-                    _wallet,
-                    type))
-            {
-                Debug.LogError(
-                    "HelperShop: Helper prefab configuration is incomplete.",
-                    helper);
-
-                Destroy(helper.gameObject);
-
-                return null;
-            }
-
-            return helper;
-        }
-
-        private Helper SpawnWithAgentType(
-            Helper prefab,
-            Vector3 position,
-            Quaternion rotation,
-            Transform parent,
-            int agentTypeId)
-        {
-            // Keep the agent inactive until its type matches the level's baked surface.
-            GameObject staging = new GameObject("Helper Spawn");
-            staging.SetActive(false);
-            staging.transform.SetParent(parent, false);
-
-            try
-            {
-                Helper helper = Instantiate(prefab, position, rotation, staging.transform);
-                helper.GetComponent<NavMeshAgent>().agentTypeID = agentTypeId;
-                helper.transform.SetParent(parent, true);
-                return helper;
-            }
-            finally
-            {
-                Destroy(staging);
-            }
+            TradingTable table = offer.Trader.GetComponentInParent<TradingTable>();
+            return table != null
+                ? table.CreateHelper(context, type)
+                : context.Create(offer.Prefab, offer.Trader, type);
         }
 
         private void RollbackPurchase(

@@ -1,6 +1,7 @@
 using Animations;
 using Buildings;
 using DG.Tweening;
+using Environment;
 using Player;
 using System;
 using System.Collections.Generic;
@@ -315,6 +316,9 @@ namespace UnloadingArea
                Instantiate(_appearEffect);
 
             _construction.SetBackpackStacks(_player.BackpackStacks, _upgradeBoard);
+            if (_construction.TryGetComponent(out TradingTable table))
+                table.ConfigureRewards(_player.PlayerWallet, _player.RewardPool);
+
 
             _isCompleted = true;
             _player = null;

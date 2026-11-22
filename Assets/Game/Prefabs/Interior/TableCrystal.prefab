@@ -442,6 +442,8 @@ GameObject:
   - component: {fileID: 4658128611812319397}
   - component: {fileID: 1674232411621720946}
   - component: {fileID: 8353925431185077649}
+  - component: {fileID: 477036815384867028}
+  - component: {fileID: 6278820743633152084}
   m_Layer: 0
   m_Name: TableCrystal
   m_TagString: Untagged
@@ -478,6 +480,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2e8b11735fc0b914d9cfc3ca045979f6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _particleSystem: {fileID: 0}
   _targetScale: {x: 1, y: 1, z: 1}
   _scaleDuration: 0.5
   _scaleEase: 27
@@ -491,7 +494,7 @@ MonoBehaviour:
   _fallEase: 5
   _initialScale: {x: 0, y: 0, z: 0}
   _initialRotation: {x: 0, y: 0, z: 0}
-  _offsetY: 1
+  _verticalOffset: 1
 --- !u!114 &1674232411621720946
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -519,6 +522,31 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _lootType: 2
   _requiredAmount: 10
+--- !u!114 &477036815384867028
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4806421936939697607}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a3ec15947be8a744b99c99d45a715eeb, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+--- !u!114 &6278820743633152084
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4806421936939697607}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 20ad04316b14b41e9bafae553bfe1244, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  _helperPrefab: {fileID: 5613897560432563731, guid: cab0f1319983e4960b17ce770eeadb91, type: 3}
 --- !u!1 &5950997754377233833
 GameObject:
   m_ObjectHideFlags: 0

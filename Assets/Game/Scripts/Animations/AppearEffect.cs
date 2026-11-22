@@ -203,7 +203,9 @@ namespace Animations
 
             if (createdObject == null)
             {
-                createdObject = _unitSwitcher.Create(_spawnPointer.transform, transform);
+                createdObject = TryGetComponent(out TradingTable table)
+                    ? table.CreateTrader(_spawnPointer.transform)
+                    : _unitSwitcher.Create(_spawnPointer.transform, transform);
             }
             else
             {
