@@ -128,10 +128,17 @@ namespace Controller
         {
             _movement.Face(requestedMovement);
 
-            //if (requestedMovement.sqrMagnitude <= 0f || _collisionChecker.IsBlocked(requestedMovement))
-            //    return Vector3.zero;
+            Vector3 forward = _collisionChecker.ClipMovement(requestedMovement, out Vector3 normal);
+            Vector3 actual = _movement.Move(forward);
+            if (normal == Vector3.zero)
+                return actual;
 
-            return _movement.Move(requestedMovement);
+            normal.y = 0f;
+            if (normal.sqrMagnitude < 0.001f)
+                return actual;
+
+            Vector3 slide = Vector3.ProjectOnPlane(requestedMovement - forward, normal);
+            return actual + _movement.Move(_collisionChecker.ClipMovement(slide, out _));
         }
 
         private void UpdateMovementState(Vector3 actualMovement)
