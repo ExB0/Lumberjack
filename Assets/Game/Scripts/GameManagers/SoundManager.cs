@@ -197,6 +197,12 @@ namespace GameManagers
                 _soundEffects.PlayUnloadSound();
         }
 
+        public void PlayAmbience(AudioSource source)
+        {
+            if (source != null && source.isActiveAndEnabled && source.clip != null && !source.isPlaying)
+                source.Play();
+        }
+
         public void PlayFootstepSound(AudioClip clip, float volume, float pitch)
         {
             if (_soundEffects != null)

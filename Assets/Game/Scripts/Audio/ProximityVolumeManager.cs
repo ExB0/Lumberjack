@@ -18,15 +18,10 @@ namespace Audio
         [SerializeField] private float _minVolumeDB = -40f;
         [SerializeField] private float _silenceThresholdDB = -70f;
 
-        [Header("Глобальная громкость (0..1)")]
-        [SerializeField, Range(0f, 1f)] private float _globalVolume;
-
         [SerializeField] private AnimationCurve _falloff = AnimationCurve.EaseInOut(0f, 1f, 1f, 0f);
 
         [Header("Оптимизация")]
         [SerializeField] private bool _pauseWhenSilent = true;
-
-        public float GlobalVolume => _globalVolume;
 
         private class Entry
         {
@@ -36,13 +31,6 @@ namespace Audio
 
         private readonly List<Entry> _entries = new List<Entry>();
         private bool _initialized;
-
-        private void Awake()
-        {
-            float volume = PlayerPrefs.GetFloat("MusicVolume", 1f);
-            bool enabled = PlayerPrefs.GetInt("MusicEnabled", 1) == 1;
-            _globalVolume = enabled ? Mathf.Clamp01(volume) : 0f;
-        }
 
         private void OnEnable()
         {
@@ -118,13 +106,7 @@ namespace Audio
                 float curveValue = _falloff.Evaluate(t);
 
                 float volumeDB = Mathf.Lerp(_minVolumeDB, _maxVolumeDB, curveValue);
-                float distanceLinear = Mathf.Pow(10f, volumeDB / 20f);
-
-                float effectiveLinear = distanceLinear * _globalVolume;
-
-                float effectiveDB = 20f * Mathf.Log10(Mathf.Max(effectiveLinear, 1e-6f));
-
-                if (_pauseWhenSilent && effectiveDB <= _silenceThresholdDB)
+                if (_pauseWhenSilent && volumeDB <= _silenceThresholdDB)
                 {
                     if (!e.Paused)
                     {
@@ -140,7 +122,7 @@ namespace Audio
                         e.Paused = false;
                     }
 
-                    e.Voiceover.SetVolume(effectiveLinear);
+                    e.Voiceover.SetVolume(Mathf.Pow(10f, volumeDB / 20f));
                 }
             }
         }

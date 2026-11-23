@@ -1,8 +1,5 @@
 using System;
-
 using UnityEngine;
-
-using UnityEngine.Audio;
 
 namespace Audio
 {
@@ -10,17 +7,10 @@ namespace Audio
     {
         private const string VolumeKey = "MusicVolume";
         private const string EnabledKey = "MusicEnabled";
-
-        private const float MinVolume = 0.0001f;
-        private const float MaxVolume = 1f;
         private const float DefaultVolume = 1f;
         private const int DefaultEnabled = 1;
-        private const float DecibelMultiplier = 20f;
-        private const float MutedDecibels = -80f;
 
-        [SerializeField] private AudioMixer _audioMixer;
-
-        private float _currentVolume = MaxVolume;
+        private float _currentVolume = DefaultVolume;
         private bool _isSoundEnabled = true;
 
         public event Action<float> VolumeChanged;
@@ -29,82 +19,54 @@ namespace Audio
         public float CurrentVolume => _currentVolume;
         public bool IsSoundEnabled => _isSoundEnabled;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        private static void ApplySavedVolume()
+        {
+            AudioListener.volume = ReadSavedEnabled() ? ReadSavedVolume() : 0f;
+        }
+
         public void LoadSettings()
         {
-            float volume = PlayerPrefs.GetFloat(VolumeKey, DefaultVolume);
-            bool enabled = PlayerPrefs.GetInt(EnabledKey, DefaultEnabled) == DefaultEnabled;
-
-            ApplyVolume(volume);
-            if (!enabled)
-                ApplyMute(true);
-            else
-                ApplyMute(false);
+            _currentVolume = ReadSavedVolume();
+            _isSoundEnabled = ReadSavedEnabled();
+            ApplyOutputVolume();
+            VolumeChanged?.Invoke(_currentVolume);
+            SoundEnabledChanged?.Invoke(_isSoundEnabled);
         }
 
         public void SetVolume(float value)
         {
-            value = Mathf.Clamp01(value);
-            ApplyVolume(value);
-            PlayerPrefs.SetFloat(VolumeKey, value);
+            if (float.IsNaN(value) || float.IsInfinity(value))
+                return;
+
+            _currentVolume = Mathf.Clamp01(value);
+            PlayerPrefs.SetFloat(VolumeKey, _currentVolume);
+            ApplyOutputVolume();
+            VolumeChanged?.Invoke(_currentVolume);
         }
 
         public void SetSoundEnabled(bool value)
         {
             _isSoundEnabled = value;
-            ApplyMute(!value);
             PlayerPrefs.SetInt(EnabledKey, value ? 1 : 0);
-        }
-
-        public void ApplyVolume(float value)
-        {
-            if (_audioMixer == null)
-            {
-                Debug.LogError("AudioSettingsManager: AudioMixer не назначен!");
-                return;
-            }
-
-            if (float.IsNaN(value) || float.IsInfinity(value))
-            {
-                Debug.LogError($"AudioSettingsManager: некорректное значение громкости {value}");
-                return;
-            }
-
-            value = Mathf.Clamp(value, MinVolume, MaxVolume);
-            _currentVolume = value;
-
-            if (_isSoundEnabled)
-            {
-                float decibelValue = Mathf.Log10(value) * DecibelMultiplier;
-                _audioMixer.SetFloat(VolumeKey, decibelValue);
-                _audioMixer.SetFloat(EnabledKey, decibelValue);
-            }
-
-            VolumeChanged?.Invoke(value);
-        }
-
-        public void ApplyMute(bool mute)
-        {
-            if (_audioMixer == null)
-            {
-                Debug.LogError("AudioSettingsManager: AudioMixer не назначен!");
-                return;
-            }
-
-            if (mute)
-            {
-                _audioMixer.SetFloat(VolumeKey, MutedDecibels);
-                _audioMixer.SetFloat(EnabledKey, MutedDecibels);
-                _isSoundEnabled = false;
-            }
-            else
-            {
-                float decibelValue = Mathf.Log10(_currentVolume) * DecibelMultiplier;
-                _audioMixer.SetFloat(VolumeKey, decibelValue);
-                _audioMixer.SetFloat(EnabledKey, decibelValue);
-                _isSoundEnabled = true;
-            }
-
+            ApplyOutputVolume();
             SoundEnabledChanged?.Invoke(_isSoundEnabled);
+        }
+
+        private void ApplyOutputVolume()
+        {
+            AudioListener.volume = _isSoundEnabled ? _currentVolume : 0f;
+        }
+
+        private static float ReadSavedVolume()
+        {
+            float volume = PlayerPrefs.GetFloat(VolumeKey, DefaultVolume);
+            return float.IsNaN(volume) || float.IsInfinity(volume) ? DefaultVolume : Mathf.Clamp01(volume);
+        }
+
+        private static bool ReadSavedEnabled()
+        {
+            return PlayerPrefs.GetInt(EnabledKey, DefaultEnabled) == DefaultEnabled;
         }
     }
 }
