@@ -31,8 +31,6 @@ namespace Controller
 
         public void SetMovementBlocked(bool isBlocked)
         {
-            Debug.Log($"[Mover] Блокировка движения: {isBlocked}. Источник: {Time.time}");
-
             _movementBlocked = isBlocked;
 
             if (isBlocked)
@@ -132,16 +130,14 @@ namespace Controller
             Vector3 forward = _collisionChecker.ClipMovement(requestedMovement, out Vector3 normal);
             Vector3 actual = _movement.Move(forward);
 
-            // Если нормаль нулевая - мы ни во что не уперлись, просто идем
             if (normal == Vector3.zero)
                 return actual;
 
-            // Если уперлись, пробуем скользить вдоль стены
             normal.y = 0f;
+
             if (normal.sqrMagnitude < 0.001f)
                 return actual;
 
-            // ВАЖНО: используем requestedMovement напрямую, а не (requestedMovement - forward)
             Vector3 slide = Vector3.ProjectOnPlane(requestedMovement, normal);
             Vector3 slideMovement = _collisionChecker.ClipMovement(slide, out _);
 

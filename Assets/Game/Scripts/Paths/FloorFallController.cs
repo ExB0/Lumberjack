@@ -178,7 +178,8 @@ namespace Paths
                 yield return null;
             }
 
-            if (segment == null) yield break;
+            if (segment == null) 
+                yield break;
 
             segment.transform.SetPositionAndRotation(endPos, _startRotations[segment]);
             SegmentLanded?.Invoke(segment);
@@ -190,6 +191,7 @@ namespace Paths
             }
 
             _remainingLandings--;
+
             if (_remainingLandings == 0 && _navigationBlocker != null)
                 _navigationBlocker.SetActive(false);
         }

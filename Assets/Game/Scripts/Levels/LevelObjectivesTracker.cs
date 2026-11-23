@@ -18,8 +18,6 @@ namespace Levels
         [Header("Player actions")]
         [SerializeField] private Collector _playerCollector;
         [SerializeField] private CampfireResourceTaker _campfireResourceTaker;
-        [SerializeField] private SoundEffecter _initialSoundEffect;
-        [SerializeField] private SoundEffecter _finalSoundEffect;
 
         [Header("Level sources")]
         [SerializeField] private Trader[] _traders;
@@ -34,6 +32,7 @@ namespace Levels
         private IReadOnlyList<LevelObjectiveState> _readOnlyObjectives;
         private bool _isInitialized;
         private bool _completionWasReported;
+        private SoundEffecter _finalSoundEffect;
 
         public event Action<LevelObjectiveState> ProgressChanged;
         public event Action AllObjectivesCompleted;
@@ -49,6 +48,8 @@ namespace Levels
         private void Awake()
         {
             Initialize();
+
+            _finalSoundEffect = GetComponentInChildren<SoundEffecter>(true);
         }
 
         private void OnEnable()
@@ -284,7 +285,7 @@ namespace Levels
             if (zone == null || _subscribedZones.ContainsKey(zone))
                 return;
 
-            zone.SetSoundEffects(_initialSoundEffect, _finalSoundEffect);
+            zone.SetSoundEffects(_finalSoundEffect);
 
             Action<GameObject> onBuilt = _ => OnBuildZoneBuilt(zone);
 

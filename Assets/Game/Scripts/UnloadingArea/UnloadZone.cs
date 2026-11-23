@@ -38,7 +38,6 @@ namespace UnloadingArea
         private bool _isRunning;
         private bool _isCompleted;
         private AppearEffect _construction;
-        private SoundEffecter _initialSoundEffect;
         private SoundEffecter _finalSoundEffect;
 
         public event Action<Trader> Loaded;
@@ -93,9 +92,8 @@ namespace UnloadingArea
             StopUnloading();
         }
 
-        public void SetSoundEffects(SoundEffecter initialSoundEffect, SoundEffecter finalSoundEffect)
+        public void SetSoundEffects(SoundEffecter finalSoundEffect)
         {
-            _initialSoundEffect = initialSoundEffect;
             _finalSoundEffect = finalSoundEffect;
         }
 
@@ -276,14 +274,10 @@ namespace UnloadingArea
                 return;
             }
 
-            float delay = Mathf.Max(
-                MinimumTransferDelay,
-                BetweenItemsDelay);
+            float delay = Mathf.Max(MinimumTransferDelay, BetweenItemsDelay);
 
             _transferDelayTween = DOVirtual
-                .DelayedCall(
-                    delay,
-                    ProcessNextTransfer)
+                .DelayedCall(delay, ProcessNextTransfer)
                 .SetRecyclable(false);
         }
 
@@ -314,9 +308,7 @@ namespace UnloadingArea
 
             if (_appearEffect == null)
             {
-                Debug.LogError(
-                    "UnloadZone: AppearEffect is not assigned.",
-                    this);
+                Debug.LogError("UnloadZone: AppearEffect is not assigned.", this);
 
                 _player = null;
                 return;
@@ -325,33 +317,17 @@ namespace UnloadingArea
             _construction =
                Instantiate(_appearEffect);
 
+            _construction.SetVoiceover(_finalSoundEffect);
             _construction.SetBackpackStacks(_player.BackpackStacks, _upgradeBoard);
             if (_construction.TryGetComponent(out TradingTable table))
                 table.ConfigureRewards(_player.PlayerWallet, _player.RewardPool);
 
-
             _isCompleted = true;
             _player = null;
 
-            if (_initialSoundEffect != null)
-                _initialSoundEffect.Play();
-
-            _construction.Play(transform.position,GetBuildingRotation(),OnStructureCreated);
-
-            if (_finalSoundEffect != null)
-                _finalSoundEffect.Play();
-
-            StartCoroutine(WaitSound());
+            _construction.Play(transform.position, GetBuildingRotation(), OnStructureCreated);
 
             gameObject.SetActive(false);
-        }
-
-        private IEnumerator WaitSound()
-        {
-            yield return new WaitForSeconds(1);
-
-            if (_initialSoundEffect != null)
-                _initialSoundEffect.Stop();
         }
 
         public Quaternion GetBuildingRotation()
@@ -366,8 +342,7 @@ namespace UnloadingArea
         {
             foreach (UnloadRequirement requirement in _requirements)
             {
-                if (requirement != null &&
-                    !requirement.IsComplete)
+                if (requirement != null && !requirement.IsComplete)
                 {
                     return false;
                 }
@@ -379,24 +354,19 @@ namespace UnloadingArea
         private bool HasResourcesToUnload(
             UnloadingAreaImpacter player)
         {
-            if (player == null ||
-                player.BackpackStacks == null)
+            if (player == null || player.BackpackStacks == null)
             {
                 return false;
             }
 
             foreach (UnloadRequirement requirement in _requirements)
             {
-                if (requirement == null ||
-                    requirement.IsComplete ||
-                    requirement.Remaining <= 0)
+                if (requirement == null || requirement.IsComplete || requirement.Remaining <= 0)
                 {
                     continue;
                 }
 
-                int amount =
-                    player.BackpackStacks.GetAmount(
-                        requirement.LootType);
+                int amount = player.BackpackStacks.GetAmount(requirement.LootType);
 
                 if (amount > 0)
                 {
@@ -409,8 +379,7 @@ namespace UnloadingArea
 
         private bool IsCollectorLayer(int layer)
         {
-            return (_collectorLayer.value &
-                    (1 << layer)) != 0;
+            return (_collectorLayer.value & (1 << layer)) != 0;
         }
 
         private void OnStructureCreated(GameObject instance)
@@ -419,7 +388,7 @@ namespace UnloadingArea
             BuiltTrader = BuiltStructure.GetComponentInChildren<Trader>(true);
             if (BuiltTrader != null)
                 Loaded?.Invoke(BuiltTrader);
-            //BuiltStructure.transform.SetParent();
+
             if (BuiltStructure.TryGetComponent(out UpgradableBuilding upgradableBuilding))
             {
                 _upgradeBoard.SetUpgradableBuilding(upgradableBuilding);

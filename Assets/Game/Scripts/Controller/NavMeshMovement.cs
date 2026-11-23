@@ -42,8 +42,6 @@ namespace Controller
         {
             if (_agent.enabled && _agent.isOnNavMesh)
             {
-                Debug.Log("Stopping NavMeshAgent");
-
                 _agent.velocity = Vector3.zero;
             }
         }

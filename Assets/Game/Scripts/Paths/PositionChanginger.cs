@@ -30,8 +30,6 @@ public class PositionChanginger : MonoBehaviour
 
     private void Move(Segment segment)
     {
-        Debug.Log($"Segment {segment.name} landed. Playing sound.");
-
         if (_rumble != null)
         {
             _rumble.transform.localPosition = segment.transform.position;

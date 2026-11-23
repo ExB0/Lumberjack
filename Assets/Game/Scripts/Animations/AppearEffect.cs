@@ -1,3 +1,4 @@
+using Audio;
 using Buildings;
 using DG.Tweening;
 using Environment;
@@ -45,6 +46,7 @@ namespace Animations
         private float _startPositionY;
         private Quaternion _placementRotation = Quaternion.identity;
         private Quaternion _prefabRotation;
+        private Voiceover _voiceover;
 
         public event Action<BackpackStacks, BuildingUpgradeBoard> Builted;
 
@@ -72,6 +74,11 @@ namespace Animations
         public void SetBackpackStacks(BackpackStacks backpackStacks, BuildingUpgradeBoard upgradeBoard)
         {
             Builted?.Invoke(backpackStacks, upgradeBoard);
+        }
+
+        public void SetVoiceover(Voiceover voiceover)
+        {
+            _voiceover = voiceover;
         }
 
         public void Play(Vector3 position, Quaternion rotation, Action<GameObject> onCreated)
@@ -113,12 +120,14 @@ namespace Animations
                 .OnComplete(() => 
                 {
                     CompleteAnimation(onCreated);
+                    _voiceover.Play();
                 });
         }
 
         public void PlayWithPrefab(GameObject prefab, Vector3 position, Quaternion rotation, Action<GameObject> onCreated = null)
         {
-            if (!ValidateDependencies()) return;
+            if (!ValidateDependencies()) 
+                return;
 
             if (_pendingCustomPrefab != null)
             {
