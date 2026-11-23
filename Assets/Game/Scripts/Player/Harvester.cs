@@ -29,7 +29,7 @@ namespace Player
         [SerializeField, Min(0.01f)] private float _hitWindowDuration = 0.15f;
 
         [Header("Axe Unlock")]
-        [Tooltip("Нужно ли подобрать топор, чтобы рубить?")]
+        [Tooltip("РќСѓР¶РЅРѕ Р»Рё РїРѕРґРѕР±СЂР°С‚СЊ С‚РѕРїРѕСЂ, С‡С‚РѕР±С‹ СЂСѓР±РёС‚СЊ?")]
         [SerializeField] private bool _requiresAxe = true;
         [SerializeField] private string _axeRequiredSceneName = "Level01";
 
@@ -250,7 +250,7 @@ namespace Player
                 _animator.SetBool(HarvestParameter, true);
             }
 
-            if (resource.LootType is LootType.Stone or LootType.Iron or LootType.Amber)
+            if (resource.LootType is LootType.Stone or LootType.Iron or LootType.Amber or LootType.Crystal or LootType.Gold)
             {
                 _animator.SetBool(IsPickaxeParameter, true);
             }
