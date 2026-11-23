@@ -1,6 +1,5 @@
 using System;
 using Tutorial;
-using UI;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -11,7 +10,7 @@ namespace Controller
     {
         [Header("References")]
         [SerializeField] private Joystick _joystick;
-        [SerializeField, HideInInspector] private bool _isJoystick; // Legacy serialized value; device selection is automatic.
+        [SerializeField, HideInInspector] private bool _isJoystick;
 
         [Header("Movement")]
         [SerializeField] private float _baseSpeed = 5f;
@@ -32,6 +31,8 @@ namespace Controller
 
         public void SetMovementBlocked(bool isBlocked)
         {
+            Debug.Log($"[Mover] Блокировка движения: {isBlocked}. Источник: {Time.time}");
+
             _movementBlocked = isBlocked;
 
             if (isBlocked)
@@ -130,15 +131,21 @@ namespace Controller
 
             Vector3 forward = _collisionChecker.ClipMovement(requestedMovement, out Vector3 normal);
             Vector3 actual = _movement.Move(forward);
+
+            // Если нормаль нулевая - мы ни во что не уперлись, просто идем
             if (normal == Vector3.zero)
                 return actual;
 
+            // Если уперлись, пробуем скользить вдоль стены
             normal.y = 0f;
             if (normal.sqrMagnitude < 0.001f)
                 return actual;
 
-            Vector3 slide = Vector3.ProjectOnPlane(requestedMovement - forward, normal);
-            return actual + _movement.Move(_collisionChecker.ClipMovement(slide, out _));
+            // ВАЖНО: используем requestedMovement напрямую, а не (requestedMovement - forward)
+            Vector3 slide = Vector3.ProjectOnPlane(requestedMovement, normal);
+            Vector3 slideMovement = _collisionChecker.ClipMovement(slide, out _);
+
+            return actual + _movement.Move(slideMovement);
         }
 
         private void UpdateMovementState(Vector3 actualMovement)

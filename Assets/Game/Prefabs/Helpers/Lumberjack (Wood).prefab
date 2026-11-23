@@ -356,6 +356,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 368835880202648815, guid: dd6d3a49c32e14e4b94e581e9da93126, type: 3}
       insertIndex: -1
       addedObject: {fileID: 637414083476118184}
+    - targetCorrespondingSourceObject: {fileID: 368835880202648815, guid: dd6d3a49c32e14e4b94e581e9da93126, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 690486918896741615}
   m_SourcePrefab: {fileID: 100100000, guid: dd6d3a49c32e14e4b94e581e9da93126, type: 3}
 --- !u!1 &499612233381032993 stripped
 GameObject:
@@ -375,6 +378,21 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _hitSway: {fileID: 5700489182656305471}
+--- !u!114 &690486918896741615
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 499612233381032993}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f98612a8356e346e187684421da9b73f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _harvester: {fileID: 0}
+  _legSpawnersControler: {fileID: 0}
+  _footsteps: {fileID: 0}
 --- !u!95 &3012795199103165965 stripped
 Animator:
   m_CorrespondingSourceObject: {fileID: 3044219698787118787, guid: dd6d3a49c32e14e4b94e581e9da93126, type: 3}

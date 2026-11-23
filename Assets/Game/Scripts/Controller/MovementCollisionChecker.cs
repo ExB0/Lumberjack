@@ -1,3 +1,4 @@
+
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -6,60 +7,101 @@ namespace Controller
     public sealed class MovementCollisionChecker
     {
         private const float Clearance = 0.025f;
+        private const float MinMovement = 0.001f;
 
         private readonly NavMeshAgent _agent;
         private readonly Transform _moverTransform;
         private readonly int _obstacleMask;
-        private readonly RaycastHit[] _hits = new RaycastHit[12];
+        private readonly RaycastHit[] _hits = new RaycastHit[16];
 
         public MovementCollisionChecker(NavMeshAgent agent, Transform moverTransform)
         {
             _agent = agent;
             _moverTransform = moverTransform;
-            // The NavMesh constrains the floor; casts should only block obstacles.
-            _obstacleMask = Physics.DefaultRaycastLayers & ~LayerMask.GetMask("Ground");
+
+            _obstacleMask = Physics.DefaultRaycastLayers &
+                ~LayerMask.GetMask("Ground");
         }
 
         public Vector3 ClipMovement(Vector3 movement, out Vector3 obstacleNormal)
         {
             obstacleNormal = Vector3.zero;
+
+            movement.y = 0f;
+
             float distance = movement.magnitude;
-            if (distance <= Mathf.Epsilon)
+
+            if (distance <= MinMovement)
                 return Vector3.zero;
 
             Vector3 direction = movement / distance;
-            float radius = Mathf.Max(0.01f, _agent.radius);
-            float halfSegment = Mathf.Max(0f, _agent.height * 0.5f - radius);
+
+            float radius = Mathf.Max(0.01f, _agent.radius - Clearance);
+
+            float halfSegment = Mathf.Max(
+                0f,
+                _agent.height * 0.5f - radius
+            );
+
             Vector3 center = _moverTransform.position +
-                Vector3.up * (_agent.baseOffset + _agent.height * 0.5f + Clearance);
+                Vector3.up * (_agent.baseOffset + _agent.height * 0.5f);
+
             Vector3 point1 = center + Vector3.up * halfSegment;
             Vector3 point2 = center - Vector3.up * halfSegment;
 
-            RaycastHit[] hits = _hits;
-            int hitCount = Physics.CapsuleCastNonAlloc(point1, point2, radius, direction,
-                hits, distance + Clearance, _obstacleMask, QueryTriggerInteraction.Ignore);
-            if (hitCount == hits.Length)
-            {
-                hits = Physics.CapsuleCastAll(point1, point2, radius, direction,
-                    distance + Clearance, _obstacleMask, QueryTriggerInteraction.Ignore);
-                hitCount = hits.Length;
-            }
+            int hitCount = Physics.CapsuleCastNonAlloc(
+                point1,
+                point2,
+                radius,
+                direction,
+                _hits,
+                distance + Clearance,
+                _obstacleMask,
+                QueryTriggerInteraction.Ignore
+            );
 
-            float nearest = distance + Clearance;
+            float nearestDistance = distance + Clearance;
+
             for (int i = 0; i < hitCount; i++)
             {
-                RaycastHit hit = hits[i];
-                var obstacle = hit.collider.transform;
-                if (hit.distance >= nearest || obstacle == _moverTransform ||
-                    obstacle.IsChildOf(_moverTransform) ||
-                    Physics.GetIgnoreLayerCollision(_moverTransform.gameObject.layer, obstacle.gameObject.layer))
+                RaycastHit hit = _hits[i];
+
+                if (hit.collider == null)
                     continue;
 
-                nearest = hit.distance;
+                Transform obstacle = hit.collider.transform;
+
+                if (obstacle == _moverTransform ||
+                    obstacle.IsChildOf(_moverTransform))
+                    continue;
+
+                if (Physics.GetIgnoreLayerCollision(
+                    _moverTransform.gameObject.layer,
+                    obstacle.gameObject.layer))
+                    continue;
+
+                if (hit.normal.y > 0.5f)
+                    continue;
+
+                if (Vector3.Dot(direction, hit.normal) >= -0.001f)
+                    continue;
+
+                if (hit.distance >= nearestDistance)
+                    continue;
+
+                nearestDistance = hit.distance;
                 obstacleNormal = hit.normal;
             }
 
-            return direction * Mathf.Max(0f, nearest - Clearance);
+            if (obstacleNormal == Vector3.zero)
+                return movement;
+
+            float safeDistance = Mathf.Max(
+                0f,
+                nearestDistance - Clearance
+            );
+
+            return direction * Mathf.Min(distance, safeDistance);
         }
     }
 }

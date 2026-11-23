@@ -22,10 +22,13 @@ namespace Controller
                 return Vector3.zero;
 
             Vector3 previousPosition = _moverTransform.position;
-            _agent.Move(movement);
+
+            _agent.nextPosition = previousPosition + movement;
+            _moverTransform.position = _agent.nextPosition;
 
             Vector3 actualMovement = _moverTransform.position - previousPosition;
             actualMovement.y = 0f;
+
             return actualMovement;
         }
 
@@ -38,7 +41,11 @@ namespace Controller
         public void Stop()
         {
             if (_agent.enabled && _agent.isOnNavMesh)
+            {
+                Debug.Log("Stopping NavMeshAgent");
+
                 _agent.velocity = Vector3.zero;
+            }
         }
     }
 }
