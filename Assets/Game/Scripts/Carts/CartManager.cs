@@ -70,7 +70,8 @@ public class CartManager : MonoBehaviour
 
         _cartSequence = DOTween.Sequence();
 
-        _voiceover.Play();
+        if (_voiceover != null)
+            _voiceover.Play();
 
         _cartSequence.Append(
             _cart.transform.DOMoveX(
@@ -84,9 +85,14 @@ public class CartManager : MonoBehaviour
         _cartSequence.AppendCallback(() =>
         {
             _cart.ResetCart();
-            _voiceover.Stop();
+
+            if (_voiceover != null)
+                _voiceover.Stop();
         });
-        _voiceover.Play();
+
+        if (_voiceover != null)
+            _voiceover.Play();
+
         _cartSequence.Append(
             _cart.transform.DOMoveX(
                 _initialCartX,
@@ -99,7 +105,9 @@ public class CartManager : MonoBehaviour
             _isProcessing = false;
 
             OnCartReady?.Invoke();
-            _voiceover.Stop();
+
+            if (_voiceover != null)
+                _voiceover.Stop();
         });
     }
 }

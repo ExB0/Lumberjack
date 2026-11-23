@@ -58,13 +58,16 @@ public class LocalYRaiseLower : MonoBehaviour
     {
         while (true)
         {
-            _voiceover.Play();
+            if (_voiceover != null)
+                _voiceover.Play();
+
             yield return new WaitForSeconds(startDelay);
 
             ParticleSystemStop();
             _physicalContinuousRotation.TurnOff();
             _visuallyContinuousRotation.Stop();
-            _voiceover.Stop();
+            if (_voiceover != null)
+                _voiceover.Stop();
 
             Vector3 topPosition = startLocalPosition + Vector3.up * raiseHeight;
             yield return MoveLocalY(startLocalPosition, topPosition, raiseDuration);
@@ -73,11 +76,14 @@ public class LocalYRaiseLower : MonoBehaviour
                 yield return new WaitForSeconds(holdAtTop);
 
             yield return MoveLocalY(topPosition, startLocalPosition, lowerDuration);
-            _voiceover.Play();
+
+            if (_voiceover != null)
+                _voiceover.Play();
+
             ParticleSystemPlay();
             _physicalContinuousRotation.TurnOn();
             _visuallyContinuousRotation.Play();
-            
+
 
             if (!loop)
                 yield break;

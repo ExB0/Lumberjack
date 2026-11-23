@@ -75,8 +75,8 @@ namespace Audio
             if (_isSoundEnabled)
             {
                 float decibelValue = Mathf.Log10(value) * DecibelMultiplier;
-                _audioMixer.SetFloat("MusicVolume", decibelValue);
-                _audioMixer.SetFloat("SFXVolume", decibelValue);
+                _audioMixer.SetFloat(VolumeKey, decibelValue);
+                _audioMixer.SetFloat(EnabledKey, decibelValue);
             }
 
             VolumeChanged?.Invoke(value);
@@ -92,15 +92,15 @@ namespace Audio
 
             if (mute)
             {
-                _audioMixer.SetFloat("MusicVolume", MutedDecibels);
-                _audioMixer.SetFloat("SFXVolume", MutedDecibels);
+                _audioMixer.SetFloat(VolumeKey, MutedDecibels);
+                _audioMixer.SetFloat(EnabledKey, MutedDecibels);
                 _isSoundEnabled = false;
             }
             else
             {
                 float decibelValue = Mathf.Log10(_currentVolume) * DecibelMultiplier;
-                _audioMixer.SetFloat("MusicVolume", decibelValue);
-                _audioMixer.SetFloat("SFXVolume", decibelValue);
+                _audioMixer.SetFloat(VolumeKey, decibelValue);
+                _audioMixer.SetFloat(EnabledKey, decibelValue);
                 _isSoundEnabled = true;
             }
 

@@ -59,13 +59,12 @@ namespace Audio
 
             foreach (var entry in _entries)
             {
-                // ”брали SetLoop(true) Ч теперь это настраиваетс€ в AudioSource
                 if (entry.Voiceover.PlayOnStart)
                 {
                     entry.Voiceover.Play();
                 }
 
-                entry.Voiceover.SetVolume(0f); // 0f вместо _minVolume
+                entry.Voiceover.SetVolume(0f);
                 entry.Paused = false;
             }
         }
@@ -82,9 +81,8 @@ namespace Audio
 
             if (_initialized)
             {
-                // ”брали SetLoop(true)
                 voiceover.Play();
-                voiceover.SetVolume(0f); // 0f вместо _minVolume
+                voiceover.SetVolume(0f); 
                 entry.Paused = false;
             }
         }
