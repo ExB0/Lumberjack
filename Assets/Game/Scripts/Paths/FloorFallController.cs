@@ -47,6 +47,7 @@ namespace Paths
         private bool _isPlaying = false;
 
         public event Action<Segment> SegmentLanded;
+        public event Action<Segment> SegmentLandedEnd;
 
         private void Awake()
         {
@@ -98,7 +99,8 @@ namespace Paths
 
             foreach (Segment segment in _segments)
             {
-                if (segment == null) continue;
+                if (segment == null) 
+                    continue;
 
                 segment.gameObject.SetActive(true);
 
@@ -110,6 +112,8 @@ namespace Paths
 
                 yield return new WaitForSeconds(_fallDelay);
             }
+
+            SegmentLandedEnd?.Invoke(null);
 
             _isPlaying = false;
         }
