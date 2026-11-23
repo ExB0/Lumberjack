@@ -1,4 +1,5 @@
 using Animations;
+using Audio;
 using System.Collections;
 using UnityEngine;
 
@@ -32,10 +33,12 @@ public class LocalYRaiseLower : MonoBehaviour
 
     private Vector3 startLocalPosition;
     private Coroutine routine;
+    private Voiceover _voiceover;
 
     private void Awake()
     {
         startLocalPosition = transform.localPosition;
+        _voiceover = GetComponent<Voiceover>();
     }
 
     private void OnEnable()
@@ -55,11 +58,13 @@ public class LocalYRaiseLower : MonoBehaviour
     {
         while (true)
         {
+            _voiceover.Play();
             yield return new WaitForSeconds(startDelay);
 
             ParticleSystemStop();
             _physicalContinuousRotation.TurnOff();
             _visuallyContinuousRotation.Stop();
+            _voiceover.Stop();
 
             Vector3 topPosition = startLocalPosition + Vector3.up * raiseHeight;
             yield return MoveLocalY(startLocalPosition, topPosition, raiseDuration);
@@ -68,10 +73,11 @@ public class LocalYRaiseLower : MonoBehaviour
                 yield return new WaitForSeconds(holdAtTop);
 
             yield return MoveLocalY(topPosition, startLocalPosition, lowerDuration);
-
+            _voiceover.Play();
             ParticleSystemPlay();
             _physicalContinuousRotation.TurnOn();
             _visuallyContinuousRotation.Play();
+            
 
             if (!loop)
                 yield break;

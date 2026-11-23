@@ -69,21 +69,9 @@ namespace Animations
             StopAnimation();
         }
 
-        public void Play(Vector3 position)
-        {
-            Play(position, null);
-        }
-
         public void SetBackpackStacks(BackpackStacks backpackStacks, BuildingUpgradeBoard upgradeBoard)
         {
             Builted?.Invoke(backpackStacks, upgradeBoard);
-        }
-
-        public void Play(
-            Vector3 position,
-            Action<GameObject> onCreated)
-        {
-            Play(position, Quaternion.identity, onCreated);
         }
 
         public void Play(Vector3 position, Quaternion rotation, Action<GameObject> onCreated)
@@ -122,7 +110,10 @@ namespace Animations
                 .Join(CreateMoveYTween(jumpUpTargetY, _jumpDuration, _jumpEase))
                 .Append(CreateMoveYTween(jumpDownTargetY, _fallDuration, _fallEase))
                 .SetRecyclable(false)
-                .OnComplete(() => CompleteAnimation(onCreated));
+                .OnComplete(() => 
+                {
+                    CompleteAnimation(onCreated);
+                });
         }
 
         public void PlayWithPrefab(GameObject prefab, Vector3 position, Quaternion rotation, Action<GameObject> onCreated = null)

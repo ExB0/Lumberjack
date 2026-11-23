@@ -1,3 +1,4 @@
+using Audio;
 using Interactables;
 using Player;
 using System;
@@ -17,6 +18,8 @@ namespace Levels
         [Header("Player actions")]
         [SerializeField] private Collector _playerCollector;
         [SerializeField] private CampfireResourceTaker _campfireResourceTaker;
+        [SerializeField] private SoundEffecter _initialSoundEffect;
+        [SerializeField] private SoundEffecter _finalSoundEffect;
 
         [Header("Level sources")]
         [SerializeField] private Trader[] _traders;
@@ -97,6 +100,7 @@ namespace Levels
             foreach (var subscription in _subscribedZones)
             {
                 UnloadZone zone = subscription.Key;
+
                 if (zone != null)
                 {
                     zone.Built -= subscription.Value;
@@ -280,9 +284,14 @@ namespace Levels
             if (zone == null || _subscribedZones.ContainsKey(zone))
                 return;
 
+            zone.SetSoundEffects(_initialSoundEffect, _finalSoundEffect);
+
             Action<GameObject> onBuilt = _ => OnBuildZoneBuilt(zone);
+
             _subscribedZones.Add(zone, onBuilt);
+
             zone.Built += onBuilt;
+
             zone.Loaded += SubscribeToTrader;
 
             if (zone.BuiltTrader != null)

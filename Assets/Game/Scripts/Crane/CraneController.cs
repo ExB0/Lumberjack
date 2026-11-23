@@ -1,4 +1,5 @@
 
+using Audio;
 using DG.Tweening;
 using System;
 using System.Collections;
@@ -11,6 +12,9 @@ namespace Movement
         [Header("Ссылки на объекты")]
         [Tooltip("Объект лебедки/крюка, который будет опускаться вниз")]
         [SerializeField] private Transform _winchTarget;
+        [SerializeField] private Voiceover _voiceoverCrane;
+        [SerializeField] private Voiceover _voiceoverWinch;
+        [SerializeField] private Voiceover _voiceoverStone;
 
         [Header("Настройки угла разгрузки")]
         [Tooltip("Угол поворота крана для разгрузки")]
@@ -144,45 +148,54 @@ namespace Movement
 
         private IEnumerator WorkCycleRoutine()
         {
+            _voiceoverWinch.Play();
             yield return LowerWinch(_loadingWinchY).WaitForCompletion();
-
+            _voiceoverWinch.Stop();
             if (_isPaused)
                 yield break;
-
+            
             OnUnprocessedLoaded?.Invoke();
-
+            
             yield return new WaitForSeconds(_loadTime);
 
+            _voiceoverWinch.Play();
             yield return RaiseWinch().WaitForCompletion();
+            _voiceoverWinch.Stop();
 
             if (_isPaused)
                 yield break;
 
+            _voiceoverCrane.Play();
             yield return MoveCraneToAngle(_unloadingAngle).WaitForCompletion();
-
+            _voiceoverCrane.Stop();
+            _voiceoverStone.Play();
             if (_isPaused)
                 yield break;
 
             OnCraneActionCompleted?.Invoke();
+            OnUnprocessedUnloaded?.Invoke();
 
             yield return new WaitForSeconds(_unloadTime);
 
-            OnUnprocessedUnloaded?.Invoke();
-
+            _voiceoverWinch.Play();
             yield return RaiseWinch().WaitForCompletion();
+            _voiceoverWinch.Stop();
 
+            _voiceoverCrane.Play();
             yield return ReturnToStart().WaitForCompletion();
+            _voiceoverCrane.Stop();
 
             _activeCoroutine = null;
-
+            
             if (_pauseRequested)
                 CompletePause();
         }
 
         private IEnumerator AlternativeWorkCycleRoutine()
         {
+            _voiceoverCrane.Play();
             yield return MoveCraneToAngle(_unloadingAngle).WaitForCompletion();
-
+            _voiceoverCrane.Stop();
             if (_isPaused)
                 yield break;
 
@@ -192,20 +205,23 @@ namespace Movement
                 yield break;
 
             OnProcessedLoaded?.Invoke();
-
+            _voiceoverWinch.Play();
             yield return RaiseWinch().WaitForCompletion();
-
+            _voiceoverWinch.Stop();
             if (_isPaused)
                 yield break;
 
             float nextAngle = _unloadingAngle * 2f;
-
+            _voiceoverCrane.Play();
             yield return RotateToAngle(nextAngle).WaitForCompletion();
-
+            _voiceoverCrane.Stop();
             if (_isPaused)
                 yield break;
-
+            _voiceoverWinch.Play();
             yield return LowerWinch(_unloadingY).WaitForCompletion();
+            _voiceoverWinch.Stop();
+
+            _voiceoverStone.Play();
 
             if (_isPaused)
                 yield break;
@@ -213,11 +229,13 @@ namespace Movement
             yield return new WaitForSeconds(_unloadTime);
 
             OnProcessedUnloaded?.Invoke();
-
+            
+            _voiceoverWinch.Play();
             yield return RaiseWinch().WaitForCompletion();
-
+            _voiceoverWinch.Stop();
+            _voiceoverCrane.Play();
             yield return ReturnToStart().WaitForCompletion();
-
+            _voiceoverCrane.Stop();
             _useAlternativeCycle = false;
             _activeCoroutine = null;
 

@@ -1,4 +1,5 @@
 using System;
+using Audio;
 using DG.Tweening;
 using UnityEngine;
 
@@ -9,15 +10,14 @@ public class CartManager : MonoBehaviour
 
     [Tooltip("Точка разгрузки тележки")]
     [SerializeField] private Transform _unloadPoint;
+    [SerializeField] private Voiceover _voiceover;
 
     [Header("Настройки движения")]
     [SerializeField] private float _travelDuration = 3f;
     [SerializeField] private float _waitTimeAtUnload = 2f;
 
     private float _initialCartX;
-
     private bool _isProcessing;
-
     private Sequence _cartSequence;
 
     public event Action OnCartReady;
@@ -70,6 +70,8 @@ public class CartManager : MonoBehaviour
 
         _cartSequence = DOTween.Sequence();
 
+        _voiceover.Play();
+
         _cartSequence.Append(
             _cart.transform.DOMoveX(
                 _unloadPoint.position.x,
@@ -82,8 +84,9 @@ public class CartManager : MonoBehaviour
         _cartSequence.AppendCallback(() =>
         {
             _cart.ResetCart();
+            _voiceover.Stop();
         });
-
+        _voiceover.Play();
         _cartSequence.Append(
             _cart.transform.DOMoveX(
                 _initialCartX,
@@ -96,6 +99,7 @@ public class CartManager : MonoBehaviour
             _isProcessing = false;
 
             OnCartReady?.Invoke();
+            _voiceover.Stop();
         });
     }
 }

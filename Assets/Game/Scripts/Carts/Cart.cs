@@ -47,7 +47,20 @@ public class Cart : MonoBehaviour
         return false;
     }
 
-    public void MoveToNextBlock()
+    public void ResetCart()
+    {
+        transform.DOKill();
+
+        _blocksQueue = new Queue<Block>(_initialBlocks);
+
+        foreach (Block block in _blocksQueue)
+        {
+            if (block != null)
+                block.gameObject.SetActive(false);
+        }
+    }
+
+    private void MoveToNextBlock()
     {
         if (_blocksQueue.Count > 0)
         {
@@ -64,19 +77,6 @@ public class Cart : MonoBehaviour
             transform.DOKill();
 
             transform.DOMoveX(targetCartX, _moveDuration).SetEase(Ease.InOutQuad);
-        }
-    }
-
-    public void ResetCart()
-    {
-        transform.DOKill();
-
-        _blocksQueue = new Queue<Block>(_initialBlocks);
-
-        foreach (Block block in _blocksQueue)
-        {
-            if (block != null)
-                block.gameObject.SetActive(false);
         }
     }
 }

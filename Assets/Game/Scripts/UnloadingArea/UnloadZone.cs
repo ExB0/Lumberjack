@@ -1,9 +1,11 @@
 using Animations;
+using Audio;
 using Buildings;
 using DG.Tweening;
 using Environment;
 using Player;
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UI;
 using UnityEngine;
@@ -36,6 +38,8 @@ namespace UnloadingArea
         private bool _isRunning;
         private bool _isCompleted;
         private AppearEffect _construction;
+        private SoundEffecter _initialSoundEffect;
+        private SoundEffecter _finalSoundEffect;
 
         public event Action<Trader> Loaded;
         public event Action<GameObject> Built;
@@ -87,6 +91,12 @@ namespace UnloadingArea
             }
 
             StopUnloading();
+        }
+
+        public void SetSoundEffects(SoundEffecter initialSoundEffect, SoundEffecter finalSoundEffect)
+        {
+            _initialSoundEffect = initialSoundEffect;
+            _finalSoundEffect = finalSoundEffect;
         }
 
         protected override void OnAccepted(
@@ -323,12 +333,25 @@ namespace UnloadingArea
             _isCompleted = true;
             _player = null;
 
-            _construction.Play(
-                transform.position,
-                GetBuildingRotation(),
-                OnStructureCreated);
+            if (_initialSoundEffect != null)
+                _initialSoundEffect.Play();
+
+            _construction.Play(transform.position,GetBuildingRotation(),OnStructureCreated);
+
+            if (_finalSoundEffect != null)
+                _finalSoundEffect.Play();
+
+            StartCoroutine(WaitSound());
 
             gameObject.SetActive(false);
+        }
+
+        private IEnumerator WaitSound()
+        {
+            yield return new WaitForSeconds(1);
+
+            if (_initialSoundEffect != null)
+                _initialSoundEffect.Stop();
         }
 
         public Quaternion GetBuildingRotation()
