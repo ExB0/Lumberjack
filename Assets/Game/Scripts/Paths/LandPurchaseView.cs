@@ -1,15 +1,19 @@
-using UnityEngine;
 using UI;
+using UnityEngine;
+using UnloadingArea;
 
 namespace Paths
 {
-    [RequireComponent(typeof(LandPurchaseZone), typeof(LandPurchaseZone))]
+    [RequireComponent(typeof(LandPurchaseZone), typeof(LandPurchaseData))]
     public class LandPurchaseView : MonoBehaviour
     {
         private UnloadRequirementView _unloadRequirementView;
         private BridgeActivationAreaColor _activationAreaColor;
         private LandPurchaseData _purchaseData;
         private LandPurchaseZone _zone;
+        private ListNecessarySupplies _necessarySupplies;
+
+        public int Price => _necessarySupplies != null ? _necessarySupplies.GetRequiredAmount(Loot.LootType.Coins) : 0;
 
         private void Awake()
         {
@@ -17,84 +21,65 @@ namespace Paths
             _zone = GetComponent<LandPurchaseZone>();
 
             _unloadRequirementView = GetComponentInChildren<UnloadRequirementView>(true);
-            _activationAreaColor = GetComponentInChildren<BridgeActivationAreaColor>(true);
 
             if (ValidateDependencies() == false)
             {
                 enabled = false;
                 return;
             }
+
+            if (_unloadRequirementView.TryGetComponent(out ListNecessarySupplies listNecessarySupplies) == false)
+            {
+                Debug.LogError($"[{name}] Отсутствует компонент ListNecessarySupplies на {nameof(UnloadRequirementView)}. Без него не будет отображаться цена.", this);
+                return;
+            }
+
+            if (_unloadRequirementView.TryGetComponent(out BridgeActivationAreaColor bridgeActivationAreaColor) == false)
+            {
+                Debug.LogError($"[{name}] Отсутствует компонент ListNecessarySupplies на {nameof(BridgeActivationAreaColor)}. Без него не будет отображаться цена.", this);
+                return;
+            }
+
+            _necessarySupplies = listNecessarySupplies;
+            _activationAreaColor = bridgeActivationAreaColor;
         }
 
         private bool ValidateDependencies()
         {
             bool isValid = true;
 
-            isValid &= RequireComponent(
-                _purchaseData,
-                typeof(LandPurchaseData),
-                "без него нечего покупать и не от чего брать цену/длительность загрузки",
-                ref isValid);
-
-            isValid &= RequireComponent(
-                _zone,
-                typeof(LandPurchaseZone),
-                "без неё не отслеживается присутствие игрока и прогресс",
-                ref isValid);
+            isValid &= RequireComponent(_purchaseData, typeof(LandPurchaseData), "без него нечего покупать", ref isValid);
+            isValid &= RequireComponent(_zone, typeof(LandPurchaseZone), "без неё не отслеживается присутствие игрока", ref isValid);
+            isValid &= RequireComponent(_unloadRequirementView, typeof(UnloadRequirementView), "без него нет цены", ref isValid);
 
             if (_purchaseData != null && _purchaseData.LoadingDuration <= 0f)
             {
-                Debug.LogError(
-                    $"[{name}] LandPurchaseData: LoadingDuration = {_purchaseData.LoadingDuration}. " +
-                    "Должно быть > 0, иначе прогресс покупки не считается.",
-                    _purchaseData);
+                Debug.LogError($"[{name}] LoadingDuration должно быть > 0", _purchaseData);
                 isValid = false;
             }
-
-            WarnIfMissing(_unloadRequirementView,typeof(UnloadRequirementView),"цена не будет отображаться в UI");
-
-            WarnIfMissing(_activationAreaColor,typeof(BridgeActivationAreaColor),"подсветка зоны активации не будет работать");
 
             return isValid;
         }
 
-        private bool RequireComponent(Object component,System.Type type,string consequence,ref bool isValid)
+        private bool RequireComponent(Object component, System.Type type, string consequence, ref bool isValid)
         {
-            if (component != null)
-                return true;
-
-            Debug.LogError(
-                $"[{name}] Отсутствует обязательный компонент {type.Name}: {consequence}. " +
-                $"Добавь {type.Name} на объект \"{name}\" или назначь ссылку в инспекторе LandPurchaseView.",
-                this);
-
+            if (component != null) return true;
+            Debug.LogError($"[{name}] Отсутствует компонент {type.Name}: {consequence}.", this);
             isValid = false;
             return false;
         }
 
-        private void WarnIfMissing(Object component,System.Type type,string consequence)
-        {
-            if (component != null)
-                return;
-
-            Debug.LogWarning(
-                $"[{name}] Не найден {type.Name}: {consequence}. " +
-                $"Добавь {type.Name} в дочерние объекты \"{name}\" или назначь ссылку в инспекторе.",
-                this);
-        }
-
         private void OnEnable()
         {
-            _purchaseData.StateChanged += Refresh;
-            _zone.PresenceChanged += Refresh;
-
+            if (_purchaseData != null) _purchaseData.StateChanged += Refresh;
+            if (_zone != null) _zone.PresenceChanged += Refresh;
             Refresh();
         }
 
         private void OnDisable()
         {
-            _purchaseData.StateChanged -= Refresh;
-            _zone.PresenceChanged -= Refresh;
+            if (_purchaseData != null) _purchaseData.StateChanged -= Refresh;
+            if (_zone != null) _zone.PresenceChanged -= Refresh;
         }
 
         private void Start()
@@ -104,24 +89,34 @@ namespace Paths
 
         private void Refresh()
         {
-            if (_purchaseData == null || _zone == null)
+            if (_purchaseData == null || _zone == null || _necessarySupplies == null)
                 return;
 
+            int currentCoins = _purchaseData.CurrentMoney;
+
             if (_unloadRequirementView != null)
+            {
                 _unloadRequirementView.SetResourceAmount(
                     Loot.LootType.Coins,
-                    _purchaseData.CurrentMoney,
-                    _purchaseData.Price);
+                    currentCoins,
+                    Price);
+            }
 
             if (_activationAreaColor == null)
                 return;
 
-            if (!_zone.HasEnoughMoney)
+            if (currentCoins < Price)
+            {
                 _activationAreaColor.SetNotEnoughMoney();
+            }
             else if (_zone.IsPlayerInside)
+            {
                 _activationAreaColor.SetPlayerEntered();
+            }
             else
+            {
                 _activationAreaColor.SetEnoughMoney();
+            }
         }
     }
 }

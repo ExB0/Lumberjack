@@ -1,4 +1,3 @@
-using Player;
 using UnityEngine;
 
 namespace Paths
@@ -8,14 +7,19 @@ namespace Paths
         [Header("Fall Controller")]
         [SerializeField] private FloorFallController _fallController;
 
+        private LandPurchaseView _purchaseView;
+        private int _price;
+
         public override bool CanPurchase =>
             !_isProcessing &&
             !IsPurchased &&
-            HasEnoughMoney &&
+            _wallet != null && _wallet.Money >= _price &&
             _fallController != null;
 
         protected override void Awake()
         {
+            _purchaseView = GetComponent<LandPurchaseView>();
+
             _activationAreaColor = GetComponentInChildren<BridgeActivationAreaColor>(true);
 
             if (!ValidateConfiguration())
@@ -24,26 +28,20 @@ namespace Paths
                 return;
             }
 
+            _price = _purchaseView.Price;
+
             _isConfigured = true;
         }
 
         protected override void OnEnable()
         {
-            if (!_isConfigured)
-                return;
-
-            if (_wallet != null)
-                _wallet.MoneyChanged += OnMoneyChanged;
+            if (!_isConfigured) return;
+            if (_wallet != null) _wallet.MoneyChanged += OnMoneyChanged;
         }
 
         protected override void OnDisable()
         {
-            if (_wallet != null)
-                _wallet.MoneyChanged -= OnMoneyChanged;
-        }
-
-        protected override void OnDestroy()
-        {
+            if (_wallet != null) _wallet.MoneyChanged -= OnMoneyChanged;
         }
 
         public override bool TryPurchase()
@@ -82,12 +80,6 @@ namespace Paths
             if (_fallController == null)
             {
                 Debug.LogError($"{nameof(FloorFallPurchase)}: не назначен FloorFallController.", this);
-                return false;
-            }
-
-            if (_price < 0)
-            {
-                Debug.LogError($"{nameof(FloorFallPurchase)}: цена не может быть отрицательной.", this);
                 return false;
             }
 

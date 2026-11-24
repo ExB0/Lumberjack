@@ -7,22 +7,21 @@ namespace Paths
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
         private static readonly int ColorId = Shader.PropertyToID("_Color");
 
-        [SerializeField] private Renderer _targetRenderer;
         [SerializeField] private Color _notEnoughMoneyColor = Color.red;
         [SerializeField] private Color _enoughMoneyColor = Color.white;
         [SerializeField] private Color _playerEnteredColor = Color.green;
 
         private MaterialPropertyBlock _propertyBlock;
+        private Renderer _targetRenderer;
         private int _colorPropertyId;
         private SpriteRenderer _spriteRenderer;
         private bool _usesMaterialColor;
 
         private void Awake()
         {
-            _propertyBlock = new MaterialPropertyBlock();
+            _targetRenderer = GetComponent<Renderer>();
 
-            if (_targetRenderer == null)
-                _targetRenderer = GetComponentInChildren<Renderer>();
+            _propertyBlock = new MaterialPropertyBlock();
 
             if (_targetRenderer == null)
             {

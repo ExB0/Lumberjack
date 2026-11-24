@@ -1,22 +1,23 @@
 using UnityEngine;
 using Player;
+using Audio;
 
 [RequireComponent(typeof(Collider))]
 public class AxePickup : MonoBehaviour
 {
-    [Tooltip("Ёффект или звук при подборе (необ€зательно)")]
-    [SerializeField] private GameObject _pickupEffect;
-
     private bool _isPickedUp = false;
     private Collider _triggerCollider;
     private FlyingAxe _flyingAxe;
     private ParticleSystem _particleSystem;
+    private Voiceover _voiceover;
 
     private void Awake()
     {
         _triggerCollider = GetComponent<Collider>();
         _flyingAxe = GetComponentInChildren<FlyingAxe>();
         _particleSystem = GetComponentInChildren<ParticleSystem>();
+        _voiceover = GetComponentInChildren<Voiceover>();
+
         _triggerCollider.isTrigger = true;
     }
 
@@ -37,6 +38,11 @@ public class AxePickup : MonoBehaviour
             harvester.EquipAxe();
             Destroy(gameObject);
             return;
+        }
+
+        if (_voiceover != null)
+        {
+            _voiceover.Play();
         }
 
         _flyingAxe.Launch(other.transform, () =>

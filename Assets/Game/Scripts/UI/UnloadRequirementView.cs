@@ -20,6 +20,7 @@ namespace UI
         private void Awake()
         {
             _listNecessarySupplies = GetComponent<ListNecessarySupplies>();
+
             if (_listNecessarySupplies == null)
                 return;
 
@@ -79,13 +80,13 @@ namespace UI
             _totalRequired = 0;
             _totalUnloaded = 0;
 
-            foreach (var r in _requirements)
+            foreach (var requirement in _requirements)
             {
-                if (r == null)
+                if (requirement == null)
                     continue;
 
-                _totalRequired += r.RequiredAmount;
-                _totalUnloaded += r.UnloadedAmount;
+                _totalRequired += requirement.RequiredAmount;
+                _totalUnloaded += requirement.UnloadedAmount;
             }
         }
     }

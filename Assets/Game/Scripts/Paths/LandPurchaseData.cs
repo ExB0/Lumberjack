@@ -1,5 +1,4 @@
 using System;
-using Animations;
 using DG.Tweening;
 using Player;
 using UnityEngine;
@@ -10,14 +9,7 @@ namespace Paths
     {
         [Header("Purchase")]
         [SerializeField] protected PlayerWallet _wallet;
-        [SerializeField, Min(0)] protected int _price = 300;
         [SerializeField, Min(0.01f)] protected float _loadingDuration = 3f;
-
-        [Header("Passage blockers(if there is no gate, then do not add)")]
-        [SerializeField] protected Transform _passageBlockersRoot;
-        [SerializeField] protected PassageGateOpener _gateOpener;
-        [SerializeField, Min(0f)] protected float _sinkDistance = 2f;
-        [SerializeField, Min(0.01f)] protected float _sinkDuration = 0.7f;
 
         protected Collider[] _blockerColliders;
         protected Vector3 _blockersStartPosition;
@@ -29,15 +21,10 @@ namespace Paths
 
         public event Action StateChanged;
 
-        public int Price => _price;
         public int CurrentMoney => _wallet != null ? _wallet.Money : 0;
         public bool IsPurchased { get; protected set; }
-        public bool HasEnoughMoney => _wallet != null && _wallet.Money >= _price;
+        public bool HasEnoughMoney => _wallet != null;
         public float LoadingDuration => Mathf.Max(0.01f, _loadingDuration);
-
-        public int MissingMoney => _wallet == null
-            ? _price
-            : Mathf.Max(0, _price - _wallet.Money);
 
         public virtual bool CanPurchase =>
             _isConfigured &&
@@ -57,9 +44,6 @@ namespace Paths
             _isConfigured =
                 _wallet != null &&
                 _path != null &&
-                _price >= 0 &&
-                _sinkDistance >= 0f &&
-                _sinkDuration > 0f &&
                 TryCacheBlockers();
 
             if (!_isConfigured)
@@ -72,8 +56,6 @@ namespace Paths
                 enabled = false;
                 return;
             }
-
-            _blockersStartPosition = _passageBlockersRoot.localPosition;
 
             foreach (Collider blocker in _blockerColliders)
                 blocker.enabled = true;
@@ -118,19 +100,11 @@ namespace Paths
             _path.gameObject.SetActive(true);
             _path.enabled = true;
 
-            if (!_wallet.TrySpend(_price))
-            {
-                RestorePathActivation(pathWasActive, pathWasEnabled);
-                FinishProcessing();
-                return false;
-            }
-
             IsPurchased = true;
 
             if (!_path.TryPlay())
             {
                 IsPurchased = false;
-                _wallet.AddMoney(_price);
                 RestorePathActivation(pathWasActive, pathWasEnabled);
 
                 FinishProcessing();
@@ -152,15 +126,6 @@ namespace Paths
 
         protected bool TryCacheBlockers()
         {
-            if (_passageBlockersRoot == null ||
-                !_passageBlockersRoot.gameObject.activeInHierarchy)
-            {
-                return false;
-            }
-
-            _blockerColliders =
-                _passageBlockersRoot.GetComponentsInChildren<Collider>(true);
-
             if (_blockerColliders.Length == 0)
                 return false;
 
@@ -188,9 +153,6 @@ namespace Paths
         {
             if (!IsPurchased)
                 return;
-
-            if (_gateOpener != null)
-                _gateOpener.Open();
         }
     }
 }

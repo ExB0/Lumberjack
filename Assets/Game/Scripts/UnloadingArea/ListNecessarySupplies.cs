@@ -8,5 +8,16 @@ namespace UnloadingArea
         [SerializeField] private List<UnloadRequirement> _requirements = new();
 
         public List<UnloadRequirement> Requirements => _requirements;
+
+        public int GetRequiredAmount(Loot.LootType type)
+        {
+            foreach (var req in _requirements)
+            {
+                if (req != null && req.LootType == type)
+                    return req.RequiredAmount;
+            }
+
+            return 0;
+        }
     }
 }
