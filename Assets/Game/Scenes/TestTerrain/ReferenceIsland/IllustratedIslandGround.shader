@@ -15,6 +15,7 @@ Shader "Lumberjack/Illustrated Island Ground"
         [Toggle] _LeftPathEnabled ("Branch from central clearing to left shore", Float) = 0
         [Toggle] _WestBridgePathEnabled ("Branch from main path to west bridge", Float) = 0
         [Toggle] _TraderPathsEnabled ("Branches to meadow traders", Float) = 0
+        [ToggleUI] _WoodTraderPathEnabled ("Branch to the wood trader", Float) = 0
     }
     SubShader
     {
@@ -26,7 +27,7 @@ Shader "Lumberjack/Illustrated Island Ground"
         struct Input { float3 worldPos; };
         fixed4 _GrassColor, _GrassLight, _SandColor, _SandLight, _PathColor, _PathLight;
         float _WaterLevel, _GrassHeight, _PathWidth, _BridgePathEnabled, _LeftPathEnabled, _WestBridgePathEnabled;
-        float _TraderPathsEnabled;
+        float _TraderPathsEnabled, _WoodTraderPathEnabled;
 
         float hash21(float2 p)
         {
@@ -119,6 +120,17 @@ Shader "Lumberjack/Illustrated Island Ground"
                 traderDistance = min(traderDistance, segmentDistance(p, float2(35.8,62.4), float2(31.55,64.14)));
                 traderDistance = min(traderDistance, segmentDistance(p, float2(46.875,68.5), float2(48.43,70.95)));
                 d = min(d, sqrt(traderDistance));
+            }
+            if (_WoodTraderPathEnabled > .5)
+            {
+                float woodTraderDistance = segmentDistance(p, float2(50,44), float2(51.75,46.5));
+                woodTraderDistance = min(woodTraderDistance, segmentDistance(p, float2(51.75,46.5), float2(52.45,49.5)));
+                woodTraderDistance = min(woodTraderDistance, segmentDistance(p, float2(52.45,49.5), float2(52.8,52.8)));
+                woodTraderDistance = min(woodTraderDistance, segmentDistance(p, float2(52.8,52.8), float2(54.05,56.4)));
+                woodTraderDistance = min(woodTraderDistance, segmentDistance(p, float2(54.05,56.4), float2(55.85,59.8)));
+                woodTraderDistance = min(woodTraderDistance, segmentDistance(p, float2(55.85,59.8), float2(58.1,63.0)));
+                woodTraderDistance = min(woodTraderDistance, segmentDistance(p, float2(58.1,63.0), float2(60.69,65.96)));
+                d = min(d, sqrt(woodTraderDistance));
             }
             return d;
         }

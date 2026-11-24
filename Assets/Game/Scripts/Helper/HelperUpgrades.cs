@@ -173,7 +173,7 @@ namespace Helper
                 foreach (Helper helper in _helpers)
                     ApplyTo(helper);
 
-                _levelTracker.NotifyHelperUpgraded();
+                _levelTracker.NotifyHelperUpgraded(GetLevel(type) + 1);
                 return true;
             }
             finally
