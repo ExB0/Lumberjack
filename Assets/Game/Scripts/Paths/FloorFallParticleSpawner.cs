@@ -7,28 +7,28 @@ namespace Paths
     [RequireComponent(typeof(FloorFallController))]
     public class FloorFallParticleSpawner : MonoBehaviour
     {
-        [Header("Пул частиц")]
-        [Tooltip("Ссылка на компонент ParticlePool (на этом же или на отдельном GameObject).")]
+        [Header("РџСѓР» С‡Р°СЃС‚РёС†")]
+        [Tooltip("РЎСЃС‹Р»РєР° РЅР° РєРѕРјРїРѕРЅРµРЅС‚ ParticlePool (РЅР° СЌС‚РѕРј Р¶Рµ РёР»Рё РЅР° РѕС‚РґРµР»СЊРЅРѕРј GameObject).")]
         [SerializeField] private Sprinkler _particlePool;
 
-        [Header("Количество за спавн")]
-        [Tooltip("Сколько ParticleSystem-инстансов спавнить за одно событие")]
+        [Header("РљРѕР»РёС‡РµСЃС‚РІРѕ Р·Р° СЃРїР°РІРЅ")]
+        [Tooltip("РЎРєРѕР»СЊРєРѕ ParticleSystem-РёРЅСЃС‚Р°РЅСЃРѕРІ СЃРїР°РІРЅРёС‚СЊ Р·Р° РѕРґРЅРѕ СЃРѕР±С‹С‚РёРµ")]
         [SerializeField, Min(1)] private int _particlesPerBurst = 3;
 
-        [Tooltip("Случайное количество (от 1 до _particlesPerBurst). " +
-                 "Если выключено — всегда ровно _particlesPerBurst.")]
+        [Tooltip("РЎР»СѓС‡Р°Р№РЅРѕРµ РєРѕР»РёС‡РµСЃС‚РІРѕ (РѕС‚ 1 РґРѕ _particlesPerBurst). " +
+                 "Р•СЃР»Рё РІС‹РєР»СЋС‡РµРЅРѕ вЂ” РІСЃРµРіРґР° СЂРѕРІРЅРѕ _particlesPerBurst.")]
         [SerializeField] private bool _randomizeParticlesPerBurst = false;
 
-        [Tooltip("Задержка между спавном каждого следующего инстанса (0 = все сразу)")]
+        [Tooltip("Р—Р°РґРµСЂР¶РєР° РјРµР¶РґСѓ СЃРїР°РІРЅРѕРј РєР°Р¶РґРѕРіРѕ СЃР»РµРґСѓСЋС‰РµРіРѕ РёРЅСЃС‚Р°РЅСЃР° (0 = РІСЃРµ СЃСЂР°Р·Сѓ)")]
         [SerializeField, Min(0f)] private float _delayBetweenSpawns = 0.05f;
 
-        [Header("Позиционирование")]
-        [Tooltip("Случайный поворот частиц вокруг Y")]
+        [Header("РџРѕР·РёС†РёРѕРЅРёСЂРѕРІР°РЅРёРµ")]
+        [Tooltip("РЎР»СѓС‡Р°Р№РЅС‹Р№ РїРѕРІРѕСЂРѕС‚ С‡Р°СЃС‚РёС† РІРѕРєСЂСѓРі Y")]
         [SerializeField] private bool _randomYRotation = true;
 
-        [Header("Страховка")]
-        [Tooltip("Максимальное время жизни партикла, после которого он вернётся в пул " +
-                 "даже если события остановки не было (секунды)")]
+        [Header("РЎС‚СЂР°С…РѕРІРєР°")]
+        [Tooltip("РњР°РєСЃРёРјР°Р»СЊРЅРѕРµ РІСЂРµРјСЏ Р¶РёР·РЅРё РїР°СЂС‚РёРєР»Р°, РїРѕСЃР»Рµ РєРѕС‚РѕСЂРѕРіРѕ РѕРЅ РІРµСЂРЅС‘С‚СЃСЏ РІ РїСѓР» " +
+                 "РґР°Р¶Рµ РµСЃР»Рё СЃРѕР±С‹С‚РёСЏ РѕСЃС‚Р°РЅРѕРІРєРё РЅРµ Р±С‹Р»Рѕ (СЃРµРєСѓРЅРґС‹)")]
         [SerializeField, Min(0.1f)] private float _maxLifetimeFallback = 5f;
 
         private FloorFallController _fallController;
@@ -39,7 +39,7 @@ namespace Paths
 
             if (_particlePool == null)
             {
-                Debug.LogError($"{nameof(FloorFallParticleSpawner)}: не назначен ParticlePool.", this);
+                Debug.LogError($"{nameof(FloorFallParticleSpawner)}: РЅРµ РЅР°Р·РЅР°С‡РµРЅ ParticlePool.", this);
                 enabled = false;
             }
         }

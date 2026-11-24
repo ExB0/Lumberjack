@@ -21,7 +21,7 @@ Shader "LumberJack/Blue Crystal Facet"
             output.Smoothness = 0.68;
             float phase = _SparkleTime * 2.2 + dot(input.worldPos, float3(3.2, 5.2, 2.4));
             float glint = pow(saturate(0.5 + 0.5 * sin(phase)), 24);
-            output.Emission = _Color.rgb * glint * 0.20;
+            output.Emission = _Color.rgb * (0.29 + glint * 0.14);
         }
         ENDCG
     }
