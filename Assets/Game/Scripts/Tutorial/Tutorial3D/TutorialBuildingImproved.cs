@@ -1,5 +1,6 @@
 using Buildings;
 using Tutorial.Tutorial3D;
+using UnityEngine;
 
 public class TutorialBuildingImproved : ITutorialStepCondition
 {
@@ -18,7 +19,7 @@ public class TutorialBuildingImproved : ITutorialStepCondition
         }
     }
 
-    private void OnBuildingUpgraded(int newLevel)
+    private void OnBuildingUpgraded()
     {
         _isComplete = true;
     }

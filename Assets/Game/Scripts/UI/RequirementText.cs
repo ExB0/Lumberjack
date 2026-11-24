@@ -32,35 +32,44 @@ namespace UI
         public void SetWhatNeed(IReadOnlyList<UnloadRequirement> requirements)
         {
             EnsureTextComponent();
-            if (_textMeshPro == null || requirements == null)
+
+            if (_textMeshPro == null)
                 return;
 
             _stringBuilder.Clear();
 
-            for (int i = 0; i < requirements.Count; i++)
+            if (requirements != null)
             {
-                UnloadRequirement unloadRequirement = requirements[i];
-                if (unloadRequirement == null)
-                    continue;
+                for (int i = 0; i < requirements.Count; i++)
+                {
+                    UnloadRequirement requirement = requirements[i];
 
-                AppendIcon(unloadRequirement.LootType, GetSizePercent());
+                    if (requirement == null)
+                        continue;
 
-                _stringBuilder.Append(unloadRequirement.UnloadedAmount);
-                _stringBuilder.Append('/');
-                _stringBuilder.Append(unloadRequirement.RequiredAmount);
+                    AppendIcon(requirement.LootType, GetSizePercent());
 
-                if (i < requirements.Count - 1)
-                    _stringBuilder.Append('\n');
+                    _stringBuilder.Append(requirement.UnloadedAmount);
+                    _stringBuilder.Append('/');
+                    _stringBuilder.Append(requirement.RequiredAmount);
+
+                    if (i < requirements.Count - 1)
+                        _stringBuilder.Append('\n');
+                }
             }
 
             _textMeshPro.text = _stringBuilder.ToString();
+            _textMeshPro.ForceMeshUpdate();
         }
 
         public void SetText(string text)
         {
             EnsureTextComponent();
+
             if (_textMeshPro != null)
+            {
                 _textMeshPro.text = text;
+            }
         }
 
         public void SetResourceAmount(LootType type, int currentAmount, int requiredAmount)

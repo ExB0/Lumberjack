@@ -314,11 +314,11 @@ namespace UnloadingArea
                 return;
             }
 
-            _construction =
-               Instantiate(_appearEffect);
+            _construction = Instantiate(_appearEffect);
 
             _construction.SetVoiceover(_finalSoundEffect);
             _construction.SetBackpackStacks(_player.BackpackStacks, _upgradeBoard);
+
             if (_construction.TryGetComponent(out TradingTable table))
                 table.ConfigureRewards(_player.PlayerWallet, _player.RewardPool);
 
@@ -385,7 +385,9 @@ namespace UnloadingArea
         private void OnStructureCreated(GameObject instance)
         {
             BuiltStructure = instance != null ? instance : _construction.gameObject;
+
             BuiltTrader = BuiltStructure.GetComponentInChildren<Trader>(true);
+
             if (BuiltTrader != null)
                 Loaded?.Invoke(BuiltTrader);
 

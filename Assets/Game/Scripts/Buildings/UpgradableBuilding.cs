@@ -40,7 +40,7 @@ namespace Buildings
         private float _positionY;
 
         public event Action Changed;
-        public event Action<int> Upgraded;
+        public event Action Upgraded;
 
         public int Level { get; private set; }
         public int MaxLevel => _stages != null ? _stages.Count : 0;
@@ -59,9 +59,12 @@ namespace Buildings
         {
             get
             {
-                if (_isUpgrading || !IsReady || IsMaxLevel) return false;
+                if (_isUpgrading || !IsReady || IsMaxLevel)
+                    return false;
+
                 BuildingUpgradeStage stage = NextStage;
-                return stage != null && LootSpend.CanAfford(_backpack, stage.LootType, stage.Amount);
+                // Теперь мы проверяем, можно ли внести хотя бы часть ресурсов (или всё сразу)
+                return stage != null && stage.CanDeposit(_backpack);
             }
         }
 
@@ -75,8 +78,11 @@ namespace Buildings
 
         private void OnEnable()
         {
-            if (_appearEffect != null) _appearEffect.Builted += SetBackpackStacks;
-            if (_backpack != null) _backpack.ResourceChanged += OnResourceChanged;
+            if (_appearEffect != null) 
+                _appearEffect.Builted += SetBackpackStacks;
+
+            if (_backpack != null) 
+                _backpack.ResourceChanged += OnResourceChanged;
         }
 
         private void Start()
@@ -94,8 +100,11 @@ namespace Buildings
 
         private void OnDisable()
         {
-            if (_appearEffect != null) _appearEffect.Builted -= SetBackpackStacks;
-            if (_backpack != null) _backpack.ResourceChanged -= OnResourceChanged;
+            if (_appearEffect != null) 
+                _appearEffect.Builted -= SetBackpackStacks;
+
+            if (_backpack != null) 
+                _backpack.ResourceChanged -= OnResourceChanged;
         }
 
         public int GetFOV()
@@ -118,46 +127,60 @@ namespace Buildings
 
             BuildingUpgradeStage stage = NextStage;
 
-            _fOV = stage.FOV;
-            _positionY = stage.PositionY;
+            // Вносим ресурсы. Метод Deposit вернет true, если ресурсов набралось на ПОЛНОЕ улучшение
+            bool isFullyPaid = stage.Deposit(_backpack);
 
-            if (!LootSpend.TrySpend(_backpack, stage.LootType, stage.Amount))
+            if (isFullyPaid)
+            {
+                _fOV = stage.FOV;
+                _positionY = stage.PositionY;
+                _isUpgrading = true;
+
+                try
+                {
+                    ApplyStage(stage);
+                    Level++;
+                    Upgraded?.Invoke();
+                }
+                finally
+                {
+                    _isUpgrading = false;
+                    NotifyChanged();
+                }
+                return true;
+            }
+            else
             {
                 NotifyChanged();
                 return false;
             }
-
-            _isUpgrading = true;
-            try
-            {
-                ApplyStage(stage);
-                Level++;
-                Upgraded?.Invoke(Level);
-            }
-            finally
-            {
-                _isUpgrading = false;
-                NotifyChanged();
-            }
-            return true;
         }
 
         public int GetAvailableAmount(LootType lootType) => LootSpend.GetAvailableAmount(_backpack, lootType);
 
         public bool Owns(Transform candidate)
         {
-            if (candidate == null) return false;
-            if (_currentVisual != null && candidate.IsChildOf(_currentVisual.transform)) return true;
+            if (candidate == null)
+                return false;
+
+            if (_currentVisual != null && candidate.IsChildOf(_currentVisual.transform))
+                return true;
+
             return _visualRoot != null && candidate.IsChildOf(_visualRoot);
         }
 
         private void SetBackpackStacks(BackpackStacks backpackStacks, BuildingUpgradeBoard _)
         {
-            if (_backpack == backpackStacks) return;
-            if (_backpack != null) _backpack.ResourceChanged -= OnResourceChanged;
+            if (_backpack == backpackStacks)
+                return;
+
+            if (_backpack != null)
+                _backpack.ResourceChanged -= OnResourceChanged;
 
             _backpack = backpackStacks;
-            if (_backpack != null) _backpack.ResourceChanged += OnResourceChanged;
+
+            if (_backpack != null)
+                _backpack.ResourceChanged += OnResourceChanged;
 
             NotifyChanged();
         }
@@ -172,7 +195,7 @@ namespace Buildings
                     if (child.GetComponent<BuildingUpgradeHint>() != null) continue;
 
                     _currentVisual = child;
-                    Level++;
+
                     EnsureClickCollider(_currentVisual);
                     CacheRenderers();
                     break;
@@ -468,7 +491,5 @@ namespace Buildings
 
             return targetFOV;
         }
-
-
     }
 }

@@ -117,16 +117,18 @@ namespace Animations
                 .Join(CreateMoveYTween(jumpUpTargetY, _jumpDuration, _jumpEase))
                 .Append(CreateMoveYTween(jumpDownTargetY, _fallDuration, _fallEase))
                 .SetRecyclable(false)
-                .OnComplete(() => 
+                .OnComplete(() =>
                 {
                     CompleteAnimation(onCreated);
-                    _voiceover.Play();
+
+                    if (_voiceover != null)
+                        _voiceover.Play();
                 });
         }
 
         public void PlayWithPrefab(GameObject prefab, Vector3 position, Quaternion rotation, Action<GameObject> onCreated = null)
         {
-            if (!ValidateDependencies()) 
+            if (!ValidateDependencies())
                 return;
 
             if (_pendingCustomPrefab != null)
