@@ -14,6 +14,8 @@ public class PositionChanginger : MonoBehaviour
     private void Awake()
     {
         _floorFallController = GetComponent<FloorFallController>();
+
+        StartCoroutine(WaitEndSpray());
     }
 
     private void OnEnable()
@@ -32,16 +34,16 @@ public class PositionChanginger : MonoBehaviour
     {
         if (_rumble != null)
         {
-            _rumble.transform.localPosition = segment.transform.position;
+            _rumble.transform.localPosition = segment.transform.localPosition;
             _rumble.Play();
         }
 
-        if (_isPlaying == false) 
+        if (_isPlaying == false)
             return;
 
-        if (_rumble != null)
+        if (_bursts != null)
         {
-            _bursts.transform.localPosition = segment.transform.position;
+            _bursts.transform.localPosition = segment.transform.localPosition;
             _bursts.Play();
         }
 
@@ -60,6 +62,7 @@ public class PositionChanginger : MonoBehaviour
         if (_bursts != null)
         {
             _bursts.transform.localPosition = Vector3.zero;
+            _rumble.transform.localPosition = Vector3.zero;
             _bursts.Stop();
         }
 

@@ -11,9 +11,14 @@ namespace Paths
         private int _price;
 
         public override bool CanPurchase =>
+            _isConfigured &&
+            isActiveAndEnabled &&
             !_isProcessing &&
             !IsPurchased &&
-            _wallet != null && _wallet.Money >= _price &&
+            _wallet != null &&
+            _purchaseView != null &&
+            _purchaseView.enabled &&
+            _wallet.CanAfford(_price) &&
             _fallController != null;
 
         protected override void Awake()
@@ -24,6 +29,13 @@ namespace Paths
 
             if (!ValidateConfiguration())
             {
+                enabled = false;
+                return;
+            }
+
+            if (_purchaseView == null || !_purchaseView.enabled)
+            {
+                Debug.LogError($"{nameof(FloorFallPurchase)}: LandPurchaseView РЅРµ РЅР°СЃС‚СЂРѕРµРЅ, РїРѕРєСѓРїРєР° РѕС‚РєР»СЋС‡РµРЅР°.", this);
                 enabled = false;
                 return;
             }
@@ -73,13 +85,13 @@ namespace Paths
         {
             if (_wallet == null)
             {
-                Debug.LogError($"{nameof(FloorFallPurchase)}: не назначен PlayerWallet.", this);
+                Debug.LogError($"{nameof(FloorFallPurchase)}: пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ PlayerWallet.", this);
                 return false;
             }
 
             if (_fallController == null)
             {
-                Debug.LogError($"{nameof(FloorFallPurchase)}: не назначен FloorFallController.", this);
+                Debug.LogError($"{nameof(FloorFallPurchase)}: пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ FloorFallController.", this);
                 return false;
             }
 

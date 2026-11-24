@@ -13,7 +13,25 @@ namespace Paths
         private LandPurchaseZone _zone;
         private ListNecessarySupplies _necessarySupplies;
 
-        public int Price => _necessarySupplies != null ? _necessarySupplies.GetRequiredAmount(Loot.LootType.Coins) : 0;
+        public int Price
+        {
+            get
+            {
+                if (_necessarySupplies != null)
+                    return _necessarySupplies.GetRequiredAmount(Loot.LootType.Coins);
+
+                UnloadRequirementView view = _unloadRequirementView != null
+                    ? _unloadRequirementView
+                    : GetComponentInChildren<UnloadRequirementView>(true);
+                ListNecessarySupplies supplies = view != null
+                    ? view.GetComponent<ListNecessarySupplies>()
+                    : null;
+
+                return supplies != null
+                    ? supplies.GetRequiredAmount(Loot.LootType.Coins)
+                    : int.MaxValue;
+            }
+        }
 
         private void Awake()
         {

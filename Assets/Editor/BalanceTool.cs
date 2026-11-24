@@ -2,11 +2,8 @@ using UnityEngine;
 using UnityEditor;
 using System.Collections.Generic;
 using System.Linq;
-using Buildings;
 using UnloadingArea;
-using GameResources; // Замените на ваше пространство имен, где лежит LootType
-// ВАЖНО: Добавьте using для того пространства имен, где лежит ResourceRespawnPoint
-// Например: using GameResources;
+using GameResources;
 
 public class BalanceTool : EditorWindow
 {
@@ -14,7 +11,6 @@ public class BalanceTool : EditorWindow
     private Dictionary<string, int> _sceneResources = new Dictionary<string, int>();
     private List<UnloadZone> _zones = new List<UnloadZone>();
 
-    // Новые списки для точек возрождения
     private List<MonoBehaviour> _respawnPoints = new List<MonoBehaviour>();
     private Dictionary<MonoBehaviour, SerializedObject> _respawnSerializedObjects = new Dictionary<MonoBehaviour, SerializedObject>();
 
@@ -39,7 +35,6 @@ public class BalanceTool : EditorWindow
 
         _scrollPos = GUILayout.BeginScrollView(_scrollPos);
 
-        // --- БЛОК 1: РЕСУРСЫ НА СЦЕНЕ ---
         GUILayout.Label("1. Ресурсы на сцене (Всего объектов):", EditorStyles.boldLabel);
         if (_sceneResources.Count == 0)
         {
@@ -55,7 +50,6 @@ public class BalanceTool : EditorWindow
 
         GUILayout.Space(20);
 
-        // --- БЛОК 2: ЗОНЫ И ИХ ТРЕБОВАНИЯ ---
         GUILayout.Label("2. Требования зон (UnloadZone):", EditorStyles.boldLabel);
 
         if (_zones.Count == 0)
@@ -114,7 +108,6 @@ public class BalanceTool : EditorWindow
 
         GUILayout.Space(20);
 
-        // --- БЛОК 3: НАСТРОЙКИ РЕСПАВНА ---
         GUILayout.Label("3. Задержка возрождения (Respawn Delay):", EditorStyles.boldLabel);
         if (_respawnPoints.Count == 0)
         {
@@ -132,7 +125,6 @@ public class BalanceTool : EditorWindow
                 SerializedObject so = _respawnSerializedObjects[respawn];
                 so.Update();
 
-                // Ищем поле _respawnDelay (замените, если у вас оно называется иначе)
                 SerializedProperty delayProp = so.FindProperty("_respawnDelay");
 
                 if (delayProp != null)
@@ -140,8 +132,6 @@ public class BalanceTool : EditorWindow
                     GUILayout.BeginHorizontal("box");
                     GUILayout.Label($"{respawn.name}:", GUILayout.Width(150));
 
-                    // Если задержка - это float (например, 30.5), используйте FloatField
-                    // Если целое число (30), используйте IntField (на скрине похоже на int)
                     delayProp.floatValue = EditorGUILayout.FloatField(delayProp.floatValue);
 
                     if (GUILayout.Button("Выделить", GUILayout.Width(70)))
@@ -169,12 +159,9 @@ public class BalanceTool : EditorWindow
         _respawnPoints.Clear();
         _respawnSerializedObjects.Clear();
 
-        // 1. Ищем все ресурсы
         var allResources = FindObjectsOfType<Resource>(true);
         foreach (var res in allResources)
         {
-            // ВАЖНО: Проверьте, как именно получить LootType из вашего Resource
-            // Возможно, это res.Config.LootType или res.LootType
             string lootName = res.Config.LootType.ToString();
 
             if (_sceneResources.ContainsKey(lootName))
@@ -183,11 +170,8 @@ public class BalanceTool : EditorWindow
                 _sceneResources[lootName] = 1;
         }
 
-        // 2. Ищем зоны разгрузки
         _zones = FindObjectsOfType<UnloadZone>(true).ToList();
 
-        // 3. Ищем точки возрождения
-        // ВАЖНО: Замените ResourceRespawnPoint на точное имя класса из вашего скрипта!
         var allRespawnPoints = FindObjectsOfType<ResourceRespawnPoint>(true);
         _respawnPoints.AddRange(allRespawnPoints);
     }

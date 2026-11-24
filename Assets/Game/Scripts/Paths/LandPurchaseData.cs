@@ -23,7 +23,9 @@ namespace Paths
 
         public int CurrentMoney => _wallet != null ? _wallet.Money : 0;
         public bool IsPurchased { get; protected set; }
-        public bool HasEnoughMoney => _wallet != null;
+        public bool HasEnoughMoney =>
+            _wallet != null &&
+            _wallet.CanAfford(GetPrice());
         public float LoadingDuration => Mathf.Max(0.01f, _loadingDuration);
 
         public virtual bool CanPurchase =>
@@ -97,6 +99,13 @@ namespace Paths
             bool pathWasActive = _path.gameObject.activeSelf;
             bool pathWasEnabled = _path.enabled;
 
+            int price = GetPrice();
+            if (!_wallet.TrySpend(price))
+            {
+                FinishProcessing();
+                return false;
+            }
+
             _path.gameObject.SetActive(true);
             _path.enabled = true;
 
@@ -105,6 +114,7 @@ namespace Paths
             if (!_path.TryPlay())
             {
                 IsPurchased = false;
+                _wallet.AddMoney(price);
                 RestorePathActivation(pathWasActive, pathWasEnabled);
 
                 FinishProcessing();
@@ -122,6 +132,12 @@ namespace Paths
         {
             _path.enabled = wasEnabled;
             _path.gameObject.SetActive(wasActive);
+        }
+
+        protected int GetPrice()
+        {
+            LandPurchaseView purchaseView = GetComponent<LandPurchaseView>();
+            return purchaseView != null && purchaseView.enabled ? purchaseView.Price : int.MaxValue;
         }
 
         protected bool TryCacheBlockers()

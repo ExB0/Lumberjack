@@ -204,7 +204,9 @@ namespace Paths
 
             while (elapsed < half)
             {
-                if (segment == null) yield break;
+                if (segment == null) 
+                    yield break;
+
                 elapsed += Time.deltaTime;
                 float t = Mathf.Clamp01(elapsed / half);
                 segment.transform.position = Vector3.Lerp(groundPos, squashedPos, t);
@@ -214,7 +216,9 @@ namespace Paths
             elapsed = 0f;
             while (elapsed < half)
             {
-                if (segment == null) yield break;
+                if (segment == null) 
+                    yield break;
+
                 elapsed += Time.deltaTime;
                 float t = Mathf.Clamp01(elapsed / half);
                 segment.transform.position = Vector3.Lerp(squashedPos, groundPos, t);
