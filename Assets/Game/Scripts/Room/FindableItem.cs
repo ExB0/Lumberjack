@@ -5,6 +5,13 @@ using Audio;
 [RequireComponent(typeof(Voiceover))]
 public class FindableItem : MonoBehaviour
 {
+    private RoomSearchManager _manager;
+    private Voiceover _voiceover;
+    private Camera _roomCamera;
+    private Vector3 _worldScale;
+    private Collider _collider;
+    private Rigidbody _rb;
+
     public enum ItemState
     {
         Idle,
@@ -15,13 +22,6 @@ public class FindableItem : MonoBehaviour
 
     public ItemState CurrentState { get; private set; } = ItemState.Idle;
     public static FindableItem CurrentInspectedItem { get; private set; }
-
-    private RoomSearchManager _manager;
-    private Voiceover _voiceover;
-    private Camera _roomCamera;
-    private Vector3 _worldScale; 
-    private Collider _collider;
-    private Rigidbody _rb;
 
     private void Awake()
     {
