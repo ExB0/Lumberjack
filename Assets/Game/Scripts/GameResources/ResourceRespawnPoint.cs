@@ -14,6 +14,10 @@ namespace GameResources
         [SerializeField] private Ease _emergeEase = Ease.OutCubic;
         [SerializeField] private GameObject _respawnVisualPrefab;
 
+        [SerializeField] private bool _showDepletedVisual;
+
+        internal bool ShowDepletedVisual => _showDepletedVisual;
+
         private Resource _resourcePrefab;
 
         internal Resource Prefab => 

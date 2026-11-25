@@ -142,7 +142,7 @@ namespace GameResources
             if (!isActiveAndEnabled) return;
             if (state.DelayTween != null || state.EmergeTween != null) return;
 
-            if (state.Visual == null && (resource.LootType == LootType.Bamboo || resource.LootType == LootType.Palm))
+            if (state.Visual == null && (state.Point.ShowDepletedVisual || resource.LootType == LootType.Bamboo || resource.LootType == LootType.Palm))
                 CreateVisual(state);
 
             if (state.Visual != null) state.Visual.SetActive(true);
@@ -194,6 +194,12 @@ namespace GameResources
         {
             if (state.Point.RespawnVisualPrefab == null) return;
             GameObject visual = Instantiate(state.Point.RespawnVisualPrefab, state.Point.transform);
+            if (state.Point.ShowDepletedVisual)
+            {
+                // The point keeps its solid footprint throughout the harvest cycle.
+                foreach (Collider collider in visual.GetComponentsInChildren<Collider>(true))
+                    collider.enabled = false;
+            }
             state.SetVisual(visual);
             visual.transform.localPosition = Vector3.zero;
             visual.transform.localRotation = Quaternion.identity;

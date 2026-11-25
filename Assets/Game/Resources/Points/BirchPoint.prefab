@@ -211,6 +211,7 @@ GameObject:
   - component: {fileID: 6378829352339463169}
   - component: {fileID: 3717713703516560727}
   - component: {fileID: 7773406065229566344}
+  - component: {fileID: 783531827143358611}
   m_Layer: 0
   m_Name: BirchPoint
   m_TagString: Untagged
@@ -252,6 +253,7 @@ MonoBehaviour:
   _emergeDepth: 1.5
   _emergeDuration: 0.8
   _emergeEase: 9
+  _showDepletedVisual: 1
   _respawnVisualPrefab: {fileID: 1514215925128382, guid: e02cf2ee8d0ab1d458be20224b369056, type: 3}
 --- !u!208 &3717713703516560727
 NavMeshObstacle:
@@ -483,3 +485,24 @@ MeshRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &783531827143358611
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2699008125127668874}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 0.8, z: 1}
+  m_Center: {x: 0, y: 0.35, z: 0}
