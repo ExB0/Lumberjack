@@ -1,6 +1,8 @@
 ﻿using UnityEngine;
 using DG.Tweening;
+using Audio;
 
+[RequireComponent(typeof(Voiceover))]
 public class FindableItem : MonoBehaviour
 {
     public enum ItemState
@@ -15,6 +17,7 @@ public class FindableItem : MonoBehaviour
     public static FindableItem CurrentInspectedItem { get; private set; }
 
     private RoomSearchManager _manager;
+    private Voiceover _voiceover;
     private Camera _roomCamera;
     private Vector3 _worldScale; 
     private Collider _collider;
@@ -22,9 +25,11 @@ public class FindableItem : MonoBehaviour
 
     private void Awake()
     {
-        _worldScale = transform.lossyScale;
+        _voiceover = GetComponent<Voiceover>();
         _collider = GetComponent<Collider>();
         _rb = GetComponent<Rigidbody>();
+
+        _worldScale = transform.lossyScale;
     }
 
     public void Setup(RoomSearchManager manager, Camera roomCamera)
@@ -35,7 +40,8 @@ public class FindableItem : MonoBehaviour
 
     public void StartInspection()
     {
-        if (CurrentState != ItemState.Idle) return;
+        if (CurrentState != ItemState.Idle) 
+            return;
 
         CurrentState = ItemState.FlyingToCenter;
         CurrentInspectedItem = this;
@@ -55,6 +61,11 @@ public class FindableItem : MonoBehaviour
 
         Quaternion lookAtCamera = Quaternion.LookRotation(centerScreenPos - _roomCamera.transform.position);
 
+        if (_voiceover != null)
+        {
+            _voiceover.Play();
+        }
+        
         Sequence seq = DOTween.Sequence();
         seq.Join(transform.DOMove(centerScreenPos, 0.6f).SetEase(Ease.OutBack));
         seq.Join(transform.DOScale(_worldScale * 1.5f, 0.6f));
