@@ -33,7 +33,8 @@ namespace Audio
 
         private void Start()
         {
-            if (_playOnStart) Play();
+            if (_playOnStart) 
+                Play();
         }
 
         public void Play()
