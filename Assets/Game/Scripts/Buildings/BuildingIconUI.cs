@@ -10,7 +10,6 @@ public class BuildingIconUI : MonoBehaviour
 
     private RawImage _rawImage;
     private UpgradableBuilding _building;
-    private bool _isFirstActivation;
 
     private void Awake()
     {
@@ -27,9 +26,6 @@ public class BuildingIconUI : MonoBehaviour
         SetFOV();
 
         SetPositionY();
-
-
-        _isFirstActivation = true;
 
         RenderIcon();
 

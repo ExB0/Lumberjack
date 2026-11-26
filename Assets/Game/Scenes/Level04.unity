@@ -531,7 +531,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1024809157433996885, guid: 4794266bae59c5e499bae06587c9dab2, type: 3}
       propertyPath: _respawnDelay
-      value: 15
+      value: 30
       objectReference: {fileID: 0}
     - target: {fileID: 1201839889269112293, guid: 4794266bae59c5e499bae06587c9dab2, type: 3}
       propertyPath: m_LocalPosition.x
@@ -1252,7 +1252,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1024809157433996885, guid: 4794266bae59c5e499bae06587c9dab2, type: 3}
       propertyPath: _respawnDelay
-      value: 15
+      value: 30
       objectReference: {fileID: 0}
     - target: {fileID: 1701949967018610906, guid: 4794266bae59c5e499bae06587c9dab2, type: 3}
       propertyPath: m_LocalScale.x
@@ -2308,11 +2308,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _initialResource: {fileID: 954552564}
-  _respawnDelay: 15
+  _respawnDelay: 30
   _emergeDepth: 1.5
   _emergeDuration: 0.8
   _emergeEase: 9
   _respawnVisualPrefab: {fileID: 374953368}
+  _showDepletedVisual: 0
 --- !u!1 &122026854
 GameObject:
   m_ObjectHideFlags: 0
@@ -2556,6 +2557,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1530329280}
     m_Modifications:
+    - target: {fileID: 416383387041745882, guid: c2254f8d8dbc85149a134cb0c6547d0c, type: 3}
+      propertyPath: _respawnDelay
+      value: 30
+      objectReference: {fileID: 0}
     - target: {fileID: 2491452844697075232, guid: c2254f8d8dbc85149a134cb0c6547d0c, type: 3}
       propertyPath: m_Name
       value: WoodPoint 3 (8)
@@ -3511,11 +3516,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _initialResource: {fileID: 700437914}
-  _respawnDelay: 15
+  _respawnDelay: 30
   _emergeDepth: 1.5
   _emergeDuration: 0.8
   _emergeEase: 9
   _respawnVisualPrefab: {fileID: 1363134711}
+  _showDepletedVisual: 0
 --- !u!1001 &237159985
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3524,6 +3530,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1530329280}
     m_Modifications:
+    - target: {fileID: 1024809157433996885, guid: 4794266bae59c5e499bae06587c9dab2, type: 3}
+      propertyPath: _respawnDelay
+      value: 30
+      objectReference: {fileID: 0}
     - target: {fileID: 1701949967018610906, guid: 4794266bae59c5e499bae06587c9dab2, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.5999998
@@ -3601,7 +3611,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1024809157433996885, guid: 4794266bae59c5e499bae06587c9dab2, type: 3}
       propertyPath: _respawnDelay
-      value: 15
+      value: 30
       objectReference: {fileID: 0}
     - target: {fileID: 1701949967018610906, guid: 4794266bae59c5e499bae06587c9dab2, type: 3}
       propertyPath: m_LocalScale.x
@@ -11658,7 +11668,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 416383387041745882, guid: c2254f8d8dbc85149a134cb0c6547d0c, type: 3}
       propertyPath: _respawnDelay
-      value: 15
+      value: 30
       objectReference: {fileID: 0}
     - target: {fileID: 2491452844697075232, guid: c2254f8d8dbc85149a134cb0c6547d0c, type: 3}
       propertyPath: m_Name
@@ -11762,7 +11772,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 416383387041745882, guid: c2254f8d8dbc85149a134cb0c6547d0c, type: 3}
       propertyPath: _respawnDelay
-      value: 15
+      value: 30
       objectReference: {fileID: 0}
     - target: {fileID: 2491452844697075232, guid: c2254f8d8dbc85149a134cb0c6547d0c, type: 3}
       propertyPath: m_Name
@@ -13680,11 +13690,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _initialResource: {fileID: 109448284}
-  _respawnDelay: 15
+  _respawnDelay: 30
   _emergeDepth: 1.5
   _emergeDuration: 0.8
   _emergeEase: 9
   _respawnVisualPrefab: {fileID: 122026854}
+  _showDepletedVisual: 0
 --- !u!1 &1034419510
 GameObject:
   m_ObjectHideFlags: 0
@@ -13781,11 +13792,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _initialResource: {fileID: 351716301}
-  _respawnDelay: 15
+  _respawnDelay: 30
   _emergeDepth: 1.5
   _emergeDuration: 0.8
   _emergeEase: 9
   _respawnVisualPrefab: {fileID: 291848125}
+  _showDepletedVisual: 0
 --- !u!1001 &1035493825
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -13910,11 +13922,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _clip: {fileID: 8300000, guid: 8d97fd5d1ab1a414f85bf0d270312403, type: 3}
-  _maxVolume: 1
   _playOnStart: 1
   _randomize: 0
   _minPitch: 0.95
   _maxPitch: 1.05
+  _maxVolume: 1
 --- !u!82 &1042000092
 AudioSource:
   m_ObjectHideFlags: 0
@@ -14304,11 +14316,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _initialResource: {fileID: 1379601129}
-  _respawnDelay: 15
+  _respawnDelay: 30
   _emergeDepth: 1.5
   _emergeDuration: 0.8
   _emergeEase: 9
   _respawnVisualPrefab: {fileID: 955375573}
+  _showDepletedVisual: 0
 --- !u!1 &1072168016
 GameObject:
   m_ObjectHideFlags: 0
@@ -15277,7 +15290,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1024809157433996885, guid: 4794266bae59c5e499bae06587c9dab2, type: 3}
       propertyPath: _respawnDelay
-      value: 15
+      value: 30
       objectReference: {fileID: 0}
     - target: {fileID: 1701949967018610906, guid: 4794266bae59c5e499bae06587c9dab2, type: 3}
       propertyPath: m_LocalPosition.x
@@ -15576,7 +15589,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 416383387041745882, guid: c2254f8d8dbc85149a134cb0c6547d0c, type: 3}
       propertyPath: _respawnDelay
-      value: 15
+      value: 30
       objectReference: {fileID: 0}
     - target: {fileID: 2491452844697075232, guid: c2254f8d8dbc85149a134cb0c6547d0c, type: 3}
       propertyPath: m_Name
@@ -16432,7 +16445,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 416383387041745882, guid: c2254f8d8dbc85149a134cb0c6547d0c, type: 3}
       propertyPath: _respawnDelay
-      value: 15
+      value: 30
       objectReference: {fileID: 0}
     - target: {fileID: 2491452844697075232, guid: c2254f8d8dbc85149a134cb0c6547d0c, type: 3}
       propertyPath: m_Name
@@ -17249,11 +17262,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _initialResource: {fileID: 956172167}
-  _respawnDelay: 15
+  _respawnDelay: 30
   _emergeDepth: 1.5
   _emergeDuration: 0.8
   _emergeEase: 9
   _respawnVisualPrefab: {fileID: 1051078782}
+  _showDepletedVisual: 0
 --- !u!1 &1323470846
 GameObject:
   m_ObjectHideFlags: 0
@@ -23326,7 +23340,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1024809157433996885, guid: 4794266bae59c5e499bae06587c9dab2, type: 3}
       propertyPath: _respawnDelay
-      value: 15
+      value: 30
       objectReference: {fileID: 0}
     - target: {fileID: 1701949967018610906, guid: 4794266bae59c5e499bae06587c9dab2, type: 3}
       propertyPath: m_LocalScale.x
@@ -23790,11 +23804,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _initialResource: {fileID: 2035329042}
-  _respawnDelay: 15
+  _respawnDelay: 30
   _emergeDepth: 1.5
   _emergeDuration: 0.8
   _emergeEase: 9
   _respawnVisualPrefab: {fileID: 430371376}
+  _showDepletedVisual: 0
 --- !u!1 &1530329279
 GameObject:
   m_ObjectHideFlags: 0
@@ -25283,7 +25298,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1024809157433996885, guid: 4794266bae59c5e499bae06587c9dab2, type: 3}
       propertyPath: _respawnDelay
-      value: 15
+      value: 30
       objectReference: {fileID: 0}
     - target: {fileID: 1701949967018610906, guid: 4794266bae59c5e499bae06587c9dab2, type: 3}
       propertyPath: m_LocalScale.x
@@ -26015,11 +26030,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _initialResource: {fileID: 1610338076}
-  _respawnDelay: 15
+  _respawnDelay: 30
   _emergeDepth: 1.5
   _emergeDuration: 0.8
   _emergeEase: 9
   _respawnVisualPrefab: {fileID: 31362642}
+  _showDepletedVisual: 0
 --- !u!1001 &1768460531
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -26131,7 +26147,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 416383387041745882, guid: c2254f8d8dbc85149a134cb0c6547d0c, type: 3}
       propertyPath: _respawnDelay
-      value: 15
+      value: 30
       objectReference: {fileID: 0}
     - target: {fileID: 2491452844697075232, guid: c2254f8d8dbc85149a134cb0c6547d0c, type: 3}
       propertyPath: m_Name
@@ -26737,11 +26753,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _initialResource: {fileID: 112015053}
-  _respawnDelay: 15
+  _respawnDelay: 30
   _emergeDepth: 1.5
   _emergeDuration: 0.8
   _emergeEase: 9
   _respawnVisualPrefab: {fileID: 665889126}
+  _showDepletedVisual: 0
 --- !u!1001 &1825234193
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -27296,6 +27313,10 @@ PrefabInstance:
       propertyPath: _requirements.Array.data[2]._requiredAmount
       value: 10
       objectReference: {fileID: 0}
+    - target: {fileID: 5863346041610497078, guid: e274ba044880edb45aad267b7f149053, type: 3}
+      propertyPath: _requirements.Array.data[0]._requiredAmount
+      value: 20
+      objectReference: {fileID: 0}
     - target: {fileID: 6007201515739991917, guid: e274ba044880edb45aad267b7f149053, type: 3}
       propertyPath: _spriteScale
       value: 1.3
@@ -27445,7 +27466,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1024809157433996885, guid: 4794266bae59c5e499bae06587c9dab2, type: 3}
       propertyPath: _respawnDelay
-      value: 15
+      value: 30
       objectReference: {fileID: 0}
     - target: {fileID: 1701949967018610906, guid: 4794266bae59c5e499bae06587c9dab2, type: 3}
       propertyPath: m_LocalScale.x
@@ -27691,7 +27712,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1024809157433996885, guid: 4794266bae59c5e499bae06587c9dab2, type: 3}
       propertyPath: _respawnDelay
-      value: 15
+      value: 30
       objectReference: {fileID: 0}
     - target: {fileID: 1701949967018610906, guid: 4794266bae59c5e499bae06587c9dab2, type: 3}
       propertyPath: m_LocalScale.x
@@ -27787,7 +27808,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1024809157433996885, guid: 4794266bae59c5e499bae06587c9dab2, type: 3}
       propertyPath: _respawnDelay
-      value: 15
+      value: 30
       objectReference: {fileID: 0}
     - target: {fileID: 1701949967018610906, guid: 4794266bae59c5e499bae06587c9dab2, type: 3}
       propertyPath: m_LocalScale.x
@@ -28383,11 +28404,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _initialResource: {fileID: 101206496}
-  _respawnDelay: 15
+  _respawnDelay: 30
   _emergeDepth: 1.5
   _emergeDuration: 0.8
   _emergeEase: 9
   _respawnVisualPrefab: {fileID: 98541618}
+  _showDepletedVisual: 0
 --- !u!1001 &2000089539
 PrefabInstance:
   m_ObjectHideFlags: 0
