@@ -16,16 +16,15 @@ public class BalanceTool : EditorWindow
 
     private Dictionary<UnloadZone, SerializedObject> _zoneSerializedObjects = new Dictionary<UnloadZone, SerializedObject>();
 
-    // === Группировка точек респавна по _config ресурса-ребёнка ===
     private class RespawnGroup
     {
-        public ScriptableObject config;      // только ключ группировки, НЕ меняем его
+        public ScriptableObject config;
         public string configName;
         public List<ResourceRespawnPoint> points = new List<ResourceRespawnPoint>();
-        public float batchValue;             // новое значение, применяемое ко всей группе
+        public float batchValue;
     }
     private List<RespawnGroup> _respawnGroups = new List<RespawnGroup>();
-    private const string RespawnDelayField = "_respawnDelay"; // поле времени на ResourceRespawnPoint
+    private const string RespawnDelayField = "_respawnDelay";
 
     [MenuItem("Tools/Balance Tool")]
     public static void ShowWindow()
@@ -42,7 +41,6 @@ public class BalanceTool : EditorWindow
         GUILayout.Space(10);
         _scrollPos = GUILayout.BeginScrollView(_scrollPos);
 
-        // 1. Ресурсы на сцене
         GUILayout.Label("1. Ресурсы на сцене (Всего объектов):", EditorStyles.boldLabel);
         if (_sceneResources.Count == 0)
             GUILayout.Label("Ресурсы не найдены. Нажмите 'Сканировать сцену'.");
@@ -52,7 +50,6 @@ public class BalanceTool : EditorWindow
 
         GUILayout.Space(20);
 
-        // 2. Зоны
         GUILayout.Label("2. Требования зон (UnloadZone):", EditorStyles.boldLabel);
         if (_zones.Count == 0)
         {
@@ -103,7 +100,6 @@ public class BalanceTool : EditorWindow
 
         GUILayout.Space(20);
 
-        // 3. Respawn Delay — индивидуально (как было)
         GUILayout.Label("3. Задержка возрождения (по точкам, индивидуально):", EditorStyles.boldLabel);
         if (_respawnPoints.Count == 0)
         {
@@ -138,7 +134,6 @@ public class BalanceTool : EditorWindow
 
         GUILayout.Space(20);
 
-        // 4. Respawn Delay — по группам, сгруппировано по конфигу
         GUILayout.Label("4. Время спавна — группы по конфигу ресурса:", EditorStyles.boldLabel);
         if (_respawnGroups.Count == 0)
         {
@@ -220,7 +215,6 @@ public class BalanceTool : EditorWindow
         _respawnSerializedObjects.Clear();
         _respawnGroups.Clear();
 
-        // Ресурсы на сцене
         var allResources = FindObjectsOfType<Resource>(true);
         foreach (var res in allResources)
         {
@@ -231,15 +225,11 @@ public class BalanceTool : EditorWindow
                 _sceneResources[lootName] = 1;
         }
 
-        // Зоны
         _zones = FindObjectsOfType<UnloadZone>(true).ToList();
 
-        // Все точки респавна
         var allRespawnPoints = FindObjectsOfType<ResourceRespawnPoint>(true);
         _respawnPoints.AddRange(allRespawnPoints);
 
-        // Группируем точки по _config ресурса-ребёнка.
-        // Сам _config НЕ трогаем — он ключ группировки.
         var byConfig = new Dictionary<ScriptableObject, RespawnGroup>();
         foreach (var point in allRespawnPoints)
         {
@@ -259,7 +249,7 @@ public class BalanceTool : EditorWindow
                 }
             }
 
-            if (config == null) continue; // без конфига — некуда отнести
+            if (config == null) continue;
 
             if (!byConfig.TryGetValue(config, out var group))
             {
@@ -267,7 +257,7 @@ public class BalanceTool : EditorWindow
                 {
                     config = config,
                     configName = config.name,
-                    batchValue = GetRespawnDelay(point) // стартовое значение = текущее у первой точки
+                    batchValue = GetRespawnDelay(point)
                 };
                 byConfig[config] = group;
                 _respawnGroups.Add(group);
@@ -275,7 +265,6 @@ public class BalanceTool : EditorWindow
             group.points.Add(point);
         }
 
-        // Сортируем по имени конфига — стабильный порядок в окне
         _respawnGroups = _respawnGroups.OrderBy(g => g.configName).ToList();
     }
 }
