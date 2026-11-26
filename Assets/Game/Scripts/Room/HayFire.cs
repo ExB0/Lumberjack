@@ -22,7 +22,6 @@ public class HayFire : MonoBehaviour
     [SerializeField] private float _burnDuration = 3f;
 
     private ParticleSystem[] _fireParticles;
-    private bool _isBurning = false;
     private Coroutine _burnCoroutine;
 
     private void Awake()
@@ -35,15 +34,6 @@ public class HayFire : MonoBehaviour
 
     private void Start()
     {
-        //if (YG2.saves.IsHayBurned)
-        //{
-        //    SetBurnedState();
-        //}
-        //else
-        //{
-        //    SetNormalState();
-        //}
-
         SetNormalState();
     }
 
@@ -75,8 +65,6 @@ public class HayFire : MonoBehaviour
 
     private IEnumerator BurnRoutine()
     {
-        _isBurning = true;
-
         if (_fireParticles != null)
         {
             foreach (var ps in _fireParticles)
@@ -102,7 +90,6 @@ public class HayFire : MonoBehaviour
             _npcWalker.ReturnToPatrol();
         }
 
-        _isBurning = false;
         _burnCoroutine = null;
     }
 
@@ -146,14 +133,6 @@ public class HayFire : MonoBehaviour
             StopCoroutine(_burnCoroutine);
             _burnCoroutine = null;
         }
-
-        _isBurning = false;
-
-        //YG2.saves.IsHayBurned = false;
-        //YG2.saves.CanBurnHay = false;
-        //YG2.saves.CanOpenDoor = false;
-
-        YG2.SaveProgress();
 
         SetNormalState();
 
