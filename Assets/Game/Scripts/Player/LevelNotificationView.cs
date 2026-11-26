@@ -36,12 +36,14 @@ namespace UI
             if (!IsVisible || Time.frameCount == _openedFrame)
                 return;
 
-            bool pressed = Input.touchCount > 0
-                ? Input.GetTouch(0).phase == TouchPhase.Began
-                : Input.GetMouseButtonDown(0);
+            int touchCount = Input.touchCount;
+            bool pressed = touchCount == 0 && Input.GetMouseButtonDown(0);
+            for (int i = 0; i < touchCount && !pressed; i++)
+                pressed = Input.GetTouch(i).phase == TouchPhase.Began;
 
             if (pressed || Input.GetKeyDown(KeyCode.Space) ||
-                Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter))
+                Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter) ||
+                (_typewriterEffect != null && Input.anyKeyDown))
                 Advance();
         }
 

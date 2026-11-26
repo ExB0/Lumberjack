@@ -7,6 +7,12 @@ namespace Levels
 {
     public static class LevelProgressService
     {
+#if UNITY_EDITOR || UNITY_WEBGL
+        internal static readonly bool MentorModeEnabled = true;
+#else
+        internal static readonly bool MentorModeEnabled = false;
+#endif
+
         public static event Action ProgressChanged;
 
         public static bool IsCompleted(int levelIndex)
@@ -21,7 +27,8 @@ namespace Levels
             if (levelIndex < 1)
                 return false;
 
-            return levelIndex == 1 ||
+            return MentorModeEnabled ||
+                   levelIndex == 1 ||
                    IsCompleted(levelIndex) ||
                    IsCompleted(levelIndex - 1);
         }

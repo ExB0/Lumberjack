@@ -17,11 +17,61 @@ MonoBehaviour:
   _preview: {fileID: 0}
   _completionScore: 100
   _objectives:
+  - _id: unlock_tropical_island
+    _description: "\u041e\u0442\u043a\u0440\u043e\u0439 \u0442\u0440\u043e\u043f\u0438\u0447\u0435\u0441\u043a\u0438\u0439 \u043e\u0441\u0442\u0440\u043e\u0432"
+    _descriptionRu: "\u041e\u0442\u043a\u0440\u043e\u0439 \u0442\u0440\u043e\u043f\u0438\u0447\u0435\u0441\u043a\u0438\u0439 \u043e\u0441\u0442\u0440\u043e\u0432"
+    _descriptionEn: Unlock the tropical island
+    _descriptionTr: "Tropik adan\u0131n kilidini a\u00e7"
+    _icon: {fileID: 21300000, guid: c357b685f741d43a19b18fb0864d84a0, type: 3}
+    _type: 7
+    _lootType: 0
+    _anyLootType: 0
+    _requiredAmount: 1
+  - _id: build_trader
+    _description: "\u041e\u0442\u043a\u0440\u043e\u0439 8 \u0442\u043e\u0440\u0433\u043e\u0432\u044b\u0445 \u043b\u0430\u0432\u043e\u043a"
+    _descriptionRu: "\u041e\u0442\u043a\u0440\u043e\u0439 8 \u0442\u043e\u0440\u0433\u043e\u0432\u044b\u0445 \u043b\u0430\u0432\u043e\u043a"
+    _descriptionEn: Open 8 trading shops
+    _descriptionTr: "8 ticaret d\u00fckk\u00e2n\u0131 a\u00e7"
+    _icon: {fileID: 1505643857366823713, guid: a1ec9322b9c3643bf8f34c0ca6a13b0b, type: 3}
+    _type: 4
+    _lootType: 0
+    _anyLootType: 0
+    _requiredAmount: 8
+  - _id: buy_helpers
+    _description: "\u041d\u0430\u0439\u043c\u0438 8 \u043f\u043e\u043c\u043e\u0449\u043d\u0438\u043a\u043e\u0432"
+    _descriptionRu: "\u041d\u0430\u0439\u043c\u0438 8 \u043f\u043e\u043c\u043e\u0449\u043d\u0438\u043a\u043e\u0432"
+    _descriptionEn: Hire 8 helpers
+    _descriptionTr: "8 yard\u0131mc\u0131 i\u015fe al"
+    _icon: {fileID: -594677177420867928, guid: ddd902ecf5318479a932b124bab6e890, type: 3}
+    _type: 5
+    _lootType: 0
+    _anyLootType: 1
+    _requiredAmount: 8
+  - _id: upgrade_all_helper_skills
+    _description: "\u0423\u043b\u0443\u0447\u0448\u0438 \u0432\u0441\u0435 \u043d\u0430\u0432\u044b\u043a\u0438 \u043f\u043e\u043c\u043e\u0449\u043d\u0438\u043a\u043e\u0432 \u0434\u043e 3-\u0433\u043e \u0443\u0440\u043e\u0432\u043d\u044f"
+    _descriptionRu: "\u0423\u043b\u0443\u0447\u0448\u0438 \u0432\u0441\u0435 \u043d\u0430\u0432\u044b\u043a\u0438 \u043f\u043e\u043c\u043e\u0449\u043d\u0438\u043a\u043e\u0432 \u0434\u043e 3-\u0433\u043e \u0443\u0440\u043e\u0432\u043d\u044f"
+    _descriptionEn: Upgrade all helper skills to level 3
+    _descriptionTr: "T\u00fcm yard\u0131mc\u0131 becerilerini 3. seviyeye y\u00fckselt"
+    _icon: {fileID: 21300000, guid: ad856c368c46149dcb83006abe2c2463, type: 3}
+    _type: 10
+    _lootType: 0
+    _anyLootType: 0
+    _requiredAmount: 3
+  - _id: sell_palm
+    _description: "\u041f\u0440\u043e\u0434\u0430\u0439 20 \u0435\u0434. \u043f\u0430\u043b\u044c\u043c\u043e\u0432\u043e\u0439 \u0434\u0440\u0435\u0432\u0435\u0441\u0438\u043d\u044b"
+    _descriptionRu: "\u041f\u0440\u043e\u0434\u0430\u0439 20 \u0435\u0434. \u043f\u0430\u043b\u044c\u043c\u043e\u0432\u043e\u0439 \u0434\u0440\u0435\u0432\u0435\u0441\u0438\u043d\u044b"
+    _descriptionEn: Sell 20 palm wood
+    _descriptionTr: "20 palmiye odunu sat"
+    _icon: {fileID: 21300000, guid: c63fac60b1654c19965f3775045f1fd4, type: 3}
+    _type: 2
+    _lootType: 10
+    _anyLootType: 0
+    _requiredAmount: 20
   - _id: build_house
-    _description: "\u041F\u043E\u0441\u0442\u0440\u043E\u0439 \u043E\u0441\u043E\u0431\u043D\u044F\u043A"
-    _descriptionRu: "\u041F\u043E\u0441\u0442\u0440\u043E\u0439 \u043E\u0441\u043E\u0431\u043D\u044F\u043A"
-    _descriptionEn: Build the mansion
-    _descriptionTr: "Kona\u011F\u0131 in\u015Fa et"
+    _description: "\u041f\u043e\u0441\u0442\u0440\u043e\u0439 \u043f\u0430\u043b\u044c\u043c\u043e\u0432\u044b\u0439 \u0434\u043e\u043c"
+    _descriptionRu: "\u041f\u043e\u0441\u0442\u0440\u043e\u0439 \u043f\u0430\u043b\u044c\u043c\u043e\u0432\u044b\u0439 \u0434\u043e\u043c"
+    _descriptionEn: Build the palm lodge
+    _descriptionTr: "Palmiye evini in\u015fa et"
     _icon: {fileID: 21300000, guid: e83f14f8729864575bc3d628e4f049bc, type: 3}
     _type: 4
     _lootType: 0

@@ -6,6 +6,8 @@ namespace Controller
     [RequireComponent(typeof(NavMeshAgent))]
     public sealed class GroundedPlayerVisual : MonoBehaviour
     {
+        private const float GroundSearchHeight = 2f;
+
         [SerializeField] private Transform _visualRoot;
         [SerializeField] private Transform _groundMarker;
         [SerializeField] private LayerMask _groundLayers;
@@ -26,15 +28,17 @@ namespace Controller
             if (_visualRoot == null || !_agent.enabled || !_agent.isOnNavMesh)
                 return;
 
-            if (!Physics.Raycast(transform.position + Vector3.up, Vector3.down, out var hit,
-                    3f, _groundLayers, QueryTriggerInteraction.Ignore))
+            Vector3 position = transform.position;
+            Vector3 probeOrigin = position + Vector3.up * GroundSearchHeight;
+            if (!Physics.Raycast(probeOrigin, Vector3.down, out RaycastHit hit, GroundSearchHeight * 2f,
+                    _groundLayers, QueryTriggerInteraction.Ignore))
             {
                 Restore();
                 return;
             }
 
             // Correct only the presentation; the agent keeps ownership of movement.
-            float correction = hit.point.y - transform.position.y;
+            float correction = hit.point.y - position.y;
             _visualRoot.position = transform.TransformPoint(_visualLocalPosition) + Vector3.up * correction;
             if (_groundMarker != null)
                 _groundMarker.position = transform.TransformPoint(_markerLocalPosition) +

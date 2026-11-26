@@ -833,8 +833,35 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 1739339459435030, guid: b932914ce87c734468a4c00f71611068, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 47359991}
   m_SourcePrefab: {fileID: 100100000, guid: b932914ce87c734468a4c00f71611068, type: 3}
+--- !u!1 &47359990 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1739339459435030, guid: b932914ce87c734468a4c00f71611068, type: 3}
+  m_PrefabInstance: {fileID: 47359988}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &47359991
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 47359990}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e3fdca004f2d45fe8abbed571a8abd5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_OverrideArea: 1
+  m_Area: 1
+  m_OverrideGenerateLinks: 0
+  m_GenerateLinks: 0
+  m_IgnoreFromBuild: 0
+  m_ApplyToChildren: 1
+  m_AffectedAgents: ffffffff
 --- !u!4 &47359989 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4176354919613106, guid: b932914ce87c734468a4c00f71611068, type: 3}
@@ -1610,7 +1637,7 @@ MonoBehaviour:
   m_OverrideVoxelSize: 1
   m_VoxelSize: 0.05
   m_MinRegionArea: 2
-  m_NavMeshData: {fileID: 23800000, guid: b162f0a5c835e684cba89a4f46b24292, type: 2}
+  m_NavMeshData: {fileID: 23800000, guid: 8b5f6f7bfbe2a41209a782475ef921d5, type: 2}
   m_BuildHeightMesh: 1
 --- !u!114 &85339708
 MonoBehaviour:
@@ -2468,8 +2495,35 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 1739339459435030, guid: b932914ce87c734468a4c00f71611068, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 127927924}
   m_SourcePrefab: {fileID: 100100000, guid: b932914ce87c734468a4c00f71611068, type: 3}
+--- !u!1 &127927923 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1739339459435030, guid: b932914ce87c734468a4c00f71611068, type: 3}
+  m_PrefabInstance: {fileID: 127927921}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &127927924
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 127927923}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e3fdca004f2d45fe8abbed571a8abd5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_OverrideArea: 1
+  m_Area: 1
+  m_OverrideGenerateLinks: 0
+  m_GenerateLinks: 0
+  m_IgnoreFromBuild: 0
+  m_ApplyToChildren: 1
+  m_AffectedAgents: ffffffff
 --- !u!4 &127927922 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4176354919613106, guid: b932914ce87c734468a4c00f71611068, type: 3}
@@ -5180,11 +5234,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 352578848958229428, guid: 9c4a933d896333d48941186de36846be, type: 3}
       propertyPath: m_Name
-      value: Circle
+      value: Activate Builder Marker After Shop
       objectReference: {fileID: 0}
     - target: {fileID: 352578848958229428, guid: 9c4a933d896333d48941186de36846be, type: 3}
       propertyPath: m_IsActive
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2117460181443022606, guid: 9c4a933d896333d48941186de36846be, type: 3}
+      propertyPath: m_Enabled
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2117460181443022606, guid: 9c4a933d896333d48941186de36846be, type: 3}
       propertyPath: m_Radius
@@ -5208,7 +5266,7 @@ PrefabInstance:
       objectReference: {fileID: 55244550}
     - target: {fileID: 4561596717705959393, guid: 9c4a933d896333d48941186de36846be, type: 3}
       propertyPath: _objectiveId
-      value: approach_merchant
+      value: build_trader
       objectReference: {fileID: 0}
     - target: {fileID: 4561596717705959393, guid: 9c4a933d896333d48941186de36846be, type: 3}
       propertyPath: _nextMarkerToEnable
@@ -6781,8 +6839,35 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 1739339459435030, guid: b932914ce87c734468a4c00f71611068, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 510815968}
   m_SourcePrefab: {fileID: 100100000, guid: b932914ce87c734468a4c00f71611068, type: 3}
+--- !u!1 &510815967 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1739339459435030, guid: b932914ce87c734468a4c00f71611068, type: 3}
+  m_PrefabInstance: {fileID: 510815965}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &510815968
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 510815967}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e3fdca004f2d45fe8abbed571a8abd5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_OverrideArea: 1
+  m_Area: 1
+  m_OverrideGenerateLinks: 0
+  m_GenerateLinks: 0
+  m_IgnoreFromBuild: 0
+  m_ApplyToChildren: 1
+  m_AffectedAgents: ffffffff
 --- !u!4 &510815966 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4176354919613106, guid: b932914ce87c734468a4c00f71611068, type: 3}
@@ -7121,7 +7206,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: -206.98828, y: -67.5, z: -204.71484, w: -64.265625}
+  m_margin: {x: -202, y: -60, z: -202, w: -60}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
@@ -7673,8 +7758,35 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 1860003969367234, guid: ab6f74f7a8b5c5b479f1f59e2734d1f4, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 554743735}
   m_SourcePrefab: {fileID: 100100000, guid: ab6f74f7a8b5c5b479f1f59e2734d1f4, type: 3}
+--- !u!1 &554743734 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1860003969367234, guid: ab6f74f7a8b5c5b479f1f59e2734d1f4, type: 3}
+  m_PrefabInstance: {fileID: 554743732}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &554743735
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 554743734}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e3fdca004f2d45fe8abbed571a8abd5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_OverrideArea: 1
+  m_Area: 1
+  m_OverrideGenerateLinks: 0
+  m_GenerateLinks: 0
+  m_IgnoreFromBuild: 0
+  m_ApplyToChildren: 1
+  m_AffectedAgents: ffffffff
 --- !u!4 &554743733 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4474625706423928, guid: ab6f74f7a8b5c5b479f1f59e2734d1f4, type: 3}
@@ -8532,7 +8644,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6413724998599215699, guid: 0bd85a29ba76ea747ad164bbd9901a4d, type: 3}
       propertyPath: m_enableAutoSizing
-      value: 0
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6413724998599215699, guid: 0bd85a29ba76ea747ad164bbd9901a4d, type: 3}
+      propertyPath: m_fontSizeMax
+      value: 25
       objectReference: {fileID: 0}
     - target: {fileID: 6899912458877661020, guid: 0bd85a29ba76ea747ad164bbd9901a4d, type: 3}
       propertyPath: m_IsActive
@@ -11522,9 +11638,9 @@ MonoBehaviour:
   _uiArrow: {fileID: 1811419376}
   _buttonFocus: {fileID: 1716872613}
   _steps:
-  - _type: 2
+  - _type: 7
     _target: {fileID: 0}
-    _objectiveId: 
+    _objectiveId: collect_wood
     _wallet: {fileID: 0}
     _requiredMoney: 0
     _button: {fileID: 0}
@@ -11534,12 +11650,12 @@ MonoBehaviour:
     _inventoryLootType: 0
     _requiredInventoryAmount: 0
     _collectionLootType: 0
-    _requiredCollectionAmount: 1
+    _requiredCollectionAmount: 20
     _waitForSale: 0
     _waitForInventory: 0
-  - _type: 1
-    _target: {fileID: 533643786}
-    _objectiveId: 
+  - _type: 7
+    _target: {fileID: 1900569415}
+    _objectiveId: build_trader
     _wallet: {fileID: 0}
     _requiredMoney: 0
     _button: {fileID: 0}
@@ -11552,9 +11668,9 @@ MonoBehaviour:
     _requiredCollectionAmount: 1
     _waitForSale: 0
     _waitForInventory: 0
-  - _type: 1
+  - _type: 7
     _target: {fileID: 960871774}
-    _objectiveId: 
+    _objectiveId: talk_NPC
     _wallet: {fileID: 0}
     _requiredMoney: 0
     _button: {fileID: 0}
@@ -11567,9 +11683,9 @@ MonoBehaviour:
     _requiredCollectionAmount: 1
     _waitForSale: 0
     _waitForInventory: 0
-  - _type: 1
+  - _type: 7
     _target: {fileID: 1106194025}
-    _objectiveId: 
+    _objectiveId: view_building
     _wallet: {fileID: 0}
     _requiredMoney: 0
     _button: {fileID: 0}
@@ -11582,9 +11698,9 @@ MonoBehaviour:
     _requiredCollectionAmount: 1
     _waitForSale: 0
     _waitForInventory: 0
-  - _type: 1
+  - _type: 7
     _target: {fileID: 1290351879}
-    _objectiveId: 
+    _objectiveId: return_conversation
     _wallet: {fileID: 0}
     _requiredMoney: 0
     _button: {fileID: 0}
@@ -11597,7 +11713,7 @@ MonoBehaviour:
     _requiredCollectionAmount: 1
     _waitForSale: 0
     _waitForInventory: 0
-  - _type: 2
+  - _type: 3
     _target: {fileID: 0}
     _objectiveId: 
     _wallet: {fileID: 0}
@@ -11607,9 +11723,24 @@ MonoBehaviour:
     _saleLootType: 0
     _requiredSaleAmount: 0
     _inventoryLootType: 0
-    _requiredInventoryAmount: 0
+    _requiredInventoryAmount: 10
     _collectionLootType: 0
     _requiredCollectionAmount: 10
+    _waitForSale: 0
+    _waitForInventory: 0
+  - _type: 7
+    _target: {fileID: 1900569415}
+    _objectiveId: sell_wood
+    _wallet: {fileID: 0}
+    _requiredMoney: 0
+    _button: {fileID: 0}
+    completionDistance: 3
+    _saleLootType: 0
+    _requiredSaleAmount: 10
+    _inventoryLootType: 0
+    _requiredInventoryAmount: 0
+    _collectionLootType: 0
+    _requiredCollectionAmount: 0
     _waitForSale: 0
     _waitForInventory: 0
   - _type: 6
@@ -14597,9 +14728,9 @@ MonoBehaviour:
   m_fontSize: 25
   m_fontSizeBase: 25
   m_fontWeight: 400
-  m_enableAutoSizing: 0
+  m_enableAutoSizing: 1
   m_fontSizeMin: 18
-  m_fontSizeMax: 72
+  m_fontSizeMax: 25
   m_fontStyle: 0
   m_HorizontalAlignment: 1
   m_VerticalAlignment: 256
@@ -14630,7 +14761,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: -206.98828, y: -67.5, z: -204.71484, w: -64.265625}
+  m_margin: {x: -202, y: -60, z: -202, w: -60}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
@@ -28244,8 +28375,35 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 1767625238741972, guid: a8090a92837093a49bf32f0193b8f349, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1980528670}
   m_SourcePrefab: {fileID: 100100000, guid: a8090a92837093a49bf32f0193b8f349, type: 3}
+--- !u!1 &1980528669 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1767625238741972, guid: a8090a92837093a49bf32f0193b8f349, type: 3}
+  m_PrefabInstance: {fileID: 1980528667}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1980528670
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1980528669}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e3fdca004f2d45fe8abbed571a8abd5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_OverrideArea: 1
+  m_Area: 1
+  m_OverrideGenerateLinks: 0
+  m_GenerateLinks: 0
+  m_IgnoreFromBuild: 0
+  m_ApplyToChildren: 1
+  m_AffectedAgents: ffffffff
 --- !u!4 &1980528668 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4891480984874824, guid: a8090a92837093a49bf32f0193b8f349, type: 3}

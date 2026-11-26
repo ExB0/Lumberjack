@@ -143,7 +143,8 @@ namespace Levels
                 }
 
                 LevelObjectiveState state = new(definition);
-                if (definition.Type == LevelObjectiveType.ReachHelperSkillLevel)
+                if (definition.Type == LevelObjectiveType.ReachHelperSkillLevel ||
+                    definition.Type == LevelObjectiveType.ReachAllHelperSkillsLevel)
                     state.AddProgress(1);
                 _objectives.Add(state);
                 _objectivesById.Add(definition.Id, state);
@@ -217,7 +218,7 @@ namespace Levels
             }
         }
 
-        public void ReportHelperUpgraded(int skillLevel)
+        public void ReportHelperUpgraded(int skillLevel, int lowestSkillLevel)
         {
             Initialize();
 
@@ -227,6 +228,8 @@ namespace Levels
                     AddProgress(objective, 1);
                 else if (objective.Definition.Type == LevelObjectiveType.ReachHelperSkillLevel)
                     AddProgress(objective, skillLevel - objective.CurrentAmount);
+                else if (objective.Definition.Type == LevelObjectiveType.ReachAllHelperSkillsLevel)
+                    AddProgress(objective, lowestSkillLevel - objective.CurrentAmount);
             }
         }
 

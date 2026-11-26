@@ -2645,7 +2645,6 @@ MonoBehaviour:
   - {fileID: 2097181387}
   - {fileID: 776374624}
   - {fileID: 2079125313}
-  - {fileID: 0}
   - {fileID: 1838218330}
   - {fileID: 453010122}
   - {fileID: 1332078691}
@@ -3596,7 +3595,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &77233050
 RectTransform:
   m_ObjectHideFlags: 0
@@ -4274,7 +4273,7 @@ MonoBehaviour:
   m_OverrideVoxelSize: 1
   m_VoxelSize: 0.05
   m_MinRegionArea: 2
-  m_NavMeshData: {fileID: 23800000, guid: 9c17939f098f1d8498c71bfbd43c3a37, type: 2}
+  m_NavMeshData: {fileID: 23800000, guid: 1e0223f76dad04fa8989291d03c96b4a, type: 2}
   m_BuildHeightMesh: 1
 --- !u!114 &85339708
 MonoBehaviour:
@@ -9043,6 +9042,10 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3929385112014706486, guid: e274ba044880edb45aad267b7f149053, type: 3}
+      propertyPath: _objectiveId
+      value: build_trader
+      objectReference: {fileID: 0}
+    - target: {fileID: 3929385112014706486, guid: e274ba044880edb45aad267b7f149053, type: 3}
       propertyPath: _appearEffect
       value: 
       objectReference: {fileID: 7248844220172018676, guid: 2ceb2e3b700ea45a686cba5d72764b95, type: 3}
@@ -9291,7 +9294,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &193156904
 RectTransform:
   m_ObjectHideFlags: 0
@@ -22626,6 +22629,10 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3935253195437493598, guid: e24e0bf02fefe1a4a839984fff011101, type: 3}
+      propertyPath: _objectiveId
+      value: build_final_house
+      objectReference: {fileID: 0}
+    - target: {fileID: 3935253195437493598, guid: e24e0bf02fefe1a4a839984fff011101, type: 3}
       propertyPath: _appearEffect
       value: 
       objectReference: {fileID: 2785395613008533621, guid: 276cba7bbc55558418ad55b0d8f8567e, type: 3}
@@ -23522,7 +23529,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: -206.98828, y: -67.5, z: -204.71484, w: -64.265625}
+  m_margin: {x: -202, y: -60, z: -202, w: -60}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
@@ -40351,6 +40358,15 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 8880846298829770451, guid: 0bd85a29ba76ea747ad164bbd9901a4d, type: 3}
       insertIndex: -1
       addedObject: {fileID: 997601460}
+    - targetCorrespondingSourceObject: {fileID: 2096428201814193557, guid: 0bd85a29ba76ea747ad164bbd9901a4d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 810260000000000012}
+    - targetCorrespondingSourceObject: {fileID: 8218540116395740337, guid: 0bd85a29ba76ea747ad164bbd9901a4d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 810260000000000022}
+    - targetCorrespondingSourceObject: {fileID: 3273852863682795654, guid: 0bd85a29ba76ea747ad164bbd9901a4d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 810260000000000032}
   m_SourcePrefab: {fileID: 100100000, guid: 0bd85a29ba76ea747ad164bbd9901a4d, type: 3}
 --- !u!1001 &542905224
 PrefabInstance:
@@ -59312,6 +59328,10 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3929385112014706486, guid: e274ba044880edb45aad267b7f149053, type: 3}
+      propertyPath: _objectiveId
+      value: build_trader
+      objectReference: {fileID: 0}
+    - target: {fileID: 3929385112014706486, guid: e274ba044880edb45aad267b7f149053, type: 3}
       propertyPath: _appearEffect
       value: 
       objectReference: {fileID: 8618667849443025234, guid: 4f59deb59d81945c28d2d89b1d4f857a, type: 3}
@@ -63076,6 +63096,10 @@ PrefabInstance:
     - target: {fileID: 2881684313623942429, guid: e274ba044880edb45aad267b7f149053, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3929385112014706486, guid: e274ba044880edb45aad267b7f149053, type: 3}
+      propertyPath: _objectiveId
+      value: build_trader
       objectReference: {fileID: 0}
     - target: {fileID: 3929385112014706486, guid: e274ba044880edb45aad267b7f149053, type: 3}
       propertyPath: _appearEffect
@@ -69897,7 +69921,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1179010656
 RectTransform:
   m_ObjectHideFlags: 0
@@ -72197,6 +72221,7 @@ GameObject:
   - component: {fileID: 1255502614}
   - component: {fileID: 1255502612}
   - component: {fileID: 1255502613}
+  - component: {fileID: 810260000000000041}
   m_Layer: 0
   m_Name: Image (7)
   m_TagString: Untagged
@@ -83915,6 +83940,7 @@ GameObject:
   - component: {fileID: 1375076293}
   - component: {fileID: 1375076292}
   - component: {fileID: 1375076296}
+  - component: {fileID: 9100000000000000001}
   m_Layer: 0
   m_Name: Amber Cove to Winter
   m_TagString: Untagged
@@ -88628,6 +88654,10 @@ PrefabInstance:
     - target: {fileID: 2881684313623942429, guid: e274ba044880edb45aad267b7f149053, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 180
+      objectReference: {fileID: 0}
+    - target: {fileID: 3929385112014706486, guid: e274ba044880edb45aad267b7f149053, type: 3}
+      propertyPath: _objectiveId
+      value: build_trader
       objectReference: {fileID: 0}
     - target: {fileID: 3929385112014706486, guid: e274ba044880edb45aad267b7f149053, type: 3}
       propertyPath: _appearEffect
@@ -112461,6 +112491,7 @@ GameObject:
   - component: {fileID: 1889882387}
   - component: {fileID: 1889882386}
   - component: {fileID: 1889882390}
+  - component: {fileID: 9100000000000000002}
   m_Layer: 0
   m_Name: Amber Cove to Tropical
   m_TagString: Untagged
@@ -113250,6 +113281,10 @@ PrefabInstance:
     - target: {fileID: 2881684313623942429, guid: e274ba044880edb45aad267b7f149053, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 180
+      objectReference: {fileID: 0}
+    - target: {fileID: 3929385112014706486, guid: e274ba044880edb45aad267b7f149053, type: 3}
+      propertyPath: _objectiveId
+      value: build_trader
       objectReference: {fileID: 0}
     - target: {fileID: 3929385112014706486, guid: e274ba044880edb45aad267b7f149053, type: 3}
       propertyPath: _appearEffect
@@ -114869,6 +114904,10 @@ PrefabInstance:
     - target: {fileID: 2881684313623942429, guid: e274ba044880edb45aad267b7f149053, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3929385112014706486, guid: e274ba044880edb45aad267b7f149053, type: 3}
+      propertyPath: _objectiveId
+      value: build_trader
       objectReference: {fileID: 0}
     - target: {fileID: 3929385112014706486, guid: e274ba044880edb45aad267b7f149053, type: 3}
       propertyPath: _appearEffect
@@ -122733,10 +122772,10 @@ MonoBehaviour:
     _buildingZone: {fileID: 2097181387}
     _alreadyBuiltTrader: {fileID: 0}
     _startHired: 0
-  - _type: 7
-    _prefab: {fileID: 5613897560432563731, guid: 41488c80b64a84d8db5a502f28eb69c0, type: 3}
+  - _type: 1
+    _prefab: {fileID: 5613897560432563731, guid: 72df797489bf44c769c69c7a636d395c, type: 3}
     _price: 10
-    _buildingZone: {fileID: 2079125313}
+    _buildingZone: {fileID: 776374624}
     _alreadyBuiltTrader: {fileID: 0}
     _startHired: 0
   - _type: 2
@@ -122744,47 +122783,29 @@ MonoBehaviour:
     _price: 10
     _buildingZone: {fileID: 1838218330}
     _alreadyBuiltTrader: {fileID: 0}
-    _startHired: 1
-  - _type: 11
-    _prefab: {fileID: 1190197871818905612, guid: 956bedb21127842ce9def8fe66275a84, type: 3}
-    _price: 10
-    _buildingZone: {fileID: 453010122}
-    _alreadyBuiltTrader: {fileID: 0}
-    _startHired: 1
+    _startHired: 0
   - _type: 6
     _prefab: {fileID: 3186317636904836978, guid: 841d71c197ca749eba0a6eed79c8b5ff, type: 3}
     _price: 10
     _buildingZone: {fileID: 1332078691}
     _alreadyBuiltTrader: {fileID: 0}
-    _startHired: 1
+    _startHired: 0
+  - _type: 7
+    _prefab: {fileID: 5613897560432563731, guid: 41488c80b64a84d8db5a502f28eb69c0, type: 3}
+    _price: 10
+    _buildingZone: {fileID: 2079125313}
+    _alreadyBuiltTrader: {fileID: 0}
+    _startHired: 0
   - _type: 10
     _prefab: {fileID: 795508469133254751, guid: c77cfe071aff543cdb94beb3c255ac29, type: 3}
     _price: 10
     _buildingZone: {fileID: 1940970393}
     _alreadyBuiltTrader: {fileID: 0}
-    _startHired: 1
-  - _type: 1
-    _prefab: {fileID: 5613897560432563731, guid: 72df797489bf44c769c69c7a636d395c, type: 3}
-    _price: 10
-    _buildingZone: {fileID: 776374624}
-    _alreadyBuiltTrader: {fileID: 0}
     _startHired: 0
-  - _type: 8
-    _prefab: {fileID: 2596570787962948520, guid: 6cc172809a0cd44f88a8dbc9f3e7aedb, type: 3}
+  - _type: 11
+    _prefab: {fileID: 1190197871818905612, guid: 956bedb21127842ce9def8fe66275a84, type: 3}
     _price: 10
-    _buildingZone: {fileID: 0}
-    _alreadyBuiltTrader: {fileID: 0}
-    _startHired: 0
-  - _type: 9
-    _prefab: {fileID: 1682272881874034740, guid: e9f8c63d2d81f4df0942f61e75dbc9c8, type: 3}
-    _price: 10
-    _buildingZone: {fileID: 0}
-    _alreadyBuiltTrader: {fileID: 0}
-    _startHired: 0
-  - _type: 3
-    _prefab: {fileID: 3670262185902147967, guid: 112a3a7e16ad942a691fa36e3e44efc8, type: 3}
-    _price: 10
-    _buildingZone: {fileID: 0}
+    _buildingZone: {fileID: 453010122}
     _alreadyBuiltTrader: {fileID: 0}
     _startHired: 0
   _spawnSampleRadius: 0.8
@@ -125301,13 +125322,14 @@ GameObject:
   - component: {fileID: 2074607620}
   - component: {fileID: 2074607624}
   - component: {fileID: 2074607625}
+  - component: {fileID: 9100000000000000000}
   m_Layer: 0
   m_Name: Forest to Amber Cove
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &2074607619
 Transform:
   m_ObjectHideFlags: 0
@@ -126085,6 +126107,10 @@ PrefabInstance:
     - target: {fileID: 2881684313623942429, guid: e274ba044880edb45aad267b7f149053, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3929385112014706486, guid: e274ba044880edb45aad267b7f149053, type: 3}
+      propertyPath: _objectiveId
+      value: build_trader
       objectReference: {fileID: 0}
     - target: {fileID: 3929385112014706486, guid: e274ba044880edb45aad267b7f149053, type: 3}
       propertyPath: _appearEffect
@@ -128818,6 +128844,110 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!1 &810260000000000010 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2096428201814193557, guid: 0bd85a29ba76ea747ad164bbd9901a4d, type: 3}
+  m_PrefabInstance: {fileID: 542169583}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &810260000000000011 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6413724998599215699, guid: 0bd85a29ba76ea747ad164bbd9901a4d, type: 3}
+  m_PrefabInstance: {fileID: 542169583}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &810260000000000012
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 810260000000000010}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: df85197a1f895234c90c537cff58fbd9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  textComponent: {fileID: 810260000000000011}
+  _typingDuration: 1
+--- !u!1 &810260000000000020 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8218540116395740337, guid: 0bd85a29ba76ea747ad164bbd9901a4d, type: 3}
+  m_PrefabInstance: {fileID: 542169583}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &810260000000000021 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1904224076175558577, guid: 0bd85a29ba76ea747ad164bbd9901a4d, type: 3}
+  m_PrefabInstance: {fileID: 542169583}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &810260000000000022
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 810260000000000020}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: df85197a1f895234c90c537cff58fbd9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  textComponent: {fileID: 810260000000000021}
+  _typingDuration: 1
+--- !u!1 &810260000000000030 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3273852863682795654, guid: 0bd85a29ba76ea747ad164bbd9901a4d, type: 3}
+  m_PrefabInstance: {fileID: 542169583}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &810260000000000031 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6371535630872503973, guid: 0bd85a29ba76ea747ad164bbd9901a4d, type: 3}
+  m_PrefabInstance: {fileID: 542169583}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &810260000000000032
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 810260000000000030}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: df85197a1f895234c90c537cff58fbd9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  textComponent: {fileID: 810260000000000031}
+  _typingDuration: 1
+--- !u!114 &810260000000000041
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1255502611}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: df85197a1f895234c90c537cff58fbd9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  textComponent: {fileID: 392461833}
+  _typingDuration: 1
 --- !u!33 &816035740922388726
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -175402,6 +175532,51 @@ MeshRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &9100000000000000000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2074607618}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: adb98165db4ad4f3bae47b255ab7cf12, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _purchase: {fileID: 2074607620}
+  _objectivesTracker: {fileID: 55244550}
+  _objectiveId: unlock_amber_cove
+--- !u!114 &9100000000000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1375076290}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: adb98165db4ad4f3bae47b255ab7cf12, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _purchase: {fileID: 1375076292}
+  _objectivesTracker: {fileID: 55244550}
+  _objectiveId: unlock_winter_island
+--- !u!114 &9100000000000000002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1889882384}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: adb98165db4ad4f3bae47b255ab7cf12, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _purchase: {fileID: 1889882386}
+  _objectivesTracker: {fileID: 55244550}
+  _objectiveId: unlock_tropical_island
 --- !u!23 &9117014907072143504
 MeshRenderer:
   m_ObjectHideFlags: 0
