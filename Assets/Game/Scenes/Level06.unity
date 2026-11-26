@@ -2885,6 +2885,7 @@ MonoBehaviour:
   _emergeDuration: 0.8
   _emergeEase: 9
   _respawnVisualPrefab: {fileID: 586037631}
+  _showDepletedVisual: 0
 --- !u!1 &209558450
 GameObject:
   m_ObjectHideFlags: 0
@@ -3155,6 +3156,7 @@ MonoBehaviour:
   _emergeDuration: 0.8
   _emergeEase: 9
   _respawnVisualPrefab: {fileID: 180073703}
+  _showDepletedVisual: 0
 --- !u!1001 &218571188
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -6113,6 +6115,7 @@ MonoBehaviour:
   _emergeDuration: 0.8
   _emergeEase: 9
   _respawnVisualPrefab: {fileID: 1181028406}
+  _showDepletedVisual: 0
 --- !u!1 &669350909
 GameObject:
   m_ObjectHideFlags: 0
@@ -11617,6 +11620,7 @@ MonoBehaviour:
   _emergeDuration: 0.8
   _emergeEase: 9
   _respawnVisualPrefab: {fileID: 1994892051}
+  _showDepletedVisual: 0
 --- !u!1 &734610889
 GameObject:
   m_ObjectHideFlags: 0
@@ -14289,6 +14293,7 @@ MonoBehaviour:
   _emergeDuration: 0.8
   _emergeEase: 9
   _respawnVisualPrefab: {fileID: 277557349}
+  _showDepletedVisual: 0
 --- !u!1 &931030413 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 2297211324018357444, guid: 9066e4436b8c14dfbb0161cad6307dce, type: 3}
@@ -14504,6 +14509,7 @@ MonoBehaviour:
   _emergeDuration: 0.8
   _emergeEase: 9
   _respawnVisualPrefab: {fileID: 513582201}
+  _showDepletedVisual: 0
 --- !u!1 &958758409
 GameObject:
   m_ObjectHideFlags: 0
@@ -17233,6 +17239,7 @@ MonoBehaviour:
   _emergeDuration: 0.8
   _emergeEase: 9
   _respawnVisualPrefab: {fileID: 1867596874}
+  _showDepletedVisual: 0
 --- !u!1 &1184190946 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 8943623601965210002, guid: 38b0ddc759dd14e49825a2bd613240f9, type: 3}
@@ -17438,7 +17445,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 282817021066844750, guid: 38b0ddc759dd14e49825a2bd613240f9, type: 3}
       propertyPath: _requirements.Array.data[0]._requiredAmount
-      value: 1000
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 282817021066844750, guid: 38b0ddc759dd14e49825a2bd613240f9, type: 3}
       propertyPath: _requirements.Array.data[1]._requiredAmount
@@ -18265,6 +18272,7 @@ MonoBehaviour:
   _emergeDuration: 0.8
   _emergeEase: 9
   _respawnVisualPrefab: {fileID: 101874717}
+  _showDepletedVisual: 0
 --- !u!1001 &1282585529
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -18750,6 +18758,7 @@ MonoBehaviour:
   _emergeDuration: 0.8
   _emergeEase: 9
   _respawnVisualPrefab: {fileID: 1644195051}
+  _showDepletedVisual: 0
 --- !u!4 &1306130691 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4176690474023568, guid: 84441d02811742b4aa22919abc039bcf, type: 3}
@@ -20784,6 +20793,7 @@ MonoBehaviour:
   _emergeDuration: 0.8
   _emergeEase: 9
   _respawnVisualPrefab: {fileID: 1699620091}
+  _showDepletedVisual: 0
 --- !u!1001 &1529191887
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -25287,11 +25297,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _clip: {fileID: 8300000, guid: 8d97fd5d1ab1a414f85bf0d270312403, type: 3}
-  _maxVolume: 1
   _playOnStart: 1
   _randomize: 0
   _minPitch: 0.95
   _maxPitch: 1.05
+  _maxVolume: 1
 --- !u!82 &1935488425
 AudioSource:
   m_ObjectHideFlags: 0

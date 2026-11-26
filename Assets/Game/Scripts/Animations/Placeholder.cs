@@ -8,6 +8,7 @@ namespace Animations
     {
         [SerializeField] private float _minWidth = 0f;
         [SerializeField] private float _maxWidth = 1f;
+        [SerializeField] private bool _tintZoneWithProgress;
 
         private float _currentValue = 0f;
         private float _originalWidth;
@@ -20,6 +21,7 @@ namespace Animations
 
         private Tween _currentTween;
         private SpriteRenderer _spriteRenderer;
+        private SpriteRenderer _zoneRenderer;
 
         private void Awake()
         {
@@ -85,6 +87,15 @@ namespace Animations
             if (_spriteRenderer != null)
                 _spriteRenderer.size = new Vector2(newWidth, _originalHeight);
 
+            if (_zoneRenderer != null)
+            {
+                Color tint = Color.HSVToRGB(fill / 3f, 0.8f, 0.95f);
+                tint.a = _zoneRenderer.color.a;
+                _zoneRenderer.color = tint;
+                tint.a = _spriteRenderer.color.a;
+                _spriteRenderer.color = tint;
+            }
+
             _currentValue = fill * _maxValue;
         }
 
@@ -95,6 +106,9 @@ namespace Animations
 
             _spriteRenderer = GetComponent<SpriteRenderer>();
             _spriteRenderer.drawMode = SpriteDrawMode.Sliced;
+
+            if (_tintZoneWithProgress && transform.parent != null)
+                _zoneRenderer = transform.parent.GetComponent<SpriteRenderer>();
 
             _originalWidth = _spriteRenderer.size.x;
             _originalHeight = _spriteRenderer.size.y;
