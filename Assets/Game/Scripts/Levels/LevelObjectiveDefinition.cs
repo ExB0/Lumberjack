@@ -17,6 +17,7 @@ namespace Levels
         UnlockIsland,
         LightBonfire,
         ReachHelperSkillLevel,
+        ReachAllHelperSkillsLevel,
     }
 
     [Serializable]

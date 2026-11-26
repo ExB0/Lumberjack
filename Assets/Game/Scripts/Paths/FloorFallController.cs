@@ -46,6 +46,8 @@ namespace Paths
         private Dictionary<Segment, Quaternion> _startRotations;
         private bool _isPlaying = false;
 
+        internal bool IsBuilding => _isPlaying || _remainingLandings > 0;
+
         public event Action<Segment> SegmentLanded;
         public event Action<Segment> SegmentLandedEnd;
 
@@ -88,7 +90,7 @@ namespace Paths
 
         public void StartFall()
         {
-            if (_isPlaying || _remainingLandings > 0) return;
+            if (IsBuilding) return;
             StartCoroutine(FallSequence());
         }
 
@@ -192,8 +194,13 @@ namespace Paths
 
             _remainingLandings--;
 
-            if (_remainingLandings == 0 && _navigationBlocker != null)
-                _navigationBlocker.SetActive(false);
+            if (_remainingLandings == 0)
+            {
+                if (_navigationBlocker != null)
+                    _navigationBlocker.SetActive(false);
+
+                BridgeNavigation.RequestRefresh(gameObject.scene);
+            }
         }
 
         private IEnumerator ImpactSquash(Segment segment, Vector3 groundPos)
@@ -260,6 +267,8 @@ namespace Paths
                 segment.gameObject.SetActive(false);
                 segment.transform.SetPositionAndRotation(_startPositions[segment] + Vector3.up * _liftHeight, _startRotations[segment]);
             }
+
+            BridgeNavigation.RequestRefresh(gameObject.scene);
         }
 
 #if UNITY_EDITOR

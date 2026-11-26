@@ -173,7 +173,10 @@ namespace Helper
                 foreach (Helper helper in _helpers)
                     ApplyTo(helper);
 
-                _levelTracker.NotifyHelperUpgraded(GetLevel(type) + 1);
+                int lowestSkillLevel = Mathf.Min(
+                    GetLevel(HelperUpgradeType.Speed),
+                    Mathf.Min(GetLevel(HelperUpgradeType.Backpack), GetLevel(HelperUpgradeType.Damage))) + 1;
+                _levelTracker.NotifyHelperUpgraded(GetLevel(type) + 1, lowestSkillLevel);
                 return true;
             }
             finally

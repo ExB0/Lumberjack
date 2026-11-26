@@ -66,10 +66,10 @@ namespace Levels
                 _objectiveCompletionToast.Finished -= CompleteLevel;
         }
 
-        public void NotifyHelperUpgraded(int skillLevel)
+        public void NotifyHelperUpgraded(int skillLevel, int lowestSkillLevel)
         {
             if (_objectivesTracker != null)
-                _objectivesTracker.ReportHelperUpgraded(skillLevel);
+                _objectivesTracker.ReportHelperUpgraded(skillLevel, lowestSkillLevel);
         }
 
         private void NotifyZoneCompleted(Trader _)
