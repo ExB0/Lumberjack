@@ -50,9 +50,6 @@ namespace Buildings
         [SerializeField, Min(0f)] private float _startScale = 0.01f;
         [SerializeField, Min(0f)] private float _startHeight = 0.55f;
 
-        [Header("Optional custom order (empty = built-in)")]
-        [SerializeField] private PartGroup[] _groups;
-
         private readonly List<PartRuntime> _parts = new();
         private readonly List<MeshRenderer> _sourceRenderers = new();
         private Sequence _sequence;
@@ -314,15 +311,15 @@ namespace Buildings
 
         private string ResolveGroup(Material material, out int groupIndex)
         {
-            PartGroup[] groups = _groups != null && _groups.Length > 0
-                ? _groups
-                : DefaultGroups;
+            //PartGroup[] groups = _groups != null && _groups.Length > 0
+            //    ? _groups
+            //    : DefaultGroups;
 
             string materialName = material != null ? material.name : string.Empty;
 
-            for (int i = 0; i < groups.Length; i++)
+            for (int i = 0; i < DefaultGroups.Length; i++)
             {
-                PartGroup group = groups[i];
+                PartGroup group = DefaultGroups[i];
                 string[] prefixes = group.MaterialPrefixes;
                 if (prefixes == null) continue;
 
@@ -337,7 +334,7 @@ namespace Buildings
                 }
             }
 
-            groupIndex = groups.Length;
+            groupIndex = DefaultGroups.Length;
             return "Other";
         }
 

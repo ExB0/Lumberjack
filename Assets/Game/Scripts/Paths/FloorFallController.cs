@@ -130,6 +130,14 @@ namespace Paths
             float timeAtMaxSpeed;
             float distanceAtMaxSpeed;
 
+            if (distance <= 0.0001f || _gravity <= 0f || _maxFallSpeed <= 0f)
+            {
+                Debug.LogError($"[FloorFall] Bad params: dist={distance}, g={_gravity}, vmax={_maxFallSpeed}", this);
+                segment.transform.SetPositionAndRotation(endPos, _startRotations[segment]);
+                _remainingLandings--;
+                yield break;
+            }
+
             if (distanceToMaxSpeed >= distance)
             {
                 timeToMaxSpeed = Mathf.Sqrt(2f * distance / _gravity);
@@ -198,8 +206,6 @@ namespace Paths
             {
                 if (_navigationBlocker != null)
                     _navigationBlocker.SetActive(false);
-
-                BridgeNavigation.RequestRefresh(gameObject.scene);
             }
         }
 
@@ -267,8 +273,6 @@ namespace Paths
                 segment.gameObject.SetActive(false);
                 segment.transform.SetPositionAndRotation(_startPositions[segment] + Vector3.up * _liftHeight, _startRotations[segment]);
             }
-
-            BridgeNavigation.RequestRefresh(gameObject.scene);
         }
 
 #if UNITY_EDITOR
