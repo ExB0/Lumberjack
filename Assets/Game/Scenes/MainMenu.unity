@@ -3508,7 +3508,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: efd8689154a80e64ea9f9ff96eb57ada, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _levelLeaderboardSync: {fileID: 1731275670}
+  _targetCanvas: {fileID: 1731275671}
 --- !u!114 &733877539
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3837,6 +3837,7 @@ GameObject:
   m_Component:
   - component: {fileID: 763380675}
   - component: {fileID: 763380674}
+  - component: {fileID: 1731275670}
   m_Layer: 0
   m_Name: SaveManager
   m_TagString: Untagged
@@ -3856,6 +3857,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4545f4151a1da46b1bf385c6bd36046d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!114 &1731275670
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 763380673}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e0ab5f5b29c4b4ebab1e60de0bafd9ac, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  _leaderboardName: LeaderboardScores
+  _retryDelay: 30
 --- !u!4 &763380675
 Transform:
   m_ObjectHideFlags: 0
@@ -10177,6 +10192,10 @@ PrefabInstance:
     m_TransformParent: {fileID: 1731275669}
     m_Modifications:
     - target: {fileID: 427125380090051075, guid: f40a236569a66c344b68a9feb3f86a18, type: 3}
+      propertyPath: nameLB
+      value: LeaderboardScores
+      objectReference: {fileID: 0}
+    - target: {fileID: 427125380090051075, guid: f40a236569a66c344b68a9feb3f86a18, type: 3}
       propertyPath: maxQuantityPlayers
       value: 8
       objectReference: {fileID: 0}
@@ -10903,7 +10922,6 @@ GameObject:
   - component: {fileID: 1731275668}
   - component: {fileID: 1731275667}
   - component: {fileID: 1731275666}
-  - component: {fileID: 1731275670}
   - component: {fileID: 1731275672}
   - component: {fileID: 1731275671}
   m_Layer: 5
@@ -10999,20 +11017,6 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 0}
---- !u!114 &1731275670
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1731275665}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e0ab5f5b29c4b4ebab1e60de0bafd9ac, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  _leaderboardName: LeaderboardScores
-  _retryDelay: 30
 --- !u!114 &1731275671
 MonoBehaviour:
   m_ObjectHideFlags: 0

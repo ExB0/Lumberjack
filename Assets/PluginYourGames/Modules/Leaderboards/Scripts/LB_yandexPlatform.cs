@@ -18,6 +18,7 @@ namespace YG
             public int decimalOffset;
             public string type;
             public string entries;
+            public bool unavailable;
             public int[] ranks;
             public string[] photos;
             public string[] names;
@@ -56,6 +57,22 @@ namespace YG.Insides
 {
     public partial class YGSendMessage
     {
+        [Serializable]
+        private class ScoreSyncResult
+        {
+            public string name;
+            public int requestId;
+            public bool success;
+            public bool updated;
+        }
+
+        [UnityEngine.Scripting.Preserve]
+        public void LeaderboardScoreSynced(string data)
+        {
+            var result = JsonUtility.FromJson<ScoreSyncResult>(data);
+            YG2.onLeaderboardScoreSynced?.Invoke(result.name, result.requestId, result.success, result.updated);
+        }
+
         public void LeaderboardEntries(string data)
         {
             PlatformYG2.JsonLB jsonLB = JsonUtility.FromJson<PlatformYG2.JsonLB>(data);
@@ -68,6 +85,7 @@ namespace YG.Insides
                 decimalOffset = jsonLB.decimalOffset,
                 type = jsonLB.type,
                 entries = jsonLB.entries,
+                unavailable = jsonLB.unavailable,
                 players = new LBPlayerData[jsonLB.names.Length],
                 currentPlayer = null
             };

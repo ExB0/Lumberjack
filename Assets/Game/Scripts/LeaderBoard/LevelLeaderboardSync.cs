@@ -1,243 +1,106 @@
-using System;
+using Levels;
+
+using SaveSystem;
 using UnityEngine;
 using YG;
-using YG.Utils.LB;
-using Levels;
+
+#if UNITY_WEBGL && !UNITY_EDITOR && YandexGamesPlatform_yg
+using System.Runtime.InteropServices;
+#endif
 
 namespace LeaderBoard
 {
     public class LevelLeaderboardSync : MonoBehaviour
     {
         private const float MinimumRetryDelay = 5f;
-        private const float ResponseTimeout = 10f;
-        private const float MinimumRequestInterval = 2f;
-        private const int LeaderboardTopPlayers = 1;
-        private const int LeaderboardAroundPlayer = 1;
 
         [SerializeField] private string _leaderboardName = "LeaderboardScores";
         [SerializeField, Min(MinimumRetryDelay)] private float _retryDelay = 30f;
 
-        private bool _isSyncRequired = true;
-        private bool _isWaitingForResponse;
+#if UNITY_WEBGL && !UNITY_EDITOR && YandexGamesPlatform_yg
+        private const float ResponseTimeout = 10f;
+        private const float MinimumRequestInterval = 2f;
 
-        private float _nextAttemptTime;
-        private float _responseDeadline;
-
+        private static int _nextRequestId;
         private string _playerId;
-        private string _requestPlayerId;
+        private int _confirmedScore;
+        private int _pendingRequest;
+        private int _pendingScore;
+        private float _responseDeadline;
+        private float _nextAttemptTime;
 
-        private void OnEnable()
-        {
-            LevelProgressService.ProgressChanged += OnProgressChanged;
-            YG2.onGetLeaderboard += OnLeaderboardReceived;
+        [DllImport("__Internal")]
+        private static extern void SyncLeaderboardScore_js(string name, int score, string playerId, int requestId);
 
-            MarkSyncRequired();
-        }
+        private void OnEnable() => YG2.onLeaderboardScoreSynced += OnScoreSynced;
 
         private void OnDisable()
         {
-            LevelProgressService.ProgressChanged -= OnProgressChanged;
-            YG2.onGetLeaderboard -= OnLeaderboardReceived;
-
-            _isWaitingForResponse = false;
-        }
-
-        private void OnApplicationFocus(bool hasFocus)
-        {
-            if (!hasFocus)
-            {
-                return;
-            }
-
-            MarkSyncRequired();
+            YG2.onLeaderboardScoreSynced -= OnScoreSynced;
+            _pendingRequest = 0;
         }
 
         private void Update()
         {
-            if (string.IsNullOrWhiteSpace(_leaderboardName))
+            if (!YG2.isSDKEnabled || SaveManager.Instance == null ||
+                !YG2.infoYG.Leaderboards.enable || string.IsNullOrWhiteSpace(_leaderboardName))
+                return;
+
+            string playerId = YG2.player.auth ? YG2.player.id : null;
+            if (_playerId != playerId)
             {
+                _playerId = playerId;
+                _confirmedScore = 0;
+                _pendingRequest = 0;
+                _nextAttemptTime = Time.unscaledTime;
+            }
+
+            if (string.IsNullOrEmpty(_playerId))
+                return;
+
+            float now = Time.unscaledTime;
+            if (_pendingRequest != 0)
+            {
+                if (now >= _responseDeadline)
+                    Retry();
                 return;
             }
 
-            if (!YG2.isSDKEnabled || !YG2.player.auth)
-            {
-                ResetPlayerState();
+            if (now < _nextAttemptTime)
                 return;
-            }
 
-            UpdatePlayerState();
-
-            if (_isWaitingForResponse)
-            {
-                CheckResponseTimeout();
+            _nextAttemptTime = now + MinimumRequestInterval;
+            int score = LevelProgressService.GetTotalScore();
+            if (score <= _confirmedScore)
                 return;
-            }
 
-            if (!_isSyncRequired ||
-                Time.unscaledTime < _nextAttemptTime)
-            {
-                return;
-            }
-
-            int totalScore =
-                LevelProgressService.GetTotalScore();
-
-            if (totalScore <= 0)
-            {
-                _isSyncRequired = false;
-                return;
-            }
-
-            RequestLeaderboard();
+            _pendingRequest = ++_nextRequestId;
+            _pendingScore = score;
+            _responseDeadline = now + ResponseTimeout;
+            SyncLeaderboardScore_js(_leaderboardName, score, _playerId, _pendingRequest);
         }
 
-        private void MarkSyncRequired()
+        private void OnScoreSynced(string name, int requestId, bool success, bool updated)
         {
-            _isSyncRequired = true;
-        }
+            if (name != _leaderboardName || requestId != _pendingRequest ||
+                !YG2.player.auth || YG2.player.id != _playerId)
+                return;
 
-        private void ResetPlayerState()
-        {
-            _playerId = null;
-            _requestPlayerId = null;
-
-            _isWaitingForResponse = false;
-            _isSyncRequired = true;
-        }
-
-        private void UpdatePlayerState()
-        {
-            if (_playerId == YG2.player.id)
+            if (!success)
             {
+                Retry();
                 return;
             }
 
-            _playerId = YG2.player.id;
-            
-            _isWaitingForResponse = false;
-            _isSyncRequired = true;
+            _confirmedScore = _pendingScore;
+            _pendingRequest = 0;
         }
 
-        private void CheckResponseTimeout()
+        private void Retry()
         {
-            if (Time.unscaledTime < _responseDeadline)
-            {
-                return;
-            }
-
-            ScheduleRetry();
+            _pendingRequest = 0;
+            _nextAttemptTime = Time.unscaledTime + Mathf.Max(MinimumRetryDelay, _retryDelay);
         }
-
-        private void RequestLeaderboard()
-        {
-            _isWaitingForResponse = true;
-            _isSyncRequired = false;
-
-            _requestPlayerId = _playerId;
-
-            float currentTime =
-                Time.unscaledTime;
-
-            _responseDeadline =
-                currentTime + ResponseTimeout;
-
-            _nextAttemptTime =
-                currentTime + MinimumRequestInterval;
-
-            try
-            {
-                YG2.GetLeaderboard(
-                    _leaderboardName,
-                    LeaderboardTopPlayers,
-                    LeaderboardAroundPlayer);
-            }
-            catch (Exception exception)
-            {
-                Debug.LogWarning(
-                    $"LevelLeaderboardSync: failed to read leaderboard. {exception.Message}",
-                    this);
-
-                ScheduleRetry();
-            }
-        }
-
-        private void SendScore(int score)
-        {
-            try
-            {
-                YG2.SetLeaderboard(
-                    _leaderboardName,
-                    score);
-
-                ScheduleRetry();
-            }
-            catch (Exception exception)
-            {
-                Debug.LogWarning(
-                    $"LevelLeaderboardSync: failed to send score. {exception.Message}",
-                    this);
-
-                ScheduleRetry();
-            }
-        }
-
-        private void ScheduleRetry()
-        {
-            _isWaitingForResponse = false;
-            _isSyncRequired = true;
-
-            _nextAttemptTime =
-                Time.unscaledTime +
-                Mathf.Max(
-                    MinimumRetryDelay,
-                    _retryDelay);
-        }
-
-        private void OnProgressChanged()
-        {
-            MarkSyncRequired();
-        }
-
-        private void OnLeaderboardReceived(LBData data)
-        {
-            if (!_isWaitingForResponse ||
-                data == null ||
-                data.technoName != _leaderboardName)
-            {
-                return;
-            }
-
-            if (!YG2.isSDKEnabled ||
-                !YG2.player.auth ||
-                YG2.player.id != _requestPlayerId)
-            {
-                ScheduleRetry();
-                return;
-            }
-
-            _isWaitingForResponse = false;
-
-            if (string.IsNullOrEmpty(data.type))
-            {
-                ScheduleRetry();
-                return;
-            }
-
-            int serverScore =
-                data.currentPlayer != null
-                    ? data.currentPlayer.score
-                    : 0;
-
-            int localScore =
-                LevelProgressService.GetTotalScore();
-
-            if (serverScore >= localScore)
-            {
-                _isSyncRequired = false;
-                return;
-            }
-
-            SendScore(localScore);
-        }
+#endif
     }
 }

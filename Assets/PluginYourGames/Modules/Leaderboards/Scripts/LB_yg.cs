@@ -12,12 +12,14 @@ namespace YG
     public partial class YG2
     {
         public static Action<LBData> onGetLeaderboard;
+        public static Action<string, int, bool, bool> onLeaderboardScoreSynced;
 
 #if UNITY_EDITOR
         [InitYG]
         private static void ResetStaticLB()
         {
             onGetLeaderboard = null;
+            onLeaderboardScoreSynced = null;
         }
 #endif
 

@@ -78,18 +78,42 @@ namespace YG
         private void OnEnable()
         {
             YG2.onGetLeaderboard += OnUpdateLB;
+            YG2.onLeaderboardScoreSynced += OnScoreSynced;
 
             if (updateLBMethod == UpdateLBMethod.OnEnable)
-                UpdateLB();
+                UpdateWhenSDKReady();
         }
+
         private void OnDisable()
         {
             YG2.onGetLeaderboard -= OnUpdateLB;
+            YG2.onLeaderboardScoreSynced -= OnScoreSynced;
+            YG2.onGetSDKData -= OnSDKReady;
         }
 
         private void Start()
         {
             if (updateLBMethod == UpdateLBMethod.Start)
+                UpdateWhenSDKReady();
+        }
+
+        private void UpdateWhenSDKReady()
+        {
+            if (YG2.isSDKEnabled)
+                UpdateLB();
+            else
+                YG2.onGetSDKData += OnSDKReady;
+        }
+
+        private void OnSDKReady()
+        {
+            YG2.onGetSDKData -= OnSDKReady;
+            UpdateLB();
+        }
+
+        private void OnScoreSynced(string leaderboardName, int requestId, bool success, bool updated)
+        {
+            if (success && updated && leaderboardName == nameLB)
                 UpdateLB();
         }
 
@@ -98,19 +122,8 @@ namespace YG
             if (lbData.technoName != nameLB)
                 return;
 
-            string noData = string.Empty;
-#if Localization_yg
-            if (lbData.entries == InfoYG.NO_DATA)
-            {
-                noData = YG2.lang switch
-                {
-                    "ru" => "Нет данных",
-                    "en" => "No data",
-                    "tr" => "Veri yok",
-                    _ => string.Empty,
-                };
-            }
-#endif
+            bool showStatus = lbData.unavailable || lbData.entries == InfoYG.NO_DATA;
+            string status = showStatus ? GetStatusText(lbData.unavailable) : string.Empty;
             if (!advanced)
             {
 #if Localization_yg
@@ -118,19 +131,19 @@ namespace YG
 #else
                 lbData.entries = lbData.entries.Replace(InfoYG.ANONYMOUS, "---");
 #endif
-                entriesText.text = lbData.entries;
+                entriesText.text = showStatus ? status : lbData.entries;
             }
             else
             {
                 DestroyLBList();
 
-                if (lbData.entries == InfoYG.NO_DATA)
+                if (showStatus)
                 {
                     players = new LBPlayerDataYG[1];
                     GameObject playerObj = Instantiate(playerDataPrefab, rootSpawnPlayersData);
 
                     players[0] = playerObj.GetComponent<LBPlayerDataYG>();
-                    players[0].data.name = noData;
+                    players[0].data.name = status;
                     players[0].data.photoUrl = null;
                     players[0].data.rank = null;
                     players[0].data.score = null;
@@ -185,6 +198,18 @@ namespace YG
                 }
             }
             onUpdateData?.Invoke();
+        }
+
+        private static string GetStatusText(bool unavailable)
+        {
+#if Localization_yg
+            switch (YG2.lang)
+            {
+                case "ru": return unavailable ? "Рейтинг недоступен" : "Пока нет результатов";
+                case "tr": return unavailable ? "Sıralama kullanılamıyor" : "Henüz sonuç yok";
+            }
+#endif
+            return unavailable ? "Leaderboard unavailable" : "No scores yet";
         }
 
         private void DestroyLBList()

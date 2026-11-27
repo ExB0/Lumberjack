@@ -13,6 +13,7 @@ namespace YG.Utils.LB
     {
         public string technoName;
         public string entries;
+        public bool unavailable;
         public bool isDefault;
         public bool isInvertSortOrder;
         public int decimalOffset;
