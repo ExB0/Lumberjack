@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Levels;
 using TMPro;
 using UnityEngine;
+using YG;
 
 namespace UI
 {
@@ -38,17 +39,25 @@ namespace UI
             if (_tracker != null)
             {
                 _tracker.ProgressChanged += OnProgressChanged;
+                YG2.onSwitchLang += OnLanguageChanged;
                 _tracker.Initialize();
             }
         }
 
         private void OnDisable()
         {
+            YG2.onSwitchLang -= OnLanguageChanged;
+
             if (_tracker != null)
                 _tracker.ProgressChanged -= OnProgressChanged;
         }
 
         public void Open()
+        {
+            Refresh();
+        }
+
+        private void OnLanguageChanged(string language)
         {
             Refresh();
         }

@@ -7,7 +7,11 @@ namespace YG
     {
         public static Action<bool> onPauseGame;
         private static bool pauseGame;
-        public static bool isPauseGame { get => pauseGame; }
+        private static bool modalPause;
+        private static bool resumeGameplayOnFocus;
+        private static (bool timeScale, bool audio, bool cursor, bool eventSystem) platformEffects;
+
+        public static bool isPauseGame => pauseGame || modalPause;
 #if !UNITY_EDITOR && InterstitialAdv_yg && YandexGamesPlatform_yg
         private static bool firstPauseGameForInterAdvEvent;
         private static bool firstPauseGameForInterAdvEventComplete;
@@ -39,42 +43,79 @@ namespace YG
                 }
             }
 #endif
-            if (pause)
-            {
-                GameplayStop(true);
-            }
-            else
-            {
-                if (nowAdsShow)
-                    return;
+            if (!pause && nowAdsShow)
+                return;
 
-                GameplayStart(true);
-            }
-
+            bool wasPaused = isPauseGame;
             pauseGame = pause;
-            onPauseGame?.Invoke(pause);
 
-            if (infoYG.Basic.autoPauseGame)
+            if (pause)
+                platformEffects = (editTimeScale, editAudioPause, editCursor, editEventSystem);
+
+            UpdatePause(wasPaused);
+        }
+
+        // A modal owns its pause independently of browser focus and platform callbacks.
+        public static void SetModalPause(bool pause)
+        {
+            if (modalPause == pause)
+                return;
+
+            bool wasPaused = isPauseGame;
+            modalPause = pause;
+            UpdatePause(wasPaused);
+        }
+
+        private static void UpdatePause(bool wasPaused)
+        {
+            bool paused = isPauseGame;
+            if (paused && !wasPaused)
             {
-                if (pause)
-                {
+                if (!resumeGameplayOnFocus)
+                    GameplayStop(true);
+                resumeGameplayOnFocus = false;
+            }
+
+            if (PauseGameYG.inst != null)
+                PauseGameYG.inst.PauseDisabled();
+
+            bool applyPlatformEffects = pauseGame && infoYG.Basic.autoPauseGame;
+            if (modalPause || applyPlatformEffects)
+            {
 #if UNITY_EDITOR
-                    if (!UnityEditor.EditorApplication.isPlaying ||
-                        UnityEditor.EditorApplication.isPlayingOrWillChangePlaymode == false)
-                        return;
+                if (UnityEditor.EditorApplication.isPlaying &&
+                    UnityEditor.EditorApplication.isPlayingOrWillChangePlaymode)
 #endif
-                    GameObject pauseObj = new GameObject() { name = "PauseGameYG" };
-                    MonoBehaviour.DontDestroyOnLoad(pauseObj);
-                    PauseGameYG pauseScr = pauseObj.AddComponent<PauseGameYG>();
-                    pauseScr.Setup(editTimeScale, editAudioPause, editCursor, editEventSystem);
-                }
-                else
                 {
-                    if (PauseGameYG.inst != null)
-                        PauseGameYG.inst.PauseDisabled();
+                    (bool timeScale, bool audio, bool cursor, bool eventSystem) effects =
+                        applyPlatformEffects ? platformEffects : (false, false, false, false);
+                    GameObject pauseObject = new GameObject("PauseGameYG");
+                    pauseObject.AddComponent<PauseGameYG>().Setup(
+                        effects.timeScale || modalPause, effects.audio,
+                        effects.cursor || modalPause, effects.eventSystem);
                 }
             }
+
+            if (!paused && wasPaused)
+            {
+                resumeGameplayOnFocus = !isFocusWindowGame;
+                if (!resumeGameplayOnFocus)
+                    GameplayStart(true);
+            }
+
+            if (paused != wasPaused)
+                onPauseGame?.Invoke(paused);
         }
+
+        private static void ResumeGameplayAfterFocus()
+        {
+            if (!resumeGameplayOnFocus || isPauseGame)
+                return;
+
+            resumeGameplayOnFocus = false;
+            GameplayStart(true);
+        }
+
         public static void PauseGame(bool pause) => PauseGame(pause, infoYG.Basic.editTimeScale, true, true, infoYG.Basic.editEventSystem);
         public static void PauseGameNoEditEventSystem(bool pause) => PauseGame(pause, true, true, true, false);
 

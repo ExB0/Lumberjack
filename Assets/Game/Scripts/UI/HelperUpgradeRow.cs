@@ -32,6 +32,7 @@ namespace UI
             if (_upgrades != null)
                 _upgrades.Changed += Refresh;
 
+            YG2.onSwitchLang += OnLanguageChanged;
             Refresh();
         }
 
@@ -42,6 +43,8 @@ namespace UI
 
         private void OnDisable()
         {
+            YG2.onSwitchLang -= OnLanguageChanged;
+
             if (_upgrades != null)
                 _upgrades.Changed -= Refresh;
         }
@@ -56,6 +59,11 @@ namespace UI
         {
             if (_upgrades != null)
                 _upgrades.TryBuy(_type);
+        }
+
+        private void OnLanguageChanged(string language)
+        {
+            Refresh();
         }
 
         private void Refresh()

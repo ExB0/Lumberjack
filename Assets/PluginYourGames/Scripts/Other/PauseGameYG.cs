@@ -180,6 +180,7 @@ namespace YG
 
         public void PauseDisabled()
         {
+            enabled = false;
             inst = null;
             deleteProcessing = true;
 

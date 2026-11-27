@@ -40,6 +40,7 @@ namespace YG
 #elif !YandexGamesPlatform_yg
                 SetPause();
 #endif
+                ResumeGameplayAfterFocus();
                 onFocusWindowGame?.Invoke(true);
                 onShowWindowGame?.Invoke();
 

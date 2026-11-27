@@ -16,7 +16,6 @@ namespace UI
         [SerializeField] private TMP_Text _priceText;
         [SerializeField] private GameObject _priceGroup;
         [SerializeField] private TMP_Text _lockedMessage;
-        [SerializeField] private string _lockedMessagetext;
 
         [Header("Card")]
         [SerializeField] private GameObject _lockedIcon;
@@ -68,11 +67,7 @@ namespace UI
                 _lockedIcon.SetActive(locked);
 
             if (_lockedMessage != null)
-            {
-                if (!string.IsNullOrWhiteSpace(_lockedMessagetext))
-                    _lockedMessage.text = _lockedMessagetext;
                 _lockedMessage.gameObject.SetActive(locked);
-            }
 
             if (_priceGroup != null)
                 _priceGroup.SetActive(available);

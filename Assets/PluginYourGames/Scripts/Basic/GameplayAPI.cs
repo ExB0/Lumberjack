@@ -15,7 +15,7 @@ namespace YG
 
         public static void GameplayStart(bool useSaveGameplayState = false)
         {
-            if (useSaveGameplayState && (!saveGameplayState || nowAdsShow || !isFocusWindowGame))
+            if (isPauseGame || (useSaveGameplayState && (!saveGameplayState || nowAdsShow || !isFocusWindowGame)))
                 return;
 
             if (!gameplaying)
@@ -28,7 +28,7 @@ namespace YG
 
         public static void GameplayStop(bool useSaveGameplayState = false)
         {
-            if (useSaveGameplayState && !nowAdsShow && isFocusWindowGame)
+            if (useSaveGameplayState && !nowAdsShow)
                 saveGameplayState = gameplaying;
 
             if (gameplaying)
