@@ -49,10 +49,12 @@ namespace Levels
             if (!IsUnlocked(levelIndex))
                 return;
 
-            if (IsCompleted(levelIndex))
-                return;
-
+            score = Mathf.Max(0, score);
             var levels = SaveManager.Instance.Data.Levels;
+
+            if (levels.Any(entry => entry.LevelIndex == levelIndex &&
+                                   entry.Completed && entry.Score >= score))
+                return;
 
             LevelSaveEntry entry = levels.FirstOrDefault(
                 item => item.LevelIndex == levelIndex);
@@ -68,7 +70,7 @@ namespace Levels
             }
 
             entry.Completed = true;
-            entry.Score = Mathf.Max(0, score);
+            entry.Score = score;
 
             SaveManager.Instance.Save();
 

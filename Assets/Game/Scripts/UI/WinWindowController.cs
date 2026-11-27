@@ -32,11 +32,13 @@ namespace UI
         private void OnEnable()
         {
             SceneManager.sceneLoaded += OnSceneLoaded;
+            YG2.SetModalPause(this, _winWindow.activeSelf);
         }
 
         private void OnDisable()
         {
             SceneManager.sceneLoaded -= OnSceneLoaded;
+            YG2.SetModalPause(this, false);
         }
 
         private void Update()
@@ -58,14 +60,14 @@ namespace UI
 
         public void Show()
         {
-            YG2.SetModalPause(true);
+            YG2.SetModalPause(this, true);
             _winWindow.SetActive(true);
         }
 
         public void Hide()
         {
             _winWindow.SetActive(false);
-            YG2.SetModalPause(false);
+            YG2.SetModalPause(this, false);
         }
 
         private void OnDestroy()
@@ -74,7 +76,6 @@ namespace UI
                 return;
 
             Instance = null;
-            YG2.SetModalPause(false);
         }
 
         private void OnSceneLoaded(Scene scene, LoadSceneMode mode)

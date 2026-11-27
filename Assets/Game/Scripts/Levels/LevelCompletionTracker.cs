@@ -11,6 +11,8 @@ namespace Levels
     {
         private const int MinimumLevelIndex = 1;
         private const int MinimumRequiredCount = 1;
+        private const int MaximumSpeedBonus = 100;
+        private const float SpeedBonusReferenceSeconds = 300f;
 
         [SerializeField] private LevelCatalog _catalog;
         [SerializeField, Min(MinimumLevelIndex)] private int _levelIndex = MinimumLevelIndex;
@@ -152,13 +154,14 @@ namespace Levels
 
         private void CompleteLevel(LevelDefinition level)
         {
-            _isCompleted = true;
+            int speedBonus = Mathf.FloorToInt(
+                MaximumSpeedBonus / (1f + Time.timeSinceLevelLoad / SpeedBonusReferenceSeconds));
+            int score = (int)Math.Min((long)level.CompletionScore + speedBonus, int.MaxValue);
 
+            _isCompleted = true;
             Completed?.Invoke();
 
-            LevelProgressService.CompleteLevel(
-                _levelIndex,
-                level.CompletionScore);
+            LevelProgressService.CompleteLevel(_levelIndex, score);
         }
 
         private void CompleteLevel()
