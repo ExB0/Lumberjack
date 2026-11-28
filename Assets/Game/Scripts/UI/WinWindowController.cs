@@ -1,14 +1,9 @@
-using GameManagers;
-using Levels;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using YG;
 
 namespace UI
 {
-    // Handle the mentor shortcut before the EventSystem submits a selected button with Space.
-    [DefaultExecutionOrder(-1)]
     public class WinWindowController : MonoBehaviour
     {
         [SerializeField] private GameObject _winWindow;
@@ -39,23 +34,6 @@ namespace UI
         {
             SceneManager.sceneLoaded -= OnSceneLoaded;
             YG2.SetModalPause(this, false);
-        }
-
-        private void Update()
-        {
-            if (!LevelProgressService.MentorModeEnabled || _winWindow.activeSelf ||
-                !Input.GetKeyDown(KeyCode.Space) || SceneManager.GetActiveScene().buildIndex <= 0)
-            {
-                return;
-            }
-
-            if (EventSystem.current != null)
-                EventSystem.current.SetSelectedGameObject(null);
-
-            Show();
-
-            if (SoundManager.Instance != null)
-                SoundManager.Instance.PlayWinSound();
         }
 
         public void Show()
