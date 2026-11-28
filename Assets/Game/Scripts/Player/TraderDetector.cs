@@ -25,7 +25,9 @@ namespace Player
         {
             if (!other.TryGetComponent(out Trader trader)
                 || trader == null)
+            {
                 return;
+            }
 
             RemoveTraderCollider(trader, other);
             SelectCurrentTrader();

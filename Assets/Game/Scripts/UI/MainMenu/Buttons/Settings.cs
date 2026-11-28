@@ -20,7 +20,9 @@ namespace UI.MainMenu.Buttons
             }
 
             if (!_configurater.TryGetComponent(out _targetCanvas))
+            {
                 Debug.LogError($"[{name}] На Configurater нет SmoothCanvas!", this);
+            }
         }
 
         public override void OnClick()

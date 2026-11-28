@@ -11,21 +11,21 @@ namespace Paths
         private int _price;
 
         public override bool CanPurchase =>
-            _isConfigured &&
+            IsConfigured &&
             isActiveAndEnabled &&
-            !_isProcessing &&
+            !IsProcessing &&
             !IsPurchased &&
-            _wallet != null &&
+            Wallet != null &&
             _purchaseView != null &&
             _purchaseView.enabled &&
-            _wallet.CanAfford(_price) &&
+            Wallet.CanAfford(_price) &&
             _fallController != null;
 
         protected override void Awake()
         {
             _purchaseView = GetComponent<LandPurchaseView>();
 
-            _activationAreaColor = GetComponentInChildren<BridgeActivationAreaColor>(true);
+            ActivationAreaColor = GetComponentInChildren<BridgeActivationAreaColor>(true);
 
             if (!ValidateConfiguration())
             {
@@ -42,21 +42,27 @@ namespace Paths
 
             _price = _purchaseView.Price;
 
-            _isConfigured = true;
+            IsConfigured = true;
         }
 
         protected override void OnEnable()
         {
-            if (!_isConfigured)
+            if (!IsConfigured)
             {
                 return;
             }
-            if (_wallet != null) _wallet.MoneyChanged += OnMoneyChanged;
+            if (Wallet != null)
+            {
+                Wallet.MoneyChanged += OnMoneyChanged;
+            }
         }
 
         protected override void OnDisable()
         {
-            if (_wallet != null) _wallet.MoneyChanged -= OnMoneyChanged;
+            if (Wallet != null)
+            {
+                Wallet.MoneyChanged -= OnMoneyChanged;
+            }
         }
 
         public override bool TryPurchase()
@@ -66,9 +72,9 @@ namespace Paths
                 return false;
             }
 
-            _isProcessing = true;
+            IsProcessing = true;
 
-            if (!_wallet.TrySpend(_price))
+            if (!Wallet.TrySpend(_price))
             {
                 FinishProcessing();
                 return false;
@@ -79,9 +85,9 @@ namespace Paths
             _fallController.gameObject.SetActive(true);
             _fallController.StartFall();
 
-            if (_activationAreaColor != null)
+            if (ActivationAreaColor != null)
             {
-                _activationAreaColor.DisableArea();
+                ActivationAreaColor.DisableArea();
             }
 
             FinishProcessing();
@@ -90,7 +96,7 @@ namespace Paths
 
         private bool ValidateConfiguration()
         {
-            if (_wallet == null)
+            if (Wallet == null)
             {
                 Debug.LogError($"{nameof(FloorFallPurchase)}: �� �������� PlayerWallet.", this);
                 return false;

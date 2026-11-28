@@ -118,14 +118,20 @@ namespace Animations
 
         private Tween CreatePositionTween(Vector3 target, float duration)
         {
-            if (_useLocalPosition) return transform.DOLocalMove(target, duration);
+            if (_useLocalPosition)
+            {
+                return transform.DOLocalMove(target, duration);
+            }
 
             return transform.DOMove(target, duration);
         }
 
         private Tween CreateRotationTween(Quaternion target, float duration)
         {
-            if (_useLocalPosition) return transform.DOLocalRotateQuaternion(target, duration);
+            if (_useLocalPosition)
+            {
+                return transform.DOLocalRotateQuaternion(target, duration);
+            }
 
             return transform.DORotateQuaternion(target, duration);
         }

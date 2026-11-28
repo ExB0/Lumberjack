@@ -32,7 +32,9 @@ namespace UI
         private void OnEnable()
         {
             if (_shop != null)
+            {
                 _shop.Changed += Refresh;
+            }
 
             Refresh();
         }
@@ -45,7 +47,9 @@ namespace UI
         private void OnDisable()
         {
             if (_shop != null)
+            {
                 _shop.Changed -= Refresh;
+            }
         }
 
         private void OnDestroy()

@@ -66,10 +66,25 @@ namespace Environment
 
             foreach (var point in _perimeterPoints)
             {
-                if (point.position.x < minX) minX = point.position.x;
-                if (point.position.x > maxX) maxX = point.position.x;
-                if (point.position.z < minZ) minZ = point.position.z;
-                if (point.position.z > maxZ) maxZ = point.position.z;
+                if (point.position.x < minX)
+                {
+                    minX = point.position.x;
+                }
+
+                if (point.position.x > maxX)
+                {
+                    maxX = point.position.x;
+                }
+
+                if (point.position.z < minZ)
+                {
+                    minZ = point.position.z;
+                }
+
+                if (point.position.z > maxZ)
+                {
+                    maxZ = point.position.z;
+                }
             }
 
             // Конвертируем точки в Vector3 для математики

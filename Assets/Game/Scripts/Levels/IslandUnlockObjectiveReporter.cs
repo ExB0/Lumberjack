@@ -25,7 +25,9 @@ namespace Levels
         private void OnDisable()
         {
             if (_purchase != null)
+            {
                 _purchase.StateChanged -= OnPurchaseStateChanged;
+            }
         }
 
         private void OnPurchaseStateChanged()

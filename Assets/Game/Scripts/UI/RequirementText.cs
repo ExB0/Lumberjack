@@ -141,7 +141,9 @@ namespace UI
             }
 
             if (_textMeshPro == null)
+            {
                 Debug.LogError($"[{nameof(RequirementText)}] TextMeshPro not found.", this);
+            }
         }
 
         private float GetSizePercent()

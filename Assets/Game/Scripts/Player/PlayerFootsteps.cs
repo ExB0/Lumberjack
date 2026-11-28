@@ -48,7 +48,9 @@ namespace Player
         {
             if (!isActiveAndEnabled || SoundManager.Instance == null || !_mover.IsMoving ||
                 Time.timeScale <= 0f || AudioListener.pause)
+            {
                 return;
+            }
 
             Vector3 travel = transform.position - _lastStepPosition;
             travel.y = 0f;
@@ -93,7 +95,9 @@ namespace Player
                 var hit = _hits[i];
                 if (hit.transform.IsChildOf(transform) || hit.normal.y < MinimumGroundNormalUp ||
                     hit.distance >= nearestDistance)
+                {
                     continue;
+                }
 
                 nearestDistance = hit.distance;
                 nearest = hit.collider;

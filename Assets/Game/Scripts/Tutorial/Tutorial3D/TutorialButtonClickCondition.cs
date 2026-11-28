@@ -15,7 +15,10 @@ namespace Tutorial.Tutorial3D
 
         public void Dispose()
         {
-            if (_button != null) _button.onClick.RemoveListener(OnClicked);
+            if (_button != null)
+            {
+                _button.onClick.RemoveListener(OnClicked);
+            }
         }
     }
 }

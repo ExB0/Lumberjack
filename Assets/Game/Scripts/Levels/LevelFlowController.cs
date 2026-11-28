@@ -103,7 +103,9 @@ namespace Levels
                 _adsManager.RunAfterInterstitial(loadScene);
             }
             else
+            {
                 loadScene();
+            }
         }
 
         private void OnSceneLoaded(Scene scene, LoadSceneMode mode) => _transitionPending = false;

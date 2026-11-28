@@ -21,8 +21,15 @@ namespace Controller
         private void Awake()
         {
             _agent = GetComponent<NavMeshAgent>();
-            if (_visualRoot != null) _visualLocalPosition = _visualRoot.localPosition;
-            if (_groundMarker != null) _markerLocalPosition = _groundMarker.localPosition;
+            if (_visualRoot != null)
+            {
+                _visualLocalPosition = _visualRoot.localPosition;
+            }
+
+            if (_groundMarker != null)
+            {
+                _markerLocalPosition = _groundMarker.localPosition;
+            }
         }
 
         private void LateUpdate()
@@ -45,16 +52,25 @@ namespace Controller
             float correction = hit.point.y - position.y;
             _visualRoot.position = transform.TransformPoint(_visualLocalPosition) + Vector3.up * correction;
             if (_groundMarker != null)
+            {
                 _groundMarker.position = transform.TransformPoint(_markerLocalPosition) +
-                    Vector3.up * (correction + GroundClearance);
+                                Vector3.up * (correction + GroundClearance);
+            }
         }
 
         private void OnDisable() => Restore();
 
         private void Restore()
         {
-            if (_visualRoot != null) _visualRoot.localPosition = _visualLocalPosition;
-            if (_groundMarker != null) _groundMarker.localPosition = _markerLocalPosition;
+            if (_visualRoot != null)
+            {
+                _visualRoot.localPosition = _visualLocalPosition;
+            }
+
+            if (_groundMarker != null)
+            {
+                _groundMarker.localPosition = _markerLocalPosition;
+            }
         }
     }
 }

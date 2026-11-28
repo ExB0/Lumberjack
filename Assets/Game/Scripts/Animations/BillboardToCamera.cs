@@ -71,7 +71,10 @@ namespace Animations
 
             Vector3 forward = _cameraTransform.forward;
 
-            if (_invertForward) forward = -forward;
+            if (_invertForward)
+            {
+                forward = -forward;
+            }
 
             Quaternion targetRotation = _mode == BillboardMode.Full
                 ? Quaternion.LookRotation(forward, _cameraTransform.up)

@@ -26,14 +26,18 @@ namespace Animations
         private void OnEnable()
         {
             if (_scaleDecreaser != null)
+            {
                 _scaleDecreaser.OnTargetScaleReached += StopHammerRoutine;
+            }
         }
 
         private void OnDisable()
         {
 
             if (_scaleDecreaser != null)
+            {
                 _scaleDecreaser.OnTargetScaleReached -= StopHammerRoutine;
+            }
         }
 
         public void StartHammering()

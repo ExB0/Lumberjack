@@ -28,12 +28,16 @@ namespace GameManagers
             add
             {
                 if (_audioSettings != null)
+                {
                     _audioSettings.VolumeChanged += value;
+                }
             }
             remove
             {
                 if (_audioSettings != null)
+                {
                     _audioSettings.VolumeChanged -= value;
+                }
             }
         }
 
@@ -42,12 +46,16 @@ namespace GameManagers
             add
             {
                 if (_audioSettings != null)
+                {
                     _audioSettings.SoundEnabledChanged += value;
+                }
             }
             remove
             {
                 if (_audioSettings != null)
+                {
                     _audioSettings.SoundEnabledChanged -= value;
+                }
             }
         }
 
@@ -79,7 +87,9 @@ namespace GameManagers
         private void OnEnable()
         {
             if (Instance == this)
+            {
                 SceneManager.sceneLoaded += OnSceneLoaded;
+            }
         }
 
         private void OnDisable()
@@ -98,9 +108,11 @@ namespace GameManagers
         private void PlaySceneMusic(Scene scene)
         {
             if (_musicPlayer != null)
+            {
                 _musicPlayer.PlayMusic(scene.name == MenuSceneName
-                    ? DefaultMusicIndex
-                    : GameplayMusicIndex);
+                                ? DefaultMusicIndex
+                                : GameplayMusicIndex);
+            }
         }
 
         private void OnDestroy()

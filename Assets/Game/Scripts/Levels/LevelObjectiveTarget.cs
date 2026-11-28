@@ -69,7 +69,10 @@ namespace Levels
 
         private void OnDisable()
         {
-            if (_tracker != null) _tracker.ProgressChanged -= OnProgressChanged;
+            if (_tracker != null)
+            {
+                _tracker.ProgressChanged -= OnProgressChanged;
+            }
         }
 
         private void OnProgressChanged(LevelObjectiveState objective)

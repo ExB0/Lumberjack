@@ -16,6 +16,12 @@ namespace UI
         private const float ExitDuration = .25f;
         private const int SlideOffset = 28;
 
+        private readonly Queue<(LevelObjectiveState state, float from)> Pending = new();
+        private readonly Dictionary<string, float> LastProgress = new();
+        private readonly HashSet<string> Seen = new();
+        private readonly WaitForSecondsRealtime HoldWait = new(0f);
+        private readonly WaitForSecondsRealtime AfterFillWait = new(DelayAfterFill);
+
         [SerializeField] private LevelObjectivesTracker _tracker;
         [SerializeField] private TMP_Text _heading;
         [SerializeField] private TMP_Text _description;
@@ -24,9 +30,6 @@ namespace UI
         [SerializeField] private GameObject _check;
         [SerializeField] private TMP_Text _progress;
         [SerializeField, Min(1)] private float _holdSeconds = 2f;
-        private readonly Queue<(LevelObjectiveState state, float from)> _pending = new();
-        private readonly Dictionary<string, float> _lastProgress = new();
-        private readonly HashSet<string> _seen = new();
         private Coroutine _routine;
         private Vector2 _rest;
         private LevelObjectiveState _current;
@@ -57,44 +60,56 @@ namespace UI
 
             foreach (var state in _tracker.Objectives)
             {
-                _lastProgress[state.Definition.Id] = state.Progress;
-                if (state.IsComplete) _seen.Add(state.Definition.Id);
+                LastProgress[state.Definition.Id] = state.Progress;
+                if (state.IsComplete)
+                {
+                    Seen.Add(state.Definition.Id);
+                }
             }
 
             _tracker.ProgressChanged += OnProgress;
         }
+
         private void OnDisable()
         {
             _tracker.ProgressChanged -= OnProgress;
-            if (_routine != null) StopCoroutine(_routine);
+            if (_routine != null)
+            {
+                StopCoroutine(_routine);
+            }
+
             _routine = null;
-            _pending.Clear();
+            Pending.Clear();
             _current = null;
         }
 
         private void OnProgress(LevelObjectiveState state)
         {
-            _lastProgress.TryGetValue(state.Definition.Id, out float from);
-            _lastProgress[state.Definition.Id] = state.Progress;
-            if (!state.IsComplete || !_seen.Add(state.Definition.Id))
+            LastProgress.TryGetValue(state.Definition.Id, out float from);
+            LastProgress[state.Definition.Id] = state.Progress;
+            if (!state.IsComplete || !Seen.Add(state.Definition.Id))
             {
                 return;
             }
-            _pending.Enqueue((state, from));
-            if (_routine == null) _routine = StartCoroutine(ShowQueue());
+            Pending.Enqueue((state, from));
+            if (_routine == null)
+            {
+                _routine = StartCoroutine(ShowQueue());
+            }
         }
+
         private IEnumerator ShowQueue()
         {
-            while (_pending.Count > 0)
+            while (Pending.Count > 0)
             {
-                var (state, from) = _pending.Dequeue();
+                var (state, from) = Pending.Dequeue();
 
                 _current = state;
                 _fill.fillAmount = from;
 
                 _check.SetActive(false);
 
-                _progress.text = $"{Mathf.RoundToInt(from * _current.RequiredAmount)} / {_current.RequiredAmount}";
+                UpdateProgressText();
                 _description.text = _current.Definition.Description;
                 _icon.sprite = _current.Definition.Icon;
                 _icon.enabled = _icon.sprite != null;
@@ -102,23 +117,33 @@ namespace UI
                 for (float time = 0; time < FillAnimationDuration; time += Time.unscaledDeltaTime)
                 {
                     _fill.fillAmount = Mathf.Lerp(from, 1, Mathf.SmoothStep(0, 1, time / FillAnimationDuration));
-                    _progress.text = $"{Mathf.RoundToInt(_fill.fillAmount * _current.RequiredAmount)} / {_current.RequiredAmount}";
+                    UpdateProgressText();
                     yield return null;
                 }
                 _fill.fillAmount = 1;
                 _progress.text = $"{_current.RequiredAmount} / {_current.RequiredAmount}";
                 _check.SetActive(true);
 
-                yield return new WaitForSecondsRealtime(_holdSeconds);
+                HoldWait.waitTime = _holdSeconds;
+                HoldWait.Reset();
+                yield return HoldWait;
                 yield return Fade(false);
-                yield return new WaitForSecondsRealtime(DelayAfterFill);
+                AfterFillWait.Reset();
+                yield return AfterFillWait;
             }
 
-            Finished.Invoke();
+            Finished?.Invoke();
 
             _current = null;
             _routine = null;
         }
+
+        private void UpdateProgressText()
+        {
+            int amount = Mathf.RoundToInt(_fill.fillAmount * _current.RequiredAmount);
+            _progress.text = $"{amount} / {_current.RequiredAmount}";
+        }
+
         private IEnumerator Fade(bool entering)
         {
             float duration = entering ? EnterDuration : ExitDuration;

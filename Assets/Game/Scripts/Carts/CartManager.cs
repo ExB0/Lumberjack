@@ -35,7 +35,9 @@ namespace Carts
         private void OnEnable()
         {
             if (_cart != null)
+            {
                 _cart.OnCartEmpty += HandleCartEmpty;
+            }
         }
 
         private void Start()
@@ -52,7 +54,9 @@ namespace Carts
         private void OnDisable()
         {
             if (_cart != null)
+            {
                 _cart.OnCartEmpty -= HandleCartEmpty;
+            }
 
             _cartSequence?.Kill();
         }

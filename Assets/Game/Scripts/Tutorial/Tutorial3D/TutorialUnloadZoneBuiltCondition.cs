@@ -1,4 +1,3 @@
-using UnityEngine;
 using UnloadingArea;
 
 namespace Tutorial.Tutorial3D

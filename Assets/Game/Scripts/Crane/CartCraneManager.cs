@@ -30,10 +30,14 @@ namespace Crane
         private void OnDisable()
         {
             if (_cart != null)
+            {
                 _cart.OnCartEmpty -= HandleCartFull;
+            }
 
             if (_cartManager != null)
+            {
                 _cartManager.OnCartReady -= HandleCartReady;
+            }
         }
 
         private void HandleCartFull()

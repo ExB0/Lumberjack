@@ -46,7 +46,9 @@ namespace Levels
             }
 
             if (_objectiveCompletionToast != null)
+            {
                 _objectiveCompletionToast.Finished += CompleteLevel;
+            }
 
             foreach (UnloadZone zone in _unloadZones)
             {
@@ -61,7 +63,9 @@ namespace Levels
         private void OnDisable()
         {
             if (_objectivesTracker != null)
+            {
                 _objectivesTracker.AllObjectivesCompleted -= OnAllObjectivesCompleted;
+            }
 
             foreach (UnloadZone zone in _unloadZones)
             {
@@ -73,7 +77,9 @@ namespace Levels
             }
 
             if (_objectiveCompletionToast != null)
+            {
                 _objectiveCompletionToast.Finished -= CompleteLevel;
+            }
         }
 
         public void NotifyHelperUpgraded(int skillLevel, int lowestSkillLevel)

@@ -43,7 +43,9 @@ namespace GameResources
                     ReactivateInitialResource(state);
                 }
                 else
+                {
                     Configure(state, true);
+                }
             }
 
             _isStarted = true;
@@ -63,9 +65,13 @@ namespace GameResources
                     Configure(state, true);
                 }
                 else if (state.Current != null)
+                {
                     OnResourceUnavailable(state.Current);
+                }
                 else
+                {
                     ReactivateInitialResource(state);
+                }
             }
         }
 
@@ -84,13 +90,19 @@ namespace GameResources
                     _registry?.Unregister(state.Current);
                 }
 
-                if (state.Visual != null) state.Visual.SetActive(false);
+                if (state.Visual != null)
+                {
+                    state.Visual.SetActive(false);
+                }
             }
         }
 
         private bool ResolveDependencies()
         {
-            if (_registry != null && _lootFactory != null) return true;
+            if (_registry != null && _lootFactory != null)
+            {
+                return true;
+            }
 
             Debug.LogError("ResourceSpawner: ResourceRegistry or LootFactory is missing.", this);
             return false;
@@ -129,7 +141,10 @@ namespace GameResources
             state.Current.SetRuntimeDependencies(_lootFactory);
             state.Current.Unavailable -= OnResourceUnavailable;
             state.Current.Unavailable += OnResourceUnavailable;
-            if (register) _registry.Register(state.Current);
+            if (register)
+            {
+                _registry.Register(state.Current);
+            }
         }
 
         private void ReactivateInitialResource(ResourceSpawnState state)
@@ -180,7 +195,11 @@ namespace GameResources
                 CreateVisual(state);
             }
 
-            if (state.Visual != null) state.Visual.SetActive(true);
+            if (state.Visual != null)
+            {
+                state.Visual.SetActive(true);
+            }
+
             state.SetDelayTween(DOVirtual.DelayedCall(state.Point.RespawnDelay,
                 () => BeginRespawn(state)).SetRecyclable(false));
         }
@@ -214,7 +233,11 @@ namespace GameResources
             Configure(state, false);
             state.Current.gameObject.SetActive(true);
 
-            if (state.Visual != null) state.Visual.SetActive(false);
+            if (state.Visual != null)
+            {
+                state.Visual.SetActive(false);
+            }
+
             state.SetEmergeTween(state.Current.transform.DOMove(target, state.Point.EmergeDuration)
                 .SetEase(state.Point.EmergeEase)
                 .SetRecyclable(false)

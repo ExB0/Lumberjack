@@ -7,15 +7,18 @@ namespace UnloadingArea
     [Serializable]
     public abstract class LootRequirementBase : ILootRequirement
     {
-        [SerializeField] protected LootType _lootType;
-        [SerializeField] protected int _pendingAmount;
+        [SerializeField] private LootType _lootType;
+        [SerializeField] private int _pendingAmount;
 
         public abstract bool IsComplete { get; }
 
         public abstract int Remaining { get; }
 
-        public LootType LootType => 
-            _lootType;
+        public LootType LootType
+        {
+            get => _lootType;
+            protected set => _lootType = value;
+        }
 
         public int PendingAmount => _pendingAmount;
 

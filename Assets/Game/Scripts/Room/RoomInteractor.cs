@@ -11,7 +11,10 @@ namespace Room
 
         private void Awake()
         {
-            if (_roomCamera == null) _roomCamera = GetComponent<Camera>();
+            if (_roomCamera == null)
+            {
+                _roomCamera = GetComponent<Camera>();
+            }
         }
 
         private void Update()

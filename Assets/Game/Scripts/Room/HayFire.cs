@@ -94,8 +94,15 @@ namespace Room
 
         private void SetNormalState()
         {
-            if (_normalHay != null) _normalHay.SetActive(true);
-            if (_burntHay != null) _burntHay.SetActive(false);
+            if (_normalHay != null)
+            {
+                _normalHay.SetActive(true);
+            }
+
+            if (_burntHay != null)
+            {
+                _burntHay.SetActive(false);
+            }
 
             if (_fireParticles != null)
             {
@@ -109,8 +116,15 @@ namespace Room
 
         private void SetBurnedState()
         {
-            if (_normalHay != null) _normalHay.SetActive(false);
-            if (_burntHay != null) _burntHay.SetActive(true);
+            if (_normalHay != null)
+            {
+                _normalHay.SetActive(false);
+            }
+
+            if (_burntHay != null)
+            {
+                _burntHay.SetActive(true);
+            }
 
             if (_fireParticles != null)
             {

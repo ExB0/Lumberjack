@@ -52,12 +52,16 @@ namespace Player
                 long amount = 0;
         
                 foreach (LootItem item in Items)
+                {
                     amount += item.Amount;
-        
+                }
+
                 foreach (LootItem item in _incomingItems)
                 {
                     if (!Items.Contains(item))
+                    {
                         amount += item.Amount;
+                    }
                 }
         
                 return (int)System.Math.Min(amount, int.MaxValue);

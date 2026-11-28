@@ -275,7 +275,9 @@ namespace Player
             }
 
             if (isStored && item != null)
+            {
                 ItemCollected?.Invoke(lootType, item.Amount);
+            }
 
             onCompleted?.Invoke(isStored);
         }

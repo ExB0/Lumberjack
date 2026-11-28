@@ -113,7 +113,9 @@ namespace Tutorial.TutorialUI
                 Finish();
             }
             else
+            {
                 ShowStep(nextIndex);
+            }
         }
 
         private void OnActivationConditionSatisfied()
@@ -153,7 +155,9 @@ namespace Tutorial.TutorialUI
                 _arrow.SetTarget(target);
             }
             else
+            {
                 _arrow.Hide();
+            }
         }
 
         private void UnsubscribeFromCurrentButton()

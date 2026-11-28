@@ -126,18 +126,27 @@ namespace Buildings
                 // lossyScale: an AppearEffect may currently have the root at scale 0.
                 float parentScale = 1f;
                 for (Transform t = parent; t != null && t != transform; t = t.parent)
+                {
                     parentScale *= t.localScale.y;
+                }
+
                 parentScale = Mathf.Max(MinimumScaleDivisor, Mathf.Abs(parentScale));
 
                 target.localPosition =
                     part.BasePosition + up * (_startHeight / parentScale);
 
                 MeshRenderer renderer = part.Renderer;
-                if (renderer != null) renderer.enabled = false;
+                if (renderer != null)
+                {
+                    renderer.enabled = false;
+                }
 
                 _sequence.InsertCallback(part.Delay, () =>
                 {
-                    if (renderer != null) renderer.enabled = true;
+                    if (renderer != null)
+                    {
+                        renderer.enabled = true;
+                    }
                 });
                 _sequence.Insert(part.Delay,
                     target.DOScale(part.BaseScale, _duration).SetEase(_ease));
@@ -149,7 +158,11 @@ namespace Buildings
             {
                 foreach (PartRuntime part in _parts)
                 {
-                    if (part.Renderer != null) part.Renderer.enabled = true;
+                    if (part.Renderer != null)
+                    {
+                        part.Renderer.enabled = true;
+                    }
+
                     if (part.Transform != null)
                     {
                         part.Transform.localScale = part.BaseScale;
@@ -176,12 +189,18 @@ namespace Buildings
                 part.Transform.gameObject.SetActive(true);
                 part.Transform.localScale = part.BaseScale;
                 part.Transform.localPosition = part.BasePosition;
-                if (part.Renderer != null) part.Renderer.enabled = true;
+                if (part.Renderer != null)
+                {
+                    part.Renderer.enabled = true;
+                }
             }
 
             foreach (MeshRenderer source in _sourceRenderers)
             {
-                if (source != null) source.enabled = false;
+                if (source != null)
+                {
+                    source.enabled = false;
+                }
             }
         }
 
@@ -199,7 +218,10 @@ namespace Buildings
                 part.Transform.gameObject.SetActive(true);
                 part.Transform.localScale = Vector3.one * _startScale;
                 part.Transform.localPosition = part.BasePosition;
-                if (part.Renderer != null) part.Renderer.enabled = false;
+                if (part.Renderer != null)
+                {
+                    part.Renderer.enabled = false;
+                }
             }
         }
 
@@ -426,10 +448,25 @@ namespace Buildings
                     min = Vector3.Min(min, vertex);
                     max = Vector3.Max(max, vertex);
 
-                    if (hasNormals) normals.Add(sourceNormals[index]);
-                    if (hasUv) uvs.Add(sourceUv[index]);
-                    if (hasTangents) tangents.Add(sourceTangents[index]);
-                    if (hasColors) colors.Add(sourceColors[index]);
+                    if (hasNormals)
+                    {
+                        normals.Add(sourceNormals[index]);
+                    }
+
+                    if (hasUv)
+                    {
+                        uvs.Add(sourceUv[index]);
+                    }
+
+                    if (hasTangents)
+                    {
+                        tangents.Add(sourceTangents[index]);
+                    }
+
+                    if (hasColors)
+                    {
+                        colors.Add(sourceColors[index]);
+                    }
                 }
 
                 newTriangles[i] = newIndex;
@@ -437,7 +474,9 @@ namespace Buildings
 
             center = (min + max) * 0.5f;
             for (int i = 0; i < vertices.Count; i++)
+            {
                 vertices[i] -= center;
+            }
 
             Mesh partMesh = new Mesh
             {
@@ -445,10 +484,26 @@ namespace Buildings
             };
 
             partMesh.SetVertices(vertices);
-            if (hasNormals) partMesh.SetNormals(normals);
-            if (hasUv) partMesh.SetUVs(0, uvs);
-            if (hasTangents) partMesh.SetTangents(tangents);
-            if (hasColors) partMesh.SetColors(colors);
+            if (hasNormals)
+            {
+                partMesh.SetNormals(normals);
+            }
+
+            if (hasUv)
+            {
+                partMesh.SetUVs(0, uvs);
+            }
+
+            if (hasTangents)
+            {
+                partMesh.SetTangents(tangents);
+            }
+
+            if (hasColors)
+            {
+                partMesh.SetColors(colors);
+            }
+
             partMesh.SetTriangles(newTriangles, 0);
 
             if (!hasNormals)

@@ -26,7 +26,9 @@ namespace Tutorial.Tutorial3D
         public void Dispose()
         {
             if (_resource != null)
+            {
                 _resource.Unavailable -= OnResourceUnavailable;
+            }
 
             _resource = null;
         }

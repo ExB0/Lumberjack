@@ -20,7 +20,9 @@ namespace UI.MainMenu.Buttons
             }
 
             if (!_tasker.TryGetComponent(out _targetCanvas))
+            {
                 Debug.LogError($"[{name}] На LevelSelectionController нет SmoothCanvas!", this);
+            }
         }
 
         public override void OnClick()

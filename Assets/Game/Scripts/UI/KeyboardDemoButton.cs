@@ -15,7 +15,9 @@ namespace UI
         private void Awake()
         {
             if (_face == null)
+            {
                 Debug.LogError($"{nameof(KeyboardDemoButton)} on '{name}' requires an Image on its Face child.", this);
+            }
         }
 
         private void OnEnable() =>

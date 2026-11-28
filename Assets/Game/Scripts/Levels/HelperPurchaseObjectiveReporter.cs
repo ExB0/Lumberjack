@@ -29,7 +29,9 @@ namespace Levels
         private void OnDisable()
         {
             if (_shop != null)
+            {
                 _shop.PurchaseCommitted -= OnPurchaseCommitted;
+            }
 
             if (_objectivesTracker != null)
             {

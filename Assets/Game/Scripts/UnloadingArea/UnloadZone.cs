@@ -5,7 +5,6 @@ using DG.Tweening;
 using Environment;
 using Player;
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using UI;
 using UnityEngine;
@@ -393,7 +392,9 @@ namespace UnloadingArea
             BuiltTrader = BuiltStructure.GetComponentInChildren<Trader>(true);
 
             if (BuiltTrader != null)
+            {
                 Loaded?.Invoke(BuiltTrader);
+            }
 
             if (BuiltStructure.TryGetComponent(out UpgradableBuilding upgradableBuilding))
             {

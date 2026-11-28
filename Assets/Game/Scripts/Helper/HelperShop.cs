@@ -234,7 +234,9 @@ namespace Helper
                 _isPurchasing = false;
 
                 if (isSuccessful)
+                {
                     PurchaseCommitted?.Invoke(type, helper);
+                }
 
                 Changed?.Invoke();
             }

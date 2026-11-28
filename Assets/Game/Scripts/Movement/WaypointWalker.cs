@@ -37,7 +37,10 @@ namespace Movement
             _waitTimeAtPointWait = new WaitForSeconds(_waitTimeAtPoint);
 
             _mover = GetComponent<CharacterMover>();
-            if (_animator == null) _animator = GetComponent<Animator>();
+            if (_animator == null)
+            {
+                _animator = GetComponent<Animator>();
+            }
 
             if (_cameraTransform == null && Camera.main != null)
             {
@@ -55,11 +58,6 @@ namespace Movement
 
         private void OnEnable()
         {
-            //if (_waypoints.Length > 1 && _mover != null)
-            //{
-            //    StartPatrol();
-            //}
-
             StartPatrol();
         }
 
@@ -141,11 +139,6 @@ namespace Movement
             {
                 _animator.SetBool(_talkAnimParam, true);
             }
-
-            while (true)
-            {
-                yield return null;
-            }
         }
 
         private IEnumerator PatrolRoutine(int startIndex)
@@ -158,7 +151,7 @@ namespace Movement
                 yield break;
             }
 
-            while (true)
+            while (currentIndex < patrolLength)
             {
                 Transform targetPoint = _waypoints[currentIndex];
 
@@ -182,16 +175,9 @@ namespace Movement
 
                 currentIndex++;
 
-                if (currentIndex >= patrolLength)
+                if (_loop && currentIndex >= patrolLength)
                 {
-                    if (_loop)
-                    {
-                        currentIndex = 0;
-                    }
-                    else
-                    {
-                        break;
-                    }
+                    currentIndex = 0;
                 }
             }
 

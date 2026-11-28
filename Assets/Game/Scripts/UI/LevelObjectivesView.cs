@@ -49,7 +49,9 @@ namespace UI
             YG2.onSwitchLang -= OnLanguageChanged;
 
             if (_tracker != null)
+            {
                 _tracker.ProgressChanged -= OnProgressChanged;
+            }
         }
 
         public void Open()
@@ -101,14 +103,20 @@ namespace UI
             {
                 LevelObjectiveState objective = objectives[i];
                 if (objective.IsComplete)
+                {
                     completedCount++;
+                }
 
                 if (i < _rows.Count)
+                {
                     _rows[i].Bind(objective);
+                }
             }
 
             if (_completionText != null)
+            {
                 _completionText.text = $"{completedCount} / {objectives.Count}";
+            }
         }
     }
 }

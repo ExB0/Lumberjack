@@ -27,7 +27,7 @@ namespace UnloadingArea.Trading
                 return int.MaxValue;
             }
 
-            int available = _maxAmount - _soldAmount - _pendingAmount;
+            int available = _maxAmount - _soldAmount - PendingAmount;
 
             return Mathf.Max(0, available);
         }

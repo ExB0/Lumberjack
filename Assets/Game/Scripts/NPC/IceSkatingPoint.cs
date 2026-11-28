@@ -10,7 +10,11 @@ namespace NPC
 
         public bool TryReserve()
         {
-            if (IsOccupied) return false;
+            if (IsOccupied)
+            {
+                return false;
+            }
+
             IsOccupied = true;
             return true;
         }

@@ -1,7 +1,5 @@
 using Buildings;
 using TMPro;
-using UI;
-using UI.MainMenu.Buttons;
 using UnityEngine;
 
 namespace UI.MainMenu.Buttons
@@ -25,7 +23,9 @@ namespace UI.MainMenu.Buttons
             }
 
             if (!_buildingUpgradeBoard.TryGetComponent(out _targetCanvas))
+            {
                 Debug.LogError($"[{name}] На LevelSelectionController нет SmoothCanvas!", this);
+            }
         }
 
         public override void OnClick()

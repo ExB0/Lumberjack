@@ -201,13 +201,19 @@ namespace Loot
         private void ValidateComponents()
         {
             if (_collider == null)
+            {
                 Debug.LogError($"{name}: Collider missing.", this);
+            }
 
             if (_collectionAnimator == null)
+            {
                 Debug.LogError($"{name}: CollectionAnimator missing.", this);
+            }
 
             if (_levitationAnimation == null)
+            {
                 Debug.LogError($"{name}: LevitationAnimation missing.", this);
+            }
         }
     }
 }

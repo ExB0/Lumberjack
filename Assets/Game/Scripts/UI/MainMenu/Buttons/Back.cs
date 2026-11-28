@@ -15,10 +15,14 @@ namespace UI.MainMenu.Buttons
             _ownCanvas = GetComponentInParent<SmoothCanvas>();
 
             if (_menuController == null)
+            {
                 Debug.LogError($"[{name}] MenuController не назначен в инспекторе!", this);
+            }
 
             if (_ownCanvas == null)
+            {
                 Debug.LogError($"[{name}] SmoothCanvas не найден в родителях!", this);
+            }
         }
 
         public override void OnClick()

@@ -27,7 +27,10 @@ namespace IK
 
         private void Awake()
         {
-            if (_ik == null) _ik = GetComponent<ProceduralIK>();
+            if (_ik == null)
+            {
+                _ik = GetComponent<ProceduralIK>();
+            }
 
             _originalHandTarget = _ik.RightHandTarget;
         }

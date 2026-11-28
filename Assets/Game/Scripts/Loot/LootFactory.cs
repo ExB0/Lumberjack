@@ -14,7 +14,10 @@ namespace Loot
             Vector3 position,
             int amount = DefaultAmount)
         {
-            if (amount <= 0) return null;
+            if (amount <= 0)
+            {
+                return null;
+            }
 
             LootItem prefab = GetPrefab(lootType);
 
@@ -69,7 +72,10 @@ namespace Loot
 
         private LootItem GetPrefab(LootType lootType)
         {
-            if (_configs == null) return null;
+            if (_configs == null)
+            {
+                return null;
+            }
 
             for (int i = 0; i < _configs.Length; i++)
             {
@@ -79,7 +85,10 @@ namespace Loot
                 {
                     continue;
                 }
-                if (config.LootType == lootType) return config.Prefab;
+                if (config.LootType == lootType)
+                {
+                    return config.Prefab;
+                }
             }
 
             return null;

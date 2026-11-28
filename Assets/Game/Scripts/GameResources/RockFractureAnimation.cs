@@ -34,19 +34,29 @@ namespace GameResources
             _originalRenderers = owner.GetComponentsInChildren<MeshRenderer>(true);
             _originalEnabled = new bool[_originalRenderers.Length];
             for (int i = 0; i < _originalRenderers.Length; i++)
+            {
                 _originalEnabled[i] = _originalRenderers[i].enabled;
+            }
         }
 
         internal Tween Play(float pause, Action onComplete)
         {
             if (_prefab == null)
+            {
                 return DOVirtual.DelayedCall(Mathf.Max(0f, pause), () => onComplete?.Invoke(), false)
-                    .SetRecyclable(false);
+                                .SetRecyclable(false);
+            }
 
             EnsureFragments();
             Reset();
             foreach (MeshRenderer renderer in _originalRenderers)
-                if (renderer != null) renderer.enabled = false;
+            {
+                if (renderer != null)
+                {
+                    renderer.enabled = false;
+                }
+            }
+
             _fragments.SetActive(true);
             if (_dust != null)
             {
@@ -89,7 +99,13 @@ namespace GameResources
         internal void Reset()
         {
             for (int i = 0; i < _originalRenderers.Length; i++)
-                if (_originalRenderers[i] != null) _originalRenderers[i].enabled = _originalEnabled[i];
+            {
+                if (_originalRenderers[i] != null)
+                {
+                    _originalRenderers[i].enabled = _originalEnabled[i];
+                }
+            }
+
             if (_fragments == null)
             {
                 return;

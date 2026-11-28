@@ -1,5 +1,4 @@
 using Audio;
-using Paths;
 using Spawners;
 using System.Collections;
 using UnityEngine;

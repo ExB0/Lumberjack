@@ -53,9 +53,15 @@ namespace Spawners.Footprints
         {
             get
             {
-                if (_mover != null && _mover.IsMoving) return true;
+                if (_mover != null && _mover.IsMoving)
+                {
+                    return true;
+                }
 
-                if (_agent != null && _agent.velocity.sqrMagnitude > _minVelocity * _minVelocity) return true;
+                if (_agent != null && _agent.velocity.sqrMagnitude > _minVelocity * _minVelocity)
+                {
+                    return true;
+                }
 
                 return false;
             }

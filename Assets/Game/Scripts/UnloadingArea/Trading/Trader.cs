@@ -227,7 +227,10 @@ namespace UnloadingArea.Trading
             }
             finally
             {
-                if (_playerOperation == operation) _playerOperation = null;
+                if (_playerOperation == operation)
+                {
+                    _playerOperation = null;
+                }
 
                 operation.Dispose();
 

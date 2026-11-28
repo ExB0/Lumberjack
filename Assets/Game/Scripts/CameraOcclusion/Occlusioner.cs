@@ -74,7 +74,9 @@ namespace CameraOcclusion
 
                 if (hitTransform == _target ||
                     hitTransform.IsChildOf(_target))
+                {
                     continue;
+                }
 
                 var obstacle =
                     hit.collider.GetComponentInParent<OcclusionTarget>();

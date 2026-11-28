@@ -80,12 +80,16 @@ namespace Controller
 
                 if (obstacle == _moverTransform ||
                     obstacle.IsChildOf(_moverTransform))
+                {
                     continue;
+                }
 
                 if (Physics.GetIgnoreLayerCollision(
                     _moverTransform.gameObject.layer,
                     obstacle.gameObject.layer))
+                {
                     continue;
+                }
 
                 if (hit.normal.y > GroundNormalMinimumUp)
                 {

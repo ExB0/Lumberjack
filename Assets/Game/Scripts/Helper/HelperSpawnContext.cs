@@ -34,7 +34,9 @@ namespace Helper
         {
             if (prefab == null || trader == null || !trader.Supports(type) ||
                 trader.HelperSpawnPoint == null)
+            {
                 return null;
+            }
 
             if (!prefab.TryGetComponent(out NavMeshAgent template) ||
                 !template.enabled || !prefab.enabled || !prefab.gameObject.activeSelf)
@@ -65,7 +67,9 @@ namespace Helper
             helper.name = prefab.name;
             if (helper.GetComponent<NavMeshAgent>().isOnNavMesh &&
                 helper.Initialize(_registry, trader, _wallet, type))
+            {
                 return helper;
+            }
 
             Debug.LogError("Helper prefab configuration is incomplete.", helper);
             Object.Destroy(helper.gameObject);

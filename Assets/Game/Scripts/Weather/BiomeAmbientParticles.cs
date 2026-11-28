@@ -92,7 +92,9 @@ namespace Weather
                     layer.particles.Play(false);
                 }
                 else if (intensity <= 0f && layer.particles.IsAlive(false))
+                {
                     layer.particles.Stop(false, ParticleSystemStopBehavior.StopEmittingAndClear);
+                }
             }
         }
     }

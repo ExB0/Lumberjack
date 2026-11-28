@@ -44,7 +44,9 @@ namespace LeaderBoard
         {
             if (!YG2.isSDKEnabled || SaveManager.Instance == null ||
                 !YG2.infoYG.Leaderboards.enable || string.IsNullOrWhiteSpace(_leaderboardName))
+            {
                 return;
+            }
 
             string playerId = YG2.player.auth ? YG2.player.id : null;
             if (_playerId != playerId)
@@ -92,7 +94,9 @@ namespace LeaderBoard
         {
             if (name != _leaderboardName || requestId != _pendingRequest ||
                 !YG2.player.auth || YG2.player.id != _playerId)
+            {
                 return;
+            }
 
             if (!success)
             {

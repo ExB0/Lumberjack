@@ -165,7 +165,9 @@ namespace Controller
         private void RefreshProjection()
         {
             for (int i = 0; i < _vertices.Length; i++)
+            {
                 _vertices[i] = ProjectVertex(_vertices[i]);
+            }
 
             _mesh.vertices = _vertices;
             _mesh.RecalculateBounds();

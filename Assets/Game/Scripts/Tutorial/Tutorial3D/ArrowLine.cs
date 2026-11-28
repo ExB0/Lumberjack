@@ -62,7 +62,11 @@ namespace Tutorial.Tutorial3D
 
             if (!_target.gameObject.activeInHierarchy)
             {
-                if (line != null) line.positionCount = 0;
+                if (line != null)
+                {
+                    line.positionCount = 0;
+                }
+
                 return;
             }
 

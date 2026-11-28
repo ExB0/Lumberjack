@@ -54,7 +54,11 @@ namespace Buildings
             if (stage == null)
             {
                 _upgradeButton.SetText();
-                if (_requirementText != null) _requirementText.SetText(string.Empty);
+                if (_requirementText != null)
+                {
+                    _requirementText.SetText(string.Empty);
+                }
+
                 return;
             }
 
@@ -98,7 +102,11 @@ namespace Buildings
 
         private void ReleaseBuilding()
         {
-            if (_building != null) _building.Changed -= Refresh;
+            if (_building != null)
+            {
+                _building.Changed -= Refresh;
+            }
+
             _building = null;
         }
     }

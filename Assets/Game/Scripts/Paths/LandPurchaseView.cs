@@ -83,7 +83,11 @@ namespace Paths
 
         private bool RequireComponent(Object component, System.Type type, string consequence, ref bool isValid)
         {
-            if (component != null) return true;
+            if (component != null)
+            {
+                return true;
+            }
+
             Debug.LogError($"[{name}] Отсутствует компонент {type.Name}: {consequence}.", this);
             isValid = false;
             return false;
@@ -91,15 +95,30 @@ namespace Paths
 
         private void OnEnable()
         {
-            if (_purchaseData != null) _purchaseData.StateChanged += Refresh;
-            if (_zone != null) _zone.PresenceChanged += Refresh;
+            if (_purchaseData != null)
+            {
+                _purchaseData.StateChanged += Refresh;
+            }
+
+            if (_zone != null)
+            {
+                _zone.PresenceChanged += Refresh;
+            }
+
             Refresh();
         }
 
         private void OnDisable()
         {
-            if (_purchaseData != null) _purchaseData.StateChanged -= Refresh;
-            if (_zone != null) _zone.PresenceChanged -= Refresh;
+            if (_purchaseData != null)
+            {
+                _purchaseData.StateChanged -= Refresh;
+            }
+
+            if (_zone != null)
+            {
+                _zone.PresenceChanged -= Refresh;
+            }
         }
 
         private void Start()

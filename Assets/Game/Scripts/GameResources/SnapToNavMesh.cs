@@ -13,7 +13,10 @@ namespace GameResources
 
         private void Start()
         {
-            if (_snapOnStart) Snap();
+            if (_snapOnStart)
+            {
+                Snap();
+            }
         }
 
         [ContextMenu("Snap Now")]

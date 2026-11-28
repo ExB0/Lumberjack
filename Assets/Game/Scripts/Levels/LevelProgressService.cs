@@ -58,7 +58,9 @@ namespace Levels
 
             if (levels.Any(entry => entry.LevelIndex == levelIndex &&
                                    entry.Completed && entry.Score >= score))
+            {
                 return;
+            }
 
             LevelSaveEntry entry = levels.FirstOrDefault(
                 item => item.LevelIndex == levelIndex);

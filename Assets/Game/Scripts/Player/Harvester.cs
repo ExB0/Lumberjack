@@ -429,7 +429,9 @@ namespace Player
         private void LogHarvestIssue(string message, UnityEngine.Object context)
         {
             if (_logHarvestIssues)
+            {
                 Debug.LogWarning($"{nameof(Harvester)}: {message}", context);
+            }
         }
 
         private IEnumerator CloseHitWindowAfterDelay()

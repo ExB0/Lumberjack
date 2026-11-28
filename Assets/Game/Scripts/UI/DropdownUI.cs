@@ -1,6 +1,5 @@
 using UnityEngine;
 using DG.Tweening;
-using UnityEngine.UI;
 
 namespace UI
 {
@@ -102,8 +101,14 @@ namespace UI
 
         public void Toggle()
         {
-            if (isShown) Hide();
-            else Show();
+            if (isShown)
+            {
+                Hide();
+            }
+            else
+            {
+                Show();
+            }
         }
 
         private void KillTween()

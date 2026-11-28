@@ -34,7 +34,10 @@ namespace Player
 
         private void Awake()
         {
-            if (_transform == null) _transform = transform;
+            if (_transform == null)
+            {
+                _transform = transform;
+            }
 
             _startLocalPosition = _transform.localPosition;
             _startLocalRotation = _transform.localRotation;

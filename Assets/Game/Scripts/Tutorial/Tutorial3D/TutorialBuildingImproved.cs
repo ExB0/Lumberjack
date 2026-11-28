@@ -1,6 +1,4 @@
 using Buildings;
-using Tutorial.Tutorial3D;
-using UnityEngine;
 
 namespace Tutorial.Tutorial3D
 {

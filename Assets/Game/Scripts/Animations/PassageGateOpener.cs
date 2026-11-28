@@ -119,7 +119,9 @@ namespace Animations
                 for (int i = 0; i < _hinges.Length; i++)
                 {
                     if (_hinges[i].Hinge != null)
+                    {
                         _hinges[i].Hinge.localRotation = _startRotations[i];
+                    }
                 }
             }
 

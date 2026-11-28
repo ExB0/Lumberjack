@@ -1,5 +1,4 @@
 using Interfaces;
-using UI;
 using UnityEngine;
 
 namespace Tutorial
@@ -22,22 +21,34 @@ namespace Tutorial
 
         public void SetAlpha(float alpha)
         {
-            if (_group != null) _group.alpha = alpha;
+            if (_group != null)
+            {
+                _group.alpha = alpha;
+            }
         }
 
         public void SetScale(float scale)
         {
-            if (_rect != null) _rect.localScale = Vector3.one * scale;
+            if (_rect != null)
+            {
+                _rect.localScale = Vector3.one * scale;
+            }
         }
 
         public void SetPosition(Vector2 anchoredPosition)
         {
-            if (_rect != null) _rect.anchoredPosition = anchoredPosition;
+            if (_rect != null)
+            {
+                _rect.anchoredPosition = anchoredPosition;
+            }
         }
 
         public void SetRotation(float zDegrees)
         {
-            if (_rect != null) _rect.localRotation = Quaternion.Euler(0, 0, zDegrees);
+            if (_rect != null)
+            {
+                _rect.localRotation = Quaternion.Euler(0, 0, zDegrees);
+            }
         }
 
         public void SetActive(bool active) => gameObject.SetActive(active);

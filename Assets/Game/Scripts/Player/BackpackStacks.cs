@@ -37,7 +37,9 @@ namespace Player
                 foreach (ResourceStack stack in Stacks.Values)
                 {
                     if (stack != null && !stack.IsEmpty)
+                    {
                         count++;
+                    }
                 }
 
                 return count;

@@ -33,7 +33,10 @@ namespace Water
         private void OnEnable() => Bake();
         private void OnValidate()
         {
-            if (isActiveAndEnabled && !Application.isPlaying) Bake();
+            if (isActiveAndEnabled && !Application.isPlaying)
+            {
+                Bake();
+            }
         }
 
         [ContextMenu("Bake")]
@@ -44,7 +47,10 @@ namespace Water
             foamTexture.filterMode = FilterMode.Bilinear;
 
             var pixels = new Color32[resolution * resolution];
-            for (int i = 0; i < pixels.Length; i++) pixels[i] = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, byte.MaxValue);
+            for (int i = 0; i < pixels.Length; i++)
+            {
+                pixels[i] = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, byte.MaxValue);
+            }
 
             // √енерируем случайные точки €чеек
             var points = new Vector2[cellCount * cellCount];

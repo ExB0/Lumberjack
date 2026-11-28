@@ -1,5 +1,4 @@
 using DG.Tweening;
-using Loot;
 using Player;
 using System;
 using System.Collections.Generic;
@@ -257,7 +256,10 @@ namespace Interactables
 
         private bool HasResourcesToUnload(UnloadingAreaImpacter player)
         {
-            if (player == null || player.BackpackStacks == null) return false;
+            if (player == null || player.BackpackStacks == null)
+            {
+                return false;
+            }
 
             foreach (UnloadRequirement requirement in _requirements)
             {

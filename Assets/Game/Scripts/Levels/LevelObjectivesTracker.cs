@@ -61,7 +61,9 @@ namespace Levels
                 RegisterCollector(_playerCollector);
             }
             else
+            {
                 Debug.LogError("LevelObjectivesTracker: Player Collector is not assigned.", this);
+            }
 
             foreach (Collector collector in _registeredCollectors)
             {
@@ -87,7 +89,9 @@ namespace Levels
             }
 
             if (_campfireResourceTaker != null)
+            {
                 _campfireResourceTaker.Fired += HandleBonfireLit;
+            }
         }
 
         private void OnDisable()
@@ -95,7 +99,9 @@ namespace Levels
             foreach (Collector collector in _subscribedCollectors)
             {
                 if (collector != null)
+                {
                     collector.ItemCollected -= OnItemCollected;
+                }
             }
 
             _subscribedCollectors.Clear();
@@ -103,7 +109,9 @@ namespace Levels
             foreach (Trader trader in _subscribedTraders)
             {
                 if (trader != null)
+                {
                     trader.SaleCommitted -= OnSaleCommitted;
+                }
             }
 
             _subscribedTraders.Clear();
@@ -120,7 +128,9 @@ namespace Levels
             }
 
             if (_campfireResourceTaker != null)
+            {
                 _campfireResourceTaker.Fired -= HandleBonfireLit;
+            }
 
             _subscribedZones.Clear();
         }
@@ -157,7 +167,10 @@ namespace Levels
                 LevelObjectiveState state = new(definition);
                 if (definition.Type == LevelObjectiveType.ReachHelperSkillLevel ||
                     definition.Type == LevelObjectiveType.ReachAllHelperSkillsLevel)
+                {
                     state.AddProgress(1);
+                }
+
                 _objectives.Add(state);
                 _objectivesById.Add(definition.Id, state);
             }
@@ -217,13 +230,17 @@ namespace Levels
             _registeredCollectors.Remove(collector);
 
             if (_subscribedCollectors.Remove(collector) && collector != null)
+            {
                 collector.ItemCollected -= OnItemCollected;
+            }
         }
 
         private void SubscribeToCollector(Collector collector)
         {
             if (collector != null && _subscribedCollectors.Add(collector))
+            {
                 collector.ItemCollected += OnItemCollected;
+            }
         }
 
         public void ReportHelperPurchased(Loot.LootType lootType)
@@ -251,9 +268,13 @@ namespace Levels
                     AddProgress(objective, 1);
                 }
                 else if (objective.Definition.Type == LevelObjectiveType.ReachHelperSkillLevel)
+                {
                     AddProgress(objective, skillLevel - objective.CurrentAmount);
+                }
                 else if (objective.Definition.Type == LevelObjectiveType.ReachAllHelperSkillsLevel)
+                {
                     AddProgress(objective, lowestSkillLevel - objective.CurrentAmount);
+                }
             }
         }
 

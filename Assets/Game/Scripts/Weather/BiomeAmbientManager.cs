@@ -103,7 +103,9 @@ namespace Weather
             }
 
             for (int i = 0; i < _currentIntensities.Length; i++)
+            {
                 _currentIntensities[i] = 0f;
+            }
         }
 
         private void LateUpdate()

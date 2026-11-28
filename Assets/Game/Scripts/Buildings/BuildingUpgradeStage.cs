@@ -28,7 +28,10 @@ namespace Buildings
         /// </summary>
         public bool CanDeposit(BackpackStacks backpack)
         {
-            if (_costs == null || backpack == null) return false;
+            if (_costs == null || backpack == null)
+            {
+                return false;
+            }
 
             foreach (var cost in _costs)
             {
@@ -52,7 +55,10 @@ namespace Buildings
         /// </summary>
         public bool Deposit(BackpackStacks backpack)
         {
-            if (_costs == null || backpack == null) return true;
+            if (_costs == null || backpack == null)
+            {
+                return true;
+            }
 
             bool isFullyPaid = true;
 

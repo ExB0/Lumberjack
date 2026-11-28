@@ -199,7 +199,9 @@ namespace Paths
         {
             if (prefab == null || !prefab.TryGetComponent(out PathSegment segment) ||
                 !segment.HasSurface || !segment.HasCenteredBoxSurface)
+            {
                 return false;
+            }
 
             Vector3 scale = prefab.transform.localScale;
             return scale.x > 0f && scale.y > 0f && scale.z > 0f;
@@ -227,7 +229,9 @@ namespace Paths
                 if (!IsFittedPrefab(_segmentPrefab) ||
                     (_endCapPrefab != null && !IsFittedPrefab(_endCapPrefab)) ||
                     (transform.lossyScale - Vector3.one).sqrMagnitude > ScaleDeviationThresholdSquared)
+                {
                     return false;
+                }
 
                 Vector3 span = _endPoint.position - _startPoint.position;
                 if (Vector3.Cross(span.normalized, Vector3.up).sqrMagnitude < VerticalSpanCrossThresholdSquared)

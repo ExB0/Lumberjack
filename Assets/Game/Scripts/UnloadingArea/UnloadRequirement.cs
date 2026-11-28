@@ -12,7 +12,7 @@ namespace UnloadingArea
 
         public UnloadRequirement(LootType targetLootType, int amountToTake) : base()
         {
-            _lootType = targetLootType;
+            LootType = targetLootType;
             _requiredAmount = amountToTake;
         }
 
@@ -43,7 +43,7 @@ namespace UnloadingArea
 
         private int CalculateRemaining()
         {
-            int available = _requiredAmount - UnloadedAmount - _pendingAmount;
+            int available = _requiredAmount - UnloadedAmount - PendingAmount;
             return Mathf.Max(0, available);
         }
     }

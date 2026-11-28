@@ -86,11 +86,15 @@ namespace Buildings
 
         private void OnEnable()
         {
-            if (_appearEffect != null) 
+            if (_appearEffect != null)
+            {
                 _appearEffect.Builted += SetBackpackStacks;
+            }
 
-            if (_backpack != null) 
+            if (_backpack != null)
+            {
                 _backpack.ResourceChanged += OnResourceChanged;
+            }
         }
 
         private void Start()
@@ -108,11 +112,15 @@ namespace Buildings
 
         private void OnDisable()
         {
-            if (_appearEffect != null) 
+            if (_appearEffect != null)
+            {
                 _appearEffect.Builted -= SetBackpackStacks;
+            }
 
-            if (_backpack != null) 
+            if (_backpack != null)
+            {
                 _backpack.ResourceChanged -= OnResourceChanged;
+            }
         }
 
         public int GetFOV()
@@ -189,12 +197,16 @@ namespace Buildings
             }
 
             if (_backpack != null)
+            {
                 _backpack.ResourceChanged -= OnResourceChanged;
+            }
 
             _backpack = backpackStacks;
 
             if (_backpack != null)
+            {
                 _backpack.ResourceChanged += OnResourceChanged;
+            }
 
             NotifyChanged();
         }
@@ -237,8 +249,14 @@ namespace Buildings
 
             if (previous != null)
             {
-                if (_destroyPreviousVisual) Destroy(previous);
-                else previous.SetActive(false);
+                if (_destroyPreviousVisual)
+                {
+                    Destroy(previous);
+                }
+                else
+                {
+                    previous.SetActive(false);
+                }
             }
 
             _appearEffect.PlayWithPrefab(stage.Prefab, position, rotation, (createdObject) =>
@@ -247,7 +265,10 @@ namespace Buildings
                 {
                     createdObject.name = stage.Prefab.name;
 
-                    if (_previewPoint != null) createdObject.transform.SetParent(_previewPoint, true);
+                    if (_previewPoint != null)
+                    {
+                        createdObject.transform.SetParent(_previewPoint, true);
+                    }
 
                     EnsureClickCollider(createdObject);
 
@@ -293,7 +314,10 @@ namespace Buildings
                     continue;
                 }
                 if (!hasBounds) { bounds = r.bounds; hasBounds = true; }
-                else bounds.Encapsulate(r.bounds);
+                else
+                {
+                    bounds.Encapsulate(r.bounds);
+                }
             }
 
             if (!hasBounds)
@@ -388,7 +412,9 @@ namespace Buildings
             {
                 if (renderer == null || !renderer.enabled ||
                     !renderer.gameObject.activeInHierarchy)
+                {
                     continue;
+                }
 
                 if (!hasBounds)
                 {
@@ -459,7 +485,9 @@ namespace Buildings
 
                     if (horizontal > depth * tanHorizontal ||
                         vertical > depth * tanVertical)
+                    {
                         return false;
+                    }
                 }
 
                 return true;
@@ -488,7 +516,9 @@ namespace Buildings
                             minZ = testZ;
                         }
                         else
+                        {
                             maxZ = testZ;
+                        }
 
                         break;
                     }
@@ -498,7 +528,9 @@ namespace Buildings
                         minZ = testZ;
                     }
                     else
+                    {
                         maxZ = testZ;
+                    }
 
                     step *= 2f;
                 }
@@ -519,7 +551,9 @@ namespace Buildings
                             minZ = middle;
                         }
                         else
+                        {
                             maxZ = middle;
+                        }
                     }
                     else
                     {
@@ -528,7 +562,9 @@ namespace Buildings
                             maxZ = middle;
                         }
                         else
+                        {
                             minZ = middle;
+                        }
                     }
                 }
 

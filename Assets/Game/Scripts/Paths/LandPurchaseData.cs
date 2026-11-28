@@ -1,5 +1,4 @@
 using System;
-using DG.Tweening;
 using Player;
 using UnityEngine;
 
@@ -10,16 +9,13 @@ namespace Paths
         private const float MinimumLoadingDuration = 0.01f;
 
         [Header("Purchase")]
-        [SerializeField] protected PlayerWallet _wallet;
-        [SerializeField, Min(0.01f)] protected float _loadingDuration = 3f;
+        [SerializeField] private PlayerWallet _wallet;
+        [SerializeField, Min(MinimumLoadingDuration)] private float _loadingDuration = 3f;
 
-        protected Collider[] _blockerColliders;
-        protected Vector3 _blockersStartPosition;
-        protected Tween _sinkTween;
-        protected bool _isProcessing;
-        protected bool _isConfigured;
-        protected PathSpawner _path;
-        protected BridgeActivationAreaColor _activationAreaColor;
+        [SerializeField] private Transform _passageBlockersRoot;
+
+        private Collider[] _blockerColliders;
+        private PathSpawner _path;
 
         public event Action StateChanged;
 
@@ -31,26 +27,34 @@ namespace Paths
         public float LoadingDuration => Mathf.Max(MinimumLoadingDuration, _loadingDuration);
 
         public virtual bool CanPurchase =>
-            _isConfigured &&
+            IsConfigured &&
             isActiveAndEnabled &&
-            !_isProcessing &&
+            !IsProcessing &&
             !IsPurchased &&
             HasEnoughMoney &&
             _path != null &&
             !_path.IsBuilding &&
             !_path.IsBuilt;
 
+        protected bool IsConfigured { get; set; }
+
+        protected bool IsProcessing { get; set; }
+
+        protected BridgeActivationAreaColor ActivationAreaColor { get; set; }
+
+        protected PlayerWallet Wallet => _wallet;
+
         protected virtual void Awake()
         {
             _path = GetComponentInChildren<PathSpawner>(true);
-            _activationAreaColor = GetComponentInChildren<BridgeActivationAreaColor>(true);
+            ActivationAreaColor = GetComponentInChildren<BridgeActivationAreaColor>(true);
 
-            _isConfigured =
+            IsConfigured =
                 _wallet != null &&
                 _path != null &&
                 TryCacheBlockers();
 
-            if (!_isConfigured)
+            if (!IsConfigured)
             {
                 Debug.LogError(
                     "LandPurchaseData: проверь Wallet, PathSpawner и PassageBlockers. " +
@@ -69,32 +73,20 @@ namespace Paths
 
         protected virtual void OnEnable()
         {
-            if (!_isConfigured)
+            if (!IsConfigured)
             {
                 return;
             }
 
             _wallet.MoneyChanged += OnMoneyChanged;
-            _path.Built += OnPathBuilt;
-
-            if (IsPurchased && _path.IsBuilt)
-            {
-                OnPathBuilt();
-            }
         }
 
         protected virtual void OnDisable()
         {
             if (_wallet != null)
+            {
                 _wallet.MoneyChanged -= OnMoneyChanged;
-
-            if (_path != null)
-                _path.Built -= OnPathBuilt;
-        }
-
-        protected virtual void OnDestroy()
-        {
-            _sinkTween?.Kill();
+            }
         }
 
         public virtual bool TryPurchase()
@@ -104,7 +96,7 @@ namespace Paths
                 return false;
             }
 
-            _isProcessing = true;
+            IsProcessing = true;
 
             bool pathWasActive = _path.gameObject.activeSelf;
             bool pathWasEnabled = _path.enabled;
@@ -131,29 +123,36 @@ namespace Paths
                 return false;
             }
 
-            if (_activationAreaColor != null)
+            if (ActivationAreaColor != null)
             {
-                _activationAreaColor.DisableArea();
+                ActivationAreaColor.DisableArea();
             }
 
             FinishProcessing();
             return true;
         }
 
-        protected void RestorePathActivation(bool wasActive, bool wasEnabled)
+        private void RestorePathActivation(bool wasActive, bool wasEnabled)
         {
             _path.enabled = wasEnabled;
             _path.gameObject.SetActive(wasActive);
         }
 
-        protected int GetPrice()
+        private int GetPrice()
         {
             LandPurchaseView purchaseView = GetComponent<LandPurchaseView>();
             return purchaseView != null && purchaseView.enabled ? purchaseView.Price : int.MaxValue;
         }
 
-        protected bool TryCacheBlockers()
+        private bool TryCacheBlockers()
         {
+            if (_passageBlockersRoot == null)
+            {
+                return false;
+            }
+
+            _blockerColliders = _passageBlockersRoot.GetComponentsInChildren<Collider>(true);
+
             if (_blockerColliders.Length == 0)
             {
                 return false;
@@ -172,21 +171,13 @@ namespace Paths
 
         protected void FinishProcessing()
         {
-            _isProcessing = false;
+            IsProcessing = false;
             StateChanged?.Invoke();
         }
 
         protected virtual void OnMoneyChanged(int money)
         {
             StateChanged?.Invoke();
-        }
-
-        protected virtual void OnPathBuilt()
-        {
-            if (!IsPurchased)
-            {
-                return;
-            }
         }
     }
 }

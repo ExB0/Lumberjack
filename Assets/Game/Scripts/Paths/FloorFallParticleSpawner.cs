@@ -55,13 +55,17 @@ namespace Paths
         private void OnEnable()
         {
             if (_fallController != null)
+            {
                 _fallController.SegmentLanded += OnSegmentLanded;
+            }
         }
 
         private void OnDisable()
         {
             if (_fallController != null)
+            {
                 _fallController.SegmentLanded -= OnSegmentLanded;
+            }
         }
 
         private void OnSegmentLanded(Segment segment)

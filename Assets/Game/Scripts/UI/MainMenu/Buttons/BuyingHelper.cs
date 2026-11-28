@@ -1,5 +1,3 @@
-using UI;
-using UI.MainMenu.Buttons;
 using UnityEngine;
 
 namespace UI.MainMenu.Buttons
@@ -22,7 +20,9 @@ namespace UI.MainMenu.Buttons
             }
 
             if (!_shopHelper.TryGetComponent(out _targetCanvas))
+            {
                 Debug.LogError($"[{name}] На LevelSelectionController нет SmoothCanvas!", this);
+            }
         }
 
         public override void OnClick()

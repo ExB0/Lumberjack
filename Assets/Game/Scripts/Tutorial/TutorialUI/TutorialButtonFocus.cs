@@ -43,7 +43,10 @@ namespace Tutorial.TutorialUI
 
         private void LateUpdate()
         {
-            if (_rectTransform != null) Refresh();
+            if (_rectTransform != null)
+            {
+                Refresh();
+            }
         }
 
         private void OnDisable() => Hide();
@@ -100,16 +103,38 @@ namespace Tutorial.TutorialUI
             RectTransform rect = image.rectTransform;
             Vector2 position = new Vector2(x - bounds.xMin, y - bounds.yMin);
             Vector2 size = new Vector2(width, height);
-            if (rect.anchoredPosition != position) rect.anchoredPosition = position;
-            if (rect.sizeDelta != size) rect.sizeDelta = size;
+            if (rect.anchoredPosition != position)
+            {
+                rect.anchoredPosition = position;
+            }
+
+            if (rect.sizeDelta != size)
+            {
+                rect.sizeDelta = size;
+            }
         }
 
         private void SetVisible(bool visible)
         {
-            if (_top != null) _top.enabled = visible;
-            if (_bottom != null) _bottom.enabled = visible;
-            if (_left != null) _left.enabled = visible;
-            if (_right != null) _right.enabled = visible;
+            if (_top != null)
+            {
+                _top.enabled = visible;
+            }
+
+            if (_bottom != null)
+            {
+                _bottom.enabled = visible;
+            }
+
+            if (_left != null)
+            {
+                _left.enabled = visible;
+            }
+
+            if (_right != null)
+            {
+                _right.enabled = visible;
+            }
         }
     }
 }

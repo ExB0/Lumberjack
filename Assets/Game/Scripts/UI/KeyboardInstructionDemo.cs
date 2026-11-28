@@ -125,7 +125,9 @@ namespace UI
                         .OnComplete(() =>
                         {
                             if (!_buttons.Exists(item => item.WasPressed))
+                            {
                                 _demoSequence?.Play();
+                            }
                         });
                 }
             }

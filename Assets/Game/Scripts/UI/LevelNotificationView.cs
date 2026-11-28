@@ -24,6 +24,7 @@ namespace UI
         [SerializeField] private UnityEvent _onHidden = new UnityEvent();
 
         private WaitForSeconds _showDurationWait;
+        private WaitForSecondsRealtime _unscaledShowDurationWait;
 
         private TypewriterEffect _typewriterEffect;
 
@@ -51,7 +52,9 @@ namespace UI
             if (pressed || Input.GetKeyDown(KeyCode.Space) ||
                 Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter) ||
                 (_typewriterEffect != null && Input.anyKeyDown))
+            {
                 Advance();
+            }
         }
 
         public void Advance()
@@ -66,7 +69,9 @@ namespace UI
                 _typewriterEffect.CompleteTyping();
             }
             else
+            {
                 Close();
+            }
         }
 
         private void Close()
@@ -90,6 +95,7 @@ namespace UI
         private void Awake()
         {
             _showDurationWait = new WaitForSeconds(_showDuration);
+            _unscaledShowDurationWait = new WaitForSecondsRealtime(_showDuration);
 
             if (_target == null)
             {
@@ -108,13 +114,17 @@ namespace UI
         private void OnEnable()
         {
             if (_target != null)
+            {
                 _target.Reached += OnReached;
+            }
         }
 
         private void OnDisable()
         {
             if (_target != null)
+            {
                 _target.Reached -= OnReached;
+            }
 
             if (_routine != null) { StopCoroutine(_routine); _routine = null; }
             SetVisible(false);
@@ -142,10 +152,14 @@ namespace UI
 
             if (_useUnscaledTime)
             {
-                yield return new WaitForSecondsRealtime(_showDuration);
+                _unscaledShowDurationWait.waitTime = _showDuration;
+                _unscaledShowDurationWait.Reset();
+                yield return _unscaledShowDurationWait;
             }
             else
+            {
                 yield return _showDurationWait;
+            }
 
             _routine = null;
             Close();

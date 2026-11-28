@@ -26,7 +26,11 @@ namespace Tutorial.Tutorial3D
             _lootType = lootType;
             _requiredAmount = UnityEngine.Mathf.Max(1, requiredAmount);
 
-            if (_zone != null) _zone.Loaded += AttachTrader;
+            if (_zone != null)
+            {
+                _zone.Loaded += AttachTrader;
+            }
+
             AttachTrader(trader != null ? trader : _zone != null ? _zone.BuiltTrader : null);
         }
 
@@ -34,9 +38,16 @@ namespace Tutorial.Tutorial3D
 
         public void Dispose()
         {
-            if (_zone != null) _zone.Loaded -= AttachTrader;
+            if (_zone != null)
+            {
+                _zone.Loaded -= AttachTrader;
+            }
+
             if (_trader != null)
+            {
                 _trader.SaleCommitted -= OnSaleCommitted;
+            }
+
             _trader = null;
         }
 
@@ -46,9 +57,16 @@ namespace Tutorial.Tutorial3D
             {
                 return;
             }
-            if (_trader != null) _trader.SaleCommitted -= OnSaleCommitted;
+            if (_trader != null)
+            {
+                _trader.SaleCommitted -= OnSaleCommitted;
+            }
+
             _trader = trader;
-            if (_trader != null) _trader.SaleCommitted += OnSaleCommitted;
+            if (_trader != null)
+            {
+                _trader.SaleCommitted += OnSaleCommitted;
+            }
         }
 
         private void OnSaleCommitted(

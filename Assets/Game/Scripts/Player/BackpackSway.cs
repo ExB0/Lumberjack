@@ -42,7 +42,9 @@ namespace Player
         private void OnDisable()
         {
             if (_mover != null)
+            {
                 _mover.MovingChanged -= OnMovingChanged;
+            }
 
             StopSway();
             _returnTween?.Kill();

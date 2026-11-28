@@ -22,7 +22,9 @@ namespace Audio
             for (int i = 0; i < count; i++)
             {
                 if (_musicSources[i] != null)
+                {
                     _sourceVolumes[i] = _musicSources[i].volume;
+                }
             }
         }
 

@@ -52,8 +52,15 @@ namespace UnloadingArea
                     int oldIndex = oldTris[i + j];
 
                     newVerts.Add(oldVerts[oldIndex]);
-                    if (oldNormals.Length > 0) newNormals.Add(oldNormals[oldIndex]);
-                    if (oldUV.Length > 0) newUV.Add(oldUV[oldIndex]);
+                    if (oldNormals.Length > 0)
+                    {
+                        newNormals.Add(oldNormals[oldIndex]);
+                    }
+
+                    if (oldUV.Length > 0)
+                    {
+                        newUV.Add(oldUV[oldIndex]);
+                    }
 
                     newBary.Add(barycentric[j]);
                     newTris.Add(newVerts.Count - 1);
@@ -61,8 +68,15 @@ namespace UnloadingArea
             }
 
             mesh.SetVertices(newVerts);
-            if (newNormals.Count == newVerts.Count) mesh.SetNormals(newNormals);
-            if (newUV.Count == newVerts.Count) mesh.SetUVs(0, newUV);
+            if (newNormals.Count == newVerts.Count)
+            {
+                mesh.SetNormals(newNormals);
+            }
+
+            if (newUV.Count == newVerts.Count)
+            {
+                mesh.SetUVs(0, newUV);
+            }
 
             mesh.SetUVs(1, newBary);
             mesh.SetTriangles(newTris, 0);

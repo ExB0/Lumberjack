@@ -106,7 +106,9 @@ namespace Room
                 _camera.orthographicSize = _baseOrthoSize;
             }
             else
+            {
                 _camera.fieldOfView = _baseFOV;
+            }
         }
     }
 }

@@ -35,7 +35,9 @@ namespace UI
             }
 
             if (_progressText != null)
+            {
                 _progressText.text = $"{objective.CurrentAmount} / {objective.RequiredAmount}";
+            }
 
             if (_progressFill != null)
             {

@@ -70,10 +70,14 @@ namespace Helper
         private void OnEnable()
         {
             if (_wallet != null)
+            {
                 _wallet.MoneyChanged += OnMoneyChanged;
+            }
 
             if (_levelTracker != null)
+            {
                 _levelTracker.Completed += OnLevelCompleted;
+            }
         }
 
         private void Start()
@@ -91,10 +95,14 @@ namespace Helper
         private void OnDisable()
         {
             if (_wallet != null)
+            {
                 _wallet.MoneyChanged -= OnMoneyChanged;
+            }
 
             if (_levelTracker != null)
+            {
                 _levelTracker.Completed -= OnLevelCompleted;
+            }
         }
 
         public void Register(Helper helper)

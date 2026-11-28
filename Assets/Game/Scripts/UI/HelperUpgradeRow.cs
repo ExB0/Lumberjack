@@ -32,7 +32,9 @@ namespace UI
         private void OnEnable()
         {
             if (_upgrades != null)
+            {
                 _upgrades.Changed += Refresh;
+            }
 
             YG2.onSwitchLang += OnLanguageChanged;
             Refresh();
@@ -48,7 +50,9 @@ namespace UI
             YG2.onSwitchLang -= OnLanguageChanged;
 
             if (_upgrades != null)
+            {
                 _upgrades.Changed -= Refresh;
+            }
         }
 
         private void OnDestroy()

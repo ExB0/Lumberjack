@@ -108,7 +108,9 @@ namespace Player
                 ReachTowardButterfly(_currentButterfly);
             }
             else
+            {
                 ReturnHandHome();
+            }
         }
 
         private Transform FindClosestButterfly()
@@ -216,7 +218,9 @@ namespace Player
                 Destroy(butterfly.gameObject);
             }
             else
+            {
                 butterfly.gameObject.SetActive(false);
+            }
         }
     }
 }

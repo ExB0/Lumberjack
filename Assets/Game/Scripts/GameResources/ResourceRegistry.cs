@@ -26,7 +26,10 @@ namespace GameResources
             {
                 return;
             }
-            if (!_resources.Contains(resource)) _resources.Add(resource);
+            if (!_resources.Contains(resource))
+            {
+                _resources.Add(resource);
+            }
         }
 
         public void Unregister(Resource resource)

@@ -23,12 +23,17 @@ namespace Tutorial.Tutorial3D
         private void OnCollected(Loot.LootType type, int amount)
         {
             if (type == _lootType && amount > 0)
+            {
                 _collectedAmount += Mathf.Min(_requiredAmount - _collectedAmount, amount);
+            }
         }
 
         public void Dispose()
         {
-            if (_collector != null) _collector.ItemCollected -= OnCollected;
+            if (_collector != null)
+            {
+                _collector.ItemCollected -= OnCollected;
+            }
         }
     }
 }

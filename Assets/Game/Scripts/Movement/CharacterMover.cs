@@ -13,10 +13,10 @@ namespace Movement
         private const float FacingDirectionThresholdSquared = 0.01f;
         private const float RecoveryNavMeshSearchRadius = 2f;
 
-        private const string _walkStateName = "HumanF@Walk01_Forward";
-        private const string _idleStateName = "HumanM@Idle01";
-        private const float _arrivalThreshold = 0.1f;
-        private const float _durationAnimationMixing = 0.2f;
+        private const string WalkStateName = "HumanF@Walk01_Forward";
+        private const string IdleStateName = "HumanM@Idle01";
+        private const float ArrivalThreshold = 0.1f;
+        private const float DurationAnimationMixing = 0.2f;
 
         [Header("Настройки поворота")]
         [SerializeField] private float _rotationDuration = 0.3f;
@@ -24,6 +24,7 @@ namespace Movement
         private Animator _animator;
         private NavMeshAgent _agent;
         private bool _isWalking;
+        private WaitUntil _destinationReached;
 
         private void Awake()
         {
@@ -31,6 +32,9 @@ namespace Movement
             _agent = GetComponent<NavMeshAgent>();
 
             _agent.updateRotation = false;
+            _destinationReached = new WaitUntil(() =>
+                !_agent.pathPending &&
+                _agent.remainingDistance <= _agent.stoppingDistance + ArrivalThreshold);
         }
 
         public void WarpToNavMesh()
@@ -59,7 +63,7 @@ namespace Movement
             }
 
             BeginWalking(targetPosition);
-            yield return WaitForDestinationReached();
+            yield return _destinationReached;
             StopWalking();
         }
 
@@ -74,12 +78,18 @@ namespace Movement
         public void StopMovement()
         {
             transform.DOKill();
-            if (_isWalking) StopWalking();
+            if (_isWalking)
+            {
+                StopWalking();
+            }
         }
 
         private bool TrySetOnNavMesh()
         {
-            if (_agent.isOnNavMesh) return true;
+            if (_agent.isOnNavMesh)
+            {
+                return true;
+            }
 
             if (NavMesh.SamplePosition(transform.position, out NavMeshHit hit, RecoveryNavMeshSearchRadius, NavMesh.AllAreas))
             {
@@ -94,14 +104,7 @@ namespace Movement
             _isWalking = true;
             _agent.isStopped = false;
             _agent.SetDestination(targetPosition);
-            _animator.CrossFade(_walkStateName, _durationAnimationMixing);
-        }
-
-        private IEnumerator WaitForDestinationReached()
-        {
-            yield return new WaitUntil(() =>
-                !_agent.pathPending &&
-                _agent.remainingDistance <= _agent.stoppingDistance + _arrivalThreshold);
+            _animator.CrossFade(WalkStateName, DurationAnimationMixing);
         }
 
         private void StopWalking()
@@ -114,7 +117,7 @@ namespace Movement
             _isWalking = false;
             _agent.isStopped = true;
             _agent.ResetPath();
-            _animator.CrossFade(_idleStateName, _durationAnimationMixing);
+            _animator.CrossFade(IdleStateName, DurationAnimationMixing);
         }
     }
 }

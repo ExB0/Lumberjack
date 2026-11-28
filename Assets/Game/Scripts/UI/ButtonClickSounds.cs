@@ -11,19 +11,23 @@ namespace UI
         private void OnEnable()
         {
             foreach (var button in _buttons)
+            {
                 if (button != null)
                 {
                     button.onClick.AddListener(PlayClick);
                 }
+            }
         }
 
         private void OnDisable()
         {
             foreach (var button in _buttons)
+            {
                 if (button != null)
                 {
                     button.onClick.RemoveListener(PlayClick);
                 }
+            }
         }
 
         private void PlayClick()

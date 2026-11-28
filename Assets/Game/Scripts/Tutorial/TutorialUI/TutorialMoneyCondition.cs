@@ -24,7 +24,9 @@ namespace Tutorial.TutorialUI
         protected override void OnStopMonitoring()
         {
             if (_wallet != null)
+            {
                 _wallet.MoneyChanged -= OnMoneyChanged;
+            }
         }
 
         private void OnMoneyChanged(int _)

@@ -1,5 +1,4 @@
 using Tutorial;
-using UI;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
@@ -20,14 +19,24 @@ namespace Controller
         private void OnDisable()
         {
             YG.YG2.onGetSDKData -= RefreshDeviceMode;
-            if (_joystick != null) _joystick.ResetInput();
+            if (_joystick != null)
+            {
+                _joystick.ResetInput();
+            }
         }
         public void RefreshDeviceMode()
         {
             var graphic = GetComponent<UnityEngine.UI.Graphic>();
             bool isTouchDevice = DeviceDetector.IsTouchDevice;
-            if (graphic != null) graphic.raycastTarget = isTouchDevice;
-            if (!isTouchDevice && _joystick != null) _joystick.ResetInput();
+            if (graphic != null)
+            {
+                graphic.raycastTarget = isTouchDevice;
+            }
+
+            if (!isTouchDevice && _joystick != null)
+            {
+                _joystick.ResetInput();
+            }
         }
         public void Init(Joystick joystick)
         {

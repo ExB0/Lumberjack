@@ -20,13 +20,17 @@ namespace Crane
         private void OnEnable()
         {
             if (_craneController != null)
+            {
                 _craneController.OnWinchMoving += SyncRope;
+            }
         }
 
         private void OnDisable()
         {
             if (_craneController != null)
+            {
                 _craneController.OnWinchMoving -= SyncRope;
+            }
         }
 
         private void SyncRope(float targetY, float duration)

@@ -158,7 +158,10 @@ namespace Buildings
 
         private static bool IsSkipped(string materialName)
         {
-            if (string.IsNullOrEmpty(materialName)) return false;
+            if (string.IsNullOrEmpty(materialName))
+            {
+                return false;
+            }
 
             return materialName.IndexOf("Glass", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
                    materialName.IndexOf("Metal", System.StringComparison.OrdinalIgnoreCase) >= 0 ||

@@ -5,7 +5,6 @@ using DG.Tweening;
 using Controller;
 using Player;
 using Movement;
-using YG;
 using Levels;
 
 namespace NPC
@@ -38,8 +37,15 @@ namespace NPC
 
         private void Start()
         {
-            if (_panelCanvasGroup != null) _panelCanvasGroup.alpha = 0f;
-            if (_whiteFlashScreen != null) _whiteFlashScreen.color = new Color(1, 1, 1, 0);
+            if (_panelCanvasGroup != null)
+            {
+                _panelCanvasGroup.alpha = 0f;
+            }
+
+            if (_whiteFlashScreen != null)
+            {
+                _whiteFlashScreen.color = new Color(1, 1, 1, 0);
+            }
         }
 
         private void OnEnable()

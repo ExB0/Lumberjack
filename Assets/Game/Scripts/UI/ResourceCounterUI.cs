@@ -25,8 +25,10 @@ namespace UI
             }
 
             if (!TryGetComponent(out _layout))
+            {
                 _layout = gameObject.AddComponent<
-                    UnityEngine.UI.LayoutElement>();
+                                UnityEngine.UI.LayoutElement>();
+            }
 
             _amountText = GetComponentInChildren<TMP_Text>(true);
         }
@@ -39,7 +41,9 @@ namespace UI
         private void OnEnable()
         {
             if (_backpack != null)
+            {
                 _backpack.ResourceChanged += OnResourceChanged;
+            }
 
             Refresh();
         }
@@ -47,7 +51,9 @@ namespace UI
         private void OnDisable()
         {
             if (_backpack != null)
+            {
                 _backpack.ResourceChanged -= OnResourceChanged;
+            }
         }
 
         private void OnResourceChanged(LootType type, int amount)
@@ -71,9 +77,11 @@ namespace UI
             bool visible = amount > 0;
 
             if (_amountText != null)
+            {
                 _amountText.text = visible
-                    ? amount.ToString()
-                    : string.Empty;
+                                ? amount.ToString()
+                                : string.Empty;
+            }
 
             if (_group != null)
             {

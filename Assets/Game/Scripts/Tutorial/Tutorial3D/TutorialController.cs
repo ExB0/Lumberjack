@@ -108,7 +108,9 @@ namespace Tutorial.Tutorial3D
                 Finish();
             }
             else
+            {
                 ShowStep(nextIndex);
+            }
         }
 
         public void Skip()
@@ -138,7 +140,11 @@ namespace Tutorial.Tutorial3D
 
             if (step.Type == TutorialStepType.ClickButton)
             {
-                if (_arrow != null) _arrow.Hide();
+                if (_arrow != null)
+                {
+                    _arrow.Hide();
+                }
+
                 if (_buttonFocus != null)
                 {
                     _buttonFocus.Show(step.Button.transform as RectTransform);
@@ -148,7 +154,9 @@ namespace Tutorial.Tutorial3D
                     _uiArrow.SetTarget(step.Button.transform as RectTransform);
                 }
                 else
+                {
                     Debug.LogError("TutorialController: UI Arrow is not assigned for a button step.", this);
+                }
             }
             else
             {
@@ -168,7 +176,10 @@ namespace Tutorial.Tutorial3D
             {
                 _guidedResource = FindTargetComponent<Resource>(step.Target);
                 if (_guidedResource != null && _guidedResource.IsAvailable)
+                {
                     _arrow?.SetTarget(_guidedResource.transform);
+                }
+
                 RefreshResourceTarget();
             }
         }
@@ -210,7 +221,11 @@ namespace Tutorial.Tutorial3D
             foreach (var candidate in FindObjectsOfType<Resource>())
             {
                 if (candidate.gameObject.scene != gameObject.scene || !candidate.IsAvailable ||
-                    candidate.LootType != _resourceLootType.Value) continue;
+                    candidate.LootType != _resourceLootType.Value)
+                {
+                    continue;
+                }
+
                 float distance = (candidate.transform.position - origin).sqrMagnitude;
                 if (distance >= nearest)
                 {
@@ -220,7 +235,10 @@ namespace Tutorial.Tutorial3D
                 _guidedResource = candidate;
             }
 
-            if (_guidedResource != null) _arrow.SetTarget(_guidedResource.transform);
+            if (_guidedResource != null)
+            {
+                _arrow.SetTarget(_guidedResource.transform);
+            }
         }
 
         private void Finish()
@@ -268,7 +286,11 @@ namespace Tutorial.Tutorial3D
                 case TutorialStepType.CollectResource:
                     {
                         Collector collector = GetCollector();
-                        if (collector == null) return InvalidStep("Player Collector is missing.");
+                        if (collector == null)
+                        {
+                            return InvalidStep("Player Collector is missing.");
+                        }
+
                         _resourceLootType = step.CollectionLootType;
                         return new TutorialCollectionCondition(collector, step.CollectionLootType, step.RequiredCollectionAmount);
                     }
@@ -407,8 +429,15 @@ namespace Tutorial.Tutorial3D
         private void OnDisable()
         {
             DisposeCurrentCondition();
-            if (_arrow != null) _arrow.Hide();
-            if (_uiArrow != null) _uiArrow.Hide();
+            if (_arrow != null)
+            {
+                _arrow.Hide();
+            }
+
+            if (_uiArrow != null)
+            {
+                _uiArrow.Hide();
+            }
         }
 
         private void OnEnable()
@@ -437,20 +466,33 @@ namespace Tutorial.Tutorial3D
                     _arrow.SetTarget(_guidedResource.transform);
                 }
                 else
+                {
                     RefreshResourceTarget();
+                }
             }
             else if (_isSaleStep)
+            {
                 RefreshSaleTarget();
+            }
             else
+            {
                 _arrow.SetTarget(_steps[_currentStepIndex].Target);
+            }
         }
 
         private void DisposeCurrentCondition()
         {
             if (_balanceWallet != null)
+            {
                 _balanceWallet.MoneyChanged -= OnGuidanceMoneyChanged;
+            }
+
             _balanceWallet = null;
-            if (_buttonFocus != null) _buttonFocus.Hide();
+            if (_buttonFocus != null)
+            {
+                _buttonFocus.Hide();
+            }
+
             _currentCondition?.Dispose();
             _currentCondition = null;
             _isSaleStep = false;
