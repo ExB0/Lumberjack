@@ -6,6 +6,8 @@ namespace UnloadingArea
     [RequireComponent(typeof(MeshFilter))]
     public class BarycentricMeshGenerator : MonoBehaviour
     {
+        private const int VerticesPerTriangle = 3;
+
         private void Awake()
         {
             Apply(GetComponent<MeshFilter>().sharedMesh);
@@ -30,7 +32,7 @@ namespace UnloadingArea
             Vector2[] oldUV = mesh.uv;
             int[] oldTris = mesh.triangles;
 
-            Vector3[] barycentric = new Vector3[3]
+            Vector3[] barycentric = new Vector3[VerticesPerTriangle]
             {
             new Vector3(1, 0, 0),
             new Vector3(0, 1, 0),
@@ -43,9 +45,9 @@ namespace UnloadingArea
             List<Vector3> newBary = new List<Vector3>();
             List<int> newTris = new List<int>();
 
-            for (int i = 0; i < oldTris.Length; i += 3)
+            for (int i = 0; i < oldTris.Length; i += VerticesPerTriangle)
             {
-                for (int j = 0; j < 3; j++)
+                for (int j = 0; j < VerticesPerTriangle; j++)
                 {
                     int oldIndex = oldTris[i + j];
 

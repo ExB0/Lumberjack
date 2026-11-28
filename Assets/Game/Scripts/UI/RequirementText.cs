@@ -11,6 +11,8 @@ namespace UI
     [RequireComponent(typeof(TMP_Text))]
     public class RequirementText : MonoBehaviour
     {
+        private const float PercentPerUnit = 100f;
+
         [Header("Sprite Scale")]
         [Tooltip("Множитель размера иконки относительно размера шрифта. 1 = 100%")]
         [SerializeField] private float _spriteScale = 1.2f;
@@ -144,7 +146,7 @@ namespace UI
 
         private float GetSizePercent()
         {
-            return Mathf.Max(1, Mathf.RoundToInt(_spriteScale * 100f));
+            return Mathf.Max(1, Mathf.RoundToInt(_spriteScale * PercentPerUnit));
         }
 
         private void AppendIcon(LootType type, float sizePercent)

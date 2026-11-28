@@ -12,6 +12,8 @@ namespace Interactables
     [RequireComponent(typeof(ListNecessarySupplies))]
     public class CampfireResourceTaker : LootInteractor
     {
+        private const float MinimumTransferDelay = 0.01f;
+
         [Header("Visuals")]
         [Tooltip("Партикал, который зажжется после завершения разгрузки")]
         [SerializeField] private ParticleSystem _collectParticle;
@@ -216,7 +218,7 @@ namespace Interactables
                 return;
             }
 
-            float delay = Mathf.Max(0.01f, BetweenItemsDelay);
+            float delay = Mathf.Max(MinimumTransferDelay, BetweenItemsDelay);
             _transferDelayTween = DOVirtual.DelayedCall(delay, ProcessNextTransfer).SetRecyclable(false);
         }
 

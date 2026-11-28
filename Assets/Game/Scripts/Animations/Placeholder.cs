@@ -6,6 +6,10 @@ namespace Animations
     [RequireComponent(typeof(SpriteRenderer))]
     public class Placeholder : MonoBehaviour
     {
+        private const float FillHueDivisor = 3f;
+        private const float TintSaturation = 0.8f;
+        private const float TintBrightness = 0.95f;
+
         [SerializeField] private float _minWidth = 0f;
         [SerializeField] private float _maxWidth = 1f;
         [SerializeField] private bool _tintZoneWithProgress;
@@ -93,7 +97,7 @@ namespace Animations
 
             if (_zoneRenderer != null)
             {
-                Color tint = Color.HSVToRGB(fill / 3f, 0.8f, 0.95f);
+                Color tint = Color.HSVToRGB(fill / FillHueDivisor, TintSaturation, TintBrightness);
                 tint.a = _zoneRenderer.color.a;
                 _zoneRenderer.color = tint;
                 tint.a = _spriteRenderer.color.a;

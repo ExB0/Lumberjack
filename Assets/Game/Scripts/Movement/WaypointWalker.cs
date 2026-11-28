@@ -5,6 +5,9 @@ namespace Movement
 {
     public class WaypointWalker : MonoBehaviour
     {
+        private const float CameraDirectionThresholdSquared = 0.01f;
+        private const float WaypointGizmoRadius = 0.5f;
+
         [Header("Настройки маршрута")]
         [Tooltip("Массив точек. ПОСЛЕДНЯЯ точка используется только для события с пожаром!")]
         [SerializeField] private Transform[] _waypoints;
@@ -127,7 +130,7 @@ namespace Movement
             {
                 Vector3 directionToCamera = _cameraTransform.position - transform.position;
                 directionToCamera.y = 0;
-                if (directionToCamera.sqrMagnitude > 0.01f)
+                if (directionToCamera.sqrMagnitude > CameraDirectionThresholdSquared)
                 {
                     Quaternion lookRotation = Quaternion.LookRotation(directionToCamera);
                     yield return _mover.RotateTo(lookRotation);
@@ -165,7 +168,7 @@ namespace Movement
                 {
                     Vector3 directionToCamera = _cameraTransform.position - transform.position;
                     directionToCamera.y = 0;
-                    if (directionToCamera.sqrMagnitude > 0.01f)
+                    if (directionToCamera.sqrMagnitude > CameraDirectionThresholdSquared)
                     {
                         Quaternion lookRotation = Quaternion.LookRotation(directionToCamera);
                         yield return _mover.RotateTo(lookRotation);
@@ -210,7 +213,7 @@ namespace Movement
                 }
 
                 Gizmos.color = (i == _waypoints.Length - 1) ? Color.red : Color.green;
-                Gizmos.DrawWireSphere(_waypoints[i].position, 0.5f);
+                Gizmos.DrawWireSphere(_waypoints[i].position, WaypointGizmoRadius);
 
                 if (i < _waypoints.Length - 1)
                 {

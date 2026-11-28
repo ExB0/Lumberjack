@@ -8,6 +8,10 @@ namespace Controller
     [RequireComponent(typeof(NavMeshAgent), typeof(KeyboardInput))]
     public class Mover : MonoBehaviour
     {
+        private const float InputDirectionThresholdSquared = 0.0001f;
+        private const float GroundNormalThresholdSquared = 0.001f;
+        private const float MovementThresholdSquared = 0.001f;
+
         [Header("References")]
         [SerializeField] private Joystick _joystick;
         [SerializeField, HideInInspector] private bool _isJoystick;
@@ -66,7 +70,7 @@ namespace Controller
         {
             worldDirection.y = 0f;
 
-            if (worldDirection.sqrMagnitude <= 0.0001f)
+            if (worldDirection.sqrMagnitude <= InputDirectionThresholdSquared)
             {
                 return;
             }
@@ -139,7 +143,7 @@ namespace Controller
 
             normal.y = 0f;
 
-            if (normal.sqrMagnitude < 0.001f)
+            if (normal.sqrMagnitude < GroundNormalThresholdSquared)
             {
                 return actual;
             }
@@ -152,7 +156,7 @@ namespace Controller
 
         private void UpdateMovementState(Vector3 actualMovement)
         {
-            _isMoving = actualMovement.sqrMagnitude > 0.001f;
+            _isMoving = actualMovement.sqrMagnitude > MovementThresholdSquared;
         }
 
         private void UpdateAnimation(Vector3 actualMovement, float expectedMovement, float deltaTime)

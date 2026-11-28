@@ -9,11 +9,16 @@ namespace Player
     [RequireComponent(typeof(Mover))]
     public sealed class PlayerFootsteps : MonoBehaviour
     {
+        private const int GroundHitBufferCapacity = 16;
+        private const float FootTravelThresholdSquared = 0.0004f;
+        private const float MinimumVolumeMultiplier = 0.92f;
+        private const float MinimumGroundNormalUp = 0.5f;
+
         [SerializeField] private LayerMask _groundLayers;
         [SerializeField, Min(0.01f)] private float _rayHeight = 0.6f;
         [SerializeField, Min(0.01f)] private float _rayDistance = 1.8f;
 
-        private readonly RaycastHit[] _hits = new RaycastHit[16];
+        private readonly RaycastHit[] _hits = new RaycastHit[GroundHitBufferCapacity];
         private Mover _mover;
         private FootstepProfile _previousProfile;
         private int _previousClip = -1;
@@ -47,7 +52,7 @@ namespace Player
 
             Vector3 travel = transform.position - _lastStepPosition;
             travel.y = 0f;
-            if (travel.sqrMagnitude < 0.0004f)
+            if (travel.sqrMagnitude < FootTravelThresholdSquared)
             {
                 return;
             }
@@ -72,7 +77,7 @@ namespace Player
             _lastStepPosition = transform.position;
             _previousProfile = profile;
             SoundManager.Instance.PlayFootstepSound(
-                clip, profile.Volume * Random.Range(0.92f, 1f), profile.RandomPitch);
+                clip, profile.Volume * Random.Range(MinimumVolumeMultiplier, 1f), profile.RandomPitch);
         }
 
         private FootstepProfile FindSurface()
@@ -86,7 +91,7 @@ namespace Player
             for (int i = 0; i < count; i++)
             {
                 var hit = _hits[i];
-                if (hit.transform.IsChildOf(transform) || hit.normal.y < 0.5f ||
+                if (hit.transform.IsChildOf(transform) || hit.normal.y < MinimumGroundNormalUp ||
                     hit.distance >= nearestDistance)
                     continue;
 

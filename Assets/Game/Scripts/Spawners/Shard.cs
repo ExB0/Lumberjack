@@ -7,6 +7,8 @@ namespace Spawners
     [RequireComponent(typeof(Rigidbody))]
     public class Shard : MonoBehaviour
     {
+        private const float SpawnTorque = 8f;
+
         private const float MinimumGroundNormalDot = 0.5f;
 
         [SerializeField, Min(0f)] private float _colliderEnableDelay = 0.15f;
@@ -46,7 +48,7 @@ namespace Spawners
             _rigidbody.useGravity = true;
             StopMotion(isKinematic: false);
             _rigidbody.AddForce(initialVelocity, ForceMode.VelocityChange);
-            _rigidbody.AddTorque(UnityEngine.Random.insideUnitSphere * 8f, ForceMode.VelocityChange);
+            _rigidbody.AddTorque(UnityEngine.Random.insideUnitSphere * SpawnTorque, ForceMode.VelocityChange);
 
             RestartRoutine(ref _colliderEnableRoutine, EnableCollidersAfterDelay());
             RestartRoutine(ref _lifetimeRoutine, ReturnAfterDelay(Mathf.Max(0f, lifetime)));

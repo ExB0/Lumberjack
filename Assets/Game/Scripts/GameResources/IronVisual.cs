@@ -7,6 +7,8 @@ namespace GameResources
 {
     public sealed class IronVisual : MonoBehaviour, IResourceVisual
     {
+        private const float MinimumHitTweenDuration = 0.01f;
+
         [SerializeField] private float _hitScalePunch = 0.12f;
         [SerializeField] private float _hitDuration = 0.16f;
         [SerializeField] private float _destroyDelay = 0.15f;
@@ -41,7 +43,7 @@ namespace GameResources
             _hitTween?.Kill();
             transform.localScale = _scale;
             _hitTween = transform.DOPunchScale(Vector3.one * _hitScalePunch,
-                Mathf.Max(0.01f, _hitDuration)).SetRecyclable(false);
+                Mathf.Max(MinimumHitTweenDuration, _hitDuration)).SetRecyclable(false);
             _particles?.PlayAttached(transform, transform.localPosition);
             _shards?.Play(transform.position);
         }

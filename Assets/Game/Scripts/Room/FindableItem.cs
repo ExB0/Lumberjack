@@ -7,6 +7,14 @@ namespace Room
     [RequireComponent(typeof(Voiceover))]
     public class FindableItem : MonoBehaviour
     {
+        private const float InspectionCameraDistance = 2f;
+        private const float InspectionScaleMultiplier = 1.5f;
+        private const float InspectionTransitionDuration = 0.6f;
+        private const float CollectionScaleMultiplier = 3f;
+        private const float CollectionFlightDuration = 0.5f;
+        private const float CollectionShrinkDuration = 0.1f;
+        private const float InspectRotationSensitivity = 10f;
+
         private RoomSearchManager _manager;
         private Voiceover _voiceover;
         private Camera _roomCamera;
@@ -67,7 +75,7 @@ namespace Room
                 return;
             }
 
-            Vector3 centerScreenPos = _roomCamera.ViewportToWorldPoint(new Vector3(0.5f, 0.5f, 2f));
+            Vector3 centerScreenPos = _roomCamera.ViewportToWorldPoint(new Vector3(0.5f, 0.5f, InspectionCameraDistance));
 
             Quaternion lookAtCamera = Quaternion.LookRotation(centerScreenPos - _roomCamera.transform.position);
 
@@ -77,9 +85,9 @@ namespace Room
             }
 
             Sequence seq = DOTween.Sequence();
-            seq.Join(transform.DOMove(centerScreenPos, 0.6f).SetEase(Ease.OutBack));
-            seq.Join(transform.DOScale(_worldScale * 1.5f, 0.6f));
-            seq.Join(transform.DORotateQuaternion(lookAtCamera, 0.6f));
+            seq.Join(transform.DOMove(centerScreenPos, InspectionTransitionDuration).SetEase(Ease.OutBack));
+            seq.Join(transform.DOScale(_worldScale * InspectionScaleMultiplier, InspectionTransitionDuration));
+            seq.Join(transform.DORotateQuaternion(lookAtCamera, InspectionTransitionDuration));
 
             seq.OnComplete(() =>
             {
@@ -108,10 +116,10 @@ namespace Room
 
             Sequence seq = DOTween.Sequence();
 
-            seq.Append(transform.DOMove(flyToCameraPos, 0.5f).SetEase(Ease.InQuad));
-            seq.Join(transform.DOScale(_worldScale * 3f, 0.5f));
+            seq.Append(transform.DOMove(flyToCameraPos, CollectionFlightDuration).SetEase(Ease.InQuad));
+            seq.Join(transform.DOScale(_worldScale * CollectionScaleMultiplier, CollectionFlightDuration));
 
-            seq.Append(transform.DOScale(Vector3.zero, 0.1f));
+            seq.Append(transform.DOScale(Vector3.zero, CollectionShrinkDuration));
 
             seq.OnComplete(() =>
             {
@@ -128,8 +136,8 @@ namespace Room
                 float mouseX = Input.GetAxis("Mouse X");
                 float mouseY = Input.GetAxis("Mouse Y");
 
-                transform.Rotate(_roomCamera.transform.up, -mouseX * 10f, Space.World);
-                transform.Rotate(_roomCamera.transform.right, mouseY * 10f, Space.World);
+                transform.Rotate(_roomCamera.transform.up, -mouseX * InspectRotationSensitivity, Space.World);
+                transform.Rotate(_roomCamera.transform.right, mouseY * InspectRotationSensitivity, Space.World);
             }
         }
     }

@@ -7,6 +7,10 @@ namespace Paths
     [RequireComponent(typeof(FloorFallController))]
     public class FloorFallParticleSpawner : MonoBehaviour
     {
+        private const float MinimumParticleScale = 0.8f;
+        private const float MaximumParticleScale = 1.2f;
+        private const float ParticleCleanupPadding = 0.1f;
+
         [Header("Пул частиц")]
         [Tooltip("Ссылка на компонент ParticlePool (на этом же или на отдельном GameObject).")]
         [SerializeField] private Sprinkler _particlePool;
@@ -111,7 +115,7 @@ namespace Paths
             float yRot = _randomYRotation ? Random.Range(0f, 360f) : 0f;
             particleSystem.transform.rotation = Quaternion.Euler(0f, yRot, 0f);
 
-            float scale = Random.Range(0.8f, 1.2f);
+            float scale = Random.Range(MinimumParticleScale, MaximumParticleScale);
             particleSystem.transform.localScale = Vector3.one * scale;
 
             particleSystem.Clear(true);
@@ -131,7 +135,7 @@ namespace Paths
                 float startLifetime = main.startLifetime.mode == ParticleSystemCurveMode.TwoConstants
                     ? main.startLifetime.constantMax
                     : main.startLifetime.constant;
-                lifetime = duration + startLifetime + 0.1f;
+                lifetime = duration + startLifetime + ParticleCleanupPadding;
             }
 
             yield return new WaitForSeconds(lifetime);

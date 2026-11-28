@@ -7,6 +7,9 @@ namespace UI
     [RequireComponent(typeof(CanvasGroup))]
     public class DropdownUI : MonoBehaviour
     {
+        private const float ExitMovementDurationFraction = 0.8f;
+        private const float FadeDurationFraction = 0.6f;
+
         [Header("Настройки анимации")]
         [Tooltip("Длительность анимации в секундах")]
         [SerializeField] private float duration = 0.35f;
@@ -76,7 +79,7 @@ namespace UI
             currentTween = DOTween.Sequence()
                 .SetDelay(delay)
                 .Append(rectTransform.DOAnchorPos(initialPos, duration).SetEase(easeType))
-                .Join(canvasGroup.DOFade(1f, duration * 0.6f).SetEase(Ease.OutQuad))
+                .Join(canvasGroup.DOFade(1f, duration * FadeDurationFraction).SetEase(Ease.OutQuad))
                 .SetUpdate(true); // true = работает при timeScale = 0
         }
 
@@ -94,9 +97,9 @@ namespace UI
             canvasGroup.interactable = false;
 
             currentTween = DOTween.Sequence()
-                .Append(rectTransform.DOAnchorPos(initialPos + Vector2.up * offsetY, duration * 0.8f)
+                .Append(rectTransform.DOAnchorPos(initialPos + Vector2.up * offsetY, duration * ExitMovementDurationFraction)
                     .SetEase(Ease.InBack))
-                .Join(canvasGroup.DOFade(0f, duration * 0.6f).SetEase(Ease.InQuad))
+                .Join(canvasGroup.DOFade(0f, duration * FadeDurationFraction).SetEase(Ease.InQuad))
                 .SetUpdate(true);
         }
 

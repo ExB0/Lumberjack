@@ -6,6 +6,11 @@ namespace Environment
 
     public class WheatFieldGenerator : MonoBehaviour
     {
+        private const int MinimumPolygonPoints = 3;
+        private const float GroundRayOriginY = 50f;
+        private const int MinimumGizmoPoints = 2;
+        private const float PerimeterGizmoRadius = 0.3f;
+
         [Header("Настройки поля")]
         [Tooltip("Точки периметра. Важно: они должны идти по порядку (по кругу)!")]
         [SerializeField] private Transform[] _perimeterPoints;
@@ -41,7 +46,7 @@ namespace Environment
         [ContextMenu("Сгенерировать поле")]
         public void GenerateField()
         {
-            if (_perimeterPoints == null || _perimeterPoints.Length < 3)
+            if (_perimeterPoints == null || _perimeterPoints.Length < MinimumPolygonPoints)
             {
                 Debug.LogError("Для генерации нужно минимум 3 точки периметра!");
                 return;
@@ -93,7 +98,7 @@ namespace Environment
                     {
                         // 4. Ищем ближайшую точку на NavMesh
                         // Берем точку повыше (Y = 50), чтобы точно захватить рельеф
-                        Vector3 rayStart = new Vector3(checkPoint.x, 50f, checkPoint.z);
+                        Vector3 rayStart = new Vector3(checkPoint.x, GroundRayOriginY, checkPoint.z);
 
                         if (NavMesh.SamplePosition(rayStart, out NavMeshHit hit, _maxNavMeshDistance, _navMeshAreaMask))
                         {
@@ -135,7 +140,7 @@ namespace Environment
         // Рисуем линии периметра в редакторе
         private void OnDrawGizmos()
         {
-            if (_perimeterPoints == null || _perimeterPoints.Length < 2)
+            if (_perimeterPoints == null || _perimeterPoints.Length < MinimumGizmoPoints)
             {
                 return;
             }
@@ -153,7 +158,7 @@ namespace Environment
                 if (_perimeterPoints[nextIndex] != null)
                 {
                     Gizmos.DrawLine(_perimeterPoints[i].position, _perimeterPoints[nextIndex].position);
-                    Gizmos.DrawWireSphere(_perimeterPoints[i].position, 0.3f);
+                    Gizmos.DrawWireSphere(_perimeterPoints[i].position, PerimeterGizmoRadius);
                 }
             }
         }

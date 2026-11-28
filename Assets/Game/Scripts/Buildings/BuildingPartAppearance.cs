@@ -8,6 +8,8 @@ namespace Buildings
     [DisallowMultipleComponent]
     public sealed class BuildingPartAppearance : MonoBehaviour
     {
+        private const float MinimumScaleDivisor = 0.0001f;
+
         private const float MinimumDuration = 0.01f;
 
         [Serializable]
@@ -125,7 +127,7 @@ namespace Buildings
                 float parentScale = 1f;
                 for (Transform t = parent; t != null && t != transform; t = t.parent)
                     parentScale *= t.localScale.y;
-                parentScale = Mathf.Max(0.0001f, Mathf.Abs(parentScale));
+                parentScale = Mathf.Max(MinimumScaleDivisor, Mathf.Abs(parentScale));
 
                 target.localPosition =
                     part.BasePosition + up * (_startHeight / parentScale);

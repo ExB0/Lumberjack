@@ -7,6 +7,10 @@ namespace NPC
 {
     public class NPCIceSkater : MonoBehaviour
     {
+        private const int MinimumPathPointCount = 2;
+        private const float TurnDurationSpeedFactor = 2f;
+        private const float FacingDirectionThresholdSquared = 0.001f;
+
         [Header("General")]
         [SerializeField] private Animator _animator;
         [SerializeField] private IceSkatingPoint[] _pathPoints;
@@ -79,7 +83,7 @@ namespace NPC
 
         private void OnEnable()
         {
-            if (_pathPoints == null || _pathPoints.Length < 2)
+            if (_pathPoints == null || _pathPoints.Length < MinimumPathPointCount)
             {
                 Debug.LogError(
                     $"[{name}] Для катания необходимо минимум две точки пути.",
@@ -210,9 +214,9 @@ namespace NPC
                 yield break;
             }
 
-            float duration = distance * 2f / _maxSpeed;
+            float duration = distance * TurnDurationSpeedFactor / _maxSpeed;
 
-            if (direction.sqrMagnitude > 0.001f)
+            if (direction.sqrMagnitude > FacingDirectionThresholdSquared)
             {
                 Quaternion targetRotation = Quaternion.LookRotation(direction);
 

@@ -11,7 +11,10 @@ namespace Player
     [RequireComponent(typeof(Mover))]
     public class Harvester : MonoBehaviour
     {
-        private readonly WaitForSeconds CancelDelay = new WaitForSeconds(0.05f);
+        private const float DirectionThresholdSquared = 0.0001f;
+
+        private const float CancelDelaySeconds = 0.05f;
+        private readonly WaitForSeconds CancelDelay = new WaitForSeconds(CancelDelaySeconds);
 
         private const float RayHeight = 0.5f;
 
@@ -284,7 +287,7 @@ namespace Player
             Vector3 direction = resource.transform.position - transform.position;
             direction.y = 0f;
 
-            if (direction.sqrMagnitude < 0.0001f)
+            if (direction.sqrMagnitude < DirectionThresholdSquared)
             {
                 return;
             }
@@ -361,7 +364,7 @@ namespace Player
             Vector3 forward = transform.forward;
             forward.y = 0f;
 
-            if (forward.sqrMagnitude < 0.0001f)
+            if (forward.sqrMagnitude < DirectionThresholdSquared)
             {
                 return false;
             }
@@ -390,7 +393,7 @@ namespace Player
                 Vector3 toResource = candidate.transform.position - origin;
                 toResource.y = 0f;
 
-                if (toResource.sqrMagnitude < 0.0001f)
+                if (toResource.sqrMagnitude < DirectionThresholdSquared)
                 {
                     continue;
                 }

@@ -7,6 +7,8 @@ namespace GameResources
 {
     public sealed class ResourceSpawner : MonoBehaviour
     {
+        private const float RespawnRetryDelay = 0.1f;
+
         [SerializeField] private ResourceRegistry _registry;
         [SerializeField] private LootFactory _lootFactory;
 
@@ -200,7 +202,7 @@ namespace GameResources
             // A short respawn delay must not interrupt falling or sinking.
             if (state.Current.IsDestroyAnimationPlaying)
             {
-                state.SetDelayTween(DOVirtual.DelayedCall(0.1f,
+                state.SetDelayTween(DOVirtual.DelayedCall(RespawnRetryDelay,
                     () => BeginRespawn(state), false).SetRecyclable(false));
                 return;
             }

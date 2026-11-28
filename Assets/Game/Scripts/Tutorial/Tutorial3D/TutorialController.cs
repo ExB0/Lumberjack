@@ -13,6 +13,8 @@ namespace Tutorial.Tutorial3D
 {
     public class TutorialController : MonoBehaviour
     {
+        private const float ResourceSearchInterval = .25f;
+
         [SerializeField] private Harvester _harvester;
         [SerializeField] private LevelObjectivesTracker _objectivesTracker;
         [SerializeField] private ArrowLine _arrow;
@@ -204,7 +206,7 @@ namespace Tutorial.Tutorial3D
             {
                 return;
             }
-            _nextResourceSearch = Time.unscaledTime + .25f;
+            _nextResourceSearch = Time.unscaledTime + ResourceSearchInterval;
             Vector3 origin = _harvester != null ? _harvester.transform.position : transform.position;
             float nearest = float.PositiveInfinity;
             foreach (var candidate in FindObjectsOfType<Resource>())

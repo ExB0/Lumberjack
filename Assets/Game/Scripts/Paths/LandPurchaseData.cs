@@ -7,6 +7,8 @@ namespace Paths
 {
     public class LandPurchaseData : MonoBehaviour
     {
+        private const float MinimumLoadingDuration = 0.01f;
+
         [Header("Purchase")]
         [SerializeField] protected PlayerWallet _wallet;
         [SerializeField, Min(0.01f)] protected float _loadingDuration = 3f;
@@ -26,7 +28,7 @@ namespace Paths
         public bool HasEnoughMoney =>
             _wallet != null &&
             _wallet.CanAfford(GetPrice());
-        public float LoadingDuration => Mathf.Max(0.01f, _loadingDuration);
+        public float LoadingDuration => Mathf.Max(MinimumLoadingDuration, _loadingDuration);
 
         public virtual bool CanPurchase =>
             _isConfigured &&

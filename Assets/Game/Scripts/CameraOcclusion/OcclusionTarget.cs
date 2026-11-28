@@ -7,6 +7,8 @@ namespace CameraOcclusion
 {
     public class OcclusionTarget : MonoBehaviour
     {
+        private const int TransparentRenderQueue = 3000;
+
         private static readonly int ColorId = Shader.PropertyToID("_Color");
         private static readonly int MainTexId = Shader.PropertyToID("_MainTex");
         private static readonly int CutoffId = Shader.PropertyToID("_Cutoff");
@@ -150,7 +152,7 @@ namespace CameraOcclusion
             {
                 name = $"{source.name} (Occlusion Fade)",
                 enableInstancing = source.enableInstancing,
-                renderQueue = 3000
+                renderQueue = TransparentRenderQueue
             };
 
             CopyProperties(source, material);

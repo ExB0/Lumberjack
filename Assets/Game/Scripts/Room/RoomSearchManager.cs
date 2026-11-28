@@ -9,7 +9,8 @@ namespace Room
 {
     public class RoomSearchManager : MonoBehaviour
     {
-        private readonly WaitForSeconds SearchCompletionDelay = new WaitForSeconds(0.5f);
+        private const float SearchCompletionDelaySeconds = 0.5f;
+        private readonly WaitForSeconds SearchCompletionDelay = new WaitForSeconds(SearchCompletionDelaySeconds);
 
         [Header("Камеры")]
         [SerializeField] private Camera _mainCamera;

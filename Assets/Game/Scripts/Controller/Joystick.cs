@@ -5,6 +5,8 @@ namespace Controller
 {
     public class Joystick : MonoBehaviour
     {
+        private const float MinimumCanvasScale = 0.0001f;
+
         [SerializeField] private RectTransform _joystickRect;
         [SerializeField] private RectTransform _stickRect;
 
@@ -54,7 +56,7 @@ namespace Controller
         {
             Vector2 delta = eventData.position - _startPosition;
             float scaleFactor = _joystickRect.GetComponentInParent<Canvas>().scaleFactor;
-            delta /= Mathf.Max(0.0001f, scaleFactor);
+            delta /= Mathf.Max(MinimumCanvasScale, scaleFactor);
             Vector2 clamped = Vector2.ClampMagnitude(delta, _radius);
 
             _stickRect.anchoredPosition = clamped;

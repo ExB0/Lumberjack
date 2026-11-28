@@ -8,6 +8,8 @@ namespace GameResources
 {
     public class GoldVisual : MonoBehaviour, IResourceVisual
     {
+        private const float MinimumHitTweenDuration = 0.01f;
+
         [Header("Hit")]
         [SerializeField]
         private float _hitScalePunch = 0.2f;
@@ -62,7 +64,7 @@ namespace GameResources
             transform.localScale = _startScale;
 
             _hitTween =
-                transform.DOPunchScale(Vector3.one * _hitScalePunch, Mathf.Max(0.01f, _hitDuration))
+                transform.DOPunchScale(Vector3.one * _hitScalePunch, Mathf.Max(MinimumHitTweenDuration, _hitDuration))
                     .SetRecyclable(false);
 
             if (_hitParticlesSpawner != null)

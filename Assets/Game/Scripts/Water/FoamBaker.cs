@@ -259,7 +259,7 @@ namespace Water
                         0,
                         0,
                         0,
-                        255
+                        byte.MaxValue
                     );
             }
 
@@ -378,10 +378,10 @@ namespace Water
                                 px
                             ] =
                                 new Color32(
-                                    255,
-                                    255,
-                                    255,
-                                    255
+                                    byte.MaxValue,
+                                    byte.MaxValue,
+                                    byte.MaxValue,
+                                    byte.MaxValue
                                 );
                         }
                     }

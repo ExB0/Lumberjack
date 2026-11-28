@@ -12,6 +12,12 @@ namespace Buildings
     [DefaultExecutionOrder(-50)]
     public sealed class BuildingColorTint : MonoBehaviour
     {
+        private const float MinimumBrightness = 0.5f;
+        private const float MaximumBrightness = 2f;
+        private const float RedLuminanceWeight = 0.2126f;
+        private const float GreenLuminanceWeight = 0.7152f;
+        private const float BlueLuminanceWeight = 0.0722f;
+
         [Header("Color")]
         [SerializeField, Range(0.5f, 2f)] private float _brightness = 1.20f;
         [SerializeField, Range(0f, 2f)] private float _saturation = 1.10f;
@@ -131,13 +137,13 @@ namespace Buildings
 
         public void SetBrightness(float brightness)
         {
-            _brightness = Mathf.Clamp(brightness, 0.5f, 2f);
+            _brightness = Mathf.Clamp(brightness, MinimumBrightness, MaximumBrightness);
             Refresh();
         }
 
         private Color Tint(Color color)
         {
-            float luminance = 0.2126f * color.r + 0.7152f * color.g + 0.0722f * color.b;
+            float luminance = RedLuminanceWeight * color.r + GreenLuminanceWeight * color.g + BlueLuminanceWeight * color.b;
 
             color.r = Mathf.Lerp(luminance, color.r, _saturation);
             color.g = Mathf.Lerp(luminance, color.g, _saturation);

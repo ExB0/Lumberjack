@@ -6,6 +6,8 @@ namespace Player
 {
     public class BackpackSway : MonoBehaviour
     {
+        private const float MinimumSwaySpeed = 0.01f;
+
         [SerializeField] private float _maxAngle = 8f;
         [SerializeField] private float _swaySpeed = 8f;
         [SerializeField] private float _returnDuration = 0.35f;
@@ -87,7 +89,7 @@ namespace Player
             _swayTween?.Kill();
             
             Quaternion targetRotation = _startLocalRotation * Quaternion.Euler(_maxAngle, 0f, 0f);
-            float duration = 1f / Mathf.Max(0.01f, _swaySpeed);
+            float duration = 1f / Mathf.Max(MinimumSwaySpeed, _swaySpeed);
 
             _swayTween = transform.DOLocalRotateQuaternion(targetRotation, duration)
                 .SetEase(Ease.OutSine)

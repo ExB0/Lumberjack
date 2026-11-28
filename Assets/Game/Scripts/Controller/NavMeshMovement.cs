@@ -5,6 +5,8 @@ namespace Controller
 {
     public sealed class NavMeshMovement
     {
+        private const float DirectionThresholdSquared = 0.001f;
+
         private readonly NavMeshAgent _agent;
         private readonly Transform _moverTransform;
 
@@ -36,7 +38,7 @@ namespace Controller
 
         public void Face(Vector3 direction)
         {
-            if (direction.sqrMagnitude > 0.001f)
+            if (direction.sqrMagnitude > DirectionThresholdSquared)
             {
                 _moverTransform.rotation = Quaternion.LookRotation(direction);
             }

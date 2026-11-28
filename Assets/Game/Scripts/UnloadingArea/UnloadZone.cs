@@ -16,6 +16,8 @@ namespace UnloadingArea
     [RequireComponent(typeof(ListNecessarySupplies))]
     public class UnloadZone : LootInteractor
     {
+        private const float RightVectorThresholdSquared = 0.001f;
+
         private const float MinimumTransferDelay = 0.01f;
 
         [Header("Build")]
@@ -335,7 +337,7 @@ namespace UnloadingArea
         public Quaternion GetBuildingRotation()
         {
             Vector3 right = Vector3.ProjectOnPlane(transform.right, Vector3.up);
-            return right.sqrMagnitude > 0.001f
+            return right.sqrMagnitude > RightVectorThresholdSquared
                 ? Quaternion.LookRotation(Vector3.Cross(right.normalized, Vector3.up), Vector3.up)
                 : Quaternion.identity;
         }

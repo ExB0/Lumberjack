@@ -7,6 +7,9 @@ namespace GameResources
 {
     public class RockVisual : MonoBehaviour, IResourceVisual
     {
+        private const float MinimumShakeDuration = 0.01f;
+        private const float PostFracturePause = 0.2f;
+
         [Header("Shake")]
         [SerializeField] private float _shakeDuration = 0.1f;
         [SerializeField] private float _shakeStrength = 0.2f;
@@ -56,7 +59,7 @@ namespace GameResources
             transform.localPosition = _startLocalPosition;
 
             _hitTween = transform
-                            .DOShakePosition(Mathf.Max(0.01f, _shakeDuration), _shakeStrength,
+                            .DOShakePosition(Mathf.Max(MinimumShakeDuration, _shakeDuration), _shakeStrength,
                                              Mathf.Max(1, _shakeVibrato))
                             .SetRecyclable(false);
 
@@ -84,7 +87,7 @@ namespace GameResources
             _hitTween = null;
             transform.localPosition = _startLocalPosition;
 
-            _destroyTween = _fracture.Play(0.2f, onComplete);
+            _destroyTween = _fracture.Play(PostFracturePause, onComplete);
         }
 
         public void ResetToStart()

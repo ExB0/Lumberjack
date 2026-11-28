@@ -7,6 +7,11 @@ namespace Spawners.Footprints
     [RequireComponent(typeof(FootprintPool))]
     public sealed class FootprintSpawner : MonoBehaviour
     {
+        private const float GroundProbeStartOffset = 0.5f;
+        private const float GroundProbeDistance = 2f;
+        private const float AgentSpeedThresholdSquared = 0.001f;
+        private const float FacingDirectionThresholdSquared = 0.001f;
+
         [Header("Footprints")]
         [SerializeField] private Sprite _leftFootprint;
         [SerializeField] private Sprite _rightFootprint;
@@ -66,8 +71,8 @@ namespace Spawners.Footprints
             Vector3 position = foot.position;
             Vector3 normal = Vector3.up;
 
-            if (Physics.Raycast(foot.position + Vector3.up * 0.5f, Vector3.down,
-                                out RaycastHit hit, 2f, ~0, QueryTriggerInteraction.Ignore))
+            if (Physics.Raycast(foot.position + Vector3.up * GroundProbeStartOffset, Vector3.down,
+                                out RaycastHit hit, GroundProbeDistance, ~0, QueryTriggerInteraction.Ignore))
             {
                 position = hit.point;
                 normal = hit.normal;
@@ -79,7 +84,7 @@ namespace Spawners.Footprints
             {
                 facing = _mover.transform.forward;
             }
-            else if (_agent != null && _agent.velocity.sqrMagnitude > 0.001f)
+            else if (_agent != null && _agent.velocity.sqrMagnitude > AgentSpeedThresholdSquared)
             {
                 facing = _agent.velocity;
             }
@@ -90,7 +95,7 @@ namespace Spawners.Footprints
 
             Vector3 planarFacing = Vector3.ProjectOnPlane(facing, normal).normalized;
 
-            if (planarFacing.sqrMagnitude < 0.001f)
+            if (planarFacing.sqrMagnitude < FacingDirectionThresholdSquared)
             {
                 planarFacing = Vector3.ProjectOnPlane(transform.root.right, normal).normalized;
             }

@@ -5,6 +5,13 @@ namespace Tutorial.Tutorial3D
     [RequireComponent(typeof(LineRenderer))]
     public class ArrowLine : MonoBehaviour
     {
+        private const float MinimumSurfaceStep = 0.1f;
+        private const int MinimumSegmentCount = 2;
+        private const int MaximumSegmentCount = 128;
+        private const float MinimumCastHeight = 0.1f;
+        private const float MinimumCastDepth = 0.1f;
+        private const float GradientMidpoint = 0.5f;
+
         [Header("Откуда рисовать (если пусто — из этой точки)")]
         [SerializeField] private Transform _from;
 
@@ -100,16 +107,16 @@ namespace Tutorial.Tutorial3D
             Vector3 start = _from != null ? _from.position : transform.position;
             Vector3 end = worldTarget;
 
-            int segments = Mathf.Max(2, gradientSegments);
+            int segments = Mathf.Max(MinimumSegmentCount, gradientSegments);
             if (followSurface)
             {
                 float horizontalDistance = Vector2.Distance(new Vector2(start.x, start.z), new Vector2(end.x, end.z));
-                int surfaceSegments = Mathf.CeilToInt(horizontalDistance / Mathf.Max(0.1f, surfaceStep));
-                segments = Mathf.Clamp(Mathf.Max(segments, surfaceSegments), 2, 128);
+                int surfaceSegments = Mathf.CeilToInt(horizontalDistance / Mathf.Max(MinimumSurfaceStep, surfaceStep));
+                segments = Mathf.Clamp(Mathf.Max(segments, surfaceSegments), MinimumSegmentCount, MaximumSegmentCount);
             }
 
-            float castTop = Mathf.Max(start.y, end.y) + Mathf.Max(0.1f, surfaceCastHeight);
-            float castDistance = castTop - Mathf.Min(start.y, end.y) + Mathf.Max(0.1f, surfaceCastDepth);
+            float castTop = Mathf.Max(start.y, end.y) + Mathf.Max(MinimumCastHeight, surfaceCastHeight);
+            float castDistance = castTop - Mathf.Min(start.y, end.y) + Mathf.Max(MinimumCastDepth, surfaceCastDepth);
             line.positionCount = segments + 1;
             for (int i = 0; i <= segments; i++)
             {
@@ -151,7 +158,7 @@ namespace Tutorial.Tutorial3D
                 new[]
                 {
                     new GradientAlphaKey(0f, 0f),
-                    new GradientAlphaKey(1f, 0.5f),
+                    new GradientAlphaKey(1f, GradientMidpoint),
                     new GradientAlphaKey(0f, 1f)
                 });
             return gradient;

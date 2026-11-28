@@ -5,6 +5,9 @@ namespace Audio
 {
     public class ProximityVolumeManager : MonoBehaviour
     {
+        private const float DecibelBase = 10f;
+        private const float AmplitudeDecibelDivisor = 20f;
+
         [Header("Цель (кто приближается)")]
         [Tooltip("Назначьте объект, от которого измеряется расстояние до звука.")]
         [SerializeField] private Transform _target;
@@ -127,7 +130,7 @@ namespace Audio
                         e.Paused = false;
                     }
 
-                    e.Voiceover.SetVolume(Mathf.Pow(10f, volumeDB / 20f));
+                    e.Voiceover.SetVolume(Mathf.Pow(DecibelBase, volumeDB / AmplitudeDecibelDivisor));
                 }
             }
         }

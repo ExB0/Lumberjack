@@ -5,12 +5,17 @@ namespace UI.Stars
     [RequireComponent(typeof(SpriteRenderer))]
     public class SparkleAnimator : MonoBehaviour
     {
+        private const float FadeInEndTime = 0.35f;
+        private const float FadeOutStartTime = 0.7f;
+        private const float MinimumScalePulse = 0.5f;
+        private const float ScalePulseAmplitude = 0.5f;
+
         private SpriteRenderer _sr;
         private float _life;
         private float _t;
 
-        public AnimationCurve fadeIn = AnimationCurve.EaseInOut(0, 0, 0.35f, 1);
-        public AnimationCurve fadeOut = AnimationCurve.EaseInOut(0.7f, 1, 1f, 0);
+        public AnimationCurve fadeIn = AnimationCurve.EaseInOut(0, 0, FadeInEndTime, 1);
+        public AnimationCurve fadeOut = AnimationCurve.EaseInOut(FadeOutStartTime, 1, 1f, 0);
 
         public void Play(float lifetime)
         {
@@ -39,7 +44,7 @@ namespace UI.Stars
                 c.a = alpha;
                 _sr.color = c;
 
-                transform.localScale = Vector3.one * (0.5f + scalePulse * 0.5f)
+                transform.localScale = Vector3.one * (MinimumScalePulse + scalePulse * ScalePulseAmplitude)
                                      * transform.localScale.magnitude / Mathf.Sqrt(3);
             }
 

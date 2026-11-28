@@ -6,6 +6,8 @@ namespace Controller
     [RequireComponent(typeof(NavMeshAgent))]
     public sealed class GroundedPlayerVisual : MonoBehaviour
     {
+        private const float GroundClearance = 0.01f;
+
         private const float GroundSearchHeight = 2f;
 
         [SerializeField] private Transform _visualRoot;
@@ -44,7 +46,7 @@ namespace Controller
             _visualRoot.position = transform.TransformPoint(_visualLocalPosition) + Vector3.up * correction;
             if (_groundMarker != null)
                 _groundMarker.position = transform.TransformPoint(_markerLocalPosition) +
-                    Vector3.up * (correction + 0.01f);
+                    Vector3.up * (correction + GroundClearance);
         }
 
         private void OnDisable() => Restore();

@@ -6,6 +6,8 @@ namespace CameraOcclusion
 {
     public class Occlusioner : MonoBehaviour
     {
+        private const float MinimumOcclusionRayDistance = 0.01f;
+
         [Header("Target")]
         [SerializeField] private Transform _target;
         [SerializeField] private Vector3 _targetOffset = new(0f, 1f, 0f);
@@ -48,7 +50,7 @@ namespace CameraOcclusion
 
             float distance = direction.magnitude;
 
-            if (distance <= 0.01f)
+            if (distance <= MinimumOcclusionRayDistance)
             {
                 UpdateTargets();
                 return;

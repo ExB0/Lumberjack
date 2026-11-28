@@ -7,6 +7,9 @@ namespace Paths
 {
     public class FloorFallController : MonoBehaviour
     {
+        private const float MinimumFallDistance = 0.0001f;
+        private const float ImpactParticleLifetime = 0.5f;
+
         [Header("Настройки анимации")]
         [SerializeField] private float _fallDelay = 0.1f;
         [SerializeField] private float _liftHeight = 2f;
@@ -139,7 +142,7 @@ namespace Paths
             float timeAtMaxSpeed;
             float distanceAtMaxSpeed;
 
-            if (distance <= 0.0001f || _gravity <= 0f || _maxFallSpeed <= 0f)
+            if (distance <= MinimumFallDistance || _gravity <= 0f || _maxFallSpeed <= 0f)
             {
                 Debug.LogError($"[FloorFall] Bad params: dist={distance}, g={_gravity}, vmax={_maxFallSpeed}", this);
                 segment.transform.SetPositionAndRotation(endPos, _startRotations[segment]);
@@ -280,7 +283,7 @@ namespace Paths
 
             particles.Play();
 
-            Destroy(particles.gameObject, 0.5f);
+            Destroy(particles.gameObject, ImpactParticleLifetime);
         }
 
         public void ResetAll()

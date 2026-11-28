@@ -7,6 +7,17 @@ namespace GameResources
     // Baked chunks are reused across harvest/respawn cycles; no runtime mesh cutting or physics.
     internal sealed class RockFractureAnimation
     {
+        private const float MinimumFragmentSpread = 0.16f;
+        private const float FragmentSpreadRadiusMultiplier = 0.6f;
+        private const float MinimumFragmentDirectionSquared = 0.01f;
+        private const float FallbackFragmentSpacingDegrees = 120f;
+        private const float FragmentSinkOffset = 0.04f;
+        private const float FragmentYawStep = 8f;
+        private const float FragmentTiltDegrees = 18f;
+        private const float FragmentAnimationDuration = 0.4f;
+        private const float FragmentArcHeight = 0.09f;
+        private const float MinimumPostFracturePause = 0.2f;
+
         private readonly Transform _owner;
         private readonly GameObject _prefab;
         private readonly MeshRenderer[] _originalRenderers;
@@ -48,29 +59,29 @@ namespace GameResources
             {
                 radius = Mathf.Max(radius, new Vector2(position.x, position.z).magnitude);
             }
-            float spread = Mathf.Max(0.16f, radius * 0.6f);
+            float spread = Mathf.Max(MinimumFragmentSpread, radius * FragmentSpreadRadiusMultiplier);
 
             for (int i = 0; i < _positions.Length; i++)
             {
                 Transform chunk = _fragments.transform.GetChild(i);
                 Vector3 start = _positions[i];
                 Vector3 direction = new Vector3(start.x, 0f, start.z).normalized;
-                if (direction.sqrMagnitude < 0.01f)
+                if (direction.sqrMagnitude < MinimumFragmentDirectionSquared)
                 {
-                    direction = Quaternion.Euler(0f, i * 120f, 0f) * Vector3.forward;
+                    direction = Quaternion.Euler(0f, i * FallbackFragmentSpacingDegrees, 0f) * Vector3.forward;
                 }
-                Vector3 end = start + direction * spread - Vector3.up * 0.04f;
+                Vector3 end = start + direction * spread - Vector3.up * FragmentSinkOffset;
                 Quaternion startRotation = _rotations[i];
-                Quaternion rotation = startRotation * Quaternion.Euler(direction.z * 18f, (i - 1) * 8f, -direction.x * 18f);
-                sequence.Join(DOVirtual.Float(0f, 1f, 0.4f, progress =>
+                Quaternion rotation = startRotation * Quaternion.Euler(direction.z * FragmentTiltDegrees, (i - 1) * FragmentYawStep, -direction.x * FragmentTiltDegrees);
+                sequence.Join(DOVirtual.Float(0f, 1f, FragmentAnimationDuration, progress =>
                 {
                     chunk.localPosition = Vector3.Lerp(start, end, progress) +
-                        Vector3.up * (Mathf.Sin(progress * Mathf.PI) * 0.09f);
+                        Vector3.up * (Mathf.Sin(progress * Mathf.PI) * FragmentArcHeight);
                     chunk.localRotation = Quaternion.Slerp(startRotation, rotation, progress);
                 }).SetEase(Ease.OutCubic));
             }
 
-            sequence.AppendInterval(Mathf.Max(0.2f, pause));
+            sequence.AppendInterval(Mathf.Max(MinimumPostFracturePause, pause));
             sequence.OnComplete(() => onComplete?.Invoke());
             return sequence;
         }

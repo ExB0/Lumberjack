@@ -9,6 +9,10 @@ namespace Movement
     [RequireComponent(typeof(NavMeshAgent))]
     public class CharacterMover : MonoBehaviour
     {
+        private const float InitialNavMeshSearchRadius = 5f;
+        private const float FacingDirectionThresholdSquared = 0.01f;
+        private const float RecoveryNavMeshSearchRadius = 2f;
+
         private const string _walkStateName = "HumanF@Walk01_Forward";
         private const string _idleStateName = "HumanM@Idle01";
         private const float _arrivalThreshold = 0.1f;
@@ -32,7 +36,7 @@ namespace Movement
         public void WarpToNavMesh()
         {
             _agent.enabled = false;
-            if (NavMesh.SamplePosition(transform.position, out NavMeshHit hit, 5f, NavMesh.AllAreas))
+            if (NavMesh.SamplePosition(transform.position, out NavMeshHit hit, InitialNavMeshSearchRadius, NavMesh.AllAreas))
             {
                 transform.position = hit.position;
             }
@@ -49,7 +53,7 @@ namespace Movement
             Vector3 direction = targetPosition - transform.position;
             direction.y = 0;
 
-            if (direction.sqrMagnitude > 0.01f)
+            if (direction.sqrMagnitude > FacingDirectionThresholdSquared)
             {
                 yield return RotateTo(Quaternion.LookRotation(direction));
             }
@@ -77,7 +81,7 @@ namespace Movement
         {
             if (_agent.isOnNavMesh) return true;
 
-            if (NavMesh.SamplePosition(transform.position, out NavMeshHit hit, 2f, NavMesh.AllAreas))
+            if (NavMesh.SamplePosition(transform.position, out NavMeshHit hit, RecoveryNavMeshSearchRadius, NavMesh.AllAreas))
             {
                 _agent.Warp(hit.position);
                 return true;

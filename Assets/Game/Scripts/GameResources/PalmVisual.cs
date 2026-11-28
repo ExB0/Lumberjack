@@ -9,6 +9,19 @@ namespace GameResources
     [DisallowMultipleComponent]
     public sealed class PalmVisual : MonoBehaviour, IResourceVisual
     {
+        private const int TargetContactSampleCount = 512;
+        private const float MinimumSampleHeightAboveCut = 0.65f;
+        private const float MinimumFallDuration = 0.01f;
+        private const float CrownStartFraction = 0.75f;
+        private const float MinimumLeanHeight = 0.01f;
+        private const float MinimumLeanToHeightRatio = 0.18f;
+        private const float MinimumLeanYawDegrees = -30f;
+        private const float MaximumLeanYawDegrees = 30f;
+        private const float FallbackFallAngle = 85f;
+        private const float FallAngleSearchStep = 2f;
+        private const int ContactAngleRefinementSteps = 7;
+        private const float GroundContactClearance = 0.03f;
+
         [SerializeField] private GameObject _stumpPrefab;
         [SerializeField] private Vector3 _cutLocalPosition = new Vector3(0f, 0.35f, 0f);
         [SerializeField] private Vector3 _hitLocalPosition = new Vector3(0f, 2f, 0f);
@@ -48,12 +61,12 @@ namespace GameResources
                     continue;
                 }
                 Vector3[] vertices = filter.sharedMesh.vertices;
-                int stride = Mathf.Max(1, vertices.Length / 512);
+                int stride = Mathf.Max(1, vertices.Length / TargetContactSampleCount);
                 for (int i = 0; i < vertices.Length; i += stride)
                 {
                     Vector3 point = transform.InverseTransformPoint(filter.transform.TransformPoint(vertices[i]));
                     // The short portion below the cut overlaps the fixed stump.
-                    if (point.y > _cutLocalPosition.y + 0.65f) _contactSamples.Add(point);
+                    if (point.y > _cutLocalPosition.y + MinimumSampleHeightAboveCut) _contactSamples.Add(point);
                 }
             }
         }
@@ -104,7 +117,7 @@ namespace GameResources
             Vector3 axis = Vector3.Cross(Vector3.up, direction);
             float angle = FindContactAngle(pivot, axis, origin.y);
             _fall = DOTween.Sequence().SetRecyclable(false);
-            _fall.Append(DOVirtual.Float(0f, angle, Mathf.Max(0.01f, _fallDuration), value =>
+            _fall.Append(DOVirtual.Float(0f, angle, Mathf.Max(MinimumFallDuration, _fallDuration), value =>
             {
                 Quaternion delta = Quaternion.AngleAxis(value, axis);
                 transform.SetPositionAndRotation(pivot + delta * (origin - pivot), delta * rotation);
@@ -121,7 +134,7 @@ namespace GameResources
             int count = 0;
             foreach (Vector3 point in _contactSamples)
             {
-                if (point.y < Mathf.Lerp(_cutLocalPosition.y, top, 0.75f))
+                if (point.y < Mathf.Lerp(_cutLocalPosition.y, top, CrownStartFraction))
                 {
                     continue;
                 }
@@ -131,12 +144,12 @@ namespace GameResources
             if (count > 0)
             {
                 Vector3 lean = crown / count - pivot;
-                float height = Mathf.Max(0.01f, lean.y);
+                float height = Mathf.Max(MinimumLeanHeight, lean.y);
                 lean.y = 0f;
                 // Bent trunks must fall with their existing centre of mass.
-                if (lean.magnitude > height * 0.18f)
+                if (lean.magnitude > height * MinimumLeanToHeightRatio)
                 {
-                    return Quaternion.AngleAxis(UnityEngine.Random.Range(-30f, 30f), Vector3.up) * lean.normalized;
+                    return Quaternion.AngleAxis(UnityEngine.Random.Range(MinimumLeanYawDegrees, MaximumLeanYawDegrees), Vector3.up) * lean.normalized;
                 }
             }
             return Quaternion.Euler(0f, UnityEngine.Random.Range(0f, 360f), 0f) * Vector3.forward;
@@ -144,17 +157,17 @@ namespace GameResources
 
         private float FindContactAngle(Vector3 pivot, Vector3 axis, float groundY)
         {
-            if (_contactSamples.Count == 0) return Mathf.Min(85f, _maximumFallAngle);
+            if (_contactSamples.Count == 0) return Mathf.Min(FallbackFallAngle, _maximumFallAngle);
             var offsets = new Vector3[_contactSamples.Count];
             for (int i = 0; i < offsets.Length; i++)
                 offsets[i] = transform.TransformPoint(_contactSamples[i]) - pivot;
             float previous = 0f;
-            for (float angle = 2f; angle <= _maximumFallAngle + 2f; angle += 2f)
+            for (float angle = FallAngleSearchStep; angle <= _maximumFallAngle + FallAngleSearchStep; angle += FallAngleSearchStep)
             {
                 float current = Mathf.Min(angle, _maximumFallAngle);
                 if (TouchesGround(current, pivot, axis, offsets, groundY))
                 {
-                    for (int step = 0; step < 7; step++)
+                    for (int step = 0; step < ContactAngleRefinementSteps; step++)
                     {
                         float middle = (previous + current) * 0.5f;
                         if (TouchesGround(middle, pivot, axis, offsets, groundY)) current = middle;
@@ -171,7 +184,7 @@ namespace GameResources
         {
             Quaternion delta = Quaternion.AngleAxis(angle, axis);
             foreach (Vector3 offset in offsets)
-                if ((pivot + delta * offset).y < groundY + 0.03f) return true;
+                if ((pivot + delta * offset).y < groundY + GroundContactClearance) return true;
             return false;
         }
 

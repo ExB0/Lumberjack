@@ -7,6 +7,8 @@ namespace Player.Toolkit
 {
     public class FlyingAxe : MonoBehaviour
     {
+        private const int DegreesPerTurn = 360;
+
         [Header("Настройки полета")]
         public float flyDuration = 0.8f;
         public float spinSpeed = 720f;
@@ -30,8 +32,8 @@ namespace Player.Toolkit
             onHitCallback = callbackOnHit;
             isFlying = true;
 
-            float timeForOneSpin = 1f / (spinSpeed / 360f);
-            transform.DORotate(new Vector3(0, 0, 360), timeForOneSpin, RotateMode.FastBeyond360)
+            float timeForOneSpin = 1f / (spinSpeed / DegreesPerTurn);
+            transform.DORotate(new Vector3(0, 0, DegreesPerTurn), timeForOneSpin, RotateMode.FastBeyond360)
                 .SetLoops(-1, LoopType.Restart)
                 .SetEase(Ease.Linear);
 

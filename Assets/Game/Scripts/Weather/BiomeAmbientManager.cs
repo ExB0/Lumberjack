@@ -7,6 +7,11 @@ namespace Weather
     [DisallowMultipleComponent]
     public sealed class BiomeAmbientManager : MonoBehaviour
     {
+        private const float GustAngularSpeed = 0.55f;
+        private const float MinimumGustMultiplier = 0.15f;
+        private const float GustSharpness = 2f;
+        private const float IntensityChangePerSecond = 2f;
+
         private const float IntensityEpsilon = 0.01f;
 
         [Header("References")]
@@ -140,9 +145,9 @@ namespace Weather
                 return 1f;
             }
 
-            float wave = 0.5f + 0.5f * Mathf.Sin(Time.time * 0.55f);
+            float wave = 0.5f + 0.5f * Mathf.Sin(Time.time * GustAngularSpeed);
 
-            return Mathf.Lerp(0.15f, 1f, Mathf.Pow(wave, 2f));
+            return Mathf.Lerp(MinimumGustMultiplier, 1f, Mathf.Pow(wave, GustSharpness));
         }
         private BiomeType FindDominantBiome(Vector3 position)
         {
@@ -180,7 +185,7 @@ namespace Weather
                     ? 0f
                     : CalculateIntensity(position, biome.ZoneCollider);
 
-                _currentIntensities[i] = Mathf.MoveTowards(_currentIntensities[i], targetIntensity, Time.deltaTime * 2f);
+                _currentIntensities[i] = Mathf.MoveTowards(_currentIntensities[i], targetIntensity, Time.deltaTime * IntensityChangePerSecond);
 
                 ApplyToBiome(biome, _currentIntensities[i], gust, position);
             }

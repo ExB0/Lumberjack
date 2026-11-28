@@ -12,6 +12,8 @@ namespace Animations
     [RequireComponent(typeof(CameraShaker), typeof(UnitSwitcher))]
     public class AppearEffect : MonoBehaviour
     {
+        private const float EmissionPerUnitWidth = 10f;
+
         private const float MinimumDuration = 0.01f;
 
         [SerializeField] private ParticleSystem _particleSystem;
@@ -248,7 +250,7 @@ namespace Animations
 
                     var emission = ps.emission;
 
-                    emission.rateOverTime = new ParticleSystem.MinMaxCurve(buildingWidth * 10f);
+                    emission.rateOverTime = new ParticleSystem.MinMaxCurve(buildingWidth * EmissionPerUnitWidth);
 
                     ps.Play();
                 }

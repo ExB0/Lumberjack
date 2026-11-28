@@ -15,6 +15,8 @@ namespace Helper
     [RequireComponent(typeof(HelperMovement), typeof(NavMeshAgent))]
     public sealed class Helper : MonoBehaviour
     {
+        private const float MinimumAgentSpeed = 0.1f;
+
         private const float ExcludedResetInterval = 10f;
         private const float DirectionThresholdSquared = 0.001f;
         private const float MinimumRetryDelay = 0.1f;
@@ -191,7 +193,7 @@ namespace Helper
 
             if (agent != null)
             {
-                agent.speed = Mathf.Max(0.1f, speed);
+                agent.speed = Mathf.Max(MinimumAgentSpeed, speed);
             }
 
             _damagePerHit = Mathf.Max(1, damage);

@@ -10,6 +10,11 @@ namespace Paths
 {
     public class PathSpawner : MonoBehaviour
     {
+        private const float ScaleDeviationThresholdSquared = 0.0001f;
+        private const float VerticalSpanCrossThresholdSquared = 0.0001f;
+        private const float MinimumBridgeSpanPadding = 0.01f;
+        private const float EndpointGizmoRadius = 0.15f;
+
         private const float SegmentCenterOffset = 0.5f;
         private readonly List<GameObject> Segments = new();
 
@@ -221,17 +226,17 @@ namespace Paths
             {
                 if (!IsFittedPrefab(_segmentPrefab) ||
                     (_endCapPrefab != null && !IsFittedPrefab(_endCapPrefab)) ||
-                    (transform.lossyScale - Vector3.one).sqrMagnitude > 0.0001f)
+                    (transform.lossyScale - Vector3.one).sqrMagnitude > ScaleDeviationThresholdSquared)
                     return false;
 
                 Vector3 span = _endPoint.position - _startPoint.position;
-                if (Vector3.Cross(span.normalized, Vector3.up).sqrMagnitude < 0.0001f)
+                if (Vector3.Cross(span.normalized, Vector3.up).sqrMagnitude < VerticalSpanCrossThresholdSquared)
                 {
                     return false;
                 }
 
                 float capLength = _endCapPrefab != null ? GetLength(_endCapPrefab) : 0f;
-                if (Vector3.Distance(_startPoint.position, _endPoint.position) <= 2f * capLength + 0.01f)
+                if (Vector3.Distance(_startPoint.position, _endPoint.position) <= 2f * capLength + MinimumBridgeSpanPadding)
                 {
                     return false;
                 }
@@ -248,8 +253,8 @@ namespace Paths
             }
             Gizmos.color = Color.cyan;
             Gizmos.DrawLine(_startPoint.position, _endPoint.position);
-            Gizmos.DrawWireSphere(_startPoint.position, 0.15f);
-            Gizmos.DrawWireSphere(_endPoint.position, 0.15f);
+            Gizmos.DrawWireSphere(_startPoint.position, EndpointGizmoRadius);
+            Gizmos.DrawWireSphere(_endPoint.position, EndpointGizmoRadius);
         }
 
         private void ClearFailedBuild()

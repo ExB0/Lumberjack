@@ -7,6 +7,8 @@ namespace UI
     [RequireComponent(typeof(Image))]
     public class UIOutlineController : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     {
+        private const float IntensityTolerance = 0.01f;
+
         [SerializeField] private Color _outlineColor = new (1f, 0.84f, 0f, 1f);
         [SerializeField] private float _outlineWidth = 3f;
         [SerializeField] private float _fadeSpeed = 10f;
@@ -46,7 +48,7 @@ namespace UI
 
             _currentIntensity = Mathf.Lerp(_currentIntensity, _targetIntensity, Time.deltaTime * _fadeSpeed);
 
-            if (Mathf.Abs(_currentIntensity - _targetIntensity) <= 0.01f)
+            if (Mathf.Abs(_currentIntensity - _targetIntensity) <= IntensityTolerance)
             {
                 _currentIntensity = _targetIntensity;
             }

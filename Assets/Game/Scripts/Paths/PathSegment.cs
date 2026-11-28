@@ -10,6 +10,9 @@ namespace Paths
     [RequireComponent(typeof(NavMeshModifier))]
     public class PathSegment : MonoBehaviour
     {
+        private const float MinimumColliderWidth = 0.01f;
+        private const float ColliderCenterTolerance = 0.001f;
+
         private const int BounceLoopCount = 2;
 
         [SerializeField] private Collider _surface;
@@ -27,9 +30,9 @@ namespace Paths
 
         public bool HasCenteredBoxSurface =>
             _surface is BoxCollider box && box.transform == transform &&
-            box.size.x > 0.01f && box.size.y > 0f && box.size.z > 0f &&
-            Mathf.Abs(box.center.x) < 0.001f && Mathf.Abs(box.center.z) < 0.001f &&
-            Mathf.Abs(box.center.y + box.size.y * 0.5f) < 0.001f;
+            box.size.x > MinimumColliderWidth && box.size.y > 0f && box.size.z > 0f &&
+            Mathf.Abs(box.center.x) < ColliderCenterTolerance && Mathf.Abs(box.center.z) < ColliderCenterTolerance &&
+            Mathf.Abs(box.center.y + box.size.y * 0.5f) < ColliderCenterTolerance;
 
         private void Reset()
         {

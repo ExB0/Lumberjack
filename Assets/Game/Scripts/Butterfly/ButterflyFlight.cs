@@ -4,6 +4,17 @@ namespace Butterfly
 {
     public class ButterflyFlight : MonoBehaviour
     {
+        private const float NoiseSeedRange = 1000f;
+        private const float OrbitRadiusFraction = 0.55f;
+        private const float MinimumOrbitRadius = 0.1f;
+        private const float HorizontalDriftFrequencyX = 0.37f;
+        private const float HorizontalDriftFrequencyZ = 0.29f;
+        private const float HorizontalDriftAmplitudeFraction = 0.08f;
+        private const float MaximumFloatRadiusFraction = 0.22f;
+        private const float VerticalBobFrequency = 0.43f;
+        private const float VerticalBobAmplitudeFraction = 0.04f;
+        private const float MinimumFacingDirectionSquared = 0.000001f;
+
         [SerializeField] private Transform _zoneCenter;
         [SerializeField] private float _flightRadius = 3f;
         [SerializeField] private float _flightSpeed = 1.5f;
@@ -30,7 +41,7 @@ namespace Butterfly
             }
 
             _phase = Random.Range(0f, Mathf.PI * 2f);
-            _noiseOffset = Random.Range(0f, 1000f);
+            _noiseOffset = Random.Range(0f, NoiseSeedRange);
             _verticalOffset = Random.Range(0f, Mathf.PI * 2f);
 
             _previousPosition = transform.position;
@@ -50,9 +61,9 @@ namespace Butterfly
 
         private void MoveButterfly()
         {
-            float radius = _flightRadius * 0.55f;
+            float radius = _flightRadius * OrbitRadiusFraction;
 
-            _phase += _flightSpeed / Mathf.Max(radius, 0.1f) * Time.deltaTime;
+            _phase += _flightSpeed / Mathf.Max(radius, MinimumOrbitRadius) * Time.deltaTime;
 
             float noise = Mathf.PerlinNoise(
                 _noiseOffset,
@@ -68,21 +79,21 @@ namespace Butterfly
             float angle = _phase;
 
             float driftX = Mathf.Sin(
-                _phase * 0.37f + _verticalOffset
-            ) * _flightRadius * 0.08f;
+                _phase * HorizontalDriftFrequencyX + _verticalOffset
+            ) * _flightRadius * HorizontalDriftAmplitudeFraction;
 
             float driftZ = Mathf.Cos(
-                _phase * 0.29f + _verticalOffset
-            ) * _flightRadius * 0.08f;
+                _phase * HorizontalDriftFrequencyZ + _verticalOffset
+            ) * _flightRadius * HorizontalDriftAmplitudeFraction;
 
             float x = Mathf.Cos(angle) * currentRadius + driftX;
             float z = Mathf.Sin(angle) * currentRadius + driftZ;
 
             float height = Mathf.Sin(
                 _phase * _verticalLoops + _verticalOffset
-            ) * Mathf.Min(_floatAmplitude, _flightRadius * 0.22f);
+            ) * Mathf.Min(_floatAmplitude, _flightRadius * MaximumFloatRadiusFraction);
 
-            height += Mathf.Sin(_phase * 0.43f) * _flightRadius * 0.04f;
+            height += Mathf.Sin(_phase * VerticalBobFrequency) * _flightRadius * VerticalBobAmplitudeFraction;
 
             Vector3 targetPosition = _zoneCenter.position + new Vector3(
                 x,
@@ -99,7 +110,7 @@ namespace Butterfly
 
             _previousPosition = transform.position;
 
-            if (direction.sqrMagnitude < 0.000001f)
+            if (direction.sqrMagnitude < MinimumFacingDirectionSquared)
             {
                 return;
             }

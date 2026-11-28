@@ -10,6 +10,12 @@ namespace UI
     [RequireComponent(typeof(RectTransform), typeof(CanvasGroup))]
     public sealed class ObjectiveCompletionToast : MonoBehaviour
     {
+        private const float FillAnimationDuration = .8f;
+        private const float DelayAfterFill = .15f;
+        private const float EnterDuration = .3f;
+        private const float ExitDuration = .25f;
+        private const int SlideOffset = 28;
+
         [SerializeField] private LevelObjectivesTracker _tracker;
         [SerializeField] private TMP_Text _heading;
         [SerializeField] private TMP_Text _description;
@@ -93,9 +99,9 @@ namespace UI
                 _icon.sprite = _current.Definition.Icon;
                 _icon.enabled = _icon.sprite != null;
                 yield return Fade(true);
-                for (float time = 0; time < .8f; time += Time.unscaledDeltaTime)
+                for (float time = 0; time < FillAnimationDuration; time += Time.unscaledDeltaTime)
                 {
-                    _fill.fillAmount = Mathf.Lerp(from, 1, Mathf.SmoothStep(0, 1, time / .8f));
+                    _fill.fillAmount = Mathf.Lerp(from, 1, Mathf.SmoothStep(0, 1, time / FillAnimationDuration));
                     _progress.text = $"{Mathf.RoundToInt(_fill.fillAmount * _current.RequiredAmount)} / {_current.RequiredAmount}";
                     yield return null;
                 }
@@ -105,7 +111,7 @@ namespace UI
 
                 yield return new WaitForSecondsRealtime(_holdSeconds);
                 yield return Fade(false);
-                yield return new WaitForSecondsRealtime(.15f);
+                yield return new WaitForSecondsRealtime(DelayAfterFill);
             }
 
             Finished.Invoke();
@@ -115,13 +121,13 @@ namespace UI
         }
         private IEnumerator Fade(bool entering)
         {
-            float duration = entering ? .3f : .25f;
+            float duration = entering ? EnterDuration : ExitDuration;
             for (float time = 0; time < duration; time += Time.unscaledDeltaTime)
             {
                 float value = Mathf.SmoothStep(0, 1, time / duration);
                 float visibility = entering ? value : 1 - value;
                 _group.alpha = visibility;
-                _panel.anchoredPosition = _rest + Vector2.up * (28 * (1 - visibility));
+                _panel.anchoredPosition = _rest + Vector2.up * (SlideOffset * (1 - visibility));
                 yield return null;
             }
             _group.alpha = entering ? 1 : 0;

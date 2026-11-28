@@ -8,6 +8,8 @@ namespace Player
     [RequireComponent(typeof(Collider))]
     public class ButterflyCatcher : MonoBehaviour
     {
+        private const float MinimumReachDistance = 0.001f;
+
         [Header("Character")]
         [SerializeField] private Transform _characterRoot;
         [SerializeField] private Transform _rightHandTarget;
@@ -151,7 +153,7 @@ namespace Player
             );
 
             float closeness = 1f - Mathf.Clamp01(
-                distance / Mathf.Max(0.001f, _reachStartDistance)
+                distance / Mathf.Max(MinimumReachDistance, _reachStartDistance)
             );
 
             Vector3 reachPosition = butterfly.position;

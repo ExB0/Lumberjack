@@ -6,6 +6,8 @@ namespace Buildings
 {
     public class BuildingPreview : MonoBehaviour
     {
+        private const float PreviewYawDegrees = 180f;
+
         [Header("—сылки")]
         [Tooltip("«она разгрузки, котора€ строит дом")]
         [SerializeField] private UnloadZone _unloadZone;
@@ -120,7 +122,7 @@ namespace Buildings
 
             _currentPreviewInstance = Instantiate(nextStage.Prefab, _spawnPoint);
 
-            _currentPreviewInstance.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.Euler(0f, 180f, 0f));
+            _currentPreviewInstance.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.Euler(0f, PreviewYawDegrees, 0f));
             _currentPreviewInstance.transform.localScale = Vector3.one;
 
             foreach (var col in _currentPreviewInstance.GetComponentsInChildren<Collider>())

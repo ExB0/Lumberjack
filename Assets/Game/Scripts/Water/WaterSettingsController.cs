@@ -6,6 +6,33 @@ namespace Water
     [ExecuteAlways]
     public class WaterSettingsController : MonoBehaviour
     {
+        private static readonly Color CalmBaseColor = new Color(0.54f, 0.95f, 0.99f, 0.5f);
+        private static readonly Color CalmCellColor = new Color(0.1f, 0.5f, 0.8f, 1f);
+        private static readonly Color CalmLineColor = new Color(1f, 1f, 1f, 0.3f);
+        private const float CalmFoamIntensity = 0.3f;
+        private const float CalmFoamDepth = 0.7f;
+        private const float CalmWaveHeight = 0.2f;
+        private const float CalmWaveFrequency = 0.3f;
+        private static readonly Color StormBaseColor = new Color(0.2f, 0.3f, 0.4f, 0.8f);
+        private static readonly Color StormCellColor = new Color(0.05f, 0.15f, 0.3f, 1f);
+        private static readonly Color StormLineColor = new Color(0.8f, 0.9f, 1f, 1f);
+        private const float StormFoamIntensity = 2.0f;
+        private const float StormFoamDepth = 0.15f;
+        private const float StormFoamWidth = 0.2f;
+        private const float StormWaveHeight = 1.5f;
+        private const float StormWaveFrequency = 1.5f;
+        private static readonly Color FogBaseColor = new Color(0.6f, 0.7f, 0.75f, 0.9f);
+        private static readonly Color FogCellColor = new Color(0.4f, 0.5f, 0.55f, 1f);
+        private static readonly Color FogLineColor = new Color(0.9f, 0.9f, 0.9f, 0.5f);
+        private const float FogAmbientStrength = 0.7f;
+        private const float FogDiffuseStrength = 0.3f;
+        private const float FogFoamIntensity = 0.1f;
+        private const float FogFoamDepth = 0.9f;
+
+        private const float MinimumFoamWidth = 0.01f;
+        private const float MaximumFoamWidth = 0.5f;
+        private const float MaximumFoamIntensity = 2f;
+
         [Header("=== BASE ===")]
         [ColorUsage(false, true)]
         [Tooltip("Основной цвет воды (умножается на ambient и diffuse)")]
@@ -217,8 +244,8 @@ namespace Water
         public void SetFoam(Vector4 v) { foam = v; _mat.SetVector(ID_Foam, v); }
 
         public void SetFoamDepth(float v) { foamDepth = Mathf.Clamp01(v); _mat.SetFloat(ID_FoamDepth, foamDepth); }
-        public void SetFoamWidth(float v) { foamWidth = Mathf.Clamp(v, 0.01f, 0.5f); _mat.SetFloat(ID_FoamWidth, foamWidth); }
-        public void SetFoamIntensity(float v) { foamIntensity = Mathf.Clamp(v, 0f, 2f); _mat.SetFloat(ID_FoamIntensity, foamIntensity); }
+        public void SetFoamWidth(float v) { foamWidth = Mathf.Clamp(v, MinimumFoamWidth, MaximumFoamWidth); _mat.SetFloat(ID_FoamWidth, foamWidth); }
+        public void SetFoamIntensity(float v) { foamIntensity = Mathf.Clamp(v, 0f, MaximumFoamIntensity); _mat.SetFloat(ID_FoamIntensity, foamIntensity); }
 
         public void SetInnerBlendMode(float v) { isInnerAlphaBlendOrColor = v; _mat.SetFloat(ID_IsInnerAlphaBlendOrColor, v); }
 
@@ -241,38 +268,38 @@ namespace Water
 
         public void ApplyCalmPreset()
         {
-            baseColor = new Color(0.54f, 0.95f, 0.99f, 0.5f);
-            cellColor = new Color(0.1f, 0.5f, 0.8f, 1f);
-            lineColor = new Color(1f, 1f, 1f, 0.3f);
-            foamIntensity = 0.3f;
-            foamDepth = 0.7f;
-            waveHeight = 0.2f;
-            waveFrequency = 0.3f;
+            baseColor = CalmBaseColor;
+            cellColor = CalmCellColor;
+            lineColor = CalmLineColor;
+            foamIntensity = CalmFoamIntensity;
+            foamDepth = CalmFoamDepth;
+            waveHeight = CalmWaveHeight;
+            waveFrequency = CalmWaveFrequency;
             ApplyAll();
         }
 
         public void ApplyStormPreset()
         {
-            baseColor = new Color(0.2f, 0.3f, 0.4f, 0.8f);
-            cellColor = new Color(0.05f, 0.15f, 0.3f, 1f);
-            lineColor = new Color(0.8f, 0.9f, 1f, 1f);
-            foamIntensity = 2.0f;
-            foamDepth = 0.15f;
-            foamWidth = 0.2f;
-            waveHeight = 1.5f;
-            waveFrequency = 1.5f;
+            baseColor = StormBaseColor;
+            cellColor = StormCellColor;
+            lineColor = StormLineColor;
+            foamIntensity = StormFoamIntensity;
+            foamDepth = StormFoamDepth;
+            foamWidth = StormFoamWidth;
+            waveHeight = StormWaveHeight;
+            waveFrequency = StormWaveFrequency;
             ApplyAll();
         }
 
         public void ApplyFogPreset()
         {
-            baseColor = new Color(0.6f, 0.7f, 0.75f, 0.9f);
-            cellColor = new Color(0.4f, 0.5f, 0.55f, 1f);
-            lineColor = new Color(0.9f, 0.9f, 0.9f, 0.5f);
-            ambientStrength = 0.7f;
-            diffuseStrength = 0.3f;
-            foamIntensity = 0.1f;
-            foamDepth = 0.9f;
+            baseColor = FogBaseColor;
+            cellColor = FogCellColor;
+            lineColor = FogLineColor;
+            ambientStrength = FogAmbientStrength;
+            diffuseStrength = FogDiffuseStrength;
+            foamIntensity = FogFoamIntensity;
+            foamDepth = FogFoamDepth;
             ApplyAll();
         }
     }

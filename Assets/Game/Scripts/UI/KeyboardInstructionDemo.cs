@@ -7,6 +7,11 @@ namespace UI
 {
     public sealed class KeyboardInstructionDemo : MonoBehaviour, IToggleable
     {
+        private const float ManualPressDuration = .08f;
+        private const float ManualReleaseDuration = .12f;
+        private const int KeyPressOffset = 4;
+        private const float PressedKeyScale = .95f;
+
         private sealed class ButtonAnimation
         {
             public KeyboardDemoButton Button;
@@ -103,18 +108,18 @@ namespace UI
                 {
                     _demoSequence?.Pause();
                     animation.InputTween = DOTween.Sequence()
-                        .Join(animation.Button.RectTransform.DOAnchorPos(animation.StartPosition + Vector2.down * 4, .08f).SetEase(Ease.OutQuad))
-                        .Join(animation.Button.RectTransform.DOScale(.95f, .08f).SetEase(Ease.OutQuad))
-                        .Join(animation.Button.Face.DOColor(PressedColor, .08f))
+                        .Join(animation.Button.RectTransform.DOAnchorPos(animation.StartPosition + Vector2.down * KeyPressOffset, ManualPressDuration).SetEase(Ease.OutQuad))
+                        .Join(animation.Button.RectTransform.DOScale(PressedKeyScale, ManualPressDuration).SetEase(Ease.OutQuad))
+                        .Join(animation.Button.Face.DOColor(PressedColor, ManualPressDuration))
                         .SetUpdate(true)
                         .SetLink(gameObject);
                 }
                 else
                 {
                     animation.InputTween = DOTween.Sequence()
-                        .Join(animation.Button.RectTransform.DOAnchorPos(animation.StartPosition, .12f).SetEase(Ease.OutQuad))
-                        .Join(animation.Button.RectTransform.DOScale(1, .12f).SetEase(Ease.OutQuad))
-                        .Join(animation.Button.Face.DOColor(IdleColor, .12f))
+                        .Join(animation.Button.RectTransform.DOAnchorPos(animation.StartPosition, ManualReleaseDuration).SetEase(Ease.OutQuad))
+                        .Join(animation.Button.RectTransform.DOScale(1, ManualReleaseDuration).SetEase(Ease.OutQuad))
+                        .Join(animation.Button.Face.DOColor(IdleColor, ManualReleaseDuration))
                         .SetUpdate(true)
                         .SetLink(gameObject)
                         .OnComplete(() =>
@@ -139,8 +144,8 @@ namespace UI
                 }
 
                 _demoSequence
-                    .Append(animation.Button.RectTransform.DOAnchorPos(animation.StartPosition + Vector2.down * 4, DemoPressDuration).SetEase(Ease.OutQuad))
-                    .Join(animation.Button.RectTransform.DOScale(.95f, DemoPressDuration).SetEase(Ease.OutQuad))
+                    .Append(animation.Button.RectTransform.DOAnchorPos(animation.StartPosition + Vector2.down * KeyPressOffset, DemoPressDuration).SetEase(Ease.OutQuad))
+                    .Join(animation.Button.RectTransform.DOScale(PressedKeyScale, DemoPressDuration).SetEase(Ease.OutQuad))
                     .Join(animation.Button.Face.DOColor(PressedColor, DemoPressDuration).SetEase(Ease.OutQuad))
                     .Append(animation.Button.RectTransform.DOAnchorPos(animation.StartPosition, DemoReleaseDuration).SetEase(Ease.OutQuad))
                     .Join(animation.Button.RectTransform.DOScale(1, DemoReleaseDuration).SetEase(Ease.OutQuad))

@@ -9,7 +9,8 @@ namespace Paths
     [RequireComponent(typeof(FloorFallController))]
     public class BridgeSoundController : MonoBehaviour
     {
-        private readonly WaitForSeconds SprayEndDelay = new WaitForSeconds(2);
+        private const float SprayEndDelaySeconds = 2f;
+        private readonly WaitForSeconds SprayEndDelay = new WaitForSeconds(SprayEndDelaySeconds);
 
         [Header("Пулы звуков")]
         [SerializeField] private AudioPool _rumblePool;

@@ -4,6 +4,8 @@ namespace Paths
 {
     public class Segment : MonoBehaviour
     {
+        private const int RectangleSideCount = 4;
+
         private const int MaxRejectionAttempts = 32;
 
         [Header("Область спавна частиц (прямоугольник)")]
@@ -83,7 +85,7 @@ namespace Paths
 
         private static RectSide GetRandomRectSide()
         {
-            return (RectSide)Random.Range(0, 4);
+            return (RectSide)Random.Range(0, RectangleSideCount);
         }
 
         private static Vector2 ClampInnerToOuter(Vector2 inner, Vector2 outer)

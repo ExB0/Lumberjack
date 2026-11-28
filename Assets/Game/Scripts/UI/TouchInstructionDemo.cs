@@ -6,6 +6,22 @@ namespace UI
 {
     public sealed class TouchInstructionDemo : MonoBehaviour, IToggleable
     {
+        private const float InitialFingerScale = 1.1f;
+        private const float TouchDownDuration = .45f;
+        private const float BeforeDragDelay = .05f;
+        private const float DragDuration = .85f;
+        private const float HoldDuration = .45f;
+        private const float ReturnDuration = .6f;
+        private const float RepeatDelay = .4f;
+        private const float InitialRippleScale = .65f;
+        private const float InitialRippleAlpha = .4f;
+        private const float FinalRippleScale = 1.25f;
+        private const float RippleDuration = 1.4f;
+
+        private static readonly Vector2 FingerRestPosition = new Vector2(22, -32);
+        private static readonly Vector2 KnobDragPosition = new Vector2(28, 24);
+        private static readonly Vector2 FingerDragPosition = new Vector2(50, -8);
+
         [SerializeField] private RectTransform _knob;
         [SerializeField] private RectTransform _finger;
         [SerializeField] private RectTransform _ripple;
@@ -22,28 +38,28 @@ namespace UI
         {
             _demoSequence?.Kill();
             _knob.anchoredPosition = Vector2.zero;
-            _finger.anchoredPosition = new Vector2(22, -32);
-            _finger.localScale = Vector3.one * 1.1f;
-            _ripple.localScale = Vector3.one * .65f;
-            _rippleGroup.alpha = .4f;
+            _finger.anchoredPosition = FingerRestPosition;
+            _finger.localScale = Vector3.one * InitialFingerScale;
+            _ripple.localScale = Vector3.one * InitialRippleScale;
+            _rippleGroup.alpha = InitialRippleAlpha;
 
             _demoSequence = DOTween.Sequence()
-                .Append(_finger.DOScale(Vector3.one, .45f).SetEase(Ease.OutQuad))
-                .AppendInterval(.05f)
-                .Join(_knob.DOAnchorPos(new Vector2(28, 24), .85f).SetEase(Ease.InOutSine))
-                .Join(_finger.DOAnchorPos(new Vector2(50, -8), .85f).SetEase(Ease.InOutSine))
-                .AppendInterval(.45f)
-                .Append(_knob.DOAnchorPos(Vector2.zero, .6f).SetEase(Ease.OutSine))
-                .Join(_finger.DOAnchorPos(new Vector2(22, -32), .6f).SetEase(Ease.OutSine))
-                .AppendInterval(.4f)
+                .Append(_finger.DOScale(Vector3.one, TouchDownDuration).SetEase(Ease.OutQuad))
+                .AppendInterval(BeforeDragDelay)
+                .Join(_knob.DOAnchorPos(KnobDragPosition, DragDuration).SetEase(Ease.InOutSine))
+                .Join(_finger.DOAnchorPos(FingerDragPosition, DragDuration).SetEase(Ease.InOutSine))
+                .AppendInterval(HoldDuration)
+                .Append(_knob.DOAnchorPos(Vector2.zero, ReturnDuration).SetEase(Ease.OutSine))
+                .Join(_finger.DOAnchorPos(FingerRestPosition, ReturnDuration).SetEase(Ease.OutSine))
+                .AppendInterval(RepeatDelay)
                 .SetLoops(-1, LoopType.Restart)
                 .SetUpdate(true)
                 .SetLink(gameObject);
 
-            _ripple.localScale = Vector3.one * .65f;
-            _rippleGroup.alpha = .4f;
-            _ripple.DOScale(1.25f, 1.4f).SetEase(Ease.Linear).SetLoops(-1, LoopType.Restart).SetUpdate(true).SetLink(gameObject);
-            _rippleGroup.DOFade(0, 1.4f).SetEase(Ease.Linear).SetLoops(-1, LoopType.Restart).SetUpdate(true).SetLink(gameObject);
+            _ripple.localScale = Vector3.one * InitialRippleScale;
+            _rippleGroup.alpha = InitialRippleAlpha;
+            _ripple.DOScale(FinalRippleScale, RippleDuration).SetEase(Ease.Linear).SetLoops(-1, LoopType.Restart).SetUpdate(true).SetLink(gameObject);
+            _rippleGroup.DOFade(0, RippleDuration).SetEase(Ease.Linear).SetLoops(-1, LoopType.Restart).SetUpdate(true).SetLink(gameObject);
         }
 
         private void OnDisable()
@@ -54,7 +70,7 @@ namespace UI
             _ripple.DOKill();
             _rippleGroup.DOKill();
             _knob.anchoredPosition = Vector2.zero;
-            _finger.anchoredPosition = new Vector2(22, -32);
+            _finger.anchoredPosition = FingerRestPosition;
             _finger.localScale = Vector3.one;
             _ripple.localScale = Vector3.one;
             _rippleGroup.alpha = 0;

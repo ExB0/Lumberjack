@@ -10,6 +10,12 @@ namespace Buildings
     [DisallowMultipleComponent]
     public sealed class UpgradableBuilding : MonoBehaviour
     {
+        private const float MinimumScaleDivisor = 0.0001f;
+        private const int FallbackFieldOfView = 55;
+        private const int BoundsCornerCount = 8;
+        private const int MaximumBoundsExpansionSteps = 30;
+        private const int FramingSearchSteps = 25;
+
         [Tooltip("Контейнер, внутри которого живёт визуал дома.")]
         [SerializeField] private Transform _visualRoot;
 
@@ -303,9 +309,9 @@ namespace Buildings
 
             box.center = target.InverseTransformPoint(bounds.center);
             box.size = new Vector3(
-                bounds.size.x / Mathf.Max(0.0001f, Mathf.Abs(scale.x)),
-                bounds.size.y / Mathf.Max(0.0001f, Mathf.Abs(scale.y)),
-                bounds.size.z / Mathf.Max(0.0001f, Mathf.Abs(scale.z)));
+                bounds.size.x / Mathf.Max(MinimumScaleDivisor, Mathf.Abs(scale.x)),
+                bounds.size.y / Mathf.Max(MinimumScaleDivisor, Mathf.Abs(scale.y)),
+                bounds.size.z / Mathf.Max(MinimumScaleDivisor, Mathf.Abs(scale.z)));
         }
 
         private void OnResourceChanged(LootType lootType, int amount) => NotifyChanged();
@@ -372,7 +378,7 @@ namespace Buildings
         {
             if (cam == null || _currentVisual == null)
             {
-                return 55;
+                return FallbackFieldOfView;
             }
 
             const float targetFOV = 55;
@@ -419,7 +425,7 @@ namespace Buildings
             Vector3 center = bounds.center;
             Vector3 extents = bounds.extents;
 
-            Vector3[] corners = new Vector3[8];
+            Vector3[] corners = new Vector3[BoundsCornerCount];
             int index = 0;
 
             for (int x = -1; x <= 1; x += 2)
@@ -477,7 +483,7 @@ namespace Buildings
             {
                 float testZ = startZ;
 
-                for (int i = 0; i < 30; i++)
+                for (int i = 0; i < MaximumBoundsExpansionSteps; i++)
                 {
                     testZ += direction * step;
 
@@ -508,7 +514,7 @@ namespace Buildings
                     return targetFOV;
                 }
 
-                for (int i = 0; i < 25; i++)
+                for (int i = 0; i < FramingSearchSteps; i++)
                 {
                     float middle = (minZ + maxZ) * 0.5f;
 

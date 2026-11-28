@@ -4,6 +4,8 @@ namespace UI.Stars
 {
     public class SparkleSpawner : MonoBehaviour
     {
+        private const float GizmoDepth = 0.1f;
+
         [Header("Prefab с шейдером Sparkle")]
         public GameObject sparklePrefab;
 
@@ -66,7 +68,7 @@ namespace UI.Stars
         private void OnDrawGizmosSelected()
         {
             Gizmos.color = Color.cyan;
-            Gizmos.DrawWireCube(transform.position, new Vector3(areaSize.x, areaSize.y, 0.1f));
+            Gizmos.DrawWireCube(transform.position, new Vector3(areaSize.x, areaSize.y, GizmoDepth));
         }
     }
 }

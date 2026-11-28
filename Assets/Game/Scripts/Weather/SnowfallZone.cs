@@ -6,6 +6,9 @@ namespace Weather
     [DisallowMultipleComponent]
     public sealed class SnowfallZone : MonoBehaviour
     {
+        private const float TeleportDistance = 35f;
+        private const float OuterFadeRadius = 1.05f;
+
         [SerializeField] private Transform _target;
         [SerializeField] private ParticleSystem _particles;
         [SerializeField] private Vector2 _biomeCenter = new Vector2(-44f, 53f);
@@ -50,7 +53,7 @@ namespace Weather
 
             Vector3 position = _target.position;
             // Teleports must not leave a distant trail, or carry snow to another island.
-            if (_hasPreviousTarget && (position - _previousTarget).sqrMagnitude > 35f * 35f)
+            if (_hasPreviousTarget && (position - _previousTarget).sqrMagnitude > TeleportDistance * TeleportDistance)
             {
                 _particles.Clear(false);
             }
@@ -63,7 +66,7 @@ namespace Weather
                 (position.x - _biomeCenter.x) / Mathf.Max(1f, _biomeRadii.x),
                 (position.z - _biomeCenter.y) / Mathf.Max(1f, _biomeRadii.y));
             float intensity = 1f - Mathf.SmoothStep(0f, 1f,
-                Mathf.InverseLerp(1f - _edgeFade, 1.05f, delta.magnitude));
+                Mathf.InverseLerp(1f - _edgeFade, OuterFadeRadius, delta.magnitude));
 
             var emission = _particles.emission;
             emission.rateOverTime = _emissionRate * intensity;

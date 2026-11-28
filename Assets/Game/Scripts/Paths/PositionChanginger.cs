@@ -7,7 +7,8 @@ namespace Paths
 {
     public class PositionChanginger : MonoBehaviour
     {
-        private readonly WaitForSeconds SprayEndDelay = new WaitForSeconds(2);
+        private const float SprayEndDelaySeconds = 2f;
+        private readonly WaitForSeconds SprayEndDelay = new WaitForSeconds(SprayEndDelaySeconds);
 
         [SerializeField] private Voiceover _rumble;
         [SerializeField] private Voiceover _bursts;

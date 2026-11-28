@@ -7,6 +7,8 @@ namespace UI
 {
     public sealed class LevelObjectiveRowView : MonoBehaviour
     {
+        private const float CompletedObjectiveAlpha = 0.72f;
+
         [SerializeField] private Image _icon;
         [SerializeField] private TMP_Text _descriptionText;
         [SerializeField] private TMP_Text _progressText;
@@ -47,7 +49,7 @@ namespace UI
 
             if (_canvasGroup != null)
             {
-                _canvasGroup.alpha = objective.IsComplete ? 0.72f : 1f;
+                _canvasGroup.alpha = objective.IsComplete ? CompletedObjectiveAlpha : 1f;
             }
         }
     }

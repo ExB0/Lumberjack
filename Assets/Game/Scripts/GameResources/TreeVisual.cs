@@ -7,6 +7,9 @@ namespace GameResources
 {
     public class TreeVisual : MonoBehaviour, IResourceVisual
     {
+        private const float SnowEmissionInterval = 0.25f;
+        private const int SnowParticlesPerHit = 10;
+
         private const float MinimumTweenDuration = 0.01f;
         private const float MinimumDirectionSquaredMagnitude = 0.001f;
         private const float FullCircleRadians = Mathf.PI * 2f;
@@ -170,12 +173,12 @@ namespace GameResources
             }
             
             // Bound overlapping bursts; ordinary trees have no snow spawner.
-            _nextSnowTime = Time.time + 0.25f;
+            _nextSnowTime = Time.time + SnowEmissionInterval;
             ParticleSystem particles = _snowParticles.Play(
                 transform.TransformPoint(_snowLocalPosition));
             if (falling && particles != null)
             {
-                particles.Emit(10);
+                particles.Emit(SnowParticlesPerHit);
             }
         }
 

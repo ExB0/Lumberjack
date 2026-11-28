@@ -5,6 +5,8 @@ namespace Animations
 {
     public class WindmillPropeller : MonoBehaviour
     {
+        private const float DegreesPerTurn = 360f;
+
         [Tooltip("��� ��������. ������ Z (0, 0, 1) ��� X (1, 0, 0). ������� �� ������.")]
         [SerializeField] private Vector3 _rotationAxis = new Vector3(0, 0, 1);
 
@@ -33,10 +35,10 @@ namespace Animations
 
             _rotationTween?.Kill();
 
-            float duration = 360f / _degreesPerSecond;
+            float duration = DegreesPerTurn / _degreesPerSecond;
 
             float direction = _clockwise ? 1f : -1f;
-            Vector3 finalRotation = _rotationAxis * (360f * direction);
+            Vector3 finalRotation = _rotationAxis * (DegreesPerTurn * direction);
 
             _rotationTween = _propellerTransform
                 .DOLocalRotate(finalRotation, duration, RotateMode.LocalAxisAdd)

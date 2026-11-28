@@ -6,6 +6,11 @@ namespace Weather
     [DisallowMultipleComponent]
     public sealed class BiomeAmbientParticles : MonoBehaviour
     {
+        private const float TeleportDistance = 35f;
+        private const float MinimumGustMultiplier = 0.15f;
+        private const float GustAngularSpeed = 0.55f;
+        private const float GustSharpness = 2f;
+
         [Serializable]
         private struct Layer
         {
@@ -60,7 +65,7 @@ namespace Weather
                 return;
             }
             Vector3 position = _target.position;
-            if (_hasPreviousPosition && (position - _previousPosition).sqrMagnitude > 35f * 35f)
+            if (_hasPreviousPosition && (position - _previousPosition).sqrMagnitude > TeleportDistance * TeleportDistance)
             {
                 Clear();
             }
@@ -73,7 +78,7 @@ namespace Weather
             float intensity = 1f - Mathf.SmoothStep(0f, 1f,
                 Mathf.InverseLerp(1f - _edgeFade, 1f, delta.magnitude));
             // Slow emission pulses; particles already in flight keep moving naturally.
-            float gust = _gusts ? Mathf.Lerp(0.15f, 1f, Mathf.Pow(0.5f + 0.5f * Mathf.Sin(Time.time * 0.55f), 2f)) : 1f;
+            float gust = _gusts ? Mathf.Lerp(MinimumGustMultiplier, 1f, Mathf.Pow(0.5f + 0.5f * Mathf.Sin(Time.time * GustAngularSpeed), GustSharpness)) : 1f;
             foreach (var layer in _layers)
             {
                 if (!layer.particles)

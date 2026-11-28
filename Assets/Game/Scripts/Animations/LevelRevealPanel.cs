@@ -8,6 +8,8 @@ namespace Animations
     [RequireComponent(typeof(CanvasGroup))]
     public class LevelRevealPanel : MonoBehaviour
     {
+        private const float FadeDurationFraction = 0.2f;
+
         [SerializeField] private float animationDuration = 0.5f;
 
         private Image _image;
@@ -45,7 +47,7 @@ namespace Animations
             Sequence sequence = DOTween.Sequence();
 
             // Сначала быстро проявляем альфу холста (чтобы не было черного экрана)
-            sequence.Append(_canvasGroup.DOFade(1f, animationDuration * 0.2f));
+            sequence.Append(_canvasGroup.DOFade(1f, animationDuration * FadeDurationFraction));
 
             // Параллельно начинаем "раскрывать" шейдер из центра
             // Мы используем DOFloat, чтобы менять параметр материала от 0 до 1

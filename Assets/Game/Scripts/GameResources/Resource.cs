@@ -9,6 +9,8 @@ namespace GameResources
     [RequireComponent(typeof(IResourceVisual), typeof(Outline))]
     public class Resource : MonoBehaviour
     {
+        private const float MinimumSinkDuration = 0.01f;
+
         private const int MinimumHealth = 1;
         private const int MinimumLootAmount = 0;
 
@@ -264,7 +266,7 @@ namespace GameResources
 
             float depth = Mathf.Max(0f, highestPoint - _sinkSurfaceY) + Mathf.Max(0f, _sinkPadding);
 
-            _sinkTween = transform.DOMoveY(transform.position.y - depth, Mathf.Max(0.01f, _sinkDuration))
+            _sinkTween = transform.DOMoveY(transform.position.y - depth, Mathf.Max(MinimumSinkDuration, _sinkDuration))
                 .SetEase(Ease.InOutSine)
                 .SetRecyclable(false)
                 .OnComplete(DestroyObject);

@@ -5,6 +5,9 @@ namespace Water
     [ExecuteAlways]
     public class FoamTextureBaker : MonoBehaviour
     {
+        private const int FoamNoiseSeed = 12345;
+        private const float InitialCellDistance = 999f;
+
         [Header("–азмер текстуры")]
         [Range(64, 2048)] public int resolution = 512;
 
@@ -41,11 +44,11 @@ namespace Water
             foamTexture.filterMode = FilterMode.Bilinear;
 
             var pixels = new Color32[resolution * resolution];
-            for (int i = 0; i < pixels.Length; i++) pixels[i] = new Color32(255, 255, 255, 255);
+            for (int i = 0; i < pixels.Length; i++) pixels[i] = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, byte.MaxValue);
 
             // √енерируем случайные точки €чеек
             var points = new Vector2[cellCount * cellCount];
-            var rng = new System.Random(12345);
+            var rng = new System.Random(FoamNoiseSeed);
             for (int y = 0; y < cellCount; y++)
             {
                 for (int x = 0; x < cellCount; x++)
@@ -66,7 +69,7 @@ namespace Water
                     float u = (px + 0.5f) / resolution;
                     float v = (py + 0.5f) / resolution;
 
-                    float f1 = 999f, f2 = 999f;
+                    float f1 = InitialCellDistance, f2 = InitialCellDistance;
                     for (int k = 0; k < points.Length; k++)
                     {
                         float dx = u - points[k].x;
@@ -80,8 +83,8 @@ namespace Water
                     float t = Mathf.InverseLerp(edgeWidth, edgeWidth + edgeSoftness, edge);
                     float foam = 1f - t;  // 1 на ребре, 0 внутри €чейки
 
-                    byte value = (byte)(Mathf.Clamp01(foam) * 255);
-                    pixels[py * resolution + px] = new Color32(value, value, value, 255);
+                    byte value = (byte)(Mathf.Clamp01(foam) * byte.MaxValue);
+                    pixels[py * resolution + px] = new Color32(value, value, value, byte.MaxValue);
                 }
             }
 

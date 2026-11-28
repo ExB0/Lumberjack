@@ -6,13 +6,18 @@ namespace Controller
 {
     public sealed class MovementCollisionChecker
     {
+        private const int HitBufferCapacity = 16;
+        private const float MinimumCapsuleRadius = 0.01f;
+        private const float GroundNormalMinimumUp = 0.5f;
+        private const float OpposingNormalTolerance = -0.001f;
+
         private const float Clearance = 0.025f;
         private const float MinMovement = 0.001f;
 
         private readonly NavMeshAgent _agent;
         private readonly Transform _moverTransform;
         private readonly int _obstacleMask;
-        private readonly RaycastHit[] _hits = new RaycastHit[16];
+        private readonly RaycastHit[] _hits = new RaycastHit[HitBufferCapacity];
 
         public MovementCollisionChecker(NavMeshAgent agent, Transform moverTransform)
         {
@@ -38,7 +43,7 @@ namespace Controller
 
             Vector3 direction = movement / distance;
 
-            float radius = Mathf.Max(0.01f, _agent.radius - Clearance);
+            float radius = Mathf.Max(MinimumCapsuleRadius, _agent.radius - Clearance);
 
             float halfSegment = Mathf.Max(
                 0f,
@@ -84,12 +89,12 @@ namespace Controller
                     obstacle.gameObject.layer))
                     continue;
 
-                if (hit.normal.y > 0.5f)
+                if (hit.normal.y > GroundNormalMinimumUp)
                 {
                     continue;
                 }
 
-                if (Vector3.Dot(direction, hit.normal) >= -0.001f)
+                if (Vector3.Dot(direction, hit.normal) >= OpposingNormalTolerance)
                 {
                     continue;
                 }

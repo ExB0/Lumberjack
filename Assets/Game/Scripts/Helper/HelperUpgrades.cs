@@ -15,6 +15,10 @@ namespace Helper
 
     public sealed class HelperUpgrades : MonoBehaviour
     {
+        private const int UpgradeCategoryCount = 3;
+        private const float MinimumBaseSpeed = 0.1f;
+        private const float MinimumSpeedPerLevel = 0.01f;
+
         [Header("Scene")]
         [SerializeField] private PlayerWallet _wallet;
         [SerializeField] private LevelCompletionTracker _levelTracker;
@@ -36,7 +40,7 @@ namespace Helper
 
         [SerializeField, Min(1)] private int _maximumLevel = 10;
 
-        private readonly int[] _levels = new int[3];
+        private readonly int[] _levels = new int[UpgradeCategoryCount];
         private readonly HashSet<Helper> _helpers = new();
 
         private bool _isBuying;
@@ -49,9 +53,9 @@ namespace Helper
         public int MaximumLevel => Mathf.Max(1, _maximumLevel);
 
         public float Speed =>
-            Mathf.Max(0.1f, _baseSpeed) +
+            Mathf.Max(MinimumBaseSpeed, _baseSpeed) +
             GetLevel(HelperUpgradeType.Speed) *
-            Mathf.Max(0.01f, _speedPerLevel);
+            Mathf.Max(MinimumSpeedPerLevel, _speedPerLevel);
 
         public int Capacity => CalculateIntStat(
             _baseCapacity,

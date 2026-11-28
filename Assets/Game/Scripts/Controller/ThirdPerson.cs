@@ -5,6 +5,10 @@ namespace Controller
 {
     public class ThirdPerson : MonoBehaviour
     {
+        private const float RollNoiseFrequencyMultiplier = 1.3f;
+        private const float RollNoiseCoordinate = 1.7f;
+        private const float DirectionThresholdSquared = 0.001f;
+
         [SerializeField] private Mover _targetPlayer;
 
         [Header("Настройки камеры")]
@@ -81,7 +85,7 @@ namespace Controller
                         (Mathf.PerlinNoise(0f, seed) * 2f - 1f),
                         0f) * (positionStrength * fade);
 
-                    _shakeRoll = (Mathf.PerlinNoise(seed * 1.3f, 1.7f) * 2f - 1f)
+                    _shakeRoll = (Mathf.PerlinNoise(seed * RollNoiseFrequencyMultiplier, RollNoiseCoordinate) * 2f - 1f)
                                  * (rotationStrength * fade);
                 })
                 .OnComplete(() =>
@@ -107,7 +111,7 @@ namespace Controller
         {
             Vector3 direction = _targetTransform.position - _cameraTransform.position;
 
-            if (direction.sqrMagnitude > 0.001f)
+            if (direction.sqrMagnitude > DirectionThresholdSquared)
             {
                 _cameraTransform.rotation = Quaternion.LookRotation(direction, Vector3.up);
             }

@@ -5,6 +5,8 @@ namespace Spawners
 {
     public class ShardSpawner : MonoBehaviour
     {
+        private const float LaunchDirectionThresholdSquared = 0.001f;
+
         private const int MinimumPoolSize = 1;
 
         [Header("Shards")]
@@ -131,7 +133,7 @@ namespace Spawners
         private Vector3 GetLaunchVelocity()
         {
             Vector2 randomDirection = Random.insideUnitCircle;
-            if (randomDirection.sqrMagnitude < 0.001f)
+            if (randomDirection.sqrMagnitude < LaunchDirectionThresholdSquared)
             {
                 randomDirection = Vector2.right;
             }
