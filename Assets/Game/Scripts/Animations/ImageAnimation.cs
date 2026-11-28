@@ -6,10 +6,7 @@ namespace Animations
     [RequireComponent(typeof(Image))]
     public class ImageAnimation : MonoBehaviour
     {
-        [Header("������� ��� ��������")]
         [SerializeField] private Sprite[] frames;
-
-        [Header("���������")]
         [SerializeField] private float framesPerSecond = 12f;
         [SerializeField] private bool loop = true;
         [SerializeField] private bool playOnStart = true;
