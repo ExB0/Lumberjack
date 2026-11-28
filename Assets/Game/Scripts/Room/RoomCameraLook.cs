@@ -1,24 +1,27 @@
 using UnityEngine;
 
-public class RoomCameraLook : MonoBehaviour
+namespace Room
 {
-    [SerializeField] private float _mouseSensitivity = 2f;
-    [SerializeField] private float _maxLookAngle = 80f;
-
-    private float _xRotation = 0f;
-
-    void Update()
+    public class RoomCameraLook : MonoBehaviour
     {
-        if (Cursor.lockState != CursorLockMode.Locked) return;
+        [SerializeField] private float _mouseSensitivity = 2f;
+        [SerializeField] private float _maxLookAngle = 80f;
 
-        float mouseX = Input.GetAxis("Mouse X") * _mouseSensitivity;
-        float mouseY = Input.GetAxis("Mouse Y") * _mouseSensitivity;
+        private float _xRotation = 0f;
 
-        _xRotation -= mouseY;
-        _xRotation = Mathf.Clamp(_xRotation, -_maxLookAngle, _maxLookAngle);
+        private void Update()
+        {
+            if (Cursor.lockState != CursorLockMode.Locked) return;
 
-        transform.localRotation = Quaternion.Euler(_xRotation, transform.localRotation.eulerAngles.y, 0f);
+            float mouseX = Input.GetAxis("Mouse X") * _mouseSensitivity;
+            float mouseY = Input.GetAxis("Mouse Y") * _mouseSensitivity;
 
-        transform.Rotate(Vector3.up * mouseX);
+            _xRotation -= mouseY;
+            _xRotation = Mathf.Clamp(_xRotation, -_maxLookAngle, _maxLookAngle);
+
+            transform.localRotation = Quaternion.Euler(_xRotation, transform.localRotation.eulerAngles.y, 0f);
+
+            transform.Rotate(Vector3.up * mouseX);
+        }
     }
 }

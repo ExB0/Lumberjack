@@ -9,7 +9,7 @@ namespace UnloadingArea
         private Material _material;
         private float _currentFill = 0f;
 
-        void Start()
+        private void Start()
         {
             _material = GetComponent<Renderer>().material;
         }

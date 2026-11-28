@@ -2,33 +2,36 @@ using Buildings;
 using Tutorial.Tutorial3D;
 using UnityEngine;
 
-public class TutorialBuildingImproved : ITutorialStepCondition
+namespace Tutorial.Tutorial3D
 {
-    private readonly UpgradableBuilding _building;
-    private bool _isComplete;
-
-    public bool IsComplete => _isComplete;
-
-    public TutorialBuildingImproved(UpgradableBuilding building)
+    public class TutorialBuildingImproved : ITutorialStepCondition
     {
-        _building = building;
+        private readonly UpgradableBuilding _building;
+        private bool _isComplete;
 
-        if (_building != null)
+        public bool IsComplete => _isComplete;
+
+        public TutorialBuildingImproved(UpgradableBuilding building)
         {
-            _building.Upgraded += OnBuildingUpgraded;
+            _building = building;
+
+            if (_building != null)
+            {
+                _building.Upgraded += OnBuildingUpgraded;
+            }
         }
-    }
 
-    private void OnBuildingUpgraded()
-    {
-        _isComplete = true;
-    }
-
-    public void Dispose()
-    {
-        if (_building != null)
+        private void OnBuildingUpgraded()
         {
-            _building.Upgraded -= OnBuildingUpgraded;
+            _isComplete = true;
+        }
+
+        public void Dispose()
+        {
+            if (_building != null)
+            {
+                _building.Upgraded -= OnBuildingUpgraded;
+            }
         }
     }
 }

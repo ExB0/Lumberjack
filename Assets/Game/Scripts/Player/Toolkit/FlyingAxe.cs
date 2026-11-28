@@ -3,67 +3,70 @@ using System.Collections;
 using UnityEngine;
 using DG.Tweening;
 
-public class FlyingAxe : MonoBehaviour
+namespace Player.Toolkit
 {
-    [Header("Настройки полета")]
-    public float flyDuration = 0.8f;
-    public float spinSpeed = 720f;
-    public Ease flyEase = Ease.InQuad;
-
-    [Header("Эффекты")]
-    public GameObject hitParticles;
-
-    private Transform target;
-    private bool isFlying = false;
-    private Action onHitCallback;
-
-    public void Launch(Transform targetTransform, Action callbackOnHit)
+    public class FlyingAxe : MonoBehaviour
     {
-        if (isFlying) return;
+        [Header("Настройки полета")]
+        public float flyDuration = 0.8f;
+        public float spinSpeed = 720f;
+        public Ease flyEase = Ease.InQuad;
 
-        target = targetTransform;
-        onHitCallback = callbackOnHit;
-        isFlying = true;
+        [Header("Эффекты")]
+        public GameObject hitParticles;
 
-        float timeForOneSpin = 1f / (spinSpeed / 360f);
-        transform.DORotate(new Vector3(0, 0, 360), timeForOneSpin, RotateMode.FastBeyond360)
-            .SetLoops(-1, LoopType.Restart)
-            .SetEase(Ease.Linear);
+        private Transform target;
+        private bool isFlying = false;
+        private Action onHitCallback;
 
-        StartCoroutine(FlyToTargetRoutine());
-    }
-
-    private IEnumerator FlyToTargetRoutine()
-    {
-        float elapsedTime = 0f;
-        Vector3 startPos = transform.position;
-
-        while (elapsedTime < flyDuration)
+        public void Launch(Transform targetTransform, Action callbackOnHit)
         {
-            if (target == null) yield break;
+            if (isFlying) return;
 
-            elapsedTime += Time.deltaTime;
-            float progress = DOVirtual.EasedValue(0f, 1f, elapsedTime / flyDuration, flyEase);
+            target = targetTransform;
+            onHitCallback = callbackOnHit;
+            isFlying = true;
 
-            transform.position = Vector3.Lerp(startPos, target.position, progress);
-            yield return null;
+            float timeForOneSpin = 1f / (spinSpeed / 360f);
+            transform.DORotate(new Vector3(0, 0, 360), timeForOneSpin, RotateMode.FastBeyond360)
+                .SetLoops(-1, LoopType.Restart)
+                .SetEase(Ease.Linear);
+
+            StartCoroutine(FlyToTargetRoutine());
         }
 
-        OnReachTarget();
-    }
-
-    private void OnReachTarget()
-    {
-        isFlying = false;
-        transform.DOKill();
-
-        if (hitParticles != null)
+        private IEnumerator FlyToTargetRoutine()
         {
-            Instantiate(hitParticles, transform.position, Quaternion.identity);
+            float elapsedTime = 0f;
+            Vector3 startPos = transform.position;
+
+            while (elapsedTime < flyDuration)
+            {
+                if (target == null) yield break;
+
+                elapsedTime += Time.deltaTime;
+                float progress = DOVirtual.EasedValue(0f, 1f, elapsedTime / flyDuration, flyEase);
+
+                transform.position = Vector3.Lerp(startPos, target.position, progress);
+                yield return null;
+            }
+
+            OnReachTarget();
         }
 
-        onHitCallback?.Invoke();
+        private void OnReachTarget()
+        {
+            isFlying = false;
+            transform.DOKill();
 
-        Destroy(gameObject);
+            if (hitParticles != null)
+            {
+                Instantiate(hitParticles, transform.position, Quaternion.identity);
+            }
+
+            onHitCallback?.Invoke();
+
+            Destroy(gameObject);
+        }
     }
 }

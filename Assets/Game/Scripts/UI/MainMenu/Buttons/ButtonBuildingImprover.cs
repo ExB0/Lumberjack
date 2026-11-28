@@ -4,37 +4,40 @@ using UI;
 using UI.MainMenu.Buttons;
 using UnityEngine;
 
-public class ButtonBuildingImprover : MenuButton
+namespace UI.MainMenu.Buttons
 {
-    [SerializeField] private BuildingUpgradeBoard _buildingUpgradeBoard;
-    [SerializeField] private TextMeshProUGUI _textUpgrade;
-    [SerializeField] private TextMeshProUGUI _textMaximum;
-
-    private SmoothCanvas _targetCanvas;
-
-    protected override void Awake()
+    public class ButtonBuildingImprover : MenuButton
     {
-        base.Awake();
+        [SerializeField] private BuildingUpgradeBoard _buildingUpgradeBoard;
+        [SerializeField] private TextMeshProUGUI _textUpgrade;
+        [SerializeField] private TextMeshProUGUI _textMaximum;
 
-        if (_buildingUpgradeBoard == null)
+        private SmoothCanvas _targetCanvas;
+
+        protected override void Awake()
         {
-            Debug.LogError($"[{name}] LevelSelectionController не назначен!", this);
-            return;
+            base.Awake();
+
+            if (_buildingUpgradeBoard == null)
+            {
+                Debug.LogError($"[{name}] LevelSelectionController не назначен!", this);
+                return;
+            }
+
+            if (!_buildingUpgradeBoard.TryGetComponent(out _targetCanvas))
+                Debug.LogError($"[{name}] На LevelSelectionController нет SmoothCanvas!", this);
         }
 
-        if (!_buildingUpgradeBoard.TryGetComponent(out _targetCanvas))
-            Debug.LogError($"[{name}] На LevelSelectionController нет SmoothCanvas!", this);
-    }
+        public override void OnClick()
+        {
+            SwitchTo(_targetCanvas);
+            _buildingUpgradeBoard.OnUpgradeClicked();
+        }
 
-    public override void OnClick()
-    {
-        SwitchTo(_targetCanvas);
-        _buildingUpgradeBoard.OnUpgradeClicked();
-    }
-
-    public void SetText()
-    {
-        _textUpgrade.gameObject.SetActive(false);
-        _textMaximum.gameObject.SetActive(true);
+        public void SetText()
+        {
+            _textUpgrade.gameObject.SetActive(false);
+            _textMaximum.gameObject.SetActive(true);
+        }
     }
 }

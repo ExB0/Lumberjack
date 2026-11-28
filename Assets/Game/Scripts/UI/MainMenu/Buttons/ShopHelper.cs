@@ -1,6 +1,9 @@
 using UnityEngine;
 
-public class ShopHelper : MonoBehaviour
+namespace UI.MainMenu.Buttons
 {
-    
+    public class ShopHelper : MonoBehaviour
+    {
+
+    }
 }

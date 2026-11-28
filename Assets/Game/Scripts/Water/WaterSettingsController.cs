@@ -123,7 +123,7 @@ namespace Water
         private static readonly int ID_FoamWidth = Shader.PropertyToID("_FoamWidth");
         private static readonly int ID_FoamIntensity = Shader.PropertyToID("_FoamIntensity");
 
-        void Awake()
+        private void Awake()
         {
             _rend = GetComponent<Renderer>();
             if (_rend != null)
@@ -131,12 +131,12 @@ namespace Water
             _lowPolyWater = GetComponent<LowPolyOcean>();
         }
 
-        void Start()
+        private void Start()
         {
             ApplyAll();
         }
 
-        void OnValidate()
+        private void OnValidate()
         {
             if (_mat != null)
                 ApplyAll();
@@ -221,7 +221,7 @@ namespace Water
         [Tooltip("Нажмите, чтобы применить пресет 'Туман'")]
         public bool applyFogPreset = false;
 
-        void Update()
+        private void Update()
         {
             if (applyCalmPreset) { ApplyCalmPreset(); applyCalmPreset = false; }
             if (applyStormPreset) { ApplyStormPreset(); applyStormPreset = false; }

@@ -1,12 +1,15 @@
 using UnityEngine;
 
-public class Item : MonoBehaviour
+namespace Room
 {
-    private void OnEnable()
+    public class Item : MonoBehaviour
     {
-        if (transform.parent != null)
+        private void OnEnable()
         {
-            transform.SetParent(null);
+            if (transform.parent != null)
+            {
+                transform.SetParent(null);
+            }
         }
     }
 }

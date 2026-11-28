@@ -1,34 +1,37 @@
 using UnityEngine;
 using UnityEngine.AI;
 
-[DisallowMultipleComponent]
-public class SnapToNavMesh : MonoBehaviour
+namespace GameResources
 {
-    [Tooltip("Радиус поиска ближайшей точки NavMesh. Должен покрывать ошибку расстановки руками.")]
-    [SerializeField] private float _maxSampleDistance = 5f;
-
-    [SerializeField] private bool _snapOnStart = true;
-
-    private void Start()
+    [DisallowMultipleComponent]
+    public class SnapToNavMesh : MonoBehaviour
     {
-        if (_snapOnStart) Snap();
-    }
+        [Tooltip("Радиус поиска ближайшей точки NavMesh. Должен покрывать ошибку расстановки руками.")]
+        [SerializeField] private float _maxSampleDistance = 5f;
 
-    [ContextMenu("Snap Now")]
-    public void Snap()
-    {
-        if (!NavMesh.SamplePosition(
-                transform.position,
-                out NavMeshHit hit,
-                _maxSampleDistance,
-                NavMesh.AllAreas))
+        [SerializeField] private bool _snapOnStart = true;
+
+        private void Start()
         {
-            Debug.LogWarning(
-                $"{name}: NavMesh не найден в радиусе {_maxSampleDistance}м от {transform.position}",
-                this);
-            return;
+            if (_snapOnStart) Snap();
         }
 
-        transform.position = hit.position;
+        [ContextMenu("Snap Now")]
+        public void Snap()
+        {
+            if (!NavMesh.SamplePosition(
+                    transform.position,
+                    out NavMeshHit hit,
+                    _maxSampleDistance,
+                    NavMesh.AllAreas))
+            {
+                Debug.LogWarning(
+                    $"{name}: NavMesh не найден в радиусе {_maxSampleDistance}м от {transform.position}",
+                    this);
+                return;
+            }
+
+            transform.position = hit.position;
+        }
     }
 }

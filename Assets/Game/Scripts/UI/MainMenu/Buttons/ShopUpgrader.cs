@@ -1,6 +1,9 @@
 using UnityEngine;
 
-public class ShopUpgrader : MonoBehaviour
+namespace UI.MainMenu.Buttons
 {
-   
+    public class ShopUpgrader : MonoBehaviour
+    {
+
+    }
 }

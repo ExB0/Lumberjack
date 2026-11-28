@@ -2,44 +2,47 @@ using DG.Tweening;
 using Movement;
 using UnityEngine;
 
-public class RopeExtender : MonoBehaviour
+namespace Crane
 {
-    [Header("Ссылки")]
-    [SerializeField] private CraneController _craneController;
-    [SerializeField] private Transform _winchTarget;
-
-    [Header("Настройки веревки")]
-    [Tooltip("Базовый масштаб веревки (обычно 1)")]
-    [SerializeField] private float _baseScaleY = 1f;
-
-    [Tooltip("Начальная физическая длина веревки в метрах (высота её меша)")]
-    [SerializeField] private float _ropeLength = 2f;
-
-    private void OnEnable()
+    public class RopeExtender : MonoBehaviour
     {
-        if (_craneController != null)
-            _craneController.OnWinchMoving += SyncRope;
-    }
+        [Header("Ссылки")]
+        [SerializeField] private CraneController _craneController;
+        [SerializeField] private Transform _winchTarget;
 
-    private void OnDisable()
-    {
-        if (_craneController != null)
-            _craneController.OnWinchMoving -= SyncRope;
-    }
+        [Header("Настройки веревки")]
+        [Tooltip("Базовый масштаб веревки (обычно 1)")]
+        [SerializeField] private float _baseScaleY = 1f;
 
-    private void SyncRope(float targetY, float duration)
-    {
-        if (_winchTarget == null) 
-            return;
+        [Tooltip("Начальная физическая длина веревки в метрах (высота её меша)")]
+        [SerializeField] private float _ropeLength = 2f;
 
-        Vector3 targetWorldPos = _winchTarget.parent.TransformPoint(
-            new Vector3(_winchTarget.localPosition.x, targetY, _winchTarget.localPosition.z));
+        private void OnEnable()
+        {
+            if (_craneController != null)
+                _craneController.OnWinchMoving += SyncRope;
+        }
 
-        float targetDistance = Vector3.Distance(transform.position, targetWorldPos);
+        private void OnDisable()
+        {
+            if (_craneController != null)
+                _craneController.OnWinchMoving -= SyncRope;
+        }
 
-        float targetScaleY = _baseScaleY * (targetDistance / _ropeLength);
+        private void SyncRope(float targetY, float duration)
+        {
+            if (_winchTarget == null)
+                return;
 
-        transform.DOKill();
-        transform.DOScaleY(targetScaleY, duration).SetEase(Ease.InOutQuad);
+            Vector3 targetWorldPos = _winchTarget.parent.TransformPoint(
+                new Vector3(_winchTarget.localPosition.x, targetY, _winchTarget.localPosition.z));
+
+            float targetDistance = Vector3.Distance(transform.position, targetWorldPos);
+
+            float targetScaleY = _baseScaleY * (targetDistance / _ropeLength);
+
+            transform.DOKill();
+            transform.DOScaleY(targetScaleY, duration).SetEase(Ease.InOutQuad);
+        }
     }
 }

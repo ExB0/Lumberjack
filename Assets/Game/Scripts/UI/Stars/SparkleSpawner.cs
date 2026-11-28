@@ -21,12 +21,12 @@ namespace UI.Stars
 
         private float _nextSpawn;
 
-        void Start()
+        private void Start()
         {
             ScheduleNext();
         }
 
-        void Update()
+        private void Update()
         {
             _nextSpawn -= Time.deltaTime;
             if (_nextSpawn <= 0f)

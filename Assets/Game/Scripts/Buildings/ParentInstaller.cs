@@ -1,8 +1,11 @@
 using UnityEngine;
 
-public class ParentInstaller : MonoBehaviour
+namespace Buildings
 {
-    [SerializeField] private Transform _parent;
+    public class ParentInstaller : MonoBehaviour
+    {
+        [SerializeField] private Transform _parent;
 
-    public Transform Parent => _parent;
+        public Transform Parent => _parent;
+    }
 }

@@ -1,23 +1,26 @@
 using UnityEngine;
 
-public class StumpSwitcher : MonoBehaviour
+namespace GameResources
 {
-    [Tooltip("Перетащите сюда упавший пенек SM_Generic_Tree_01_Stump (1)")]
-    [SerializeField] private GameObject _fallenStump;
-
-    private void OnEnable()
+    public class StumpSwitcher : MonoBehaviour
     {
-        if (_fallenStump != null)
+        [Tooltip("Перетащите сюда упавший пенек SM_Generic_Tree_01_Stump (1)")]
+        [SerializeField] private GameObject _fallenStump;
+
+        private void OnEnable()
         {
-            _fallenStump.SetActive(false);
+            if (_fallenStump != null)
+            {
+                _fallenStump.SetActive(false);
+            }
         }
-    }
 
-    private void OnDisable()
-    {
-        if (_fallenStump != null)
+        private void OnDisable()
         {
-            _fallenStump.SetActive(true);
+            if (_fallenStump != null)
+            {
+                _fallenStump.SetActive(true);
+            }
         }
     }
 }

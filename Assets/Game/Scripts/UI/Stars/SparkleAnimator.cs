@@ -19,7 +19,7 @@ namespace UI.Stars
             _t = 0f;
         }
 
-        void Update()
+        private void Update()
         {
             if (_life <= 0f) return;
 

@@ -2,60 +2,63 @@ using UnityEngine;
 using Player;
 using Audio;
 
-[RequireComponent(typeof(Collider))]
-public class AxePickup : MonoBehaviour
+namespace Player.Toolkit
 {
-    private bool _isPickedUp = false;
-    private Collider _triggerCollider;
-    private FlyingAxe _flyingAxe;
-    private ParticleSystem _particleSystem;
-    private Voiceover _voiceover;
-
-    private void Awake()
+    [RequireComponent(typeof(Collider))]
+    public class AxePickup : MonoBehaviour
     {
-        _triggerCollider = GetComponent<Collider>();
-        _flyingAxe = GetComponentInChildren<FlyingAxe>();
-        _particleSystem = GetComponentInChildren<ParticleSystem>();
-        _voiceover = GetComponentInChildren<Voiceover>();
+        private bool _isPickedUp = false;
+        private Collider _triggerCollider;
+        private FlyingAxe _flyingAxe;
+        private ParticleSystem _particleSystem;
+        private Voiceover _voiceover;
 
-        _triggerCollider.isTrigger = true;
-    }
-
-    private void OnTriggerEnter(Collider other)
-    {
-        if (_isPickedUp)
-            return;
-
-        if (other.TryGetComponent(out Harvester harvester) == false)
-            return;
-
-        _isPickedUp = true;
-        _triggerCollider.enabled = false;
-
-        if (_flyingAxe == null)
+        private void Awake()
         {
-            Debug.LogWarning("На топоре нет компонента FlyingAxe!");
-            harvester.EquipAxe();
-            Destroy(gameObject);
-            return;
+            _triggerCollider = GetComponent<Collider>();
+            _flyingAxe = GetComponentInChildren<FlyingAxe>();
+            _particleSystem = GetComponentInChildren<ParticleSystem>();
+            _voiceover = GetComponentInChildren<Voiceover>();
+
+            _triggerCollider.isTrigger = true;
         }
 
-        if (_voiceover != null)
+        private void OnTriggerEnter(Collider other)
         {
-            _voiceover.Play();
-        }
+            if (_isPickedUp)
+                return;
 
-        _flyingAxe.Launch(other.transform, () =>
-        {
-            harvester.EquipAxe();
+            if (other.TryGetComponent(out Harvester harvester) == false)
+                return;
 
-            if (_particleSystem == null)
+            _isPickedUp = true;
+            _triggerCollider.enabled = false;
+
+            if (_flyingAxe == null)
             {
-                Debug.LogWarning("Нет компонента ParticleSystem!");
+                Debug.LogWarning("На топоре нет компонента FlyingAxe!");
+                harvester.EquipAxe();
+                Destroy(gameObject);
                 return;
             }
 
-            _particleSystem.gameObject.SetActive(false);
-        });
+            if (_voiceover != null)
+            {
+                _voiceover.Play();
+            }
+
+            _flyingAxe.Launch(other.transform, () =>
+            {
+                harvester.EquipAxe();
+
+                if (_particleSystem == null)
+                {
+                    Debug.LogWarning("Нет компонента ParticleSystem!");
+                    return;
+                }
+
+                _particleSystem.gameObject.SetActive(false);
+            });
+        }
     }
 }

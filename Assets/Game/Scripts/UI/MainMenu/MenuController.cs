@@ -1,11 +1,13 @@
 ﻿using UI.MainMenu.Buttons;
 using UnityEngine;
+using UnityEngine.UI;
 using GameManagers;
 
 namespace UI.MainMenu
 {
     public class MenuController : MonoBehaviour
     {
+        [SerializeField] private Button[] _clickSoundButtons = System.Array.Empty<Button>();
         [SerializeField] private AudioClip _buttonClick;
 
         private SmoothCanvas _canvas;
@@ -13,18 +15,29 @@ namespace UI.MainMenu
         
         private void Awake()
         {
+            foreach (Button button in _clickSoundButtons)
+            {
+                button.onClick.AddListener(PlayButtonClick);
+            }
+
             _canvas = GetComponentInParent<SmoothCanvas>();
             _menuButtons = GetComponentsInChildren<MenuButton>();
 
             if (!TryGetCanvas(nameof(Awake)))
                 return;
 
-            SubscribeToButtons(add: true);
+            AssignButtonCanvas();
         }
 
         private void OnDestroy()
         {
-            SubscribeToButtons(add: false);
+            foreach (Button button in _clickSoundButtons)
+            {
+                if (button != null)
+                {
+                    button.onClick.RemoveListener(PlayButtonClick);
+                }
+            }
         }
 
         public void Show() =>
@@ -40,14 +53,13 @@ namespace UI.MainMenu
                 soundManager.PlayUiSound(_buttonClick);
         }
 
-        private void SubscribeToButtons(bool add)
+        private void AssignButtonCanvas()
         {
             foreach (var button in _menuButtons)
             {
                 if (button == null)
                 {
-                    if (add)
-                        Debug.LogWarning($"[{name}] В массиве _menuButtons есть null-элемент, пропускаю");
+                    Debug.LogWarning($"[{name}] В массиве _menuButtons есть null-элемент, пропускаю");
                     continue;
                 }
 

@@ -2,32 +2,35 @@ using System;
 using Animations;
 using UnityEngine;
 
-public class CollisionHandler : MonoBehaviour
+namespace Helper
 {
-    private ScaleDecreaser _scaleDecreaser;
-
-    public event Action OnTargetHit;
-
-    public ScaleDecreaser ScaleDecreaser => _scaleDecreaser;
-
-    private void OnCollisionEnter(Collision collision)
+    public class CollisionHandler : MonoBehaviour
     {
-        if (collision.collider.TryGetComponent(out ScaleDecreaser scaleDecreaser))
+        private ScaleDecreaser _scaleDecreaser;
+
+        public event Action OnTargetHit;
+
+        public ScaleDecreaser ScaleDecreaser => _scaleDecreaser;
+
+        private void OnCollisionEnter(Collision collision)
         {
-            if (scaleDecreaser == null)
-                return;
+            if (collision.collider.TryGetComponent(out ScaleDecreaser scaleDecreaser))
+            {
+                if (scaleDecreaser == null)
+                    return;
 
-            if (_scaleDecreaser != null)
-                return;
+                if (_scaleDecreaser != null)
+                    return;
 
-            _scaleDecreaser = scaleDecreaser;
+                _scaleDecreaser = scaleDecreaser;
 
-            OnTargetHit?.Invoke();
+                OnTargetHit?.Invoke();
+            }
         }
-    }
 
-    public void ResetCurrentScaleDecreaser()
-    {
-        _scaleDecreaser = null;
+        public void ResetCurrentScaleDecreaser()
+        {
+            _scaleDecreaser = null;
+        }
     }
 }

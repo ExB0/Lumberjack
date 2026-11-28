@@ -1,50 +1,53 @@
 using UnityEngine;
 
-public class RoomInteractor : MonoBehaviour
+namespace Room
 {
-    [Header("Настройки взаимодействия")]
-    [SerializeField] private Camera _roomCamera;
-    [SerializeField] private float _interactDistance = 15f;
-    [SerializeField] private LayerMask _interactableLayer;
-
-    private void Awake()
+    public class RoomInteractor : MonoBehaviour
     {
-        if (_roomCamera == null) _roomCamera = GetComponent<Camera>();
-    }
+        [Header("Настройки взаимодействия")]
+        [SerializeField] private Camera _roomCamera;
+        [SerializeField] private float _interactDistance = 15f;
+        [SerializeField] private LayerMask _interactableLayer;
 
-    private void Update()
-    {
-        if (Input.GetMouseButtonDown(0))
-            TryInteract();
-    }
-
-    private void TryInteract()
-    {
-        if (_roomCamera == null) return;
-
-        if (FindableItem.CurrentInspectedItem != null)
+        private void Awake()
         {
-            FindableItem.CurrentInspectedItem.FlyAwayAndDestroy();
-            return;
+            if (_roomCamera == null) _roomCamera = GetComponent<Camera>();
         }
 
-        Ray ray = _roomCamera.ScreenPointToRay(Input.mousePosition);
-        RaycastHit hit;
-
-        if (Physics.Raycast(ray, out hit, _interactDistance, _interactableLayer))
+        private void Update()
         {
-            FindableItem item = hit.collider.GetComponent<FindableItem>();
-            if (item != null && item.CurrentState == FindableItem.ItemState.Idle)
+            if (Input.GetMouseButtonDown(0))
+                TryInteract();
+        }
+
+        private void TryInteract()
+        {
+            if (_roomCamera == null) return;
+
+            if (FindableItem.CurrentInspectedItem != null)
             {
-                item.StartInspection();
+                FindableItem.CurrentInspectedItem.FlyAwayAndDestroy();
                 return;
             }
 
-            OpenableContainer container = hit.collider.GetComponent<OpenableContainer>();
-            if (container != null)
+            Ray ray = _roomCamera.ScreenPointToRay(Input.mousePosition);
+            RaycastHit hit;
+
+            if (Physics.Raycast(ray, out hit, _interactDistance, _interactableLayer))
             {
-                container.Toggle();
-                return;
+                FindableItem item = hit.collider.GetComponent<FindableItem>();
+                if (item != null && item.CurrentState == FindableItem.ItemState.Idle)
+                {
+                    item.StartInspection();
+                    return;
+                }
+
+                OpenableContainer container = hit.collider.GetComponent<OpenableContainer>();
+                if (container != null)
+                {
+                    container.Toggle();
+                    return;
+                }
             }
         }
     }

@@ -27,8 +27,8 @@ namespace Water
         private static readonly int FoamTexMinID = Shader.PropertyToID("_FoamTexMin");
         private static readonly int FoamTexSizeID = Shader.PropertyToID("_FoamTexSize");
 
-        void OnEnable() => Bake();
-        void OnValidate()
+        private void OnEnable() => Bake();
+        private void OnValidate()
         {
             if (isActiveAndEnabled && !Application.isPlaying) Bake();
         }

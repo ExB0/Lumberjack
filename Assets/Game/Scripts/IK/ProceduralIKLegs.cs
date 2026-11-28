@@ -1,67 +1,70 @@
 using UnityEngine;
 
-[RequireComponent(typeof(Animator))]
-public class ProceduralIKLegs : MonoBehaviour
+namespace IK
 {
-    [Header("Targets")]
-    [SerializeField] private Transform _rightFootTarget;
-    [SerializeField] private Transform _leftFootTarget;
-
-    [Header("Right Foot")]
-    [SerializeField][Range(0f, 1f)] private float _rightPositionWeight = 1f;
-    [SerializeField][Range(0f, 1f)] private float _rightRotationWeight = 0f;
-
-    [Header("Left Foot")]
-    [SerializeField][Range(0f, 1f)] private float _leftPositionWeight = 1f;
-    [SerializeField][Range(0f, 1f)] private float _leftRotationWeight = 0f;
-
-    private Animator _animator;
-
-    private void Awake()
+    [RequireComponent(typeof(Animator))]
+    public class ProceduralIKLegs : MonoBehaviour
     {
-        _animator = GetComponent<Animator>();
-    }
+        [Header("Targets")]
+        [SerializeField] private Transform _rightFootTarget;
+        [SerializeField] private Transform _leftFootTarget;
 
-    private void OnAnimatorIK(int layerIndex)
-    {
-        if (_animator == null)
-            return;
+        [Header("Right Foot")]
+        [SerializeField][Range(0f, 1f)] private float _rightPositionWeight = 1f;
+        [SerializeField][Range(0f, 1f)] private float _rightRotationWeight = 0f;
 
-        ApplyFoot(AvatarIKGoal.RightFoot, _rightFootTarget, _rightPositionWeight, _rightRotationWeight);
-        ApplyFoot(AvatarIKGoal.LeftFoot, _leftFootTarget, _leftPositionWeight, _leftRotationWeight);
-    }
+        [Header("Left Foot")]
+        [SerializeField][Range(0f, 1f)] private float _leftPositionWeight = 1f;
+        [SerializeField][Range(0f, 1f)] private float _leftRotationWeight = 0f;
 
-    public void SetRightFootPositionWeight(float weight)
-    {
-        _rightPositionWeight = Mathf.Clamp01(weight);
-    }
+        private Animator _animator;
 
-    public void SetRightFootRotationWeight(float weight)
-    {
-        _rightRotationWeight = Mathf.Clamp01(weight);
-    }
+        private void Awake()
+        {
+            _animator = GetComponent<Animator>();
+        }
 
-    public void SetLeftFootPositionWeight(float weight)
-    {
-        _leftPositionWeight = Mathf.Clamp01(weight);
-    }
+        private void OnAnimatorIK(int layerIndex)
+        {
+            if (_animator == null)
+                return;
 
-    public void SetLeftFootRotationWeight(float weight)
-    {
-        _leftRotationWeight = Mathf.Clamp01(weight);
-    }
+            ApplyFoot(AvatarIKGoal.RightFoot, _rightFootTarget, _rightPositionWeight, _rightRotationWeight);
+            ApplyFoot(AvatarIKGoal.LeftFoot, _leftFootTarget, _leftPositionWeight, _leftRotationWeight);
+        }
 
-    private void ApplyFoot(AvatarIKGoal foot, Transform target, float positionWeight, float rotationWeight)
-    {
-        float weight = target != null ? 1f : 0f;
+        public void SetRightFootPositionWeight(float weight)
+        {
+            _rightPositionWeight = Mathf.Clamp01(weight);
+        }
 
-        _animator.SetIKPositionWeight(foot, positionWeight * weight);
-        _animator.SetIKRotationWeight(foot, rotationWeight * weight);
+        public void SetRightFootRotationWeight(float weight)
+        {
+            _rightRotationWeight = Mathf.Clamp01(weight);
+        }
 
-        if (target == null)
-            return;
+        public void SetLeftFootPositionWeight(float weight)
+        {
+            _leftPositionWeight = Mathf.Clamp01(weight);
+        }
 
-        _animator.SetIKPosition(foot, target.position);
-        _animator.SetIKRotation(foot, target.rotation);
+        public void SetLeftFootRotationWeight(float weight)
+        {
+            _leftRotationWeight = Mathf.Clamp01(weight);
+        }
+
+        private void ApplyFoot(AvatarIKGoal foot, Transform target, float positionWeight, float rotationWeight)
+        {
+            float weight = target != null ? 1f : 0f;
+
+            _animator.SetIKPositionWeight(foot, positionWeight * weight);
+            _animator.SetIKRotationWeight(foot, rotationWeight * weight);
+
+            if (target == null)
+                return;
+
+            _animator.SetIKPosition(foot, target.position);
+            _animator.SetIKRotation(foot, target.rotation);
+        }
     }
 }

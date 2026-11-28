@@ -1,6 +1,9 @@
 using UnityEngine;
 
-public class Block : MonoBehaviour
+namespace Crane
 {
-    
+    public class Block : MonoBehaviour
+    {
+
+    }
 }

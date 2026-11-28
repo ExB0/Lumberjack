@@ -1,18 +1,21 @@
 using Player;
 using UnityEngine;
 
-[RequireComponent(typeof(Collider))]
-public class RoomEntryTrigger : MonoBehaviour
+namespace Room
 {
-    [SerializeField] private RoomSearchManager _roomManager;
-
-    private void OnTriggerEnter(Collider other)
+    [RequireComponent(typeof(Collider))]
+    public class RoomEntryTrigger : MonoBehaviour
     {
-        if (other.TryGetComponent(out Harvester _))
+        [SerializeField] private RoomSearchManager _roomManager;
+
+        private void OnTriggerEnter(Collider other)
         {
-            _roomManager.gameObject.SetActive(true);
-            _roomManager.StartSearch();
-            gameObject.SetActive(false);
+            if (other.TryGetComponent(out Harvester _))
+            {
+                _roomManager.gameObject.SetActive(true);
+                _roomManager.StartSearch();
+                gameObject.SetActive(false);
+            }
         }
     }
 }

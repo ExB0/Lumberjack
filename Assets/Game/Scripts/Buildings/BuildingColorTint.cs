@@ -1,148 +1,151 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>
-/// Brightens / saturates the house materials at runtime without touching the
-/// imported FBX materials. Runs before BuildingPartAppearance, so the split
-/// parts receive the tinted material instances.
-/// </summary>
-[DisallowMultipleComponent]
-[DefaultExecutionOrder(-50)]
-public sealed class BuildingColorTint : MonoBehaviour
+namespace Buildings
 {
-    [Header("Color")]
-    [SerializeField, Range(0.5f, 2f)] private float _brightness = 1.20f;
-    [SerializeField, Range(0f, 2f)] private float _saturation = 1.10f;
-
-    [Header("Options")]
-    [SerializeField] private bool _applyOnAwake = true;
-    [SerializeField] private bool _skipWindowsAndMetal = true;
-
-    private struct Entry
+    /// <summary>
+    /// Brightens / saturates the house materials at runtime without touching the
+    /// imported FBX materials. Runs before BuildingPartAppearance, so the split
+    /// parts receive the tinted material instances.
+    /// </summary>
+    [DisallowMultipleComponent]
+    [DefaultExecutionOrder(-50)]
+    public sealed class BuildingColorTint : MonoBehaviour
     {
-        public Material Material;
-        public string Property;
-        public Color BaseColor;
-    }
+        [Header("Color")]
+        [SerializeField, Range(0.5f, 2f)] private float _brightness = 1.20f;
+        [SerializeField, Range(0f, 2f)] private float _saturation = 1.10f;
 
-    private readonly List<Entry> _entries = new();
-    private readonly List<Material> _instances = new();
-    private bool _applied;
+        [Header("Options")]
+        [SerializeField] private bool _applyOnAwake = true;
+        [SerializeField] private bool _skipWindowsAndMetal = true;
 
-    private void Awake()
-    {
-        if (_applyOnAwake)
-            Apply();
-    }
-
-    private void OnDestroy()
-    {
-        foreach (Material material in _instances)
+        private struct Entry
         {
-            if (material != null)
-                Destroy(material);
+            public Material Material;
+            public string Property;
+            public Color BaseColor;
         }
 
-        _instances.Clear();
-        _entries.Clear();
-    }
+        private readonly List<Entry> _entries = new();
+        private readonly List<Material> _instances = new();
+        private bool _applied;
 
-    [ContextMenu("Apply Color Tint")]
-    public void Apply()
-    {
-        if (_applied) return;
-        _applied = true;
-
-        foreach (Renderer renderer in GetComponentsInChildren<Renderer>(true))
+        private void Awake()
         {
-            Material[] materials = renderer.sharedMaterials;
-            if (materials == null || materials.Length == 0) continue;
+            if (_applyOnAwake)
+                Apply();
+        }
 
-            Material[] tinted = new Material[materials.Length];
-            for (int i = 0; i < materials.Length; i++)
+        private void OnDestroy()
+        {
+            foreach (Material material in _instances)
             {
-                Material source = materials[i];
-                if (source == null)
-                {
-                    tinted[i] = null;
-                    continue;
-                }
-
-                if (_skipWindowsAndMetal && IsSkipped(source.name))
-                {
-                    tinted[i] = source;
-                    continue;
-                }
-
-                string property = source.HasProperty("_BaseColor")
-                    ? "_BaseColor"
-                    : source.HasProperty("_Color") ? "_Color" : null;
-
-                if (property == null)
-                {
-                    tinted[i] = source;
-                    continue;
-                }
-
-                Material instance = new Material(source)
-                {
-                    name = source.name + " (Bright)"
-                };
-                Color baseColor = instance.GetColor(property);
-                instance.SetColor(property, Tint(baseColor));
-
-                tinted[i] = instance;
-                _instances.Add(instance);
-                _entries.Add(new Entry
-                {
-                    Material = instance,
-                    Property = property,
-                    BaseColor = baseColor,
-                });
+                if (material != null)
+                    Destroy(material);
             }
 
-            renderer.sharedMaterials = tinted;
+            _instances.Clear();
+            _entries.Clear();
         }
-    }
 
-    [ContextMenu("Refresh Color Tint")]
-    public void Refresh()
-    {
-        foreach (Entry entry in _entries)
+        [ContextMenu("Apply Color Tint")]
+        public void Apply()
         {
-            if (entry.Material != null)
-                entry.Material.SetColor(entry.Property, Tint(entry.BaseColor));
+            if (_applied) return;
+            _applied = true;
+
+            foreach (Renderer renderer in GetComponentsInChildren<Renderer>(true))
+            {
+                Material[] materials = renderer.sharedMaterials;
+                if (materials == null || materials.Length == 0) continue;
+
+                Material[] tinted = new Material[materials.Length];
+                for (int i = 0; i < materials.Length; i++)
+                {
+                    Material source = materials[i];
+                    if (source == null)
+                    {
+                        tinted[i] = null;
+                        continue;
+                    }
+
+                    if (_skipWindowsAndMetal && IsSkipped(source.name))
+                    {
+                        tinted[i] = source;
+                        continue;
+                    }
+
+                    string property = source.HasProperty("_BaseColor")
+                        ? "_BaseColor"
+                        : source.HasProperty("_Color") ? "_Color" : null;
+
+                    if (property == null)
+                    {
+                        tinted[i] = source;
+                        continue;
+                    }
+
+                    Material instance = new Material(source)
+                    {
+                        name = source.name + " (Bright)"
+                    };
+                    Color baseColor = instance.GetColor(property);
+                    instance.SetColor(property, Tint(baseColor));
+
+                    tinted[i] = instance;
+                    _instances.Add(instance);
+                    _entries.Add(new Entry
+                    {
+                        Material = instance,
+                        Property = property,
+                        BaseColor = baseColor,
+                    });
+                }
+
+                renderer.sharedMaterials = tinted;
+            }
         }
-    }
 
-    public void SetBrightness(float brightness)
-    {
-        _brightness = Mathf.Clamp(brightness, 0.5f, 2f);
-        Refresh();
-    }
+        [ContextMenu("Refresh Color Tint")]
+        public void Refresh()
+        {
+            foreach (Entry entry in _entries)
+            {
+                if (entry.Material != null)
+                    entry.Material.SetColor(entry.Property, Tint(entry.BaseColor));
+            }
+        }
 
-    private Color Tint(Color color)
-    {
-        float luminance = 0.2126f * color.r + 0.7152f * color.g + 0.0722f * color.b;
+        public void SetBrightness(float brightness)
+        {
+            _brightness = Mathf.Clamp(brightness, 0.5f, 2f);
+            Refresh();
+        }
 
-        color.r = Mathf.Lerp(luminance, color.r, _saturation);
-        color.g = Mathf.Lerp(luminance, color.g, _saturation);
-        color.b = Mathf.Lerp(luminance, color.b, _saturation);
+        private Color Tint(Color color)
+        {
+            float luminance = 0.2126f * color.r + 0.7152f * color.g + 0.0722f * color.b;
 
-        color.r = Mathf.Clamp01(color.r * _brightness);
-        color.g = Mathf.Clamp01(color.g * _brightness);
-        color.b = Mathf.Clamp01(color.b * _brightness);
+            color.r = Mathf.Lerp(luminance, color.r, _saturation);
+            color.g = Mathf.Lerp(luminance, color.g, _saturation);
+            color.b = Mathf.Lerp(luminance, color.b, _saturation);
 
-        return color;
-    }
+            color.r = Mathf.Clamp01(color.r * _brightness);
+            color.g = Mathf.Clamp01(color.g * _brightness);
+            color.b = Mathf.Clamp01(color.b * _brightness);
 
-    private static bool IsSkipped(string materialName)
-    {
-        if (string.IsNullOrEmpty(materialName)) return false;
+            return color;
+        }
 
-        return materialName.IndexOf("Glass", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
-               materialName.IndexOf("Metal", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
-               materialName.IndexOf("Shadow", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
-               materialName.IndexOf("Lantern", System.StringComparison.OrdinalIgnoreCase) >= 0;
+        private static bool IsSkipped(string materialName)
+        {
+            if (string.IsNullOrEmpty(materialName)) return false;
+
+            return materialName.IndexOf("Glass", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
+                   materialName.IndexOf("Metal", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
+                   materialName.IndexOf("Shadow", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
+                   materialName.IndexOf("Lantern", System.StringComparison.OrdinalIgnoreCase) >= 0;
+        }
     }
 }

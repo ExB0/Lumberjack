@@ -4,74 +4,79 @@ using Spawners;
 using System.Collections;
 using UnityEngine;
 
-[RequireComponent(typeof(FloorFallController))]
-public class BridgeSoundController : MonoBehaviour
+namespace Paths
 {
-    [Header("Пулы звуков")]
-    [SerializeField] private AudioPool _rumblePool;
-    [SerializeField] private Voiceover _burstsPool;
-
-    private FloorFallController _floorFallController;
-
-    private bool _isPlaying = false;
-    private Coroutine _stopSoundCoroutine;
-
-    private void Awake()
+    [RequireComponent(typeof(FloorFallController))]
+    public class BridgeSoundController : MonoBehaviour
     {
-        _floorFallController = GetComponent<FloorFallController>();
-    }
+        private readonly WaitForSeconds SprayEndDelay = new WaitForSeconds(2);
 
-    private void OnEnable()
-    {
-        _isPlaying = false;
-        _floorFallController.SegmentLanded += Move;
-        _floorFallController.SegmentLandedEnd += StopSound;
-    }
+        [Header("Пулы звуков")]
+        [SerializeField] private AudioPool _rumblePool;
+        [SerializeField] private Voiceover _burstsPool;
 
-    private void OnDisable()
-    {
-        _floorFallController.SegmentLanded -= Move;
-        _floorFallController.SegmentLandedEnd -= StopSound;
+        private FloorFallController _floorFallController;
 
-        if (_stopSoundCoroutine != null)
-            StopCoroutine(_stopSoundCoroutine);
-    }
+        private bool _isPlaying = false;
+        private Coroutine _stopSoundCoroutine;
 
-    private void Move(Segment segment)
-    {
-        if (segment == null) 
-            return;
-
-        if (_rumblePool != null)
+        private void Awake()
         {
-            _rumblePool.PlayAt(segment.transform.position);
+            _floorFallController = GetComponent<FloorFallController>();
         }
 
-        if (_isPlaying == false)
-            return;
-
-        if (_burstsPool != null)
+        private void OnEnable()
         {
-            _burstsPool.Play();
+            _isPlaying = false;
+            _floorFallController.SegmentLanded += Move;
+            _floorFallController.SegmentLandedEnd += StopSound;
         }
 
-        _isPlaying = true;
-    }
+        private void OnDisable()
+        {
+            _floorFallController.SegmentLanded -= Move;
+            _floorFallController.SegmentLandedEnd -= StopSound;
 
-    private void StopSound(Segment _)
-    {
-        if (_stopSoundCoroutine != null)
-            StopCoroutine(_stopSoundCoroutine);
+            if (_stopSoundCoroutine != null)
+                StopCoroutine(_stopSoundCoroutine);
+        }
 
-        _stopSoundCoroutine = StartCoroutine(WaitEndSpray());
-    }
+        private void Move(Segment segment)
+        {
+            if (segment == null)
+                return;
 
-    private IEnumerator WaitEndSpray()
-    {
-        yield return new WaitForSeconds(2);
+            if (_rumblePool != null)
+            {
+                _rumblePool.PlayAt(segment.transform.position);
+            }
 
-        _burstsPool.Stop();
+            if (_isPlaying == false)
+                return;
 
-        _isPlaying = false;
+            if (_burstsPool != null)
+            {
+                _burstsPool.Play();
+            }
+
+            _isPlaying = true;
+        }
+
+        private void StopSound(Segment _)
+        {
+            if (_stopSoundCoroutine != null)
+                StopCoroutine(_stopSoundCoroutine);
+
+            _stopSoundCoroutine = StartCoroutine(WaitEndSpray());
+        }
+
+        private IEnumerator WaitEndSpray()
+        {
+            yield return SprayEndDelay;
+
+            _burstsPool.Stop();
+
+            _isPlaying = false;
+        }
     }
 }

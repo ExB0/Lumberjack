@@ -11,6 +11,8 @@ namespace Player
     [RequireComponent(typeof(Mover))]
     public class Harvester : MonoBehaviour
     {
+        private readonly WaitForSeconds CancelDelay = new WaitForSeconds(0.05f);
+
         private const float RayHeight = 0.5f;
 
         private static readonly int HarvestParameter =
@@ -181,7 +183,7 @@ namespace Player
 
         private IEnumerator CancelAfterOneFrame()
         {
-            yield return new WaitForSeconds(0.05f);
+            yield return CancelDelay;
 
             if (_animator != null)
             {

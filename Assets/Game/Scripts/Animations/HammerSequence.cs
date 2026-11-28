@@ -7,6 +7,8 @@ namespace Animations
     [RequireComponent(typeof(Animator))]
     public class HammerSequence : MonoBehaviour
     {
+        private readonly WaitForSeconds HammerReturnDelay = new WaitForSeconds(1f);
+
         private const string IsHammering = nameof(IsHammering);
 
         [SerializeField] private ScaleDecreaser _scaleDecreaser;
@@ -61,7 +63,7 @@ namespace Animations
 
         private IEnumerator WaitToReturn()
         {
-            yield return new WaitForSeconds(1f);
+            yield return HammerReturnDelay;
             StopHammered?.Invoke();
         }
     }

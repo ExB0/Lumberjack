@@ -19,12 +19,12 @@ namespace Animations
         private float timer = 0f;
         private bool isPlaying = false;
 
-        void Awake()
+        private void Awake()
         {
             spriteRenderer = GetComponent<SpriteRenderer>();
         }
 
-        void Start()
+        private void Start()
         {
             if (playOnStart && frames != null && frames.Length > 0)
             {
@@ -32,7 +32,7 @@ namespace Animations
             }
         }
 
-        void Update()
+        private void Update()
         {
             if (!isPlaying || frames == null || frames.Length == 0)
                 return;

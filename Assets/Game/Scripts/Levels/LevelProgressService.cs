@@ -7,11 +7,18 @@ namespace Levels
 {
     public static class LevelProgressService
     {
+        private static SaveManager s_storage;
+
         public static event Action ProgressChanged;
+
+        public static void Initialize(SaveManager storage)
+        {
+            s_storage = storage;
+        }
 
         public static bool IsCompleted(int levelIndex)
         {
-            return SaveManager.Instance.Data.Levels.Any(entry =>
+            return s_storage.Data.Levels.Any(entry =>
                 entry.LevelIndex == levelIndex &&
                 entry.Completed);
         }
@@ -28,7 +35,7 @@ namespace Levels
 
         public static int GetTotalScore()
         {
-            long total = SaveManager.Instance.Data.Levels
+            long total = s_storage.Data.Levels
                 .Where(entry => entry.Completed)
                 .GroupBy(entry => entry.LevelIndex)
                 .Sum(group => (long)group.Max(
@@ -43,7 +50,7 @@ namespace Levels
                 return;
 
             score = Mathf.Max(0, score);
-            var levels = SaveManager.Instance.Data.Levels;
+            var levels = s_storage.Data.Levels;
 
             if (levels.Any(entry => entry.LevelIndex == levelIndex &&
                                    entry.Completed && entry.Score >= score))
@@ -65,14 +72,14 @@ namespace Levels
             entry.Completed = true;
             entry.Score = score;
 
-            SaveManager.Instance.Save();
+            s_storage.Save();
 
             ProgressChanged?.Invoke();
         }
 
         public static int GetCurrentLevelIndex()
         {
-            return SaveManager.Instance.Data.CurrentLevelIndex;
+            return s_storage.Data.CurrentLevelIndex;
         }
 
         public static void SetCurrentLevelIndex(int levelIndex)
@@ -80,8 +87,8 @@ namespace Levels
             if (!IsUnlocked(levelIndex))
                 return;
 
-            SaveManager.Instance.Data.CurrentLevelIndex = levelIndex;
-            SaveManager.Instance.Save();
+            s_storage.Data.CurrentLevelIndex = levelIndex;
+            s_storage.Save();
         }
 
         public static void NotifyProgressChanged()
@@ -94,6 +101,7 @@ namespace Levels
         private static void ResetEvents()
         {
             ProgressChanged = null;
+            s_storage = null;
         }
     }
 }

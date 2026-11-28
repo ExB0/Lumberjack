@@ -1,30 +1,33 @@
 using UnityEngine;
 
-public class ScaleReturner : MonoBehaviour
+namespace Crane
 {
-    [SerializeField] private GameObject _gameObject;
-
-    private Vector3 _initialScale; // Переменная для хранения стартового масштаба
-
-    private void Awake()
+    public class ScaleReturner : MonoBehaviour
     {
-        // Проверяем, что объект назначен, и запоминаем его стартовый локальный масштаб
-        if (_gameObject != null)
-        {
-            _initialScale = _gameObject.transform.localScale;
-        }
-        else
-        {
-            Debug.LogError("[ScaleReturner] Игровой объект не назначен в инспекторе!", this);
-        }
-    }
+        [SerializeField] private GameObject _gameObject;
 
-    private void OnDisable()
-    {
-        // При отключении скрипта или объекта возвращаем масштаб на место
-        if (_gameObject != null)
+        private Vector3 _initialScale; // Переменная для хранения стартового масштаба
+
+        private void Awake()
         {
-            _gameObject.transform.localScale = _initialScale;
+            // Проверяем, что объект назначен, и запоминаем его стартовый локальный масштаб
+            if (_gameObject != null)
+            {
+                _initialScale = _gameObject.transform.localScale;
+            }
+            else
+            {
+                Debug.LogError("[ScaleReturner] Игровой объект не назначен в инспекторе!", this);
+            }
+        }
+
+        private void OnDisable()
+        {
+            // При отключении скрипта или объекта возвращаем масштаб на место
+            if (_gameObject != null)
+            {
+                _gameObject.transform.localScale = _initialScale;
+            }
         }
     }
 }

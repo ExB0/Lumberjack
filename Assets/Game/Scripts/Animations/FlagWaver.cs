@@ -1,39 +1,42 @@
 using UnityEngine;
 
-[RequireComponent(typeof(MeshFilter))]
-public class FlagWaver : MonoBehaviour
+namespace Animations
 {
-    [Header("Настройки волны")]
-    public float speed = 2f;
-    public float amplitude = 0.2f;
-    public float frequency = 3f;
-    public float horizontalOffset = 0f;
-
-    private Mesh mesh;
-    private Vector3[] baseVertices;
-    private Vector3[] vertices;
-
-    void Start()
+    [RequireComponent(typeof(MeshFilter))]
+    public class FlagWaver : MonoBehaviour
     {
-        mesh = GetComponent<MeshFilter>().mesh;
+        [Header("Настройки волны")]
+        public float speed = 2f;
+        public float amplitude = 0.2f;
+        public float frequency = 3f;
+        public float horizontalOffset = 0f;
 
-        baseVertices = mesh.vertices;
-        vertices = new Vector3[baseVertices.Length];
-    }
+        private Mesh mesh;
+        private Vector3[] baseVertices;
+        private Vector3[] vertices;
 
-    void Update()
-    {
-        for (int i = 0; i < baseVertices.Length; i++)
+        private void Start()
         {
-            Vector3 vertex = baseVertices[i];
+            mesh = GetComponent<MeshFilter>().mesh;
 
-            float wave = Mathf.Sin(vertex.x * frequency + Time.time * speed + horizontalOffset);
-            vertex.z = wave * amplitude;
-            vertices[i] = vertex;
+            baseVertices = mesh.vertices;
+            vertices = new Vector3[baseVertices.Length];
         }
 
+        private void Update()
+        {
+            for (int i = 0; i < baseVertices.Length; i++)
+            {
+                Vector3 vertex = baseVertices[i];
 
-        mesh.vertices = vertices;
-        mesh.RecalculateNormals();
+                float wave = Mathf.Sin(vertex.x * frequency + Time.time * speed + horizontalOffset);
+                vertex.z = wave * amplitude;
+                vertices[i] = vertex;
+            }
+
+
+            mesh.vertices = vertices;
+            mesh.RecalculateNormals();
+        }
     }
 }

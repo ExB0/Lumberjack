@@ -1,6 +1,9 @@
 using UnityEngine;
 
-public class Stopover : MonoBehaviour
+namespace Animations
 {
-   
+    public class Stopover : MonoBehaviour
+    {
+
+    }
 }

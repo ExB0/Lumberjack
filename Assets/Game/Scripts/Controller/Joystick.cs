@@ -27,7 +27,14 @@ namespace Controller
             _stickRect.localPosition = Vector3.zero;
             Value = Vector2.zero;
         }
-        private void OnApplicationFocus(bool focused) { if (!focused) ResetInput(); }
+
+        private void OnApplicationFocus(bool focused)
+        {
+            if (!focused)
+            {
+                ResetInput();
+            }
+        }
 
         public void OnDown(PointerEventData eventData)
         {

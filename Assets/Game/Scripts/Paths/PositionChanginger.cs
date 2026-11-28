@@ -3,69 +3,74 @@ using Paths;
 using System.Collections;
 using UnityEngine;
 
-public class PositionChanginger : MonoBehaviour
+namespace Paths
 {
-    [SerializeField] private Voiceover _rumble;
-    [SerializeField] private Voiceover _bursts;
-
-    private FloorFallController _floorFallController;
-    private bool _isPlaying = false;
-
-    private void Awake()
+    public class PositionChanginger : MonoBehaviour
     {
-        _floorFallController = GetComponent<FloorFallController>();
+        private readonly WaitForSeconds SprayEndDelay = new WaitForSeconds(2);
 
-        StartCoroutine(WaitEndSpray());
-    }
+        [SerializeField] private Voiceover _rumble;
+        [SerializeField] private Voiceover _bursts;
 
-    private void OnEnable()
-    {
-        _floorFallController.SegmentLanded += Move;
-        _floorFallController.SegmentLandedEnd += StopSound;
-    }
+        private FloorFallController _floorFallController;
+        private bool _isPlaying = false;
 
-    private void OnDisable()
-    {
-        _floorFallController.SegmentLanded -= Move;
-        _floorFallController.SegmentLandedEnd -= StopSound;
-    }
-
-    private void Move(Segment segment)
-    {
-        if (_rumble != null)
+        private void Awake()
         {
-            _rumble.transform.localPosition = segment.transform.localPosition;
-            _rumble.Play();
+            _floorFallController = GetComponent<FloorFallController>();
+
+            StartCoroutine(WaitEndSpray());
         }
 
-        if (_isPlaying == false)
-            return;
-
-        if (_bursts != null)
+        private void OnEnable()
         {
-            _bursts.transform.localPosition = segment.transform.localPosition;
-            _bursts.Play();
+            _floorFallController.SegmentLanded += Move;
+            _floorFallController.SegmentLandedEnd += StopSound;
         }
 
-        _isPlaying = true;
-    }
-
-    private void StopSound(Segment _)
-    {
-        StartCoroutine(WaitEndSpray());
-    }
-
-    private IEnumerator WaitEndSpray()
-    {
-        yield return new WaitForSeconds(2);
-
-        if (_bursts != null)
+        private void OnDisable()
         {
-            _bursts.transform.localPosition = Vector3.zero;
-            _rumble.transform.localPosition = Vector3.zero;
-            _bursts.Stop();
+            _floorFallController.SegmentLanded -= Move;
+            _floorFallController.SegmentLandedEnd -= StopSound;
         }
 
-        _isPlaying = false;
+        private void Move(Segment segment)
+        {
+            if (_rumble != null)
+            {
+                _rumble.transform.localPosition = segment.transform.localPosition;
+                _rumble.Play();
+            }
+
+            if (_isPlaying == false)
+                return;
+
+            if (_bursts != null)
+            {
+                _bursts.transform.localPosition = segment.transform.localPosition;
+                _bursts.Play();
+            }
+
+            _isPlaying = true;
+        }
+
+        private void StopSound(Segment _)
+        {
+            StartCoroutine(WaitEndSpray());
+        }
+
+        private IEnumerator WaitEndSpray()
+        {
+            yield return SprayEndDelay;
+
+            if (_bursts != null)
+            {
+                _bursts.transform.localPosition = Vector3.zero;
+                _rumble.transform.localPosition = Vector3.zero;
+                _bursts.Stop();
+            }
+
+            _isPlaying = false;
+        }
     }
 }

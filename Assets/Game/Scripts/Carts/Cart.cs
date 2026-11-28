@@ -3,80 +3,84 @@ using System;
 using System.Collections.Generic;
 using DG.Tweening;
 using UnityEngine;
+using Crane;
 
-public class Cart : MonoBehaviour
+namespace Carts
 {
-    [Header("Настройки в инспекторе")]
-    [Tooltip("Блоки, которые изначально лежат в тележке")]
-    [SerializeField] private Block[] _initialBlocks;
-
-    [Tooltip("Точка, в которой кран забирает блок")]
-    [SerializeField] private Transform _targetPosition;
-
-    [Tooltip("Время сдвига тележки")]
-    [SerializeField] private float _moveDuration = 0.5f;
-
-    private Queue<Block> _blocksQueue;
-
-    public int BlocksCount => _blocksQueue.Count;
-
-    public event Action OnCartEmpty;
-
-    private void Awake()
+    public class Cart : MonoBehaviour
     {
-        _blocksQueue = new Queue<Block>(_initialBlocks);
-    }
+        [Header("Настройки в инспекторе")]
+        [Tooltip("Блоки, которые изначально лежат в тележке")]
+        [SerializeField] private Block[] _initialBlocks;
 
-    public bool TryDequeue(out Block block)
-    {
-        if (_blocksQueue.Count > 0)
+        [Tooltip("Точка, в которой кран забирает блок")]
+        [SerializeField] private Transform _targetPosition;
+
+        [Tooltip("Время сдвига тележки")]
+        [SerializeField] private float _moveDuration = 0.5f;
+
+        private Queue<Block> _blocksQueue;
+
+        public int BlocksCount => _blocksQueue.Count;
+
+        public event Action OnCartEmpty;
+
+        private void Awake()
         {
-            block = _blocksQueue.Dequeue();
-
-            MoveToNextBlock();
-
-            if (_blocksQueue.Count == 0)
-            {
-                OnCartEmpty?.Invoke();
-            }
-
-            return true;
+            _blocksQueue = new Queue<Block>(_initialBlocks);
         }
 
-        block = null;
-        return false;
-    }
-
-    public void ResetCart()
-    {
-        transform.DOKill();
-
-        _blocksQueue = new Queue<Block>(_initialBlocks);
-
-        foreach (Block block in _blocksQueue)
+        public bool TryDequeue(out Block block)
         {
-            if (block != null)
-                block.gameObject.SetActive(false);
-        }
-    }
-
-    private void MoveToNextBlock()
-    {
-        if (_blocksQueue.Count > 0)
-        {
-            if (_targetPosition == null)
+            if (_blocksQueue.Count > 0)
             {
-                Debug.LogError("[Cart] Точка захвата (_targetPosition) не назначена в инспекторе!", this);
-                return;
+                block = _blocksQueue.Dequeue();
+
+                MoveToNextBlock();
+
+                if (_blocksQueue.Count == 0)
+                {
+                    OnCartEmpty?.Invoke();
+                }
+
+                return true;
             }
 
-            Block nextBlock = _blocksQueue.Peek();
+            block = null;
+            return false;
+        }
 
-            float targetCartX = _targetPosition.position.x - nextBlock.transform.localPosition.x;
-
+        public void ResetCart()
+        {
             transform.DOKill();
 
-            transform.DOMoveX(targetCartX, _moveDuration).SetEase(Ease.InOutQuad);
+            _blocksQueue = new Queue<Block>(_initialBlocks);
+
+            foreach (Block block in _blocksQueue)
+            {
+                if (block != null)
+                    block.gameObject.SetActive(false);
+            }
+        }
+
+        private void MoveToNextBlock()
+        {
+            if (_blocksQueue.Count > 0)
+            {
+                if (_targetPosition == null)
+                {
+                    Debug.LogError("[Cart] Точка захвата (_targetPosition) не назначена в инспекторе!", this);
+                    return;
+                }
+
+                Block nextBlock = _blocksQueue.Peek();
+
+                float targetCartX = _targetPosition.position.x - nextBlock.transform.localPosition.x;
+
+                transform.DOKill();
+
+                transform.DOMoveX(targetCartX, _moveDuration).SetEase(Ease.InOutQuad);
+            }
         }
     }
 }
