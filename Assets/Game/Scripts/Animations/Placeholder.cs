@@ -47,7 +47,9 @@ namespace Animations
             EnsureInitialized();
 
             if (_maxValue <= 0f)
+            {
                 return;
+            }
 
             float baseValue = (_currentTween != null && _currentTween.IsActive())
                 ? _animTargetValue
@@ -85,7 +87,9 @@ namespace Animations
             float newWidth = Mathf.Lerp(_minWidth, _maxBarWidth, fill);
 
             if (_spriteRenderer != null)
+            {
                 _spriteRenderer.size = new Vector2(newWidth, _originalHeight);
+            }
 
             if (_zoneRenderer != null)
             {
@@ -102,13 +106,17 @@ namespace Animations
         private void EnsureInitialized()
         {
             if (_spriteRenderer != null)
+            {
                 return;
+            }
 
             _spriteRenderer = GetComponent<SpriteRenderer>();
             _spriteRenderer.drawMode = SpriteDrawMode.Sliced;
 
             if (_tintZoneWithProgress && transform.parent != null)
+            {
                 _zoneRenderer = transform.parent.GetComponent<SpriteRenderer>();
+            }
 
             _originalWidth = _spriteRenderer.size.x;
             _originalHeight = _spriteRenderer.size.y;

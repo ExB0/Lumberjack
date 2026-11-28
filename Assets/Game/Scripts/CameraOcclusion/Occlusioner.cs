@@ -29,7 +29,9 @@ namespace CameraOcclusion
             _timer += Time.deltaTime;
 
             if (_timer < _checkInterval)
+            {
                 return;
+            }
 
             _timer = 0f;
 
@@ -63,7 +65,9 @@ namespace CameraOcclusion
             foreach (var hit in hits)
             {
                 if (hit.collider == null)
+                {
                     continue;
+                }
 
                 Transform hitTransform = hit.collider.transform;
 
@@ -75,7 +79,9 @@ namespace CameraOcclusion
                     hit.collider.GetComponentInParent<OcclusionTarget>();
 
                 if (obstacle == null || !obstacle.isActiveAndEnabled)
+                {
                     continue;
+                }
 
                 _nextTargets.Add(obstacle);
             }
@@ -88,19 +94,25 @@ namespace CameraOcclusion
             foreach (var obstacle in _currentTargets)
             {
                 if (obstacle != null && !_nextTargets.Contains(obstacle))
+                {
                     obstacle.SetFaded(false);
+                }
             }
 
             foreach (var obstacle in _nextTargets)
             {
                 if (obstacle != null && !_currentTargets.Contains(obstacle))
+                {
                     obstacle.SetFaded(true);
+                }
             }
 
             _currentTargets.Clear();
 
             foreach (var obstacle in _nextTargets)
+            {
                 _currentTargets.Add(obstacle);
+            }
         }
 
         private void ClearTargets()
@@ -108,7 +120,9 @@ namespace CameraOcclusion
             foreach (var obstacle in _currentTargets)
             {
                 if (obstacle != null)
+                {
                     obstacle.SetFaded(false);
+                }
             }
 
             _currentTargets.Clear();

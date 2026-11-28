@@ -72,15 +72,21 @@ namespace Animations
         public void Open()
         {
             if (_isOpen)
+            {
                 return;
+            }
 
             _isOpen = true;
 
             if (_disableCollidersAfterOpen)
+            {
                 SetCollidersEnabled(false);
+            }
 
             if (!gameObject.activeInHierarchy)
+            {
                 return;
+            }
 
             _openSequence?.Kill();
             _openSequence = DOTween.Sequence();
@@ -89,7 +95,9 @@ namespace Animations
             {
                 GateHinge h = _hinges[i];
                 if (h.Hinge == null)
+                {
                     continue;
+                }
 
                 _openSequence.Join(
                     h.Hinge.DOLocalRotate(
@@ -122,12 +130,16 @@ namespace Animations
         private void SetCollidersEnabled(bool value)
         {
             if (_colliders == null)
+            {
                 return;
+            }
 
             foreach (Collider collider in _colliders)
             {
                 if (collider != null)
+                {
                     collider.enabled = value;
+                }
             }
         }
 

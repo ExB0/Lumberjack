@@ -15,12 +15,16 @@ namespace SaveSystem
         {
             Levels ??= new List<LevelSaveEntry>();
             if (other?.Levels == null || ReferenceEquals(this, other))
+            {
                 return;
+            }
 
             foreach (LevelSaveEntry saved in other.Levels)
             {
                 if (saved == null || !saved.Completed)
+                {
                     continue;
+                }
 
                 LevelSaveEntry existing = Levels.Find(level => level.LevelIndex == saved.LevelIndex);
                 if (existing == null)

@@ -22,7 +22,10 @@ namespace GameResources
                 return;
             }
 
-            if (!resource.IsAvailable) return;
+            if (!resource.IsAvailable)
+            {
+                return;
+            }
             if (!_resources.Contains(resource)) _resources.Add(resource);
         }
 

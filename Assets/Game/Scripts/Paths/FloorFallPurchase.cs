@@ -47,7 +47,10 @@ namespace Paths
 
         protected override void OnEnable()
         {
-            if (!_isConfigured) return;
+            if (!_isConfigured)
+            {
+                return;
+            }
             if (_wallet != null) _wallet.MoneyChanged += OnMoneyChanged;
         }
 
@@ -59,7 +62,9 @@ namespace Paths
         public override bool TryPurchase()
         {
             if (!CanPurchase)
+            {
                 return false;
+            }
 
             _isProcessing = true;
 
@@ -75,7 +80,9 @@ namespace Paths
             _fallController.StartFall();
 
             if (_activationAreaColor != null)
+            {
                 _activationAreaColor.DisableArea();
+            }
 
             FinishProcessing();
             return true;

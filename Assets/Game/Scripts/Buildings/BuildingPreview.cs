@@ -25,10 +25,14 @@ namespace Buildings
         private void Awake()
         {
             if (_spawnPoint == null)
+            {
                 _spawnPoint = transform;
+            }
 
             if (_defaultVisual != null)
+            {
                 _defaultVisual.SetActive(false);
+            }
         }
 
         private void OnEnable()
@@ -96,7 +100,10 @@ namespace Buildings
                 _currentPreviewInstance = null;
             }
 
-            if (_targetBuilding == null) return;
+            if (_targetBuilding == null)
+            {
+                return;
+            }
 
             if (_targetBuilding.IsMaxLevel)
             {

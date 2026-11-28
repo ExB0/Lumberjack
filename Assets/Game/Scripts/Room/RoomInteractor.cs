@@ -17,12 +17,17 @@ namespace Room
         private void Update()
         {
             if (Input.GetMouseButtonDown(0))
+            {
                 TryInteract();
+            }
         }
 
         private void TryInteract()
         {
-            if (_roomCamera == null) return;
+            if (_roomCamera == null)
+            {
+                return;
+            }
 
             if (FindableItem.CurrentInspectedItem != null)
             {

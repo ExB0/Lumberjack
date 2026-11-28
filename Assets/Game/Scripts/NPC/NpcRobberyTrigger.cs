@@ -29,6 +29,13 @@ namespace NPC
         private GameObject _npcObject;
         private bool _hasTriggered = false;
 
+        private WaitForSeconds _waitBeforeActionWait;
+
+        private void Awake()
+        {
+            _waitBeforeActionWait = new WaitForSeconds(_waitBeforeAction);
+        }
+
         private void Start()
         {
             if (_panelCanvasGroup != null) _panelCanvasGroup.alpha = 0f;
@@ -54,11 +61,20 @@ namespace NPC
 
             if (other.TryGetComponent(out Mover mover))
             {
-                if (!_isNpcReady) return;
-                if (_hasTriggered) return;
+                if (!_isNpcReady)
+                {
+                    return;
+                }
+                if (_hasTriggered)
+                {
+                    return;
+                }
 
                 var wallet = mover.GetComponentInChildren<PlayerWallet>();
-                if (wallet == null) return;
+                if (wallet == null)
+                {
+                    return;
+                }
 
                 _hasTriggered = true;
                 StartCoroutine(PlayCutsceneRoutine(mover, wallet));
@@ -75,7 +91,7 @@ namespace NPC
                 yield return _panelCanvasGroup.DOFade(1f, _fadeDuration).WaitForCompletion();
             }
 
-            yield return new WaitForSeconds(_waitBeforeAction);
+            yield return _waitBeforeActionWait;
 
             int allMoney = wallet.Money;
             if (allMoney > 0)
@@ -89,7 +105,9 @@ namespace NPC
                 yield return _whiteFlashScreen.DOFade(1f, _flashDuration).WaitForCompletion();
 
                 if (_npcObject != null)
+                {
                     _npcObject.SetActive(false);
+                }
 
                 yield return _whiteFlashScreen.DOFade(0f, _flashDuration).WaitForCompletion();
                 _whiteFlashScreen.gameObject.SetActive(false);
@@ -97,7 +115,9 @@ namespace NPC
             else
             {
                 if (_npcObject != null)
+                {
                     _npcObject.SetActive(false);
+                }
             }
 
             if (_panelCanvasGroup != null)

@@ -33,7 +33,9 @@ namespace UI.LanguageSelection
             foreach (Toggle toggle in GetComponentsInChildren<Toggle>(true))
             {
                 if (toggle == null)
+                {
                     continue;
+                }
 
                 _map[toggle] = toggle.gameObject.name.ToLowerInvariant();
             }
@@ -58,7 +60,9 @@ namespace UI.LanguageSelection
             foreach (var pair in _listeners)
             {
                 if (pair.Key != null)
+                {
                     pair.Key.onValueChanged.RemoveListener(pair.Value);
+                }
             }
 
             _listeners.Clear();
@@ -69,17 +73,23 @@ namespace UI.LanguageSelection
             foreach (var pair in _map)
             {
                 if (pair.Key != null)
+                {
                     pair.Key.SetIsOnWithoutNotify(pair.Value == YG2.lang);
+                }
             }
         }
 
         private void OnToggleChanged(Toggle toggle, bool isOn)
         {
             if (!isOn)
+            {
                 return;
+            }
 
             if (_map.TryGetValue(toggle, out string lang) && lang != YG2.lang)
+            {
                 YG2.SwitchLanguage(lang);
+            }
         }
     }
 }

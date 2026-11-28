@@ -26,7 +26,9 @@ namespace Levels
         public static bool IsUnlocked(int levelIndex)
         {
             if (levelIndex < 1)
+            {
                 return false;
+            }
 
             return levelIndex == 1 ||
                    IsCompleted(levelIndex) ||
@@ -47,7 +49,9 @@ namespace Levels
         public static void CompleteLevel(int levelIndex, int score)
         {
             if (!IsUnlocked(levelIndex))
+            {
                 return;
+            }
 
             score = Mathf.Max(0, score);
             var levels = s_storage.Data.Levels;
@@ -85,7 +89,9 @@ namespace Levels
         public static void SetCurrentLevelIndex(int levelIndex)
         {
             if (!IsUnlocked(levelIndex))
+            {
                 return;
+            }
 
             s_storage.Data.CurrentLevelIndex = levelIndex;
             s_storage.Save();

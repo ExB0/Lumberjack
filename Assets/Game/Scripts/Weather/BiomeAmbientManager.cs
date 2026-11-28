@@ -64,7 +64,9 @@ namespace Weather
         private void SetBiome(BiomeType newType)
         {
             if (_currentBiomeType == newType)
+            {
                 return;
+            }
 
             _currentBiomeType = newType;
 
@@ -91,7 +93,9 @@ namespace Weather
         private void ResetIntensities()
         {
             if (_currentIntensities == null)
+            {
                 return;
+            }
 
             for (int i = 0; i < _currentIntensities.Length; i++)
                 _currentIntensities[i] = 0f;
@@ -100,7 +104,9 @@ namespace Weather
         private void LateUpdate()
         {
             if (!_target || _biomes.Count == 0)
+            {
                 return;
+            }
 
             Vector3 position = _target.position;
 
@@ -130,7 +136,9 @@ namespace Weather
         private float CalculateGust()
         {
             if (!_gusts)
+            {
                 return 1f;
+            }
 
             float wave = 0.5f + 0.5f * Mathf.Sin(Time.time * 0.55f);
 
@@ -146,7 +154,9 @@ namespace Weather
                 var biome = _biomes[i];
 
                 if (CalculateIntensity(position, biome.ZoneCollider) <= IntensityEpsilon)
+                {
                     continue;
+                }
 
                 float dist = Vector3.Distance(position, biome.ZoneCollider.bounds.center);
 
@@ -206,13 +216,17 @@ namespace Weather
 
         private static void ForEachLayer(BiomeAmbientData biome, Action<Layer> action)
         {
-            if (biome.Layers == null || action == null) 
+            if (biome.Layers == null || action == null)
+            {
                 return;
+            }
 
             foreach (var layer in biome.Layers)
             {
-                if (!layer.Particle) 
+                if (!layer.Particle)
+                {
                     continue;
+                }
 
                 action(layer);
             }
@@ -220,8 +234,10 @@ namespace Weather
 
         private float CalculateIntensity(Vector3 position, Collider col)
         {
-            if (col == null) 
+            if (col == null)
+            {
                 return 0f;
+            }
 
             Vector3 closestPoint = col.ClosestPoint(position);
             float distance = Vector3.Distance(position, closestPoint);

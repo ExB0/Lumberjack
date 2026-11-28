@@ -216,7 +216,9 @@ namespace UnloadingArea
                 OnTransferCommitted(backpack, requirement, amount, wallet);
 
                 if (SoundManager.Instance != null)
+                {
                     SoundManager.Instance.PlayUnloadSound();
+                }
             }
 
             onCompleted?.Invoke(isCommitted);

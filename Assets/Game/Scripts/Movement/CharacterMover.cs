@@ -41,7 +41,10 @@ namespace Movement
 
         public IEnumerator MoveTo(Vector3 targetPosition)
         {
-            if (!TrySetOnNavMesh()) yield break;
+            if (!TrySetOnNavMesh())
+            {
+                yield break;
+            }
 
             Vector3 direction = targetPosition - transform.position;
             direction.y = 0;
@@ -99,7 +102,10 @@ namespace Movement
 
         private void StopWalking()
         {
-            if (!_isWalking) return;
+            if (!_isWalking)
+            {
+                return;
+            }
 
             _isWalking = false;
             _agent.isStopped = true;

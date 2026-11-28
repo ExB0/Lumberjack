@@ -56,23 +56,31 @@ namespace LeaderBoard
             }
 
             if (string.IsNullOrEmpty(_playerId))
+            {
                 return;
+            }
 
             float now = Time.unscaledTime;
             if (_pendingRequest != 0)
             {
                 if (now >= _responseDeadline)
+                {
                     Retry();
+                }
                 return;
             }
 
             if (now < _nextAttemptTime)
+            {
                 return;
+            }
 
             _nextAttemptTime = now + MinimumRequestInterval;
             int score = LevelProgressService.GetTotalScore();
             if (score <= _confirmedScore)
+            {
                 return;
+            }
 
             _pendingRequest = ++_nextRequestId;
             _pendingScore = score;

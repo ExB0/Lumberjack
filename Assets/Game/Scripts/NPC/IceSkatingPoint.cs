@@ -18,7 +18,7 @@ namespace NPC
             IsOccupied = false;
         }
 
-        void OnDrawGizmos()
+        private void OnDrawGizmos()
         {
             Gizmos.color = IsOccupied ? Color.red : Color.green;
             Gizmos.DrawSphere(transform.position, 0.5f);

@@ -37,7 +37,9 @@ namespace UI
             _rest = _panel.anchoredPosition;
 
             if (_heading != null)
+            {
                 _heading.gameObject.SetActive(false);
+            }
 
             _group.blocksRaycasts = false;
             _group.interactable = false;
@@ -68,7 +70,10 @@ namespace UI
         {
             _lastProgress.TryGetValue(state.Definition.Id, out float from);
             _lastProgress[state.Definition.Id] = state.Progress;
-            if (!state.IsComplete || !_seen.Add(state.Definition.Id)) return;
+            if (!state.IsComplete || !_seen.Add(state.Definition.Id))
+            {
+                return;
+            }
             _pending.Enqueue((state, from));
             if (_routine == null) _routine = StartCoroutine(ShowQueue());
         }

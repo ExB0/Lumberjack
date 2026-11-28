@@ -15,11 +15,15 @@ namespace Audio
         public AudioClip ChooseClip(ref int previousIndex)
         {
             if (_clips.Length == 0)
+            {
                 return null;
+            }
 
             int index = Random.Range(0, _clips.Length);
             if (_clips.Length > 1 && previousIndex >= 0 && previousIndex < _clips.Length)
+            {
                 index = (previousIndex + Random.Range(1, _clips.Length)) % _clips.Length;
+            }
 
             previousIndex = index;
             return _clips[index];

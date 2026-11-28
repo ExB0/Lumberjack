@@ -43,7 +43,9 @@ namespace Room
         public void StartInspection()
         {
             if (CurrentState != ItemState.Idle)
+            {
                 return;
+            }
 
             CurrentState = ItemState.FlyingToCenter;
             CurrentInspectedItem = this;
@@ -51,13 +53,19 @@ namespace Room
             transform.SetParent(null, true);
 
             if (_rb != null)
+            {
                 _rb.isKinematic = true;
+            }
 
             if (_collider != null)
+            {
                 _collider.enabled = false;
+            }
 
             if (_roomCamera == null)
+            {
                 return;
+            }
 
             Vector3 centerScreenPos = _roomCamera.ViewportToWorldPoint(new Vector3(0.5f, 0.5f, 2f));
 
@@ -77,18 +85,24 @@ namespace Room
             {
                 CurrentState = ItemState.Inspecting;
                 if (_collider != null)
+                {
                     _collider.enabled = true;
+                }
             });
         }
 
         public void FlyAwayAndDestroy()
         {
             if (CurrentState != ItemState.Inspecting)
+            {
                 return;
+            }
 
             CurrentState = ItemState.FlyingAway;
             if (_collider != null)
+            {
                 _collider.enabled = false;
+            }
 
             Vector3 flyToCameraPos = _roomCamera.transform.position;
 

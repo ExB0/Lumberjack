@@ -24,7 +24,9 @@ namespace UI
             _canvasGroup = GetComponent<CanvasGroup>();
 
             if (gameObject.activeSelf == false)
+            {
                 _canvasGroup.alpha = 0f;
+            }
         }
 
         private void OnDisable() =>
@@ -72,7 +74,9 @@ namespace UI
             SetInteraction(false);
 
             if (gameObject.activeSelf == false)
+            {
                 TurnOn();
+            }
 
             _fadeTween = _canvasGroup
                 .DOFade(0f, duration)
@@ -90,14 +94,18 @@ namespace UI
             KillTween();
 
             if (visible)
+            {
                 TurnOn();
+            }
 
             _canvasGroup.alpha = visible ? 1f : 0f;
             SetInteraction(visible);
             IsVisible = visible;
 
             if (visible == false)
+            {
                 DisableIfNeeded();
+            }
         }
 
         private void KillTween()
@@ -115,7 +123,9 @@ namespace UI
         private void DisableIfNeeded()
         {
             if (_disableOnHide)
+            {
                 TurnOff();
+            }
         }
 
         private void TurnOn() =>

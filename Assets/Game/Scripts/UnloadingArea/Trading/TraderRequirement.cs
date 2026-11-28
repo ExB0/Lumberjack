@@ -23,7 +23,9 @@ namespace UnloadingArea.Trading
         private int CalculateRemaining()
         {
             if (HasLimit == false)
+            {
                 return int.MaxValue;
+            }
 
             int available = _maxAmount - _soldAmount - _pendingAmount;
 
@@ -35,7 +37,9 @@ namespace UnloadingArea.Trading
             _soldAmount += amount;
 
             if (HasLimit && _soldAmount >= _maxAmount)
+            {
                 _isComplete = true;
+            }
         }
 
         public override void Reset()

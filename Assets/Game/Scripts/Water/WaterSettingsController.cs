@@ -127,7 +127,9 @@ namespace Water
         {
             _rend = GetComponent<Renderer>();
             if (_rend != null)
+            {
                 _mat = _rend.material;
+            }
             _lowPolyWater = GetComponent<LowPolyOcean>();
         }
 
@@ -139,7 +141,9 @@ namespace Water
         private void OnValidate()
         {
             if (_mat != null)
+            {
                 ApplyAll();
+            }
 
             //if (_lowPolyWater != null)
             //{
@@ -152,14 +156,19 @@ namespace Water
 
         public void ApplyAll()
         {
-            if (_mat == null) return;
+            if (_mat == null)
+            {
+                return;
+            }
 
             _mat.SetColor(ID_BaseColor, baseColor);
             _mat.SetColor(ID_SpecColor, specColor);
             _mat.SetFloat(ID_Shininess, shininess);
 
             if (waterTex != null)
+            {
                 _mat.SetTexture(ID_WaterTex, waterTex);
+            }
             _mat.SetVector(ID_WaterTexTiling, waterTexTiling);
             _mat.SetColor(ID_WaterTexColor, waterTexColor);
 
@@ -171,7 +180,9 @@ namespace Water
             _mat.SetFloat(ID_SpecularStrength, specularStrength);
 
             if (shoreTex != null)
+            {
                 _mat.SetTexture(ID_ShoreTex, shoreTex);
+            }
             _mat.SetVector(ID_InvFadeParemeter, invFadeParameter);
             _mat.SetVector(ID_BumpTiling, bumpTiling);
             _mat.SetVector(ID_BumpDirection, bumpDirection);

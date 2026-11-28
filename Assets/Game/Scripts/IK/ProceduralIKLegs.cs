@@ -27,7 +27,9 @@ namespace IK
         private void OnAnimatorIK(int layerIndex)
         {
             if (_animator == null)
+            {
                 return;
+            }
 
             ApplyFoot(AvatarIKGoal.RightFoot, _rightFootTarget, _rightPositionWeight, _rightRotationWeight);
             ApplyFoot(AvatarIKGoal.LeftFoot, _leftFootTarget, _leftPositionWeight, _leftRotationWeight);
@@ -61,7 +63,9 @@ namespace IK
             _animator.SetIKRotationWeight(foot, rotationWeight * weight);
 
             if (target == null)
+            {
                 return;
+            }
 
             _animator.SetIKPosition(foot, target.position);
             _animator.SetIKRotation(foot, target.rotation);

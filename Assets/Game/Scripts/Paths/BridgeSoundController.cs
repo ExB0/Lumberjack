@@ -38,13 +38,17 @@ namespace Paths
             _floorFallController.SegmentLandedEnd -= StopSound;
 
             if (_stopSoundCoroutine != null)
+            {
                 StopCoroutine(_stopSoundCoroutine);
+            }
         }
 
         private void Move(Segment segment)
         {
             if (segment == null)
+            {
                 return;
+            }
 
             if (_rumblePool != null)
             {
@@ -52,7 +56,9 @@ namespace Paths
             }
 
             if (_isPlaying == false)
+            {
                 return;
+            }
 
             if (_burstsPool != null)
             {
@@ -65,7 +71,9 @@ namespace Paths
         private void StopSound(Segment _)
         {
             if (_stopSoundCoroutine != null)
+            {
                 StopCoroutine(_stopSoundCoroutine);
+            }
 
             _stopSoundCoroutine = StartCoroutine(WaitEndSpray());
         }

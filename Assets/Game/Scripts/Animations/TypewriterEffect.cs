@@ -22,7 +22,9 @@ namespace Animations
             _typingTween = null;
             IsTyping = false;
             if (textComponent != null)
+            {
                 textComponent.maxVisibleCharacters = int.MaxValue;
+            }
         }
 
         private void Awake()
@@ -38,7 +40,9 @@ namespace Animations
             CompleteTyping();
 
             if (textComponent == null)
+            {
                 return;
+            }
 
             float duration = _typingDuration > 0f ? _typingDuration : showDuration - 1f;
             duration = Mathf.Clamp(duration, 0f, showDuration);

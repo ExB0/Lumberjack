@@ -17,7 +17,9 @@ namespace Audio
         private void OnEnable()
         {
             if (SoundManager.Instance != null)
+            {
                 SoundManager.Instance.PlayAmbience(_source);
+            }
         }
 
         private void OnDisable()

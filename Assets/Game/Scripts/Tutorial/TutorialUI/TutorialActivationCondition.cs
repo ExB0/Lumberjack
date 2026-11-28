@@ -26,7 +26,9 @@ namespace Tutorial.TutorialUI
             }
 
             if (_isMonitoring)
+            {
                 return;
+            }
 
             _isMonitoring = true;
             if (IsSatisfied)
@@ -41,7 +43,9 @@ namespace Tutorial.TutorialUI
         public void StopMonitoring()
         {
             if (!_isMonitoring)
+            {
                 return;
+            }
 
             _isMonitoring = false;
             OnStopMonitoring();
@@ -50,7 +54,9 @@ namespace Tutorial.TutorialUI
         protected void CheckCondition()
         {
             if (_isMonitoring && IsSatisfied)
+            {
                 Complete();
+            }
         }
 
         protected virtual void OnStartMonitoring()
@@ -64,7 +70,9 @@ namespace Tutorial.TutorialUI
         private void Complete()
         {
             if (_hasCompleted)
+            {
                 return;
+            }
 
             _hasCompleted = true;
             StopMonitoring();

@@ -32,7 +32,9 @@ namespace Crane
         private void SyncRope(float targetY, float duration)
         {
             if (_winchTarget == null)
+            {
                 return;
+            }
 
             Vector3 targetWorldPos = _winchTarget.parent.TransformPoint(
                 new Vector3(_winchTarget.localPosition.x, targetY, _winchTarget.localPosition.z));

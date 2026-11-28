@@ -47,8 +47,12 @@ namespace Player
         private bool _isHitWindowOpen;
         private bool _hasHitThisWindow;
 
+        private WaitForSeconds _hitWindowDurationWait;
+
         private void Awake()
         {
+            _hitWindowDurationWait = new WaitForSeconds(_hitWindowDuration);
+
             _mover = GetComponent<Mover>();
             _animator = GetComponentInChildren<Animator>();
             _toolSelector = GetComponentInChildren<ResourceToolSelector>(true);
@@ -96,8 +100,10 @@ namespace Player
 
         public void EquipAxe()
         {
-            if (_hasAxe) 
+            if (_hasAxe)
+            {
                 return;
+            }
 
             _toolSelector.ShowFor(LootType.Wood);
 
@@ -107,7 +113,9 @@ namespace Player
         private void Update()
         {
             if (!_hasAxe)
+            {
                 return;
+            }
 
             if (_mover.IsMoving)
             {
@@ -172,11 +180,15 @@ namespace Player
         public void HitAndCancel()
         {
             if (!_isHarvesting)
+            {
                 return;
+            }
 
             AnimationHit();
             if (_cancelAfterHitCoroutine != null)
+            {
                 StopCoroutine(_cancelAfterHitCoroutine);
+            }
 
             _cancelAfterHitCoroutine = StartCoroutine(CancelAfterOneFrame());
         }
@@ -220,7 +232,9 @@ namespace Player
         public void CancelHarvest()
         {
             if (!_isHarvesting && _currentResource == null)
+            {
                 return;
+            }
 
             StopHarvesting();
 
@@ -234,7 +248,9 @@ namespace Player
         private void StartHarvesting(Resource resource)
         {
             if (!ValidateHarvestStart(resource))
+            {
                 return;
+            }
 
             FaceResource(resource);
 
@@ -261,13 +277,17 @@ namespace Player
         private void FaceResource(Resource resource)
         {
             if (_mover == null || resource == null)
+            {
                 return;
+            }
 
             Vector3 direction = resource.transform.position - transform.position;
             direction.y = 0f;
 
             if (direction.sqrMagnitude < 0.0001f)
+            {
                 return;
+            }
 
             _mover.FaceDirection(direction);
         }
@@ -292,7 +312,9 @@ namespace Player
         private void StopHarvesting()
         {
             if (!_isHarvesting && _currentResource == null)
+            {
                 return;
+            }
 
             CloseHitWindow();
             _isHarvesting = false;
@@ -340,7 +362,9 @@ namespace Player
             forward.y = 0f;
 
             if (forward.sqrMagnitude < 0.0001f)
+            {
                 return false;
+            }
 
             forward.Normalize();
 
@@ -359,18 +383,24 @@ namespace Player
                 Resource candidate = hit.GetComponentInParent<Resource>();
 
                 if (candidate == null || !candidate.IsAvailable)
+                {
                     continue;
+                }
 
                 Vector3 toResource = candidate.transform.position - origin;
                 toResource.y = 0f;
 
                 if (toResource.sqrMagnitude < 0.0001f)
+                {
                     continue;
+                }
 
                 float dot = Vector3.Dot(forward, toResource.normalized);
 
                 if (dot < bestDot)
+                {
                     continue;
+                }
 
                 bestDot = dot;
                 best = candidate;
@@ -403,12 +433,14 @@ namespace Player
 
         private IEnumerator CloseHitWindowAfterDelay()
         {
-            yield return new WaitForSeconds(_hitWindowDuration);
+            yield return _hitWindowDurationWait;
 
             _hitWindowCoroutine = null;
             _isHitWindowOpen = false;
             if (_toolSelector != null)
+            {
                 _toolSelector.SetHitWindow(false);
+            }
         }
 
         private void CloseHitWindow()
@@ -421,7 +453,9 @@ namespace Player
 
             _isHitWindowOpen = false;
             if (_toolSelector != null)
+            {
                 _toolSelector.SetHitWindow(false);
+            }
         }
     }
 }

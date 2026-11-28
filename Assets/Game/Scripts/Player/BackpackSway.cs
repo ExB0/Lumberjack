@@ -29,7 +29,9 @@ namespace Player
         private void OnEnable()
         {
             if (_mover == null)
+            {
                 return;
+            }
 
             _mover.MovingChanged += OnMovingChanged;
             OnMovingChanged(_mover.IsMoving);
@@ -76,8 +78,10 @@ namespace Player
 
         private void StartSway()
         {
-            if (_isMoving) 
+            if (_isMoving)
+            {
                 return;
+            }
 
             _returnTween?.Kill();
             _swayTween?.Kill();

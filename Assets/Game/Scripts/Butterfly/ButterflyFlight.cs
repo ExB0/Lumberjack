@@ -25,7 +25,9 @@ namespace Butterfly
         private void Start()
         {
             if (_zoneCenter == null)
+            {
                 _zoneCenter = transform;
+            }
 
             _phase = Random.Range(0f, Mathf.PI * 2f);
             _noiseOffset = Random.Range(0f, 1000f);
@@ -38,7 +40,9 @@ namespace Butterfly
         private void Update()
         {
             if (!_initialized)
+            {
                 return;
+            }
 
             MoveButterfly();
             RotateButterfly();
@@ -96,7 +100,9 @@ namespace Butterfly
             _previousPosition = transform.position;
 
             if (direction.sqrMagnitude < 0.000001f)
+            {
                 return;
+            }
 
             Quaternion targetRotation =
                 Quaternion.LookRotation(direction.normalized, Vector3.up) *
@@ -116,7 +122,9 @@ namespace Butterfly
         private void OnDrawGizmosSelected()
         {
             if (_zoneCenter == null)
+            {
                 return;
+            }
 
             Gizmos.color = Color.yellow;
             Gizmos.DrawWireSphere(_zoneCenter.position, _flightRadius);

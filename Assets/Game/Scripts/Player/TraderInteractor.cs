@@ -43,7 +43,9 @@ namespace Player
         private void ReleaseCurrent()
         {
             if (_currentTrader != null)
+            {
                 _currentTrader.StopInteraction();
+            }
 
             _currentTrader = null;
         }

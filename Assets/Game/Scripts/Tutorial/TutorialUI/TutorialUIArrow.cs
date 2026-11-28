@@ -45,7 +45,9 @@ namespace Tutorial.TutorialUI
             }
 
             if (!gameObject.activeSelf)
+            {
                 gameObject.SetActive(true);
+            }
 
             ResumePositioning();
         }
@@ -60,7 +62,9 @@ namespace Tutorial.TutorialUI
         private void ResumePositioning()
         {
             if (!isActiveAndEnabled || _target == null || _positioning != null)
+            {
                 return;
+            }
 
             Initialize();
             SetVisible(_target.gameObject.activeInHierarchy);
@@ -80,7 +84,9 @@ namespace Tutorial.TutorialUI
 
             LayoutGroup layout = target.GetComponentInParent<LayoutGroup>();
             if (layout != null)
+            {
                 LayoutRebuilder.ForceRebuildLayoutImmediate(layout.transform as RectTransform);
+            }
 
             Canvas.ForceUpdateCanvases();
 
@@ -115,18 +121,24 @@ namespace Tutorial.TutorialUI
         private void Initialize()
         {
             if (_rectTransform != null)
+            {
                 return;
+            }
 
             _rectTransform = transform as RectTransform;
             if (_rectTransform == null)
+            {
                 return;
+            }
 
             _pivot = _rectTransform.childCount > 0
                 ? _rectTransform.GetChild(0) as RectTransform
                 : _rectTransform;
 
             if (_pivot == null)
+            {
                 _pivot = _rectTransform;
+            }
 
             _graphics = _rectTransform.GetComponentsInChildren<Graphic>(true);
         }
@@ -134,22 +146,30 @@ namespace Tutorial.TutorialUI
         private void SetVisible(bool visible)
         {
             if (_graphics == null)
+            {
                 Initialize();
+            }
 
             if (_graphics == null)
+            {
                 return;
+            }
 
             foreach (Graphic graphic in _graphics)
             {
                 if (graphic != null)
+                {
                     graphic.enabled = visible;
+                }
             }
         }
 
         private void StopPositioning()
         {
             if (_positioning == null)
+            {
                 return;
+            }
 
             StopCoroutine(_positioning);
             _positioning = null;

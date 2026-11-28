@@ -54,12 +54,16 @@ namespace Player
             ButterflyFlight butterfly = other.GetComponentInParent<ButterflyFlight>();
 
             if (butterfly == null)
+            {
                 return;
+            }
 
             Transform target = butterfly.transform;
 
             if (!_butterfliesInRange.Contains(target))
+            {
                 _butterfliesInRange.Add(target);
+            }
 
             _currentButterfly = FindClosestButterfly();
 
@@ -71,7 +75,9 @@ namespace Player
             ButterflyFlight butterfly = other.GetComponentInParent<ButterflyFlight>();
 
             if (butterfly == null)
+            {
                 return;
+            }
 
             Transform target = butterfly.transform;
 
@@ -87,7 +93,9 @@ namespace Player
         private void Update()
         {
             if (!_initialized)
+            {
                 return;
+            }
 
             if (_currentButterfly == null ||
                 !_currentButterfly.gameObject.activeInHierarchy)
@@ -96,7 +104,9 @@ namespace Player
             }
 
             if (_currentButterfly != null)
+            {
                 ReachTowardButterfly(_currentButterfly);
+            }
             else
                 ReturnHandHome();
         }
@@ -173,7 +183,9 @@ namespace Player
                 _catchTimer += Time.deltaTime;
 
                 if (_catchTimer >= _catchDelay)
+                {
                     Catch(butterfly);
+                }
             }
             else
             {
@@ -200,12 +212,16 @@ namespace Player
             _butterfliesInRange.Remove(butterfly);
 
             if (_currentButterfly == butterfly)
+            {
                 _currentButterfly = FindClosestButterfly();
+            }
 
             _catchTimer = 0f;
 
             if (_destroyOnCatch)
+            {
                 Destroy(butterfly.gameObject);
+            }
             else
                 butterfly.gameObject.SetActive(false);
         }

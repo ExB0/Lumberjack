@@ -44,7 +44,9 @@ namespace Controller
         private void LateUpdate()
         {
             if (_targetTransform == null)
+            {
                 return;
+            }
 
             Vector3 basePosition = Vector3.Lerp(
                 _cameraTransform.position - _shakeOffset,

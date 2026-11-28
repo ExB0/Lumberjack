@@ -24,7 +24,9 @@ namespace UI
         private void Awake()
         {
             if (_buyButton != null)
+            {
                 _buyButton.onClick.AddListener(Buy);
+            }
         }
 
         private void OnEnable()
@@ -52,13 +54,17 @@ namespace UI
         private void OnDestroy()
         {
             if (_buyButton != null)
+            {
                 _buyButton.onClick.RemoveListener(Buy);
+            }
         }
 
         private void Buy()
         {
             if (_upgrades != null)
+            {
                 _upgrades.TryBuy(_type);
+            }
         }
 
         private void OnLanguageChanged(string language)
@@ -100,7 +106,9 @@ namespace UI
             }
 
             if (_coinIcon != null)
+            {
                 _coinIcon.SetActive(configured && !maximum);
+            }
 
             if (_buyButton != null)
             {

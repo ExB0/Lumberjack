@@ -26,7 +26,9 @@ namespace Utils
                 Transform child = transform.GetChild(i);
 
                 if (_childrenToKeep.Contains(child))
+                {
                     continue;
+                }
 
                 switch (_actionOnEnable)
                 {

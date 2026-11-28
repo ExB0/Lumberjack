@@ -34,7 +34,10 @@ namespace GameResources
 
         public void PlayHit()
         {
-            if (_destroying) return;
+            if (_destroying)
+            {
+                return;
+            }
             _hitTween?.Kill();
             transform.localScale = _scale;
             _hitTween = transform.DOPunchScale(Vector3.one * _hitScalePunch,
@@ -45,7 +48,10 @@ namespace GameResources
 
         public void PlayDestroy(Action onComplete)
         {
-            if (_destroying) return;
+            if (_destroying)
+            {
+                return;
+            }
             _destroying = true;
             _hitTween?.Kill();
             _hitTween = null;

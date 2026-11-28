@@ -43,7 +43,9 @@ namespace Paths
             }
 
             if (_isPlaying == false)
+            {
                 return;
+            }
 
             if (_bursts != null)
             {

@@ -48,7 +48,9 @@ namespace GameResources
         public void PlayHit()
         {
             if (_isDestroying)
+            {
                 return;
+            }
 
             _hitTween?.Kill();
             transform.localPosition = _startLocalPosition;
@@ -59,16 +61,22 @@ namespace GameResources
                             .SetRecyclable(false);
 
             if (_hitParticlesSpawner != null)
+            {
                 _hitParticlesSpawner.PlayAttached(transform, transform.localPosition);
+            }
 
             if (_shardSpawner != null)
+            {
                 _shardSpawner.Play(transform.position);
+            }
         }
 
         public void PlayDestroy(Action onComplete)
         {
             if (_isDestroying)
+            {
                 return;
+            }
 
             _isDestroying = true;
             

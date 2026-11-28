@@ -37,7 +37,9 @@ namespace Audio
         public void SetVolume(float value)
         {
             if (float.IsNaN(value) || float.IsInfinity(value))
+            {
                 return;
+            }
 
             _currentVolume = Mathf.Clamp01(value);
             PlayerPrefs.SetFloat(VolumeKey, _currentVolume);

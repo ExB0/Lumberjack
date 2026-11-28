@@ -55,7 +55,9 @@ namespace Player
                 foreach (ResourceStack stack in Stacks.Values)
                 {
                     if (stack == null)
+                    {
                         continue;
+                    }
 
                     remaining = Mathf.Max(
                         0,
@@ -81,7 +83,9 @@ namespace Player
             int amount)
         {
             if (!CanFit(amount))
+            {
                 return false;
+            }
 
             if (Stacks.TryGetValue(
                     lootType,
@@ -167,10 +171,15 @@ namespace Player
 
         public void RemoveAmount(LootType lootType, int amount)
         {
-            if (amount <= 0) return;
+            if (amount <= 0)
+            {
+                return;
+            }
 
             if (!Stacks.TryGetValue(lootType, out ResourceStack stack) || stack == null)
+            {
                 return;
+            }
 
             // ВАЖНО: Если свойство Amount в ResourceStack имеет private set, 
             // вам всё равно придется изменить его в ResourceStack на internal set 

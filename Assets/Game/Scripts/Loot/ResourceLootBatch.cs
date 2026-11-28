@@ -14,7 +14,9 @@ namespace Loot
         internal void Add(LootItem item)
         {
             if (!IsClosed && item != null)
+            {
                 _items.Add(item);
+            }
         }
 
         internal void Close()

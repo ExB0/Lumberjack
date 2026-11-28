@@ -26,8 +26,10 @@ namespace Animations
 
         private void StartRotation()
         {
-            if (_degreesPerSecond <= 0) 
+            if (_degreesPerSecond <= 0)
+            {
                 return;
+            }
 
             _rotationTween?.Kill();
 

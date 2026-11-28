@@ -82,10 +82,14 @@ namespace Spawners
         public TraderRewardFlyer Spawn(Vector3 startWorld, Camera worldCamera, Action onComplete)
         {
             if (ValidateSpawnDependencies(worldCamera) == false)
+            {
                 return null;
+            }
 
             if (TryWorldToContainer(startWorld, worldCamera, out Vector2 startPosition) == false)
+            {
                 return null;
+            }
 
             Vector2 targetPosition = GetTargetPosition(_containerRect);
 
@@ -133,7 +137,9 @@ namespace Spawners
 
             Vector3 screenPosition = worldCamera.WorldToScreenPoint(worldPosition);
             if (screenPosition.z < 0f)
+            {
                 return false;
+            }
 
             return RectTransformUtility.ScreenPointToLocalPointInRectangle(_containerRect, screenPosition, _uiCamera, out localPosition);
         }
@@ -141,7 +147,9 @@ namespace Spawners
         private Vector2 GetTargetPosition(RectTransform target)
         {
             if (target.parent == _containerRect)
+            {
                 return target.anchoredPosition;
+            }
 
             Vector3 targetWorldPosition = target.TransformPoint(target.rect.center);
             Vector2 targetScreenPosition = RectTransformUtility.WorldToScreenPoint(_uiCamera, targetWorldPosition);
@@ -168,7 +176,9 @@ namespace Spawners
         private void OnDestroyPoolObject(TraderRewardFlyer flyer)
         {
             if (flyer != null)
+            {
                 Destroy(flyer.gameObject);
+            }
         }
 
         public void Clear()

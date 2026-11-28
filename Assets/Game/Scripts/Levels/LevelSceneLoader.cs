@@ -6,7 +6,10 @@ namespace Levels
     {
         public static void Load(LevelDefinition level)
         {
-            if (level == null) return;
+            if (level == null)
+            {
+                return;
+            }
             SceneManager.LoadScene(level.SceneName);
         }
     }

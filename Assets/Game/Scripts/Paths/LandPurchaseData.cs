@@ -60,19 +60,25 @@ namespace Paths
             }
 
             foreach (Collider blocker in _blockerColliders)
+            {
                 blocker.enabled = true;
+            }
         }
 
         protected virtual void OnEnable()
         {
             if (!_isConfigured)
+            {
                 return;
+            }
 
             _wallet.MoneyChanged += OnMoneyChanged;
             _path.Built += OnPathBuilt;
 
             if (IsPurchased && _path.IsBuilt)
+            {
                 OnPathBuilt();
+            }
         }
 
         protected virtual void OnDisable()
@@ -92,7 +98,9 @@ namespace Paths
         public virtual bool TryPurchase()
         {
             if (!CanPurchase)
+            {
                 return false;
+            }
 
             _isProcessing = true;
 
@@ -122,7 +130,9 @@ namespace Paths
             }
 
             if (_activationAreaColor != null)
+            {
                 _activationAreaColor.DisableArea();
+            }
 
             FinishProcessing();
             return true;
@@ -143,12 +153,16 @@ namespace Paths
         protected bool TryCacheBlockers()
         {
             if (_blockerColliders.Length == 0)
+            {
                 return false;
+            }
 
             foreach (Collider blocker in _blockerColliders)
             {
                 if (blocker == null || blocker.isTrigger)
+                {
                     return false;
+                }
             }
 
             return true;
@@ -168,7 +182,9 @@ namespace Paths
         protected virtual void OnPathBuilt()
         {
             if (!IsPurchased)
+            {
                 return;
+            }
         }
     }
 }

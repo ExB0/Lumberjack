@@ -136,7 +136,9 @@ namespace Player
         public void CancelPendingCollections()
         {
             if (_isCancelling)
+            {
                 return;
+            }
 
             _isCancelling = true;
 
@@ -155,7 +157,9 @@ namespace Player
                 foreach (LootItem item in items)
                 {
                     if (item != null)
+                    {
                         item.CancelMove(this);
+                    }
                 }
             }
             finally
@@ -168,16 +172,22 @@ namespace Player
         private void TryQueue(Collider other)
         {
             if (!_automaticPickup || _isCancelling)
+            {
                 return;
+            }
 
             bool isLayerAllowed =
                 (_layerMask.value & (1 << other.gameObject.layer)) != 0;
 
             if (!isLayerAllowed)
+            {
                 return;
+            }
 
             if (other.TryGetComponent(out LootItem item))
+            {
                 RequestCollection(item);
+            }
         }
 
         private IEnumerator CollectRoutine()
@@ -216,7 +226,9 @@ namespace Player
             _activeCollections.Remove(item);
 
             if (stack != null)
+            {
                 stack.EndCollection(item);
+            }
 
             bool isStored =
                 success &&
@@ -243,18 +255,24 @@ namespace Player
             }
 
             if (stack != null)
+            {
                 stack.Reflow();
+            }
 
             if (_backpackStacks != null)
             {
                 _backpackStacks.NotifyResourceChanged(lootType);
 
                 if (stack != null && stack.IsEmpty)
+                {
                     _backpackStacks.RemoveStack(lootType);
+                }
             }
 
             if (isStored && SoundManager.Instance != null)
+            {
                 SoundManager.Instance.PlayCollectSound();
+            }
 
             if (isStored && item != null)
                 ItemCollected?.Invoke(lootType, item.Amount);

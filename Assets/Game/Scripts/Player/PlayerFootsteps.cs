@@ -34,7 +34,9 @@ namespace Player
         private void OnDisable()
         {
             if (SoundManager.Instance != null)
+            {
                 SoundManager.Instance.StopFootstepSound();
+            }
         }
 
         public void PlayStep()
@@ -46,18 +48,26 @@ namespace Player
             Vector3 travel = transform.position - _lastStepPosition;
             travel.y = 0f;
             if (travel.sqrMagnitude < 0.0004f)
+            {
                 return;
+            }
 
             FootstepProfile profile = FindSurface();
             if (profile == null)
+            {
                 return;
+            }
 
             if (profile != _previousProfile)
+            {
                 _previousClip = -1;
+            }
 
             AudioClip clip = profile.ChooseClip(ref _previousClip);
             if (clip == null)
+            {
                 return;
+            }
 
             _lastStepPosition = transform.position;
             _previousProfile = profile;

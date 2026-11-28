@@ -13,11 +13,17 @@ namespace UnloadingArea
 
         public static void Apply(Mesh mesh)
         {
-            if (mesh == null) return;
+            if (mesh == null)
+            {
+                return;
+            }
 
             var uv2 = new List<Vector4>();
             mesh.GetUVs(1, uv2);
-            if (uv2.Count > 0) return;
+            if (uv2.Count > 0)
+            {
+                return;
+            }
 
             Vector3[] oldVerts = mesh.vertices;
             Vector3[] oldNormals = mesh.normals;

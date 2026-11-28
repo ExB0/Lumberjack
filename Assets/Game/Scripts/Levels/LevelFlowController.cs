@@ -64,20 +64,27 @@ namespace Levels
                        _catalog.GetByIndex(FirstPlayableLevelIndex);
 
             if (next != null)
+            {
                 RequestLevelTransition(() => LoadLevel(next));
+            }
         }
 
         public void LoadMainMenu()
         {
             if (_transitionPending)
+            {
                 return;
+            }
 
             SceneManager.LoadScene("MainMenu");
         }
 
         public void LoadLevel(LevelDefinition level)
         {
-            if (level == null) return;
+            if (level == null)
+            {
+                return;
+            }
 
             LevelProgressService.SetCurrentLevelIndex(level.Index);
             LevelSceneLoader.Load(level);
@@ -86,11 +93,15 @@ namespace Levels
         private void RequestLevelTransition(Action loadScene)
         {
             if (_transitionPending || YG2.nowAdsShow)
+            {
                 return;
+            }
 
             _transitionPending = true;
             if (_adsManager != null && _adsManager.isActiveAndEnabled)
+            {
                 _adsManager.RunAfterInterstitial(loadScene);
+            }
             else
                 loadScene();
         }

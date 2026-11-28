@@ -33,8 +33,12 @@ namespace Paths
 
         private FloorFallController _fallController;
 
+        private WaitForSeconds _delayBetweenSpawnsWait;
+
         private void Awake()
         {
+            _delayBetweenSpawnsWait = new WaitForSeconds(_delayBetweenSpawns);
+
             _fallController = GetComponent<FloorFallController>();
 
             if (_particlePool == null)
@@ -59,7 +63,9 @@ namespace Paths
         private void OnSegmentLanded(Segment segment)
         {
             if (segment == null)
+            {
                 return;
+            }
 
             SpawnBurst(segment);
         }
@@ -73,7 +79,9 @@ namespace Paths
             if (_delayBetweenSpawns <= 0f)
             {
                 for (int i = 0; i < count; i++)
+                {
                     SpawnSingle(segment);
+                }
             }
             else
             {
@@ -88,7 +96,9 @@ namespace Paths
                 SpawnSingle(segment);
 
                 if (i < count - 1)
-                    yield return new WaitForSeconds(_delayBetweenSpawns);
+                {
+                    yield return _delayBetweenSpawnsWait;
+                }
             }
         }
 

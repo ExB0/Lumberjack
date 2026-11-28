@@ -21,7 +21,10 @@ namespace Player.Toolkit
 
         public void Launch(Transform targetTransform, Action callbackOnHit)
         {
-            if (isFlying) return;
+            if (isFlying)
+            {
+                return;
+            }
 
             target = targetTransform;
             onHitCallback = callbackOnHit;
@@ -42,7 +45,10 @@ namespace Player.Toolkit
 
             while (elapsedTime < flyDuration)
             {
-                if (target == null) yield break;
+                if (target == null)
+                {
+                    yield break;
+                }
 
                 elapsedTime += Time.deltaTime;
                 float progress = DOVirtual.EasedValue(0f, 1f, elapsedTime / flyDuration, flyEase);

@@ -22,7 +22,9 @@ namespace Controller
 #else
 #if EnvirData_yg
                 if (YG.YG2.isSDKEnabled)
+                {
                     return YG.YG2.envir.isMobile || YG.YG2.envir.isTablet;
+                }
 #endif
 #if UNITY_WEBGL
                 return LumberjackIsTouchDevice() != 0;

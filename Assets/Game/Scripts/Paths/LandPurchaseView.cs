@@ -18,7 +18,9 @@ namespace Paths
             get
             {
                 if (_necessarySupplies != null)
+                {
                     return _necessarySupplies.GetRequiredAmount(Loot.LootType.Coins);
+                }
 
                 UnloadRequirementView view = _unloadRequirementView != null
                     ? _unloadRequirementView
@@ -108,7 +110,9 @@ namespace Paths
         private void Refresh()
         {
             if (_purchaseData == null || _zone == null || _necessarySupplies == null)
+            {
                 return;
+            }
 
             int currentCoins = _purchaseData.CurrentMoney;
 
@@ -121,7 +125,9 @@ namespace Paths
             }
 
             if (_activationAreaColor == null)
+            {
                 return;
+            }
 
             if (currentCoins < Price)
             {

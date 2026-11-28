@@ -12,21 +12,27 @@ namespace UI
         {
             foreach (var button in _buttons)
                 if (button != null)
+                {
                     button.onClick.AddListener(PlayClick);
+                }
         }
 
         private void OnDisable()
         {
             foreach (var button in _buttons)
                 if (button != null)
+                {
                     button.onClick.RemoveListener(PlayClick);
+                }
         }
 
         private void PlayClick()
         {
             var soundManager = SoundManager.Instance;
             if (soundManager != null)
+            {
                 soundManager.PlayUiSound(_clip);
+            }
         }
     }
 }

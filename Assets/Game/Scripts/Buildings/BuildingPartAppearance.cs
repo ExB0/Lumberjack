@@ -74,7 +74,9 @@ namespace Buildings
         private void OnEnable()
         {
             if (_playOnStart)
+            {
                 Play();
+            }
         }
 
         private void OnDisable()
@@ -105,7 +107,10 @@ namespace Buildings
             foreach (PartRuntime part in _parts)
             {
                 Transform target = part.Transform;
-                if (target == null) continue;
+                if (target == null)
+                {
+                    continue;
+                }
 
                 target.gameObject.SetActive(true);
                 target.localScale = Vector3.one * _startScale;
@@ -162,7 +167,10 @@ namespace Buildings
 
             foreach (PartRuntime part in _parts)
             {
-                if (part.Transform == null) continue;
+                if (part.Transform == null)
+                {
+                    continue;
+                }
                 part.Transform.gameObject.SetActive(true);
                 part.Transform.localScale = part.BaseScale;
                 part.Transform.localPosition = part.BasePosition;
@@ -182,7 +190,10 @@ namespace Buildings
 
             foreach (PartRuntime part in _parts)
             {
-                if (part.Transform == null) continue;
+                if (part.Transform == null)
+                {
+                    continue;
+                }
                 part.Transform.gameObject.SetActive(true);
                 part.Transform.localScale = Vector3.one * _startScale;
                 part.Transform.localPosition = part.BasePosition;
@@ -201,21 +212,32 @@ namespace Buildings
 
         private void BuildIfNeeded()
         {
-            if (_built) return;
+            if (_built)
+            {
+                return;
+            }
             _built = true;
 
             MeshFilter[] filters = GetComponentsInChildren<MeshFilter>(true);
             foreach (MeshFilter filter in filters)
             {
-                if (filter == null || filter.sharedMesh == null) continue;
+                if (filter == null || filter.sharedMesh == null)
+                {
+                    continue;
+                }
 
                 MeshRenderer source = filter.GetComponent<MeshRenderer>();
-                if (source == null) continue;
+                if (source == null)
+                {
+                    continue;
+                }
 
                 Mesh mesh = filter.sharedMesh;
                 Material[] materials = source.sharedMaterials;
                 if (mesh.subMeshCount == 0 || materials == null || materials.Length == 0)
+                {
                     continue;
+                }
 
                 if (!mesh.isReadable)
                 {
@@ -239,10 +261,16 @@ namespace Buildings
                         ? materials[submesh]
                         : materials[0];
 
-                    if (material == null) continue;
+                    if (material == null)
+                    {
+                        continue;
+                    }
 
                     Mesh partMesh = CreatePartMesh(mesh, submesh, out Vector3 center);
-                    if (partMesh == null) continue;
+                    if (partMesh == null)
+                    {
+                        continue;
+                    }
 
                     string groupName = ResolveGroup(material, out int groupIndex);
 
@@ -321,7 +349,10 @@ namespace Buildings
             {
                 PartGroup group = DefaultGroups[i];
                 string[] prefixes = group.MaterialPrefixes;
-                if (prefixes == null) continue;
+                if (prefixes == null)
+                {
+                    continue;
+                }
 
                 foreach (string prefix in prefixes)
                 {
@@ -419,7 +450,9 @@ namespace Buildings
             partMesh.SetTriangles(newTriangles, 0);
 
             if (!hasNormals)
+            {
                 partMesh.RecalculateNormals();
+            }
 
             partMesh.RecalculateBounds();
             return partMesh;

@@ -59,7 +59,9 @@ namespace Carts
             foreach (Block block in _blocksQueue)
             {
                 if (block != null)
+                {
                     block.gameObject.SetActive(false);
+                }
             }
         }
 

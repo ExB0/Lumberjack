@@ -53,8 +53,10 @@ namespace Animations
 
         private void StopHammerRoutine()
         {
-            if (_returnCoroutine != null) 
+            if (_returnCoroutine != null)
+            {
                 StopCoroutine(_returnCoroutine);
+            }
 
             _animator.SetBool(IsHammering, false);
 

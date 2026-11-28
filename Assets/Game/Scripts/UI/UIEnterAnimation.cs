@@ -52,7 +52,10 @@ namespace UI
 
         public void Play()
         {
-            if (_canvas == null) return;
+            if (_canvas == null)
+            {
+                return;
+            }
 
             _rectTransform.anchoredPosition = CalculateOffscreenPosition();
 

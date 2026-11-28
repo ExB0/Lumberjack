@@ -94,7 +94,9 @@ namespace UI
         private void Update()
         {
             if (!gameObject.activeSelf)
+            {
                 return;
+            }
 
             float dt = Time.unscaledDeltaTime;
             _elapsed += dt;
@@ -127,12 +129,16 @@ namespace UI
             _previous = position;
 
             if (!_player.IsMoving || delta.magnitude >= 1f)
+            {
                 return;
+            }
 
             _distance += delta.magnitude;
 
             if (_distance >= _travelTargetDistance)
+            {
                 Complete();
+            }
         }
 
         private void UpdateCompletion(float dt)

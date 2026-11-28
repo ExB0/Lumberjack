@@ -79,7 +79,9 @@ namespace Tutorial.Tutorial3D
         {
             _target = null;
             if (line != null)
+            {
                 line.positionCount = 0;
+            }
         }
 
         public void Show()

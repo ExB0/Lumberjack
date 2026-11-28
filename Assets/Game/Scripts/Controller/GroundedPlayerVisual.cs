@@ -26,7 +26,9 @@ namespace Controller
         private void LateUpdate()
         {
             if (_visualRoot == null || !_agent.enabled || !_agent.isOnNavMesh)
+            {
                 return;
+            }
 
             Vector3 position = transform.position;
             Vector3 probeOrigin = position + Vector3.up * GroundSearchHeight;

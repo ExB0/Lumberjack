@@ -25,8 +25,12 @@ namespace Room
         private ParticleSystem[] _fireParticles;
         private Coroutine _burnCoroutine;
 
+        private WaitForSeconds _burnDurationWait;
+
         private void Awake()
         {
+            _burnDurationWait = new WaitForSeconds(_burnDuration);
+
             if (_normalHay != null)
             {
                 _fireParticles = _normalHay.GetComponentsInChildren<ParticleSystem>(true);
@@ -76,7 +80,7 @@ namespace Room
                 _npcWalker.GoToLastPointAndTalk();
             }
 
-            yield return new WaitForSeconds(_burnDuration);
+            yield return _burnDurationWait;
 
             SetBurnedState();
 

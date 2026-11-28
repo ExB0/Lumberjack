@@ -92,7 +92,9 @@ namespace Paths
         public void DisableArea()
         {
             if (_targetRenderer != null)
+            {
                 _targetRenderer.gameObject.SetActive(false);
+            }
 
             enabled = false;
         }
@@ -100,10 +102,14 @@ namespace Paths
         private void SetColor(Color color)
         {
             if (!enabled || _targetRenderer == null)
+            {
                 return;
+            }
 
             if (_propertyBlock == null)
+            {
                 _propertyBlock = new MaterialPropertyBlock();
+            }
 
             if (!_usesMaterialColor && _spriteRenderer != null)
             {

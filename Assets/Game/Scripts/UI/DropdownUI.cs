@@ -49,13 +49,18 @@ namespace UI
             Hide();
 
             if (showOnStart)
+            {
                 Show();
+            }
         }
 
 
         public void Show()
         {
-            if (isShown) return;
+            if (isShown)
+            {
+                return;
+            }
             isShown = true;
 
             KillTween();
@@ -77,7 +82,10 @@ namespace UI
 
         public void Hide()
         {
-            if (!isShown) return;
+            if (!isShown)
+            {
+                return;
+            }
             isShown = false;
 
             KillTween();

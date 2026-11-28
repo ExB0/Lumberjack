@@ -26,10 +26,14 @@ namespace Player.Toolkit
         private void OnTriggerEnter(Collider other)
         {
             if (_isPickedUp)
+            {
                 return;
+            }
 
             if (other.TryGetComponent(out Harvester harvester) == false)
+            {
                 return;
+            }
 
             _isPickedUp = true;
             _triggerCollider.enabled = false;

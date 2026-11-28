@@ -10,13 +10,17 @@ namespace Helper
         private void Awake()
         {
             if (_helper == null)
+            {
                 _helper = GetComponentInParent<Helper>();
+            }
         }
 
         public void AnimationHit()
         {
             if (_helper != null)
+            {
                 _helper.AnimationHit();
+            }
         }
     }
 }

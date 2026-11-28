@@ -32,7 +32,9 @@ namespace Controller
             float distance = movement.magnitude;
 
             if (distance <= MinMovement)
+            {
                 return Vector3.zero;
+            }
 
             Vector3 direction = movement / distance;
 
@@ -67,7 +69,9 @@ namespace Controller
                 RaycastHit hit = _hits[i];
 
                 if (hit.collider == null)
+                {
                     continue;
+                }
 
                 Transform obstacle = hit.collider.transform;
 
@@ -81,20 +85,28 @@ namespace Controller
                     continue;
 
                 if (hit.normal.y > 0.5f)
+                {
                     continue;
+                }
 
                 if (Vector3.Dot(direction, hit.normal) >= -0.001f)
+                {
                     continue;
+                }
 
                 if (hit.distance >= nearestDistance)
+                {
                     continue;
+                }
 
                 nearestDistance = hit.distance;
                 obstacleNormal = hit.normal;
             }
 
             if (obstacleNormal == Vector3.zero)
+            {
                 return movement;
+            }
 
             float safeDistance = Mathf.Max(
                 0f,

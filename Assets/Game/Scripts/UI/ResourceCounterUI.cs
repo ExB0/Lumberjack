@@ -20,7 +20,9 @@ namespace UI
         private void Awake()
         {
             if (!TryGetComponent(out _group))
+            {
                 _group = gameObject.AddComponent<CanvasGroup>();
+            }
 
             if (!TryGetComponent(out _layout))
                 _layout = gameObject.AddComponent<
@@ -51,7 +53,9 @@ namespace UI
         private void OnResourceChanged(LootType type, int amount)
         {
             if (type == _lootType)
+            {
                 UpdateAmount(amount);
+            }
         }
 
         private void Refresh()
@@ -79,7 +83,9 @@ namespace UI
             }
 
             if (_layout != null)
+            {
                 _layout.ignoreLayout = !visible;
+            }
         }
     }
 }

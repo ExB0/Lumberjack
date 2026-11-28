@@ -20,7 +20,9 @@ namespace Weather
         private void Awake()
         {
             if (_target != null && _particles != null)
+            {
                 return;
+            }
 
             Debug.LogError("SnowfallZone requires a target and a Particle System.", this);
             enabled = false;
@@ -30,7 +32,9 @@ namespace Weather
         {
             _hasPreviousTarget = false;
             if (_particles == null)
+            {
                 return;
+            }
 
             var emission = _particles.emission;
             emission.rateOverTime = 0f;
@@ -40,12 +44,16 @@ namespace Weather
         private void LateUpdate()
         {
             if (_target == null || _particles == null)
+            {
                 return;
+            }
 
             Vector3 position = _target.position;
             // Teleports must not leave a distant trail, or carry snow to another island.
             if (_hasPreviousTarget && (position - _previousTarget).sqrMagnitude > 35f * 35f)
+            {
                 _particles.Clear(false);
+            }
 
             _previousTarget = position;
             _hasPreviousTarget = true;
@@ -62,7 +70,9 @@ namespace Weather
             if (intensity > 0f)
             {
                 if (!_particles.isPlaying)
+                {
                     _particles.Play(false);
+                }
             }
             else if (_particles.IsAlive(false))
             {
@@ -74,7 +84,9 @@ namespace Weather
         {
             _hasPreviousTarget = false;
             if (_particles != null)
+            {
                 _particles.Stop(false, ParticleSystemStopBehavior.StopEmittingAndClear);
+            }
         }
     }
 }

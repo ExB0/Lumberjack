@@ -19,15 +19,21 @@ namespace Paths
             foreach (NavMeshSurface surface in NavMeshSurface.activeSurfaces)
             {
                 if (surface.gameObject.scene != scene)
+                {
                     continue;
+                }
 
                 if (!surface.TryGetComponent(out BridgeNavigation navigation))
+                {
                     navigation = surface.gameObject.AddComponent<BridgeNavigation>();
+                }
 
                 navigation._surface = surface;
                 navigation._needsRefresh = true;
                 if (navigation._refresh == null)
+                {
                     navigation._refresh = navigation.StartCoroutine(navigation.Refresh());
+                }
             }
         }
 
@@ -71,7 +77,9 @@ namespace Paths
             foreach (FloorFallController bridge in FindObjectsOfType<FloorFallController>())
             {
                 if (bridge.gameObject.scene == gameObject.scene && bridge.IsBuilding)
+                {
                     return true;
+                }
             }
 
             return false;
@@ -80,7 +88,9 @@ namespace Paths
         private void OnDestroy()
         {
             if (_runtimeData == null)
+            {
                 return;
+            }
 
             NavMeshBuilder.Cancel(_runtimeData);
             Destroy(_runtimeData);

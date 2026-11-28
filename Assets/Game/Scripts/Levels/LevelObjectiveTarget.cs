@@ -35,7 +35,9 @@ namespace Levels
             }
 
             if (!_trigger.isTrigger)
+            {
                 Debug.LogError("LevelObjectiveTarget requires a trigger Collider.", this);
+            }
 
             if (_tracker == null)
             {
@@ -47,7 +49,10 @@ namespace Levels
 
         private void OnEnable()
         {
-            if (_tracker == null) return;
+            if (_tracker == null)
+            {
+                return;
+            }
 
             _tracker.Initialize();
             _tracker.ProgressChanged += OnProgressChanged;
@@ -69,21 +74,37 @@ namespace Levels
 
         private void OnProgressChanged(LevelObjectiveState objective)
         {
-            if (objective.Definition.Id != _objectiveId) return;
+            if (objective.Definition.Id != _objectiveId)
+            {
+                return;
+            }
          
             if (objective.IsComplete)
+            {
                 CompleteTarget();
+            }
         }
 
         private void OnTriggerEnter(Collider other)
         {
-            if (_alreadyReported || _arrivalReported) return;
-            if (_tracker == null) return;
+            if (_alreadyReported || _arrivalReported)
+            {
+                return;
+            }
+            if (_tracker == null)
+            {
+                return;
+            }
 
             if ((_playerLayerMask.value & (1 << other.gameObject.layer)) == 0)
+            {
                 return;
+            }
 
-            if (other.GetComponentInParent<Mover>() == null) return;
+            if (other.GetComponentInParent<Mover>() == null)
+            {
+                return;
+            }
 
             _arrivalReported = true;
             Reached?.Invoke();
@@ -98,7 +119,9 @@ namespace Levels
             _alreadyReported = true;
 
             if (_nextMarkerToEnable != null)
+            {
                 _nextMarkerToEnable.SetActive(true);
+            }
 
             if (_isDisable)
             {

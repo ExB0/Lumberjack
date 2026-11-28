@@ -36,7 +36,9 @@ namespace Audio
                 foreach (AudioSource source in _musicSources)
                 {
                     if (source != null)
+                    {
                         source.Stop();
+                    }
                 }
             }
 
@@ -54,10 +56,14 @@ namespace Audio
 
             AudioSource target = _musicSources[index];
             if (target == null || target.clip == null)
+            {
                 return;
+            }
 
             if (_currentMusic == target && (target.isPlaying || _isPaused))
+            {
                 return;
+            }
 
             _transition?.Kill();
             _transition = DOTween.Sequence().SetUpdate(true);
@@ -66,12 +72,16 @@ namespace Audio
             target.Play();
 
             if (_isPaused)
+            {
                 target.Pause();
+            }
 
             foreach (AudioSource music in _musicSources)
             {
                 if (music == null || music == target)
+                {
                     continue;
+                }
 
                 AudioSource outgoing = music;
                 _transition.Join(outgoing.DOFade(0f, _fadeDuration)
@@ -82,7 +92,9 @@ namespace Audio
             _transition.OnComplete(() => _transition = null);
 
             if (_isPaused)
+            {
                 _transition.Pause();
+            }
         }
 
         public void PauseMusic()
@@ -91,29 +103,39 @@ namespace Audio
             _transition?.Pause();
 
             if (_musicSources == null)
+            {
                 return;
+            }
 
             foreach (AudioSource source in _musicSources)
             {
                 if (source != null && source.isPlaying)
+                {
                     source.Pause();
+                }
             }
         }
 
         public void ResumeMusic()
         {
             if (!_isPaused)
+            {
                 return;
+            }
 
             _isPaused = false;
 
             if (_musicSources == null)
+            {
                 return;
+            }
 
             foreach (AudioSource source in _musicSources)
             {
                 if (source != null)
+                {
                     source.UnPause();
+                }
             }
 
             _transition?.Play();

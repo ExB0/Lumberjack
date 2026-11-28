@@ -63,13 +63,20 @@ namespace Interactables
 
         private void TryStartUnloading(Collider other)
         {
-            if (_isRunning || IsLit) return;
+            if (_isRunning || IsLit)
+            {
+                return;
+            }
 
             if (!other.TryGetComponent(out UnloadingAreaImpacter player))
+            {
                 return;
+            }
 
             if (AreRequirementsComplete())
+            {
                 return;
+            }
 
             if (HasResourcesToUnload(player))
             {
@@ -101,7 +108,9 @@ namespace Interactables
             _player = null;
 
             if (_view != null)
+            {
                 _view.gameObject.SetActive(false);
+            }
         }
 
         private void ProcessNextTransfer()
@@ -115,7 +124,9 @@ namespace Interactables
             }
 
             if (TryStartNextTransfer())
+            {
                 return;
+            }
 
             FinishUnloading();
         }
@@ -172,7 +183,10 @@ namespace Interactables
 
         protected override void OnAccepted(LootRequirementBase requirement, int amount, PlayerWallet wallet)
         {
-            if (requirement is not UnloadRequirement unloadRequirement) return;
+            if (requirement is not UnloadRequirement unloadRequirement)
+            {
+                return;
+            }
 
             unloadRequirement.AddUnloaded(amount);
 
@@ -184,7 +198,10 @@ namespace Interactables
 
         private void OnTransferCompleted(bool success)
         {
-            if (!_isRunning) return;
+            if (!_isRunning)
+            {
+                return;
+            }
 
             if (!HasActiveTransfers && _requirementIndex >= _requirements.Count)
             {
@@ -194,7 +211,10 @@ namespace Interactables
 
         private void ScheduleNextTransfer()
         {
-            if (!_isRunning) return;
+            if (!_isRunning)
+            {
+                return;
+            }
 
             float delay = Mathf.Max(0.01f, BetweenItemsDelay);
             _transferDelayTween = DOVirtual.DelayedCall(delay, ProcessNextTransfer).SetRecyclable(false);
@@ -202,7 +222,10 @@ namespace Interactables
 
         private void FinishUnloading()
         {
-            if (HasActiveTransfers) return;
+            if (HasActiveTransfers)
+            {
+                return;
+            }
 
             _isRunning = false;
             _player = null;
@@ -224,7 +247,9 @@ namespace Interactables
             foreach (UnloadRequirement requirement in _requirements)
             {
                 if (requirement != null && !requirement.IsComplete)
+                {
                     return false;
+                }
             }
             return true;
         }
@@ -236,10 +261,14 @@ namespace Interactables
             foreach (UnloadRequirement requirement in _requirements)
             {
                 if (requirement == null || requirement.IsComplete || requirement.Remaining <= 0)
+                {
                     continue;
+                }
 
                 if (player.BackpackStacks.GetAmount(requirement.LootType) > 0)
+                {
                     return true;
+                }
             }
 
             return false;

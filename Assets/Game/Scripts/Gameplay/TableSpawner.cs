@@ -20,6 +20,13 @@ namespace Gameplay
         [SerializeField] private float _leftRotationY = -15f;
         [SerializeField] private float _rightRotationY = 15f;
 
+        private WaitForSeconds _startDelayWait;
+
+        private void Awake()
+        {
+            _startDelayWait = new WaitForSeconds(_startDelay);
+        }
+
         private void Start()
         {
             StartCoroutine(SpawnRoutine());
@@ -27,7 +34,7 @@ namespace Gameplay
 
         private IEnumerator SpawnRoutine()
         {
-            yield return new WaitForSeconds(_startDelay);
+            yield return _startDelayWait;
 
             SpawnTable(_leftTargetOffset, _leftRotationY);
 
@@ -39,7 +46,9 @@ namespace Gameplay
         private void SpawnTable(Vector3 targetOffset, float rotationY)
         {
             if (_tablePrefab == null || _mainTable == null)
+            {
                 return;
+            }
 
             Vector3 spawnPos = _mainTable.TransformPoint(_spawnOffset);
             Vector3 targetPos = _mainTable.TransformPoint(targetOffset);
@@ -57,7 +66,9 @@ namespace Gameplay
             seq.Join(table.transform.DORotateQuaternion(targetRot, _moveDuration).SetEase(Ease.OutCubic));
 
             if (table.TryGetComponent(out LevitationAnimation levitationAnimation) == false)
+            {
                 return;
+            }
 
             seq.Play().OnComplete(() =>
             levitationAnimation.ResumeLevitation());

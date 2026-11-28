@@ -63,10 +63,15 @@ namespace Player
 
         private void PlayRoutine(IEnumerator routine)
         {
-            if (_transform == null) return;
+            if (_transform == null)
+            {
+                return;
+            }
 
             if (_swayCoroutine != null)
+            {
                 StopCoroutine(_swayCoroutine);
+            }
 
             _swayCoroutine = StartCoroutine(routine);
         }

@@ -34,7 +34,9 @@ namespace SaveSystem
         private void OnEnable()
         {
             if (Instance != this)
+            {
                 return;
+            }
 
             YG2.onGetSDKData += OnSdkDataReceived;
             OnSdkDataReceived();
@@ -70,7 +72,9 @@ namespace SaveSystem
         private static GameSaveData ReadLocal(string path)
         {
             if (!File.Exists(path))
+            {
                 return null;
+            }
 
             try
             {
@@ -86,7 +90,9 @@ namespace SaveSystem
         private void OnSdkDataReceived()
         {
             if (!YG2.isSDKEnabled || YG2.saves == null)
+            {
                 return;
+            }
 
             string key = YG2.player.auth && !string.IsNullOrEmpty(YG2.player.id)
                 ? "player-" + Uri.EscapeDataString(YG2.player.id)
@@ -104,7 +110,9 @@ namespace SaveSystem
             {
                 progress.MergeCompletedLevels(Data);
                 if (_changedBeforeSync)
+                {
                     progress.CurrentLevelIndex = Data.CurrentLevelIndex;
+                }
             }
 
             _changedBeforeSync = false;

@@ -102,7 +102,9 @@ namespace Room
         private void ResetToBase()
         {
             if (_camera.orthographic)
+            {
                 _camera.orthographicSize = _baseOrthoSize;
+            }
             else
                 _camera.fieldOfView = _baseFOV;
         }

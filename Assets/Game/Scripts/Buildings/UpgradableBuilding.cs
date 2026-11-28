@@ -60,7 +60,9 @@ namespace Buildings
             get
             {
                 if (_isUpgrading || !IsReady || IsMaxLevel)
+                {
                     return false;
+                }
 
                 BuildingUpgradeStage stage = NextStage;
                 // Теперь мы проверяем, можно ли внести хотя бы часть ресурсов (или всё сразу)
@@ -73,7 +75,9 @@ namespace Buildings
             _appearEffect = GetComponent<AppearEffect>();
 
             if (_visualRoot == null)
+            {
                 _visualRoot = transform;
+            }
         }
 
         private void OnEnable()
@@ -161,10 +165,14 @@ namespace Buildings
         public bool Owns(Transform candidate)
         {
             if (candidate == null)
+            {
                 return false;
+            }
 
             if (_currentVisual != null && candidate.IsChildOf(_currentVisual.transform))
+            {
                 return true;
+            }
 
             return _visualRoot != null && candidate.IsChildOf(_visualRoot);
         }
@@ -172,7 +180,9 @@ namespace Buildings
         private void SetBackpackStacks(BackpackStacks backpackStacks, BuildingUpgradeBoard _)
         {
             if (_backpack == backpackStacks)
+            {
                 return;
+            }
 
             if (_backpack != null)
                 _backpack.ResourceChanged -= OnResourceChanged;
@@ -192,7 +202,10 @@ namespace Buildings
                 for (int i = 0; i < _visualRoot.childCount; i++)
                 {
                     GameObject child = _visualRoot.GetChild(i).gameObject;
-                    if (child.GetComponent<BuildingUpgradeHint>() != null) continue;
+                    if (child.GetComponent<BuildingUpgradeHint>() != null)
+                    {
+                        continue;
+                    }
 
                     _currentVisual = child;
 
@@ -207,7 +220,10 @@ namespace Buildings
         private void ApplyStage(BuildingUpgradeStage stage)
         {
             GameObject previous = _currentVisual;
-            if (stage.Prefab == null) return;
+            if (stage.Prefab == null)
+            {
+                return;
+            }
 
             Transform parent = _visualRoot != null ? _visualRoot : transform;
 
@@ -252,22 +268,34 @@ namespace Buildings
 
         private static void EnsureClickCollider(GameObject instance)
         {
-            if (instance == null || instance.GetComponentInChildren<Collider>(true) != null) return;
+            if (instance == null || instance.GetComponentInChildren<Collider>(true) != null)
+            {
+                return;
+            }
 
             Renderer[] renderers = instance.GetComponentsInChildren<Renderer>(true);
-            if (renderers == null || renderers.Length == 0) return;
+            if (renderers == null || renderers.Length == 0)
+            {
+                return;
+            }
 
             Bounds bounds = default;
             bool hasBounds = false;
 
             foreach (var r in renderers)
             {
-                if (r == null) continue;
+                if (r == null)
+                {
+                    continue;
+                }
                 if (!hasBounds) { bounds = r.bounds; hasBounds = true; }
                 else bounds.Encapsulate(r.bounds);
             }
 
-            if (!hasBounds) return;
+            if (!hasBounds)
+            {
+                return;
+            }
 
             Transform target = instance.transform;
             Vector3 scale = target.lossyScale;
@@ -290,7 +318,10 @@ namespace Buildings
 
         private void UpdateHint()
         {
-            if (_hintAnchor == null) return;
+            if (_hintAnchor == null)
+            {
+                return;
+            }
 
             bool shouldShow = IsReady && CanUpgrade;
             _hintAnchor.SetVisible(shouldShow);
@@ -308,7 +339,10 @@ namespace Buildings
 
             foreach (Renderer renderer in _cachedRenderers)
             {
-                if (renderer == null || !renderer.enabled || !renderer.gameObject.activeInHierarchy) continue;
+                if (renderer == null || !renderer.enabled || !renderer.gameObject.activeInHierarchy)
+                {
+                    continue;
+                }
 
                 if (!hasBounds)
                 {
@@ -337,7 +371,9 @@ namespace Buildings
         public float CalculateFitFOV(Camera cam, float padding = 1.2f)
         {
             if (cam == null || _currentVisual == null)
+            {
                 return 55;
+            }
 
             const float targetFOV = 55;
 
@@ -364,7 +400,9 @@ namespace Buildings
             }
 
             if (!hasBounds)
+            {
                 return targetFOV;
+            }
 
             Transform camTransform = cam.transform;
 
@@ -415,7 +453,9 @@ namespace Buildings
                     float vertical = Mathf.Abs(Vector3.Dot(offset, up));
 
                     if (depth <= cam.nearClipPlane)
+                    {
                         return false;
+                    }
 
                     if (horizontal > depth * tanHorizontal ||
                         vertical > depth * tanVertical)
@@ -444,7 +484,9 @@ namespace Buildings
                     if (Fits(testZ))
                     {
                         if (direction < 0f)
+                        {
                             minZ = testZ;
+                        }
                         else
                             maxZ = testZ;
 
@@ -452,7 +494,9 @@ namespace Buildings
                     }
 
                     if (direction < 0f)
+                    {
                         minZ = testZ;
+                    }
                     else
                         maxZ = testZ;
 
@@ -460,7 +504,9 @@ namespace Buildings
                 }
 
                 if (!Fits(direction < 0f ? minZ : maxZ))
+                {
                     return targetFOV;
+                }
 
                 for (int i = 0; i < 25; i++)
                 {
@@ -469,14 +515,18 @@ namespace Buildings
                     if (Fits(middle))
                     {
                         if (direction < 0f)
+                        {
                             minZ = middle;
+                        }
                         else
                             maxZ = middle;
                     }
                     else
                     {
                         if (direction < 0f)
+                        {
                             maxZ = middle;
+                        }
                         else
                             minZ = middle;
                     }

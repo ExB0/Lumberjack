@@ -22,7 +22,9 @@ namespace UI
             _listNecessarySupplies = GetComponent<ListNecessarySupplies>();
 
             if (_listNecessarySupplies == null)
+            {
                 return;
+            }
 
             _requirements = _listNecessarySupplies.Requirements;
 
@@ -39,18 +41,24 @@ namespace UI
             _totalUnloaded += amount;
 
             if (_totalUnloaded > _totalRequired)
+            {
                 _totalUnloaded = _totalRequired;
+            }
 
             RefreshText();
 
             if (_placeholder != null)
+            {
                 _placeholder.AddAmountSmooth(amount, animationDuration * _placeholderDuration);
+            }
         }
 
         public void SetResourceAmount(Loot.LootType type, int currentAmount, int requiredAmount)
         {
             if (_requirementText != null)
+            {
                 _requirementText.SetResourceAmount(type, currentAmount, requiredAmount);
+            }
         }
 
         public void Bind()
@@ -59,7 +67,9 @@ namespace UI
             RefreshText();
 
             if (_placeholder != null)
+            {
                 _placeholder.SetProgress(_totalUnloaded, _totalRequired);
+            }
         }
 
         public void TurnOffText()
@@ -70,7 +80,9 @@ namespace UI
         private void RefreshText()
         {
             if (_requirementText == null || _requirements == null)
+            {
                 return;
+            }
 
             _requirementText.SetWhatNeed(_requirements);
         }
@@ -83,7 +95,9 @@ namespace UI
             foreach (var requirement in _requirements)
             {
                 if (requirement == null)
+                {
                     continue;
+                }
 
                 _totalRequired += requirement.RequiredAmount;
                 _totalUnloaded += requirement.UnloadedAmount;

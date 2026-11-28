@@ -52,7 +52,9 @@ namespace Loot
             ValidateComponents();
 
             if (_rigidbody != null)
+            {
                 _initialKinematicState = _rigidbody.isKinematic;
+            }
 
             Height = Mathf.Max(MinimumHeight, _collider.bounds.size.y);
         }
@@ -72,12 +74,16 @@ namespace Loot
         public bool TryClaim(object owner, bool fromStack = false)
         {
             if (owner == null)
+            {
                 return false;
+            }
 
             bool canClaim = fromStack ? CanTransfer : IsAvailable;
 
             if (!canClaim)
+            {
                 return false;
+            }
 
             _owner = owner;
 
@@ -90,7 +96,9 @@ namespace Loot
         public void ReleaseClaim(object owner)
         {
             if (!ReferenceEquals(_owner, owner))
+            {
                 return;
+            }
 
             _owner = null;
 
@@ -144,7 +152,9 @@ namespace Loot
         public void CancelMove(object owner)
         {
             if (!ReferenceEquals(_owner, owner) || !_isMoving)
+            {
                 return;
+            }
 
             _collectionAnimator.Cancel();
         }
@@ -152,7 +162,9 @@ namespace Loot
         public void StopLevitating()
         {
             if (_levitationAnimation == null)
+            {
                 return;
+            }
 
             _levitationAnimation.Stop();
         }
@@ -168,13 +180,17 @@ namespace Loot
         private void SetKinematic(bool value)
         {
             if (_rigidbody != null)
+            {
                 _rigidbody.isKinematic = value;
+            }
         }
 
         private void SetColliderEnabled(bool value)
         {
             if (_collider != null)
+            {
                 _collider.enabled = value;
+            }
         }
 
         private bool IsReady()

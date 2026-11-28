@@ -67,7 +67,9 @@ namespace Controller
             worldDirection.y = 0f;
 
             if (worldDirection.sqrMagnitude <= 0.0001f)
+            {
                 return;
+            }
 
             _movement.Face(worldDirection.normalized);
         }
@@ -131,12 +133,16 @@ namespace Controller
             Vector3 actual = _movement.Move(forward);
 
             if (normal == Vector3.zero)
+            {
                 return actual;
+            }
 
             normal.y = 0f;
 
             if (normal.sqrMagnitude < 0.001f)
+            {
                 return actual;
+            }
 
             Vector3 slide = Vector3.ProjectOnPlane(requestedMovement, normal);
             Vector3 slideMovement = _collisionChecker.ClipMovement(slide, out _);
@@ -169,7 +175,9 @@ namespace Controller
         private void PublishMovementChanged()
         {
             if (_isMoving == _wasMoving)
+            {
                 return;
+            }
 
             _wasMoving = _isMoving;
             MovingChanged?.Invoke(_isMoving);

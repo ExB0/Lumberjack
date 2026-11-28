@@ -15,7 +15,7 @@ namespace Audio
         private AudioSource _audioSource;
         private float _currentVolume = 1f;
 
-        public bool PlayOnStart => _playOnStart;
+        private bool _playedOnRegistration;
 
         private void Awake()
         {
@@ -33,14 +33,24 @@ namespace Audio
 
         private void Start()
         {
-            if (_playOnStart) 
+            if (_playOnStart && !_playedOnRegistration)
+            {
                 Play();
+            }
+        }
+
+        internal void PlayOnRegistration()
+        {
+            _playedOnRegistration = true;
+            Play();
         }
 
         public void Play()
         {
             if (_clip == null || _audioSource == null)
+            {
                 return;
+            }
 
             _audioSource.pitch = _randomize ? Random.Range(_minPitch, _maxPitch) : 1f;
 
@@ -57,16 +67,20 @@ namespace Audio
 
         public void Play(AudioClip clip)
         {
-            if (clip == null || _audioSource == null) 
+            if (clip == null || _audioSource == null)
+            {
                 return;
+            }
 
             _audioSource.PlayOneShot(clip, _currentVolume * _maxVolume);
         }
 
         public void Stop()
         {
-            if (_audioSource != null) 
+            if (_audioSource != null)
+            {
                 _audioSource.Stop();
+            }
         }
 
         public void SetVolume(float volume01)
@@ -74,7 +88,9 @@ namespace Audio
             _currentVolume = Mathf.Clamp01(volume01);
 
             if (_audioSource != null)
+            {
                 _audioSource.volume = _currentVolume * _maxVolume;
+            }
         }
     }
 }

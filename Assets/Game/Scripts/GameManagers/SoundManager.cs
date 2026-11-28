@@ -68,7 +68,9 @@ namespace GameManagers
         private void Start()
         {
             if (_audioSettings != null)
+            {
                 _audioSettings.LoadSettings();
+            }
 
             _initialized = true;
             PlaySceneMusic(SceneManager.GetActiveScene());
@@ -88,7 +90,9 @@ namespace GameManagers
         private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
             if (_initialized && mode == LoadSceneMode.Single)
+            {
                 PlaySceneMusic(scene);
+            }
         }
 
         private void PlaySceneMusic(Scene scene)
@@ -102,7 +106,9 @@ namespace GameManagers
         private void OnDestroy()
         {
             if (Instance == this)
+            {
                 Instance = null;
+            }
         }
 
         public void PlayMusic(int index)
@@ -188,43 +194,59 @@ namespace GameManagers
         public void PlayUiSound(AudioClip clip)
         {
             if (_soundEffects != null)
+            {
                 _soundEffects.PlayUiSound(clip);
+            }
         }
 
         public void PlayUnloadSound()
         {
             if (_soundEffects != null)
+            {
                 _soundEffects.PlayUnloadSound();
+            }
         }
 
         public void PlayAmbience(AudioSource source)
         {
             if (source != null && source.isActiveAndEnabled && source.clip != null && !source.isPlaying)
+            {
                 source.Play();
+            }
         }
 
         public void PlayFootstepSound(AudioClip clip, float volume, float pitch)
         {
             if (_soundEffects != null)
+            {
                 _soundEffects.PlayFootstepSound(clip, volume, pitch);
+            }
         }
 
         public void StopFootstepSound()
         {
             if (_soundEffects != null)
+            {
                 _soundEffects.StopFootstepSound();
+            }
         }
 
         private void ValidateServices()
         {
             if (_audioSettings == null)
+            {
                 Debug.LogError("SoundManager: AudioSettingsManager не назначен в инспекторе!");
+            }
 
             if (_musicPlayer == null)
+            {
                 Debug.LogError("SoundManager: MusicPlayer не назначен в инспекторе!");
+            }
 
             if (_soundEffects == null)
+            {
                 Debug.LogError("SoundManager: SoundEffectsPlayer не назначен в инспекторе!");
+            }
         }
     }
 }

@@ -41,7 +41,9 @@ namespace Paths
                 Vector2 point = GetRandomPointInRect(outerHalf);
 
                 if (IsOutsideInnerRect(point, innerHalf))
+                {
                     return point;
+                }
             }
 
             return GetRandomPointOnRectBorder(outerHalf);

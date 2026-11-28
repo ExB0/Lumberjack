@@ -122,14 +122,18 @@ namespace Animations
                     CompleteAnimation(onCreated);
 
                     if (_voiceover != null)
+                    {
                         _voiceover.Play();
+                    }
                 });
         }
 
         public void PlayWithPrefab(GameObject prefab, Vector3 position, Quaternion rotation, Action<GameObject> onCreated = null)
         {
             if (!ValidateDependencies())
+            {
                 return;
+            }
 
             if (_pendingCustomPrefab != null)
             {
@@ -256,12 +260,16 @@ namespace Animations
             const float FallbackWidth = 4f;
 
             if (obj == null)
+            {
                 return FallbackWidth;
+            }
 
             Renderer[] renderers = obj.GetComponentsInChildren<Renderer>();
 
             if (renderers == null || renderers.Length == 0)
+            {
                 return FallbackWidth;
+            }
 
             Bounds bounds = default;
             bool hasBounds = false;
@@ -269,7 +277,9 @@ namespace Animations
             foreach (Renderer renderer in renderers)
             {
                 if (renderer == null)
+                {
                     continue;
+                }
 
                 if (!hasBounds)
                 {
@@ -283,7 +293,9 @@ namespace Animations
             }
 
             if (!hasBounds)
+            {
                 return FallbackWidth;
+            }
 
             return Mathf.Max(bounds.size.x, bounds.size.z);
         }

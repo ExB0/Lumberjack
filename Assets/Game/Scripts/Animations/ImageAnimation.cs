@@ -27,13 +27,17 @@ namespace Animations
         private void Start()
         {
             if (playOnStart && frames != null && frames.Length > 0)
+            {
                 Play();
+            }
         }
 
         private void Update()
         {
             if (_isPlaying == false || frames == null || frames.Length == 0)
+            {
                 return;
+            }
 
             _timer += Time.deltaTime;
             float frameDuration = 1f / framesPerSecond;
@@ -51,7 +55,9 @@ namespace Animations
             if (_currentFrameIndex >= frames.Length)
             {
                 if (loop)
+                {
                     _currentFrameIndex = 0;
+                }
                 else
                 {
                     _isPlaying = false;
@@ -87,7 +93,9 @@ namespace Animations
         public void Resume()
         {
             if (frames != null && frames.Length > 0)
+            {
                 _isPlaying = true;
+            }
         }
 
         public void SetFrame(int index)

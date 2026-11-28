@@ -18,10 +18,14 @@ namespace UI
             bool isMobile = DeviceDetector.IsTouchDevice;
 
             if (_desktopInstruction != null)
+            {
                 _desktopInstruction.SetActive(!isMobile);
+            }
 
             if (_mobileInstruction != null)
+            {
                 _mobileInstruction.SetActive(isMobile);
+            }
         }
     }
 }

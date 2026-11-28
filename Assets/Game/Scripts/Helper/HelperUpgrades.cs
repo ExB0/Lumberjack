@@ -96,7 +96,9 @@ namespace Helper
         public void Register(Helper helper)
         {
             if (helper == null)
+            {
                 return;
+            }
 
             _helpers.Add(helper);
             ApplyTo(helper);
@@ -157,21 +159,27 @@ namespace Helper
         public bool TryBuy(HelperUpgradeType type)
         {
             if (!CanBuy(type))
+            {
                 return false;
+            }
 
             _isBuying = true;
 
             try
             {
                 if (!_wallet.TrySpend(GetPrice(type)))
+                {
                     return false;
+                }
 
                 _levels[(int)type]++;
 
                 _helpers.RemoveWhere(helper => helper == null);
 
                 foreach (Helper helper in _helpers)
+                {
                     ApplyTo(helper);
+                }
 
                 int lowestSkillLevel = Mathf.Min(
                     GetLevel(HelperUpgradeType.Speed),
@@ -196,7 +204,9 @@ namespace Helper
             foreach (Helper helper in _helpers)
             {
                 if (helper != null && helper.isActiveAndEnabled)
+                {
                     return true;
+                }
             }
 
             return false;

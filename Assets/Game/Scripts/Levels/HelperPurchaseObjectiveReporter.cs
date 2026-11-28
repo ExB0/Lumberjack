@@ -20,7 +20,9 @@ namespace Levels
                 _shop.PurchaseCommitted += OnPurchaseCommitted;
 
                 foreach (Helper.Helper helper in _shop.PurchasedHelpers)
+                {
                     RegisterHelper(helper);
+                }
             }
         }
 
@@ -32,7 +34,9 @@ namespace Levels
             if (_objectivesTracker != null)
             {
                 foreach (Collector collector in _collectors)
+                {
                     _objectivesTracker.UnregisterCollector(collector);
+                }
             }
 
             _collectors.Clear();
@@ -43,13 +47,17 @@ namespace Levels
             RegisterHelper(helper);
 
             if (_objectivesTracker != null)
+            {
                 _objectivesTracker.ReportHelperPurchased(lootType);
+            }
         }
 
         private void RegisterHelper(Helper.Helper helper)
         {
             if (helper == null || helper.Collector == null || _objectivesTracker == null)
+            {
                 return;
+            }
 
             _collectors.Add(helper.Collector);
             _objectivesTracker.RegisterCollector(helper.Collector);

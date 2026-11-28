@@ -36,6 +36,9 @@ namespace Movement
         [SerializeField] private float _loadTime = 2f;
         [SerializeField] private float _unloadTime = 2f;
 
+        private WaitForSeconds _loadTimeWait;
+        private WaitForSeconds _unloadTimeWait;
+
         private Vector3 _initialWinchPosition;
         private Quaternion _initialCraneRotation;
 
@@ -57,8 +60,13 @@ namespace Movement
 
         private void Awake()
         {
+            _loadTimeWait = new WaitForSeconds(_loadTime);
+            _unloadTimeWait = new WaitForSeconds(_unloadTime);
+
             if (_winchTarget != null)
+            {
                 _initialWinchPosition = _winchTarget.localPosition;
+            }
 
             _initialCraneRotation = transform.rotation;
         }
@@ -66,12 +74,16 @@ namespace Movement
         public void PauseWork()
         {
             if (_isPaused || _pauseRequested)
+            {
                 return;
+            }
 
             _pauseRequested = true;
 
             if (_activeCoroutine == null)
+            {
                 CompletePause();
+            }
         }
 
         public void ResumeWork()
@@ -101,7 +113,9 @@ namespace Movement
         private void StartWorkCycle()
         {
             if (_isPaused || _activeCoroutine != null)
+            {
                 return;
+            }
 
             if (_useAlternativeCycle)
             {
@@ -116,7 +130,9 @@ namespace Movement
         private void StopActiveRoutine()
         {
             if (_activeCoroutine == null)
+            {
                 return;
+            }
 
             StopCoroutine(_activeCoroutine);
             _activeCoroutine = null;
@@ -149,149 +165,215 @@ namespace Movement
         private IEnumerator WorkCycleRoutine()
         {
             if (_voiceoverWinch != null)
+            {
                 _voiceoverWinch.Play();
+            }
 
             yield return LowerWinch(_loadingWinchY).WaitForCompletion();
 
             if (_voiceoverWinch != null)
+            {
                 _voiceoverWinch.Stop();
+            }
 
             if (_isPaused)
+            {
                 yield break;
+            }
             
             OnUnprocessedLoaded?.Invoke();
             
-            yield return new WaitForSeconds(_loadTime);
+            yield return _loadTimeWait;
 
             if (_voiceoverWinch != null)
+            {
                 _voiceoverWinch.Play();
+            }
 
             yield return RaiseWinch().WaitForCompletion();
 
             if (_voiceoverWinch != null)
+            {
                 _voiceoverWinch.Stop();
+            }
 
             if (_isPaused)
+            {
                 yield break;
+            }
 
             if (_voiceoverCrane != null)
+            {
                 _voiceoverCrane.Play();
+            }
 
             yield return MoveCraneToAngle(_unloadingAngle).WaitForCompletion();
 
             if (_voiceoverCrane != null)
+            {
                 _voiceoverCrane.Stop();
+            }
 
             if (_voiceoverStone != null)
+            {
                 _voiceoverStone.Play();
+            }
 
             if (_isPaused)
+            {
                 yield break;
+            }
 
             OnCraneActionCompleted?.Invoke();
             OnUnprocessedUnloaded?.Invoke();
 
-            yield return new WaitForSeconds(_unloadTime);
+            yield return _unloadTimeWait;
 
             if (_voiceoverWinch != null)
+            {
                 _voiceoverWinch.Play();
+            }
 
             yield return RaiseWinch().WaitForCompletion();
 
             if (_voiceoverWinch != null)
+            {
                 _voiceoverWinch.Stop();
+            }
 
             if (_voiceoverCrane != null)
+            {
                 _voiceoverCrane.Play();
+            }
 
             yield return ReturnToStart().WaitForCompletion();
 
             if (_voiceoverCrane != null)
+            {
                 _voiceoverCrane.Stop();
+            }
 
             _activeCoroutine = null;
             
             if (_pauseRequested)
+            {
                 CompletePause();
+            }
         }
 
         private IEnumerator AlternativeWorkCycleRoutine()
         {
             if (_voiceoverCrane != null)
+            {
                 _voiceoverCrane.Play();
+            }
 
             yield return MoveCraneToAngle(_unloadingAngle).WaitForCompletion();
 
             if (_voiceoverCrane != null)
+            {
                 _voiceoverCrane.Stop();
+            }
 
             if (_isPaused)
+            {
                 yield break;
+            }
 
-            yield return new WaitForSeconds(_loadTime);
+            yield return _loadTimeWait;
 
             if (_isPaused)
+            {
                 yield break;
+            }
 
             OnProcessedLoaded?.Invoke();
 
             if (_voiceoverWinch != null)
+            {
                 _voiceoverWinch.Play();
+            }
 
             yield return RaiseWinch().WaitForCompletion();
 
             if (_voiceoverWinch != null)
+            {
                 _voiceoverWinch.Stop();
+            }
 
             if (_isPaused)
+            {
                 yield break;
+            }
 
             float nextAngle = _unloadingAngle * 2f;
 
             if (_voiceoverCrane != null)
+            {
                 _voiceoverCrane.Play();
+            }
 
             yield return RotateToAngle(nextAngle).WaitForCompletion();
 
             if (_voiceoverCrane != null)
+            {
                 _voiceoverCrane.Stop();
+            }
 
             if (_isPaused)
+            {
                 yield break;
+            }
 
             if (_voiceoverWinch != null)
+            {
                 _voiceoverWinch.Play();
+            }
 
             yield return LowerWinch(_unloadingY).WaitForCompletion();
 
             if (_voiceoverWinch != null)
+            {
                 _voiceoverWinch.Stop();
+            }
 
             if (_voiceoverStone != null)
+            {
                 _voiceoverStone.Play();
+            }
 
             if (_isPaused)
+            {
                 yield break;
+            }
 
-            yield return new WaitForSeconds(_unloadTime);
+            yield return _unloadTimeWait;
 
             OnProcessedUnloaded?.Invoke();
 
             if (_voiceoverWinch != null)
+            {
                 _voiceoverWinch.Play();
+            }
 
             yield return RaiseWinch().WaitForCompletion();
 
             if (_voiceoverWinch != null)
+            {
                 _voiceoverWinch.Stop();
+            }
 
             if (_voiceoverCrane != null)
+            {
                 _voiceoverCrane.Play();
+            }
 
             yield return ReturnToStart().WaitForCompletion();
 
             if (_voiceoverCrane != null)
+            {
                 _voiceoverCrane.Stop();
+            }
 
             _useAlternativeCycle = false;
             _activeCoroutine = null;

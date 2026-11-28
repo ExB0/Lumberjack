@@ -17,7 +17,9 @@ namespace UI
         public void Bind(LevelObjectiveState objective)
         {
             if (objective == null)
+            {
                 return;
+            }
 
             if (_icon != null)
             {
@@ -26,19 +28,27 @@ namespace UI
             }
 
             if (_descriptionText != null)
+            {
                 _descriptionText.text = objective.Definition.Description;
+            }
 
             if (_progressText != null)
                 _progressText.text = $"{objective.CurrentAmount} / {objective.RequiredAmount}";
 
             if (_progressFill != null)
+            {
                 _progressFill.fillAmount = Mathf.Clamp01(objective.Progress);
+            }
 
             if (_checkmark != null)
+            {
                 _checkmark.SetActive(objective.IsComplete);
+            }
 
             if (_canvasGroup != null)
+            {
                 _canvasGroup.alpha = objective.IsComplete ? 0.72f : 1f;
+            }
         }
     }
 }

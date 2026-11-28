@@ -44,7 +44,9 @@ namespace CameraOcclusion
         private void Awake()
         {
             if (!ValidateShader())
+            {
                 return;
+            }
 
             CacheRenderers();
             _initialized = true;
@@ -56,7 +58,9 @@ namespace CameraOcclusion
             _fadeTween = null;
 
             if (!_initialized)
+            {
                 return;
+            }
 
             _isFaded = false;
             _currentAlpha = 1f;
@@ -70,7 +74,9 @@ namespace CameraOcclusion
             _fadeTween?.Kill();
 
             foreach (var data in _renderers)
+            {
                 DestroyFadeMaterials(data);
+            }
 
             _renderers.Clear();
         }
@@ -78,7 +84,9 @@ namespace CameraOcclusion
         private bool ValidateShader()
         {
             if (_fadeShader != null)
+            {
                 return true;
+            }
 
             Debug.LogError("Fade Shader is not assigned!", this);
             enabled = false;
@@ -91,7 +99,9 @@ namespace CameraOcclusion
             foreach (var renderer in GetComponentsInChildren<Renderer>(true))
             {
                 if (renderer is ParticleSystemRenderer)
+                {
                     continue;
+                }
 
                 CacheRenderer(renderer);
             }
@@ -103,7 +113,9 @@ namespace CameraOcclusion
             var fadeMaterials = CreateFadeMaterials(originalMaterials);
 
             if (fadeMaterials == null)
+            {
                 return;
+            }
 
             _renderers.Add(new RendererData
             {
@@ -121,7 +133,9 @@ namespace CameraOcclusion
             for (int i = 0; i < originals.Length; i++)
             {
                 if (originals[i] == null)
+                {
                     continue;
+                }
 
                 materials[i] = CreateFadeMaterial(originals[i]);
                 hasMaterials = true;
@@ -168,7 +182,9 @@ namespace CameraOcclusion
         private void CopyColor(Material source, Material target, int propertyId)
         {
             if (!HasProperty(source, target, propertyId))
+            {
                 return;
+            }
 
             target.SetColor(propertyId, source.GetColor(propertyId));
         }
@@ -176,7 +192,9 @@ namespace CameraOcclusion
         private void CopyFloat(Material source, Material target, int propertyId)
         {
             if (!HasProperty(source, target, propertyId))
+            {
                 return;
+            }
 
             target.SetFloat(propertyId, source.GetFloat(propertyId));
         }
@@ -184,7 +202,9 @@ namespace CameraOcclusion
         private void CopyTexture(Material source, Material target, int propertyId)
         {
             if (!HasProperty(source, target, propertyId))
+            {
                 return;
+            }
 
             target.SetTexture(propertyId, source.GetTexture(propertyId));
             target.SetTextureScale(propertyId, source.GetTextureScale(propertyId));
@@ -207,20 +227,26 @@ namespace CameraOcclusion
             target.SetFloat(AlphaClipId, useAlphaClip ? 1f : 0f);
 
             if (source.HasProperty(CutoffId))
+            {
                 target.SetFloat(CutoffId, source.GetFloat(CutoffId));
+            }
         }
 
         public void SetFaded(bool faded)
         {
             if (!_initialized || _isFaded == faded)
+            {
                 return;
+            }
 
             _isFaded = faded;
 
             _fadeTween?.Kill();
 
             if (faded)
+            {
                 SetMaterials(true);
+            }
 
             float targetAlpha = faded ? _fadeAlpha : 1f;
 
@@ -240,12 +266,16 @@ namespace CameraOcclusion
             foreach (var data in _renderers)
             {
                 if (data.FadeMaterials == null)
+                {
                     continue;
+                }
 
                 foreach (var material in data.FadeMaterials)
                 {
                     if (material != null)
+                    {
                         material.SetFloat(FadeAlphaId, alpha);
+                    }
                 }
             }
         }
@@ -253,7 +283,9 @@ namespace CameraOcclusion
         private void OnFadeComplete()
         {
             if (!_isFaded)
+            {
                 SetMaterials(false);
+            }
 
             _fadeTween = null;
         }
@@ -263,7 +295,9 @@ namespace CameraOcclusion
             foreach (var data in _renderers)
             {
                 if (data.Renderer == null)
+                {
                     continue;
+                }
 
                 data.Renderer.sharedMaterials =
                     faded ? data.FadeMaterials : data.OriginalMaterials;
@@ -273,12 +307,16 @@ namespace CameraOcclusion
         private void DestroyFadeMaterials(RendererData data)
         {
             if (data.FadeMaterials == null)
+            {
                 return;
+            }
 
             foreach (var material in data.FadeMaterials)
             {
                 if (material != null)
+                {
                     Destroy(material);
+                }
             }
         }
     }

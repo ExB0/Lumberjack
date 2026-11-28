@@ -18,10 +18,16 @@ namespace Environment
 
         private void Awake()
         {
-            if (!_buildOnAwake) return;
+            if (!_buildOnAwake)
+            {
+                return;
+            }
 
             NavMeshSurface surface = GetComponent<NavMeshSurface>();
-            if (surface == null) return;
+            if (surface == null)
+            {
+                return;
+            }
 
             surface.collectObjects = CollectObjects.All;
             surface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
@@ -30,7 +36,9 @@ namespace Environment
             surface.BuildNavMesh();
 
             if (_logBuild)
+            {
                 Debug.Log("NavMeshRuntimeBuilder: NavMesh built for TestTerrain.", this);
+            }
         }
     }
 }

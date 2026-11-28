@@ -16,7 +16,9 @@ namespace Spawners
             base.OnRelease(instance);
 
             if (instance != null)
+            {
                 instance.transform.localScale = Vector3.one;
+            }
         }
     }
 }

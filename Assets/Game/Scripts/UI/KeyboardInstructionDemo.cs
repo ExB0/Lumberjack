@@ -27,7 +27,9 @@ namespace UI
         public void Register(KeyboardDemoButton button)
         {
             if (button == null || _buttons.Exists(item => item.Button == button))
+            {
                 return;
+            }
 
             var animation = new ButtonAnimation
             {
@@ -36,19 +38,25 @@ namespace UI
             };
             _buttons.Add(animation);
             if (_isPlaying)
+            {
                 RebuildDemoSequence();
+            }
         }
 
         public void Unregister(KeyboardDemoButton button)
         {
             int index = _buttons.FindIndex(item => item.Button == button);
             if (index < 0)
+            {
                 return;
+            }
 
             StopDemo(_buttons[index]);
             _buttons.RemoveAt(index);
             if (_isPlaying)
+            {
                 RebuildDemoSequence();
+            }
         }
 
         public void SetVisible(bool visible)
@@ -59,14 +67,18 @@ namespace UI
         private void Awake()
         {
             foreach (var button in GetComponentsInChildren<KeyboardDemoButton>(true))
+            {
                 Register(button);
+            }
         }
 
         private void OnEnable()
         {
             _isPlaying = true;
             foreach (var animation in _buttons)
+            {
                 ResetButton(animation);
+            }
             RebuildDemoSequence();
         }
 
@@ -75,11 +87,15 @@ namespace UI
             foreach (var animation in _buttons)
             {
                 if (animation.Button == null || animation.Button.Face == null)
+                {
                     continue;
+                }
 
                 bool pressed = IsPressed(animation.Button.Direction);
                 if (pressed == animation.WasPressed)
+                {
                     continue;
+                }
 
                 animation.WasPressed = pressed;
                 animation.InputTween?.Kill();
@@ -118,7 +134,9 @@ namespace UI
             foreach (var animation in _buttons)
             {
                 if (animation.Button == null || animation.Button.Face == null)
+                {
                     continue;
+                }
 
                 _demoSequence
                     .Append(animation.Button.RectTransform.DOAnchorPos(animation.StartPosition + Vector2.down * 4, DemoPressDuration).SetEase(Ease.OutQuad))
@@ -131,7 +149,9 @@ namespace UI
             }
 
             if (_buttons.Count > 0)
+            {
                 _demoSequence.SetLoops(-1, LoopType.Restart);
+            }
         }
 
         private static bool IsPressed(MovementButtonDirection direction)
@@ -154,11 +174,15 @@ namespace UI
         private static void ResetButton(ButtonAnimation animation)
         {
             if (animation.Button == null)
+            {
                 return;
+            }
             animation.Button.RectTransform.anchoredPosition = animation.StartPosition;
             animation.Button.RectTransform.localScale = Vector3.one;
             if (animation.Button.Face != null)
+            {
                 animation.Button.Face.color = IdleColor;
+            }
             animation.WasPressed = false;
         }
 
@@ -173,7 +197,9 @@ namespace UI
             _isPlaying = false;
             _demoSequence?.Kill();
             for (int i = _buttons.Count - 1; i >= 0; i--)
+            {
                 StopDemo(_buttons[i]);
+            }
         }
     }
 }

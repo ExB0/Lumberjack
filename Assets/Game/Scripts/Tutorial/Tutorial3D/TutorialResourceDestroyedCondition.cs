@@ -34,7 +34,9 @@ namespace Tutorial.Tutorial3D
         private void OnResourceUnavailable(Resource resource)
         {
             if (resource != _resource || !resource.IsDestroyed)
+            {
                 return;
+            }
 
             _isComplete = true;
         }

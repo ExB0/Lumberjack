@@ -27,13 +27,19 @@ namespace Movement
         private CharacterMover _mover;
         private Coroutine _patrolCoroutine;
 
+        private WaitForSeconds _waitTimeAtPointWait;
+
         private void Awake()
         {
+            _waitTimeAtPointWait = new WaitForSeconds(_waitTimeAtPoint);
+
             _mover = GetComponent<CharacterMover>();
             if (_animator == null) _animator = GetComponent<Animator>();
 
             if (_cameraTransform == null && Camera.main != null)
+            {
                 _cameraTransform = Camera.main.transform;
+            }
         }
 
         private void Start()
@@ -57,7 +63,9 @@ namespace Movement
         public void StartPatrol(int startIndex = 0)
         {
             if (_patrolCoroutine != null)
+            {
                 StopCoroutine(_patrolCoroutine);
+            }
 
             _patrolCoroutine = StartCoroutine(PatrolRoutine(startIndex));
         }
@@ -74,7 +82,10 @@ namespace Movement
 
         public void GoToLastPointAndTalk()
         {
-            if (_waypoints.Length == 0) return;
+            if (_waypoints.Length == 0)
+            {
+                return;
+            }
 
             StopPatrol();
             StartCoroutine(GoToLastPointRoutine());
@@ -85,7 +96,9 @@ namespace Movement
             StopAllCoroutines();
 
             if (_animator != null)
+            {
                 _animator.SetBool(_talkAnimParam, false);
+            }
 
             int closestIndex = 0;
             float minDistance = float.MaxValue;
@@ -122,7 +135,9 @@ namespace Movement
             }
 
             if (_animator != null)
+            {
                 _animator.SetBool(_talkAnimParam, true);
+            }
 
             while (true)
             {
@@ -135,7 +150,10 @@ namespace Movement
             int currentIndex = startIndex;
             int patrolLength = _waypoints.Length - 1;
 
-            if (patrolLength <= 0) yield break;
+            if (patrolLength <= 0)
+            {
+                yield break;
+            }
 
             while (true)
             {
@@ -156,7 +174,7 @@ namespace Movement
 
                 if (_waitTimeAtPoint > 0)
                 {
-                    yield return new WaitForSeconds(_waitTimeAtPoint);
+                    yield return _waitTimeAtPointWait;
                 }
 
                 currentIndex++;
@@ -179,11 +197,17 @@ namespace Movement
 
         private void OnDrawGizmosSelected()
         {
-            if (_waypoints == null || _waypoints.Length == 0) return;
+            if (_waypoints == null || _waypoints.Length == 0)
+            {
+                return;
+            }
 
             for (int i = 0; i < _waypoints.Length; i++)
             {
-                if (_waypoints[i] == null) continue;
+                if (_waypoints[i] == null)
+                {
+                    continue;
+                }
 
                 Gizmos.color = (i == _waypoints.Length - 1) ? Color.red : Color.green;
                 Gizmos.DrawWireSphere(_waypoints[i].position, 0.5f);

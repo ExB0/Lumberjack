@@ -20,7 +20,10 @@ namespace Buildings
 
         public void SetVisible(bool visible)
         {
-            if (_icon == null) return;
+            if (_icon == null)
+            {
+                return;
+            }
 
             if (_ownRenderers != null)
             {

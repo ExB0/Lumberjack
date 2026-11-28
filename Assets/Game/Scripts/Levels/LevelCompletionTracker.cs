@@ -32,7 +32,9 @@ namespace Levels
         {
             _unloadZones = GetComponentsInChildren<UnloadZone>(true);
             if (_objectivesTracker == null)
+            {
                 _objectivesTracker = GetComponent<LevelObjectivesTracker>();
+            }
         }
 
         private void OnEnable()
@@ -48,7 +50,10 @@ namespace Levels
 
             foreach (UnloadZone zone in _unloadZones)
             {
-                if (zone == null) continue;
+                if (zone == null)
+                {
+                    continue;
+                }
                 zone.Loaded += NotifyZoneCompleted;
             }
         }
@@ -60,7 +65,10 @@ namespace Levels
 
             foreach (UnloadZone zone in _unloadZones)
             {
-                if (zone == null) continue;
+                if (zone == null)
+                {
+                    continue;
+                }
                 zone.Loaded -= NotifyZoneCompleted;
             }
 
@@ -71,13 +79,17 @@ namespace Levels
         public void NotifyHelperUpgraded(int skillLevel, int lowestSkillLevel)
         {
             if (_objectivesTracker != null)
+            {
                 _objectivesTracker.ReportHelperUpgraded(skillLevel, lowestSkillLevel);
+            }
         }
 
         private void NotifyZoneCompleted(Trader _)
         {
             if (_objectivesTracker != null && _objectivesTracker.HasObjectives)
+            {
                 return;
+            }
 
             if (_isCompleted)
             {
@@ -166,8 +178,10 @@ namespace Levels
 
         private void CompleteLevel()
         {
-            if (_isCompleted == false) 
+            if (_isCompleted == false)
+            {
                 return;
+            }
 
 
             ShowWinWindow();

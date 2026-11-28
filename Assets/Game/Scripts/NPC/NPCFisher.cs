@@ -31,10 +31,20 @@ namespace NPC
 
         private Coroutine _fishingRoutine;
 
+        private WaitForSeconds _castAnimationTimeWait;
+        private WaitForSeconds _durationOfPullingWait;
+        private WaitForSeconds _rodEquipDelayWait;
+
         private void Awake()
         {
+            _castAnimationTimeWait = new WaitForSeconds(_castAnimationTime);
+            _durationOfPullingWait = new WaitForSeconds(_durationOfPulling);
+            _rodEquipDelayWait = new WaitForSeconds(_rodEquipDelay);
+
             if (_animator == null)
+            {
                 _animator = GetComponent<Animator>();
+            }
         }
 
         private void OnEnable()
@@ -45,37 +55,45 @@ namespace NPC
         private void OnDisable()
         {
             if (_fishingRoutine != null)
+            {
                 StopCoroutine(_fishingRoutine);
+            }
 
             if (_fishingRod != null)
+            {
                 _fishingRod.SetActive(false);
+            }
         }
 
         private IEnumerator FishingRoutine()
         {
-            while (true)
+            while (isActiveAndEnabled)
             {
                 float delay = Random.Range(_waitBeforeCast.x, _waitBeforeCast.y);
                 yield return new WaitForSeconds(delay);
 
                 if (_fishingRod != null)
+                {
                     _fishingRod.SetActive(true);
+                }
 
-                yield return new WaitForSeconds(_rodEquipDelay);
+                yield return _rodEquipDelayWait;
 
                 _animator.SetTrigger(CastHash);
 
-                yield return new WaitForSeconds(_castAnimationTime);
+                yield return _castAnimationTimeWait;
 
                 float biteDelay = Random.Range(_waitForBite.x, _waitForBite.y);
                 yield return new WaitForSeconds(biteDelay);
 
                 _animator.SetTrigger(BiteHash);
 
-                yield return new WaitForSeconds(_durationOfPulling);
+                yield return _durationOfPullingWait;
 
                 if (_fishingRod != null)
+                {
                     _fishingRod.SetActive(false);
+                }
             }
         }
     }

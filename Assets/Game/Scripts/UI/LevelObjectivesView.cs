@@ -70,7 +70,9 @@ namespace UI
         private void BuildRows()
         {
             if (_hasBuiltRows || _tracker == null || _content == null || _rowPrefab == null)
+            {
                 return;
+            }
 
             IReadOnlyList<LevelObjectiveState> objectives = _tracker.Objectives;
             foreach (LevelObjectiveState objective in objectives)
@@ -86,7 +88,9 @@ namespace UI
         private void Refresh()
         {
             if (_tracker == null)
+            {
                 return;
+            }
 
             BuildRows();
 

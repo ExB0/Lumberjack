@@ -37,7 +37,9 @@ namespace Controller
         public void OnPointerDown(PointerEventData eventData)
         {
             if (_joystick == null || !DeviceDetector.IsTouchDevice)
+            {
                 return;
+            }
 
             _joystick.OnDown(eventData);
         }
@@ -45,7 +47,9 @@ namespace Controller
         public void OnDrag(PointerEventData eventData)
         {
             if (_joystick == null || !DeviceDetector.IsTouchDevice)
+            {
                 return;
+            }
 
             _joystick.OnDrag(eventData);
         }
@@ -53,7 +57,9 @@ namespace Controller
         public void OnPointerUp(PointerEventData eventData)
         {
             if (_joystick == null || !DeviceDetector.IsTouchDevice)
+            {
                 return;
+            }
 
             _joystick.OnUp(eventData);
         }

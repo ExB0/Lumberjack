@@ -19,7 +19,9 @@ namespace GameResources
             {
                 var material = renderer.sharedMaterial;
                 if (material != null && material.HasProperty(SparkleTimeId))
+                {
                     crystals.Add(renderer);
+                }
             }
 
             _crystalRenderers = crystals.ToArray();
@@ -29,7 +31,9 @@ namespace GameResources
         private void Update()
         {
             if (!Application.isPlaying || _crystalRenderers == null)
+            {
                 return;
+            }
 
             var sparkleTime = Time.time;
             foreach (var renderer in _crystalRenderers)

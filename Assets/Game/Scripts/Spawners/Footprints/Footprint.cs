@@ -20,7 +20,9 @@ namespace Spawners.Footprints
         public void Show(Sprite sprite, Vector3 position, Quaternion rotation, float scale, Color color, float lifetime)
         {
             if (_renderer == null)
+            {
                 _renderer = GetComponent<SpriteRenderer>();
+            }
 
             _renderer.sprite = sprite;
             _renderer.color = color;

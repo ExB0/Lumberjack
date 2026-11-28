@@ -57,24 +57,34 @@ namespace Levels
             Initialize();
 
             if (_playerCollector != null)
+            {
                 RegisterCollector(_playerCollector);
+            }
             else
                 Debug.LogError("LevelObjectivesTracker: Player Collector is not assigned.", this);
 
             foreach (Collector collector in _registeredCollectors)
+            {
                 SubscribeToCollector(collector);
+            }
 
             if (_traders != null)
             {
                 foreach (Trader trader in _traders)
+                {
                     SubscribeToTrader(trader);
+                }
             }
 
             if (_buildZones == null || _buildZones.Length == 0)
+            {
                 _buildZones = GetComponentsInChildren<UnloadZone>(true);
+            }
 
             foreach (UnloadZone zone in _buildZones)
+            {
                 SubscribeToBuildZone(zone);
+            }
 
             if (_campfireResourceTaker != null)
                 _campfireResourceTaker.Fired += HandleBonfireLit;
@@ -118,7 +128,9 @@ namespace Levels
         public void Initialize()
         {
             if (_isInitialized)
+            {
                 return;
+            }
 
             _isInitialized = true;
 
@@ -153,16 +165,22 @@ namespace Levels
             _readOnlyObjectives = _objectives.AsReadOnly();
 
             if (_objectives.Count == 0)
+            {
                 Debug.LogError("LevelObjectivesTracker: Level has no valid objectives.", this);
+            }
         }
 
         public bool ReportReached(string objectiveId)
         {
             if (!TryGetObjective(objectiveId, LevelObjectiveType.ReachTarget, out LevelObjectiveState objective))
+            {
                 return false;
+            }
 
             if (!objective.Complete())
+            {
                 return false;
+            }
 
             NotifyProgressChanged(objective);
             return true;
@@ -182,12 +200,16 @@ namespace Levels
         public void RegisterCollector(Collector collector)
         {
             if (collector == null || collector.gameObject.scene != gameObject.scene)
+            {
                 return;
+            }
 
             _registeredCollectors.Add(collector);
 
             if (isActiveAndEnabled)
+            {
                 SubscribeToCollector(collector);
+            }
         }
 
         public void UnregisterCollector(Collector collector)
@@ -225,7 +247,9 @@ namespace Levels
             foreach (LevelObjectiveState objective in _objectives)
             {
                 if (objective.Definition.Type == LevelObjectiveType.UpgradeHelper)
+                {
                     AddProgress(objective, 1);
+                }
                 else if (objective.Definition.Type == LevelObjectiveType.ReachHelperSkillLevel)
                     AddProgress(objective, skillLevel - objective.CurrentAmount);
                 else if (objective.Definition.Type == LevelObjectiveType.ReachAllHelperSkillsLevel)
@@ -282,7 +306,9 @@ namespace Levels
         private void SubscribeToTrader(Trader trader)
         {
             if (trader == null || !_subscribedTraders.Add(trader))
+            {
                 return;
+            }
 
             trader.SaleCommitted += OnSaleCommitted;
         }
@@ -290,7 +316,9 @@ namespace Levels
         private void SubscribeToBuildZone(UnloadZone zone)
         {
             if (zone == null || _subscribedZones.ContainsKey(zone))
+            {
                 return;
+            }
 
             zone.SetSoundEffects(_finalSoundEffect);
 
@@ -303,7 +331,9 @@ namespace Levels
             zone.Loaded += SubscribeToTrader;
 
             if (zone.BuiltTrader != null)
+            {
                 SubscribeToTrader(zone.BuiltTrader);
+            }
         }
 
         private bool AddProgress(
@@ -318,7 +348,9 @@ namespace Levels
         private bool AddProgress(LevelObjectiveState objective, int amount)
         {
             if (!objective.AddProgress(amount))
+            {
                 return false;
+            }
 
             NotifyProgressChanged(objective);
             return true;
@@ -329,7 +361,9 @@ namespace Levels
             ProgressChanged?.Invoke(objective);
 
             if (_completionWasReported || !AreAllObjectivesCompleted)
+            {
                 return;
+            }
 
             _completionWasReported = true;
             AllObjectivesCompleted?.Invoke();

@@ -54,7 +54,10 @@ namespace Room
 
         public void StartSearch()
         {
-            if (_isSearching) return;
+            if (_isSearching)
+            {
+                return;
+            }
             _isSearching = true;
 
             _roomCamera.gameObject.SetActive(true);
@@ -66,7 +69,9 @@ namespace Room
             }
 
             if (_playerModel != null)
+            {
                 _playerModel.SetActive(false);
+            }
         }
 
         public void OnItemDestroyed(FindableItem destroyedItem)
@@ -110,7 +115,9 @@ namespace Room
             }
 
             if (_playerModel != null)
+            {
                 _playerModel.SetActive(true);
+            }
 
             gameObject.SetActive(false);
         }

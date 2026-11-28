@@ -21,7 +21,9 @@ namespace Buildings
         private void OnEnable()
         {
             if (_building == null || !_building.IsReady)
+            {
                 return;
+            }
 
             TurnOnRenderCamera();
 
@@ -41,7 +43,9 @@ namespace Buildings
             _building = upgradableBuilding;
 
             if (_building == null)
+            {
                 return;
+            }
 
             if (_renderCamera.TryGetComponent(out ParentInstaller parentInstaller))
             {
@@ -83,7 +87,9 @@ namespace Buildings
             RenderTexture target = _renderCamera.targetTexture;
 
             if (target == null)
+            {
                 return;
+            }
 
             RenderTexture previous = RenderTexture.active;
 

@@ -18,7 +18,9 @@ namespace Levels
         public bool AddProgress(int amount)
         {
             if (IsComplete || amount <= 0)
+            {
                 return false;
+            }
 
             CurrentAmount = (int)System.Math.Min(
                 (long)RequiredAmount,
@@ -30,7 +32,9 @@ namespace Levels
         public bool Complete()
         {
             if (IsComplete)
+            {
                 return false;
+            }
 
             CurrentAmount = RequiredAmount;
             return true;

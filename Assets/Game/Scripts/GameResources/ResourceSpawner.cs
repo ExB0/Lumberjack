@@ -27,14 +27,19 @@ namespace GameResources
             ResourceRespawnPoint[] points = GetComponentsInChildren<ResourceRespawnPoint>(true);
             foreach (ResourceRespawnPoint point in points)
             {
-                if (!ValidatePoint(point)) continue;
+                if (!ValidatePoint(point))
+                {
+                    continue;
+                }
 
                 ResourceSpawnState state = new(point);
                 _states.Add(state);
 
                 state.SetCurrent(point.InitialResource);
                 if (state.Current == null)
+                {
                     ReactivateInitialResource(state);
+                }
                 else
                     Configure(state, true);
             }
@@ -44,12 +49,17 @@ namespace GameResources
 
         private void OnEnable()
         {
-            if (!_isStarted) return;
+            if (!_isStarted)
+            {
+                return;
+            }
 
             foreach (ResourceSpawnState state in _states)
             {
                 if (state.Current != null && state.Current.IsAvailable)
+                {
                     Configure(state, true);
+                }
                 else if (state.Current != null)
                     OnResourceUnavailable(state.Current);
                 else
@@ -109,7 +119,10 @@ namespace GameResources
 
         private void Configure(ResourceSpawnState state, bool register)
         {
-            if (state.Current == null) return;
+            if (state.Current == null)
+            {
+                return;
+            }
 
             state.Current.SetRuntimeDependencies(_lootFactory);
             state.Current.Unavailable -= OnResourceUnavailable;
@@ -120,7 +133,10 @@ namespace GameResources
         private void ReactivateInitialResource(ResourceSpawnState state)
         {
             state.SetCurrent(state.Point.InitialResource);
-            if (state.Current == null) return;
+            if (state.Current == null)
+            {
+                return;
+            }
 
             state.Current.ResetForRespawn();
             state.Current.gameObject.SetActive(true);
@@ -130,20 +146,37 @@ namespace GameResources
         private void OnResourceUnavailable(Resource resource)
         {
             // Resource.OnDisable also fires during scene teardown. Do not create respawn tweens then.
-            if (_isQuitting || !Application.isPlaying || !gameObject.scene.isLoaded) return;
+            if (_isQuitting || !Application.isPlaying || !gameObject.scene.isLoaded)
+            {
+                return;
+            }
 #if UNITY_EDITOR
-            if (!UnityEditor.EditorApplication.isPlayingOrWillChangePlaymode) return;
+            if (!UnityEditor.EditorApplication.isPlayingOrWillChangePlaymode)
+            {
+                return;
+            }
 #endif
             ResourceSpawnState state = _states.Find(item => item.Current == resource);
-            if (state == null) return;
+            if (state == null)
+            {
+                return;
+            }
 
             resource.Unavailable -= OnResourceUnavailable;
             _registry.Unregister(resource);
-            if (!isActiveAndEnabled) return;
-            if (state.DelayTween != null || state.EmergeTween != null) return;
+            if (!isActiveAndEnabled)
+            {
+                return;
+            }
+            if (state.DelayTween != null || state.EmergeTween != null)
+            {
+                return;
+            }
 
             if (state.Visual == null && (state.Point.ShowDepletedVisual || resource.LootType == LootType.Bamboo || resource.LootType == LootType.Palm))
+            {
                 CreateVisual(state);
+            }
 
             if (state.Visual != null) state.Visual.SetActive(true);
             state.SetDelayTween(DOVirtual.DelayedCall(state.Point.RespawnDelay,
@@ -153,7 +186,10 @@ namespace GameResources
         private void BeginRespawn(ResourceSpawnState state)
         {
             state.SetDelayTween(null);
-            if (!isActiveAndEnabled || !gameObject.scene.isLoaded) return;
+            if (!isActiveAndEnabled || !gameObject.scene.isLoaded)
+            {
+                return;
+            }
 
             if (state.Current == null)
             {
@@ -187,18 +223,25 @@ namespace GameResources
         {
             state.SetEmergeTween(null);
             if (state.Current != null && state.Current.IsAvailable)
+            {
                 _registry.Register(state.Current);
+            }
         }
 
         private void CreateVisual(ResourceSpawnState state)
         {
-            if (state.Point.RespawnVisualPrefab == null) return;
+            if (state.Point.RespawnVisualPrefab == null)
+            {
+                return;
+            }
             GameObject visual = Instantiate(state.Point.RespawnVisualPrefab, state.Point.transform);
             if (state.Point.ShowDepletedVisual)
             {
                 // The point keeps its solid footprint throughout the harvest cycle.
                 foreach (Collider collider in visual.GetComponentsInChildren<Collider>(true))
+                {
                     collider.enabled = false;
+                }
             }
             state.SetVisual(visual);
             visual.transform.localPosition = Vector3.zero;

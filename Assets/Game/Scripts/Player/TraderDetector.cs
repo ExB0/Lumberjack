@@ -13,7 +13,9 @@ namespace Player
         private void OnTriggerEnter(Collider other)
         {
             if (!other.TryGetComponent(out Trader trader) || trader == null)
+            {
                 return;
+            }
 
             AddTraderCollider(trader, other);
             SelectCurrentTrader();
@@ -43,17 +45,23 @@ namespace Player
         private void RemoveTraderCollider(Trader trader, Collider collider)
         {
             if (!TryGetNearbyColliders(trader, out HashSet<Collider> colliders))
+            {
                 return;
+            }
 
             colliders.Remove(collider);
             if (colliders.Count == 0)
+            {
                 _nearbyTraderColliders.Remove(trader);
+            }
         }
 
         private void SelectCurrentTrader()
         {
             if (HasCurrentTraderInRange())
+            {
                 return;
+            }
 
             CurrentTrader = null;
             float closestDistance = float.PositiveInfinity;
@@ -63,11 +71,15 @@ namespace Player
             {
                 Trader trader = pair.Key;
                 if (trader == null || pair.Value.Count == 0)
+                {
                     continue;
+                }
 
                 float distance = (trader.transform.position - position).sqrMagnitude;
                 if (distance >= closestDistance)
+                {
                     continue;
+                }
 
                 CurrentTrader = trader;
                 closestDistance = distance;

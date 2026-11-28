@@ -34,7 +34,9 @@ namespace Buildings
         private void Awake()
         {
             if (_applyOnAwake)
+            {
                 Apply();
+            }
         }
 
         private void OnDestroy()
@@ -42,7 +44,9 @@ namespace Buildings
             foreach (Material material in _instances)
             {
                 if (material != null)
+                {
                     Destroy(material);
+                }
             }
 
             _instances.Clear();
@@ -52,13 +56,19 @@ namespace Buildings
         [ContextMenu("Apply Color Tint")]
         public void Apply()
         {
-            if (_applied) return;
+            if (_applied)
+            {
+                return;
+            }
             _applied = true;
 
             foreach (Renderer renderer in GetComponentsInChildren<Renderer>(true))
             {
                 Material[] materials = renderer.sharedMaterials;
-                if (materials == null || materials.Length == 0) continue;
+                if (materials == null || materials.Length == 0)
+                {
+                    continue;
+                }
 
                 Material[] tinted = new Material[materials.Length];
                 for (int i = 0; i < materials.Length; i++)
@@ -113,7 +123,9 @@ namespace Buildings
             foreach (Entry entry in _entries)
             {
                 if (entry.Material != null)
+                {
                     entry.Material.SetColor(entry.Property, Tint(entry.BaseColor));
+                }
             }
         }
 

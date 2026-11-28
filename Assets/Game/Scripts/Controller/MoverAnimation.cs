@@ -18,7 +18,9 @@ namespace Controller
         public void Update(bool isMoving, float speed, float deltaTime)
         {
             if (_animator == null)
+            {
                 return;
+            }
 
             _animator.SetBool(RunParameter, isMoving);
 
@@ -34,7 +36,9 @@ namespace Controller
         public void Stop()
         {
             if (_animator == null)
+            {
                 return;
+            }
 
             _animator.SetBool(RunParameter, false);
             _animator.SetFloat(SpeedParameter, 0f);

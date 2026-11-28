@@ -35,8 +35,10 @@ namespace Animations
 
         public void Play()
         {
-            if (IsPlaying) 
+            if (IsPlaying)
+            {
                 return;
+            }
 
             _pulseTween?.Kill();
 

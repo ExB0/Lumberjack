@@ -19,7 +19,9 @@ namespace Controller
         public Vector3 Move(Vector3 movement)
         {
             if (!_agent.enabled || !_agent.isOnNavMesh)
+            {
                 return Vector3.zero;
+            }
 
             Vector3 previousPosition = _moverTransform.position;
 
@@ -35,7 +37,9 @@ namespace Controller
         public void Face(Vector3 direction)
         {
             if (direction.sqrMagnitude > 0.001f)
+            {
                 _moverTransform.rotation = Quaternion.LookRotation(direction);
+            }
         }
 
         public void Stop()

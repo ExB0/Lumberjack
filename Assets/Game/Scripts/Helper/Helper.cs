@@ -142,13 +142,19 @@ namespace Helper
             _operation?.Cancel();
 
             if (_toolSelector != null)
+            {
                 _toolSelector.Hide();
+            }
 
             if (_collector != null)
+            {
                 _collector.CancelPendingCollections();
+            }
 
             if (_movement != null)
+            {
                 _movement.Stop();
+            }
 
             SetState(HelperState.Stopped);
         }
@@ -167,7 +173,9 @@ namespace Helper
 
             Vector3 offset = _targetResource.transform.position - transform.position;
             if (offset.sqrMagnitude > _harvestRange * _harvestRange)
+            {
                 return;
+            }
 
             FaceTargetResource();
             _lastHitTime = Time.time;
@@ -182,7 +190,9 @@ namespace Helper
             NavMeshAgent agent = GetComponent<NavMeshAgent>();
 
             if (agent != null)
+            {
                 agent.speed = Mathf.Max(0.1f, speed);
+            }
 
             _damagePerHit = Mathf.Max(1, damage);
 
@@ -410,9 +420,13 @@ namespace Helper
             finally
             {
                 if (agent != null)
+                {
                     agent.updateRotation = restoreUpdateRotation;
+                }
                 if (_toolSelector != null)
+                {
                     _toolSelector.Hide();
+                }
                 SetState(HelperState.Idle);
             }
         }
@@ -421,7 +435,9 @@ namespace Helper
             CancellationToken token)
         {
             if (_lootBatch == null)
+            {
                 return;
+            }
 
             AttemptedLoot.Clear();
 
@@ -434,7 +450,9 @@ namespace Helper
                 LootItem lootItem = FindNearestAvailableLoot();
 
                 if (lootItem == null)
+                {
                     return;
+                }
 
                 if (lootItem.Amount > backpack.Capacity)
                 {
@@ -469,7 +487,9 @@ namespace Helper
                     () => targetLoot != null && targetLoot.IsAvailable);
 
                 if (moveResult != HelperMoveResult.Arrived)
+                {
                     continue;
+                }
 
                 SetState(HelperState.Idle);
 

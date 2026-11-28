@@ -10,28 +10,34 @@ namespace Audio
 
         public static IReadOnlyList<Voiceover> All => _all;
 
-        public static event Action<Voiceover> OnRegistered;
-        public static event Action<Voiceover> OnUnregistered;
+        public static event Action<Voiceover> Registered;
+        public static event Action<Voiceover> Unregistered;
 
         public static void Register(Voiceover voiceover)
         {
-            if (voiceover == null || _all.Contains(voiceover)) return;
+            if (voiceover == null || _all.Contains(voiceover))
+            {
+                return;
+            }
             _all.Add(voiceover);
-            OnRegistered?.Invoke(voiceover);
+            Registered?.Invoke(voiceover);
         }
 
         public static void Unregister(Voiceover voiceover)
         {
-            if (voiceover == null || !_all.Remove(voiceover)) return;
-            OnUnregistered?.Invoke(voiceover);
+            if (voiceover == null || !_all.Remove(voiceover))
+            {
+                return;
+            }
+            Unregistered?.Invoke(voiceover);
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
         {
             _all.Clear();
-            OnRegistered = null;
-            OnUnregistered = null;
+            Registered = null;
+            Unregistered = null;
         }
     }
 }

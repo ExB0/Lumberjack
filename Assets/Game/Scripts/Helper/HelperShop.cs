@@ -55,16 +55,22 @@ namespace Helper
         private void Start()
         {
             if (!_isValid)
+            {
                 return;
+            }
 
             foreach (HelperOffer offer in OffersByType.Values)
             {
                 if (!offer.StartHired || offer.Purchased || !IsTraderOpen(offer))
+                {
                     continue;
+                }
 
                 Helper helper = CreateHelper(offer, offer.Type);
                 if (helper == null)
+                {
                     continue;
+                }
 
                 ActivateHelper(offer, helper);
                 PurchaseCommitted?.Invoke(offer.Type, helper);

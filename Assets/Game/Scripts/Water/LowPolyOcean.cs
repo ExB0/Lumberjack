@@ -25,7 +25,9 @@ namespace Water
         private void Start()
         {
             if (_meshFilter == null || _meshFilter.sharedMesh == null)
+            {
                 return;
+            }
 
             _sourceMesh = _meshFilter.sharedMesh;
             _mesh = Instantiate(_sourceMesh);
@@ -39,7 +41,9 @@ namespace Water
         private void Update()
         {
             if (_mesh == null || _vertices == null)
+            {
                 return;
+            }
 
             GenerateWaves();
         }
@@ -90,10 +94,14 @@ namespace Water
         private void OnDestroy()
         {
             if (_meshFilter != null && _meshFilter.sharedMesh == _mesh)
+            {
                 _meshFilter.sharedMesh = _sourceMesh;
+            }
 
             if (_mesh != null)
+            {
                 Destroy(_mesh);
+            }
         }
     }
 }

@@ -23,6 +23,8 @@ namespace UI
 
         [SerializeField] private UnityEvent _onHidden = new UnityEvent();
 
+        private WaitForSeconds _showDurationWait;
+
         private TypewriterEffect _typewriterEffect;
 
         public event Action Hidden;
@@ -35,12 +37,16 @@ namespace UI
         private void Update()
         {
             if (!IsVisible || Time.frameCount == _openedFrame)
+            {
                 return;
+            }
 
             int touchCount = Input.touchCount;
             bool pressed = touchCount == 0 && Input.GetMouseButtonDown(0);
             for (int i = 0; i < touchCount && !pressed; i++)
+            {
                 pressed = Input.GetTouch(i).phase == TouchPhase.Began;
+            }
 
             if (pressed || Input.GetKeyDown(KeyCode.Space) ||
                 Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter) ||
@@ -51,10 +57,14 @@ namespace UI
         public void Advance()
         {
             if (!IsVisible)
+            {
                 return;
+            }
 
             if (_typewriterEffect != null && _typewriterEffect.IsTyping)
+            {
                 _typewriterEffect.CompleteTyping();
+            }
             else
                 Close();
         }
@@ -62,7 +72,9 @@ namespace UI
         private void Close()
         {
             if (!IsVisible)
+            {
                 return;
+            }
 
             if (_routine != null)
             {
@@ -77,6 +89,8 @@ namespace UI
 
         private void Awake()
         {
+            _showDurationWait = new WaitForSeconds(_showDuration);
+
             if (_target == null)
             {
                 Debug.LogError("LevelNotificationView: Target не назначен.", this);
@@ -109,8 +123,10 @@ namespace UI
         private void OnReached()
         {
             _openedFrame = Time.frameCount;
-            if (_routine != null) 
+            if (_routine != null)
+            {
                 StopCoroutine(_routine);
+            }
 
             _routine = StartCoroutine(ShowRoutine());
 
@@ -125,9 +141,11 @@ namespace UI
             SetVisible(true);
 
             if (_useUnscaledTime)
+            {
                 yield return new WaitForSecondsRealtime(_showDuration);
+            }
             else
-                yield return new WaitForSeconds(_showDuration);
+                yield return _showDurationWait;
 
             _routine = null;
             Close();
@@ -137,10 +155,14 @@ namespace UI
         {
             IsVisible = visible;
             if (_panel != null)
+            {
                 _panel.SetActive(visible);
+            }
 
             if (_messageText != null)
+            {
                 _messageText.gameObject.SetActive(visible);
+            }
         }
     }
 }

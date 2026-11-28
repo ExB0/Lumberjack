@@ -14,12 +14,16 @@ namespace Player.Toolkit
         private void Awake()
         {
             if (_hitCollider == null)
+            {
                 _hitCollider = GetComponent<Collider>();
+            }
 
             _harvester = GetComponentInParent<Harvester>();
 
             if (_hitCollider != null)
+            {
                 _hitCollider.isTrigger = true;
+            }
 
             if (_harvester == null && GetComponentInParent<Helper.Helper>() == null)
             {
@@ -40,7 +44,9 @@ namespace Player.Toolkit
         private void FixedUpdate()
         {
             if (!_isHitWindowOpen || _hitCollider == null || !_hitCollider.enabled)
+            {
                 return;
+            }
 
             Bounds bounds = _hitCollider.bounds;
 
@@ -52,7 +58,9 @@ namespace Player.Toolkit
                 QueryTriggerInteraction.Ignore);
 
             foreach (Collider overlap in overlaps)
+            {
                 TryReportResourceContact(overlap, true);
+            }
         }
 
         private void TryReportResourceContact(Collider other)
@@ -63,11 +71,15 @@ namespace Player.Toolkit
         private void TryReportResourceContact(Collider other, bool verifyOverlap)
         {
             if (!_isHitWindowOpen || _harvester == null || other == null)
+            {
                 return;
+            }
 
             Resource resource = other.GetComponentInParent<Resource>();
             if (resource == null)
+            {
                 return;
+            }
 
             if (verifyOverlap && !Physics.ComputePenetration(
                     _hitCollider,

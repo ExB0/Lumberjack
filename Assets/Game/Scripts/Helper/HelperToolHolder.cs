@@ -23,12 +23,16 @@ namespace Helper
         public void InitializeHolder()
         {
             if (_isInitialized)
+            {
                 return;
+            }
 
             _isInitialized = true;
             _selector = GetComponent<ResourceToolSelector>();
             if (_selector == null)
+            {
                 _selector = gameObject.AddComponent<ResourceToolSelector>();
+            }
 
             Transform woodTool = InstantiateTool(_woodToolPrefab, transform);
             Transform stoneTool = InstantiateTool(_stoneToolPrefab, transform);
@@ -40,7 +44,9 @@ namespace Helper
         private Transform InstantiateTool(GameObject prefab, Transform parent)
         {
             if (prefab == null)
+            {
                 return null;
+            }
 
             GameObject instance = Instantiate(prefab, parent, false);
             instance.SetActive(false);

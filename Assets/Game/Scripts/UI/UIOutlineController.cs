@@ -35,15 +35,21 @@ namespace UI
         private void Update()
         {
             if (_image == null)
+            {
                 return;
+            }
 
             if (Mathf.Approximately(_currentIntensity, _targetIntensity))
+            {
                 return;
+            }
 
             _currentIntensity = Mathf.Lerp(_currentIntensity, _targetIntensity, Time.deltaTime * _fadeSpeed);
 
             if (Mathf.Abs(_currentIntensity - _targetIntensity) <= 0.01f)
+            {
                 _currentIntensity = _targetIntensity;
+            }
 
             ApplyProperties(_currentIntensity);
         }
@@ -61,7 +67,9 @@ namespace UI
         private void ApplyProperties(float intensity)
         {
             if (_image == null || _image.material == null)
+            {
                 return;
+            }
 
             _image.material.SetColor(OutlineColorID, _outlineColor);
             _image.material.SetFloat(OutlineWidthID, _outlineWidth);
@@ -71,10 +79,14 @@ namespace UI
         private void OnValidate()
         {
             if (_image == null)
+            {
                 _image = GetComponent<Image>();
+            }
 
             if (_image == null)
+            {
                 return;
+            }
 
             ApplyProperties(_currentIntensity);
         }

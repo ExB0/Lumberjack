@@ -15,8 +15,10 @@ namespace Tutorial.TravelTrack
 
         private void Awake()
         {
-            if (_progress == null) 
+            if (_progress == null)
+            {
                 _progress = GetComponent<Image>();
+            }
         }
 
         public void SetTarget(float normalizedProgress, float deltaTime)

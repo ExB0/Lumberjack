@@ -65,7 +65,9 @@ namespace Levels
             };
 
             if (!GetIsValid(localizedDescription))
+            {
                 _description = localizedDescription;
+            }
         }
 
         public bool IsValid =>

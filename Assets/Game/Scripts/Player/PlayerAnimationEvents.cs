@@ -20,16 +20,22 @@ namespace Player
         public void AnimationFootstep()
         {
             if (_footsteps != null)
+            {
                 _footsteps.PlayStep();
+            }
 
             if (_legSpawnersControler != null && _legSpawnersControler.FootstepDust != null)
+            {
                 _legSpawnersControler.FootstepDust.Play(transform.position);
+            }
         }
 
         public void SpawnLeftFootprint()
         {
-            if (_legSpawnersControler == null) 
+            if (_legSpawnersControler == null)
+            {
                 return;
+            }
             
             _legSpawnersControler.FootprintSpawner.SpawnLeftFootprint();
         }
@@ -37,7 +43,9 @@ namespace Player
         public void SpawnRightFootprint()
         {
             if (_legSpawnersControler == null)
+            {
                 return;
+            }
 
             _legSpawnersControler.FootprintSpawner.SpawnRightFootprint();
         }

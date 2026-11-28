@@ -26,7 +26,9 @@ namespace UI.MainMenu.Buttons
         protected virtual void OnDestroy()
         {
             if (_button != null)
+            {
                 _button.onClick.RemoveListener(OnClick);
+            }
         }
 
         public virtual void OnClick()

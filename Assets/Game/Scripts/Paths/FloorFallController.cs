@@ -40,6 +40,8 @@ namespace Paths
 
         [SerializeField] private GameObject _navigationBlocker;
 
+        private WaitForSeconds _fallDelayWait;
+
         private int _remainingLandings;
         private List<Segment> _segments;
         private Dictionary<Segment, Vector3> _startPositions;
@@ -53,6 +55,8 @@ namespace Paths
 
         private void Awake()
         {
+            _fallDelayWait = new WaitForSeconds(_fallDelay);
+
             _segments = new List<Segment>();
             _startPositions = new Dictionary<Segment, Vector3>();
             _startRotations = new Dictionary<Segment, Quaternion>();
@@ -90,7 +94,10 @@ namespace Paths
 
         public void StartFall()
         {
-            if (IsBuilding) return;
+            if (IsBuilding)
+            {
+                return;
+            }
             StartCoroutine(FallSequence());
         }
 
@@ -101,8 +108,10 @@ namespace Paths
 
             foreach (Segment segment in _segments)
             {
-                if (segment == null) 
+                if (segment == null)
+                {
                     continue;
+                }
 
                 segment.gameObject.SetActive(true);
 
@@ -112,7 +121,7 @@ namespace Paths
                 segment.transform.SetPositionAndRotation(liftedPos, _startRotations[segment]);
                 StartCoroutine(AnimateFall(segment, liftedPos, targetPos));
 
-                yield return new WaitForSeconds(_fallDelay);
+                yield return _fallDelayWait;
             }
 
             SegmentLandedEnd?.Invoke(null);
@@ -159,7 +168,10 @@ namespace Paths
 
             while (elapsed < totalTime)
             {
-                if (segment == null) yield break;
+                if (segment == null)
+                {
+                    yield break;
+                }
 
                 elapsed += Time.deltaTime;
                 float tClamped = Mathf.Min(elapsed, totalTime);
@@ -188,8 +200,10 @@ namespace Paths
                 yield return null;
             }
 
-            if (segment == null) 
+            if (segment == null)
+            {
                 yield break;
+            }
 
             segment.transform.SetPositionAndRotation(endPos, _startRotations[segment]);
             SegmentLanded?.Invoke(segment);
@@ -205,7 +219,9 @@ namespace Paths
             if (_remainingLandings == 0)
             {
                 if (_navigationBlocker != null)
+                {
                     _navigationBlocker.SetActive(false);
+                }
             }
         }
 
@@ -217,8 +233,10 @@ namespace Paths
 
             while (elapsed < half)
             {
-                if (segment == null) 
+                if (segment == null)
+                {
                     yield break;
+                }
 
                 elapsed += Time.deltaTime;
                 float t = Mathf.Clamp01(elapsed / half);
@@ -229,8 +247,10 @@ namespace Paths
             elapsed = 0f;
             while (elapsed < half)
             {
-                if (segment == null) 
+                if (segment == null)
+                {
                     yield break;
+                }
 
                 elapsed += Time.deltaTime;
                 float t = Mathf.Clamp01(elapsed / half);
@@ -239,12 +259,17 @@ namespace Paths
             }
 
             if (segment != null)
+            {
                 segment.transform.position = groundPos;
+            }
         }
 
         private void SpawnLandParticles(Segment segment)
         {
-            if (_landParticlesPrefab == null) return;
+            if (_landParticlesPrefab == null)
+            {
+                return;
+            }
 
             ParticleSystem particles = Instantiate(_landParticlesPrefab, segment.transform);
 
@@ -264,11 +289,16 @@ namespace Paths
             _isPlaying = false;
             _remainingLandings = 0;
             if (_navigationBlocker != null)
+            {
                 _navigationBlocker.SetActive(true);
+            }
 
             foreach (Segment segment in _segments)
             {
-                if (segment == null) continue;
+                if (segment == null)
+                {
+                    continue;
+                }
 
                 segment.gameObject.SetActive(false);
                 segment.transform.SetPositionAndRotation(_startPositions[segment] + Vector3.up * _liftHeight, _startRotations[segment]);
@@ -283,7 +313,10 @@ namespace Paths
             Segment[] foundSegments = GetComponentsInChildren<Segment>(true);
             foreach (Segment segment in foundSegments)
             {
-                if (segment == null) continue;
+                if (segment == null)
+                {
+                    continue;
+                }
 
                 Vector3 worldPos = segment.transform.TransformPoint(_particleLocalPosition);
                 Gizmos.DrawWireSphere(worldPos, 0.15f);

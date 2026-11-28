@@ -38,27 +38,36 @@ namespace Animations
 
         private void Update()
         {
-            if (!_useLateUpdate) 
+            if (!_useLateUpdate)
+            {
                 UpdateRotation();
+            }
         }
 
         private void LateUpdate()
         {
-            if (_useLateUpdate) 
+            if (_useLateUpdate)
+            {
                 UpdateRotation();
+            }
         }
 
         private void ResolveCamera()
         {
-            if (_targetCamera == null) 
+            if (_targetCamera == null)
+            {
                 _targetCamera = Camera.main;
+            }
 
             _cameraTransform = _targetCamera != null ? _targetCamera.transform : null;
         }
 
         private void UpdateRotation()
         {
-            if (_cameraTransform == null) return;
+            if (_cameraTransform == null)
+            {
+                return;
+            }
 
             Vector3 forward = _cameraTransform.forward;
 

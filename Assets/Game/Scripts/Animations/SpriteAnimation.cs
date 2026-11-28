@@ -35,7 +35,9 @@ namespace Animations
         private void Update()
         {
             if (!isPlaying || frames == null || frames.Length == 0)
+            {
                 return;
+            }
 
             timer += Time.deltaTime;
             float frameDuration = 1f / framesPerSecond;
@@ -91,7 +93,9 @@ namespace Animations
         public void Resume()
         {
             if (frames != null && frames.Length > 0)
+            {
                 isPlaying = true;
+            }
         }
 
         public void SetFrame(int index)

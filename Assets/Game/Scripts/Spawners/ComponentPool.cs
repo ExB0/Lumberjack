@@ -47,7 +47,10 @@ namespace Spawners
 
         public void Release(T instance)
         {
-            if (instance == null) return;
+            if (instance == null)
+            {
+                return;
+            }
 
             _active.Remove(instance);
             _pool.Release(instance);
@@ -57,7 +60,9 @@ namespace Spawners
         {
             T[] snapshot = _active.ToArray();
             foreach (T instance in snapshot)
+            {
                 Release(instance);
+            }
         }
 
         private T CreateInstance()
@@ -84,7 +89,9 @@ namespace Spawners
         protected virtual void OnDestroyInstance(T instance)
         {
             if (instance != null)
+            {
                 Destroy(instance.gameObject);
+            }
         }
 
         private void OnDestroy()
@@ -92,7 +99,9 @@ namespace Spawners
             foreach (T instance in _active)
             {
                 if (instance != null)
+                {
                     Destroy(instance.gameObject);
+                }
             }
             _active.Clear();
         }

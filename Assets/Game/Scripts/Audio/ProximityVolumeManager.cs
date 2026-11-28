@@ -6,7 +6,7 @@ namespace Audio
     public class ProximityVolumeManager : MonoBehaviour
     {
         [Header("Цель (кто приближается)")]
-        [Tooltip("Оставь пустым — скрипт найдёт объект по тегу")]
+        [Tooltip("Назначьте объект, от которого измеряется расстояние до звука.")]
         [SerializeField] private Transform _target;
 
         [Header("Дистанция")]
@@ -34,17 +34,20 @@ namespace Audio
 
         private void OnEnable()
         {
-            AudioRegistry.OnRegistered += HandleRegistered;
-            AudioRegistry.OnUnregistered += HandleUnregistered;
+            _entries.RemoveAll(entry => entry.Voiceover == null || !entry.Voiceover.isActiveAndEnabled);
+            AudioRegistry.Registered += OnRegistered;
+            AudioRegistry.Unregistered += OnUnregistered;
 
-            foreach (var v in AudioRegistry.All)
-                HandleRegistered(v);
+            foreach (Voiceover voiceover in AudioRegistry.All)
+            {
+                OnRegistered(voiceover);
+            }
         }
 
         private void OnDisable()
         {
-            AudioRegistry.OnRegistered -= HandleRegistered;
-            AudioRegistry.OnUnregistered -= HandleUnregistered;
+            AudioRegistry.Registered -= OnRegistered;
+            AudioRegistry.Unregistered -= OnUnregistered;
         }
 
         private void Start()
@@ -56,50 +59,52 @@ namespace Audio
             }
 
             _initialized = true;
-
-            foreach (var entry in _entries)
-            {
-                if (entry.Voiceover.PlayOnStart)
-                    entry.Voiceover.Play();
-
-                entry.Voiceover.SetVolume(0f);
-                entry.Paused = false;
-            }
         }
 
-        private void HandleRegistered(Voiceover voiceover)
+        private void OnRegistered(Voiceover voiceover)
         {
-            if (voiceover == null) return;
+            if (voiceover == null)
+            {
+                return;
+            }
 
-            foreach (var e in _entries)
-                if (e.Voiceover == voiceover)
+            foreach (Entry existing in _entries)
+            {
+                if (existing.Voiceover == voiceover)
+                {
                     return;
+                }
+            }
 
-            var entry = new Entry { Voiceover = voiceover, Paused = true };
+            var entry = new Entry { Voiceover = voiceover };
             _entries.Add(entry);
 
             if (_initialized)
             {
-                voiceover.Play();
-                voiceover.SetVolume(0f);
-                entry.Paused = false;
+                voiceover.PlayOnRegistration();
             }
         }
 
-        private void HandleUnregistered(Voiceover voiceover)
+        private void OnUnregistered(Voiceover voiceover)
         {
             _entries.RemoveAll(e => e.Voiceover == voiceover);
         }
 
         private void Update()
         {
-            if (_target == null) return;
+            if (_target == null)
+            {
+                return;
+            }
             Vector3 targetPos = _target.position;
 
             for (int i = 0; i < _entries.Count; i++)
             {
                 var e = _entries[i];
-                if (e.Voiceover == null) continue;
+                if (e.Voiceover == null)
+                {
+                    continue;
+                }
 
                 float distance = Vector3.Distance(e.Voiceover.transform.position, targetPos);
                 float t = Mathf.InverseLerp(_minDistance, _maxDistance, distance);

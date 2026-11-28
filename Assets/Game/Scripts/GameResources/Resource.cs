@@ -215,7 +215,9 @@ namespace GameResources
             foreach (Renderer renderer in _renderers)
             {
                 if (IsVisibleMesh(renderer))
+                {
                     _sinkSurfaceY = Mathf.Min(_sinkSurfaceY, renderer.bounds.min.y);
+                }
             }
             HideOutline();
             _reservedBy = null;
@@ -255,7 +257,9 @@ namespace GameResources
             foreach (Renderer renderer in _renderers)
             {
                 if (IsVisibleMesh(renderer))
+                {
                     highestPoint = Mathf.Max(highestPoint, renderer.bounds.max.y);
+                }
             }
 
             float depth = Mathf.Max(0f, highestPoint - _sinkSurfaceY) + Mathf.Max(0f, _sinkPadding);

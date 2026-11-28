@@ -14,7 +14,9 @@ namespace UnloadingArea
             foreach (var req in _requirements)
             {
                 if (req != null && req.LootType == type)
+                {
                     return req.RequiredAmount;
+                }
             }
 
             return 0;

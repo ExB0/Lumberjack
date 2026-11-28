@@ -36,12 +36,12 @@ namespace UI.Stars
             }
         }
 
-        void ScheduleNext()
+        private void ScheduleNext()
         {
             _nextSpawn = Random.Range(spawnInterval.x, spawnInterval.y);
         }
 
-        void Spawn()
+        private void Spawn()
         {
             Vector2 offset = new Vector2(
                 Random.Range(-areaSize.x * 0.5f, areaSize.x * 0.5f),
@@ -63,7 +63,7 @@ namespace UI.Stars
             anim.Play(life);
         }
 
-        void OnDrawGizmosSelected()
+        private void OnDrawGizmosSelected()
         {
             Gizmos.color = Color.cyan;
             Gizmos.DrawWireCube(transform.position, new Vector3(areaSize.x, areaSize.y, 0.1f));

@@ -135,13 +135,19 @@ namespace Environment
         // Рисуем линии периметра в редакторе
         private void OnDrawGizmos()
         {
-            if (_perimeterPoints == null || _perimeterPoints.Length < 2) return;
+            if (_perimeterPoints == null || _perimeterPoints.Length < 2)
+            {
+                return;
+            }
 
             Gizmos.color = Color.yellow;
 
             for (int i = 0; i < _perimeterPoints.Length; i++)
             {
-                if (_perimeterPoints[i] == null) continue;
+                if (_perimeterPoints[i] == null)
+                {
+                    continue;
+                }
 
                 int nextIndex = (i + 1) % _perimeterPoints.Length;
                 if (_perimeterPoints[nextIndex] != null)

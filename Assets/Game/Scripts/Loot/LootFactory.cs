@@ -52,8 +52,10 @@ namespace Loot
             float height,
             ResourceLootBatch batch)
         {
-            if (count <= 0 || amountPerItem <= 0) 
+            if (count <= 0 || amountPerItem <= 0)
+            {
                 return;
+            }
 
             for (int i = 0; i < count; i++)
             {
@@ -73,7 +75,10 @@ namespace Loot
             {
                 LootSpawnConfig config = _configs[i];
 
-                if (config == null) continue;
+                if (config == null)
+                {
+                    continue;
+                }
                 if (config.LootType == lootType) return config.Prefab;
             }
 

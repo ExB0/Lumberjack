@@ -45,16 +45,22 @@ namespace Movement
         private void HandleLoadingStarted()
         {
             if (_unprocessedRenderer != null)
+            {
                 _unprocessedRenderer.enabled = true;
+            }
 
-            if (_stoneDecreaser != null) 
+            if (_stoneDecreaser != null)
+            {
                 _stoneDecreaser.ResetScale();
+            }
         }
 
         private void OnEnableProcessedBlock()
         {
             if (_processedRenderer != null)
+            {
                 _processedRenderer.enabled = true;
+            }
 
             HideUnprocessed();
         }
@@ -62,7 +68,9 @@ namespace Movement
         private void OnDisableProcessedBlock()
         {
             if (_processedRenderer != null)
+            {
                 _processedRenderer.enabled = false;
+            }
 
             ShowProcessed();
         }
@@ -79,7 +87,9 @@ namespace Movement
         private void HandleUnloadingStarted()
         {
             if (_unprocessedRenderer != null)
+            {
                 _unprocessedRenderer.enabled = false;
+            }
 
             ShowUnprocessed();
         }

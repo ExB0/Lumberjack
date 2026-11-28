@@ -27,7 +27,9 @@ namespace Room
         private void Awake()
         {
             if (_doorTransform == null)
+            {
                 _doorTransform = transform;
+            }
 
             _closedRotation = _doorTransform.localRotation;
             _openRotation = _closedRotation * Quaternion.Euler(_openLocalEulerAngles);
@@ -35,7 +37,10 @@ namespace Room
 
         public void Toggle()
         {
-            if (_isAnimating) return;
+            if (_isAnimating)
+            {
+                return;
+            }
 
             _isOpen = !_isOpen;
             _isAnimating = true;

@@ -24,21 +24,29 @@ namespace Environment
             _wallet = wallet;
             _rewardPool = rewardPool;
             if (Trader != null)
+            {
                 Trader.ConfigureRewards(wallet, rewardPool);
+            }
         }
 
         public GameObject CreateTrader(Transform spawnPoint)
         {
             if (_traderInstance != null)
+            {
                 return _traderInstance;
+            }
 
             _traderInstance = GetComponent<UnitSwitcher>().Create(spawnPoint, transform);
             if (_traderInstance == null)
+            {
                 return null;
+            }
 
             Trader = _traderInstance.GetComponentInChildren<Trader>(true);
             if (Trader != null)
+            {
                 Trader.ConfigureRewards(_wallet, _rewardPool);
+            }
 
             return _traderInstance;
         }

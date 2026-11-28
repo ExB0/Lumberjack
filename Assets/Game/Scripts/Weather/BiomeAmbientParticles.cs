@@ -37,10 +37,16 @@ namespace Weather
         private void Clear()
         {
             _hasPreviousPosition = false;
-            if (_layers == null) return;
+            if (_layers == null)
+            {
+                return;
+            }
             foreach (var layer in _layers)
             {
-                if (!layer.particles) continue;
+                if (!layer.particles)
+                {
+                    continue;
+                }
                 var emission = layer.particles.emission;
                 emission.rateOverTime = 0f;
                 layer.particles.Stop(false, ParticleSystemStopBehavior.StopEmittingAndClear);
@@ -49,10 +55,15 @@ namespace Weather
 
         private void LateUpdate()
         {
-            if (!_target || _layers == null) return;
+            if (!_target || _layers == null)
+            {
+                return;
+            }
             Vector3 position = _target.position;
             if (_hasPreviousPosition && (position - _previousPosition).sqrMagnitude > 35f * 35f)
+            {
                 Clear();
+            }
             _previousPosition = position;
             _hasPreviousPosition = true;
             transform.position = position;
@@ -65,11 +76,16 @@ namespace Weather
             float gust = _gusts ? Mathf.Lerp(0.15f, 1f, Mathf.Pow(0.5f + 0.5f * Mathf.Sin(Time.time * 0.55f), 2f)) : 1f;
             foreach (var layer in _layers)
             {
-                if (!layer.particles) continue;
+                if (!layer.particles)
+                {
+                    continue;
+                }
                 var emission = layer.particles.emission;
                 emission.rateOverTime = layer.rate * intensity * gust;
                 if (intensity > 0f && !layer.particles.isPlaying)
+                {
                     layer.particles.Play(false);
+                }
                 else if (intensity <= 0f && layer.particles.IsAlive(false))
                     layer.particles.Stop(false, ParticleSystemStopBehavior.StopEmittingAndClear);
             }

@@ -75,7 +75,9 @@ namespace GameManagers
 
             // An SDK error can leave the flag set if the ad had already opened.
             if (_adFailed && YG2.nowInterAdv)
+            {
                 YGInsides.CloseInterAdv(false);
+            }
 
             YG2.SetModalPause(this, false);
             continueTransition();

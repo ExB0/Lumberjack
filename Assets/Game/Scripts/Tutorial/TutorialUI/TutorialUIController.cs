@@ -22,10 +22,14 @@ namespace Tutorial.TutorialUI
         private void Awake()
         {
             if (_arrow == null)
+            {
                 _arrow = GetComponentInChildren<TutorialUIArrow>(true);
+            }
 
             if (_arrow != null)
+            {
                 _arrow.Hide();
+            }
 
             if (_activationCondition != null)
             {
@@ -47,7 +51,9 @@ namespace Tutorial.TutorialUI
         private void Update()
         {
             if (!IsRunning)
+            {
                 return;
+            }
 
             UpdateArrowForStep(_steps[_currentStepIndex], false);
         }
@@ -68,7 +74,9 @@ namespace Tutorial.TutorialUI
         public void Skip()
         {
             if (IsRunning)
+            {
                 Finish();
+            }
         }
 
         private void ShowStep(int index)
@@ -80,7 +88,9 @@ namespace Tutorial.TutorialUI
             UpdateArrowForStep(step, true);
 
             if (step == null || step.Button == null)
+            {
                 return;
+            }
 
             if (step.Button.enabled == false)
             {
@@ -93,11 +103,15 @@ namespace Tutorial.TutorialUI
         private void CompleteCurrentStep()
         {
             if (!IsRunning)
+            {
                 return;
+            }
 
             int nextIndex = _currentStepIndex + 1;
             if (nextIndex >= _steps.Length)
+            {
                 Finish();
+            }
             else
                 ShowStep(nextIndex);
         }
@@ -110,7 +124,9 @@ namespace Tutorial.TutorialUI
         private void StopWaitingForActivation()
         {
             if (_activationCondition == null)
+            {
                 return;
+            }
 
             _activationCondition.Satisfied -= OnActivationConditionSatisfied;
             _activationCondition.StopMonitoring();
@@ -122,14 +138,20 @@ namespace Tutorial.TutorialUI
             bool targetIsActive = target != null && target.gameObject.activeInHierarchy;
 
             if (!forceReposition && targetIsActive == _currentTargetWasActive)
+            {
                 return;
+            }
 
             _currentTargetWasActive = targetIsActive;
             if (_arrow == null)
+            {
                 return;
+            }
 
             if (targetIsActive)
+            {
                 _arrow.SetTarget(target);
+            }
             else
                 _arrow.Hide();
         }
@@ -137,11 +159,15 @@ namespace Tutorial.TutorialUI
         private void UnsubscribeFromCurrentButton()
         {
             if (_steps == null || _currentStepIndex < 0 || _currentStepIndex >= _steps.Length)
+            {
                 return;
+            }
 
             TutorialUIStep step = _steps[_currentStepIndex];
             if (step != null && step.Button != null)
+            {
                 step.Button.onClick.RemoveListener(CompleteCurrentStep);
+            }
         }
 
         private void Finish()
@@ -151,7 +177,9 @@ namespace Tutorial.TutorialUI
             _currentTargetWasActive = false;
 
             if (_arrow != null)
+            {
                 _arrow.Hide();
+            }
 
             Completed?.Invoke();
         }

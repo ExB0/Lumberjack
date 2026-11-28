@@ -24,7 +24,9 @@ namespace UI.MainMenu
             _menuButtons = GetComponentsInChildren<MenuButton>();
 
             if (!TryGetCanvas(nameof(Awake)))
+            {
                 return;
+            }
 
             AssignButtonCanvas();
         }
@@ -50,7 +52,9 @@ namespace UI.MainMenu
         {
             var soundManager = SoundManager.Instance;
             if (soundManager != null)
+            {
                 soundManager.PlayUiSound(_buttonClick);
+            }
         }
 
         private void AssignButtonCanvas()

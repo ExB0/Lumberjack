@@ -25,7 +25,9 @@ namespace UI
         private void Awake()
         {
             if (_buyButton != null)
+            {
                 _buyButton.onClick.AddListener(OnBuyButtonClicked);
+            }
         }
 
         private void OnEnable()
@@ -50,7 +52,9 @@ namespace UI
         private void OnDestroy()
         {
             if (_buyButton != null)
+            {
                 _buyButton.onClick.RemoveListener(OnBuyButtonClicked);
+            }
         }
 
         public void Refresh()
@@ -64,13 +68,19 @@ namespace UI
             bool purchased = state == HelperPurchaseState.Purchased;
 
             if (_lockedIcon != null)
+            {
                 _lockedIcon.SetActive(locked);
+            }
 
             if (_lockedMessage != null)
+            {
                 _lockedMessage.gameObject.SetActive(locked);
+            }
 
             if (_priceGroup != null)
+            {
                 _priceGroup.SetActive(available);
+            }
 
             if (_priceText != null)
             {
@@ -80,7 +90,9 @@ namespace UI
             }
 
             if (_purchasedLabel != null)
+            {
                 _purchasedLabel.SetActive(purchased);
+            }
 
             if (_buyButton != null)
             {
@@ -94,7 +106,9 @@ namespace UI
         private void OnBuyButtonClicked()
         {
             if (_shop != null)
+            {
                 _shop.TryPurchase(_type);
+            }
 
             Refresh();
         }

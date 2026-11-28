@@ -43,11 +43,17 @@ namespace Tutorial.Tutorial3D
         private void Awake()
         {
             if (_arrow != null)
+            {
                 _arrow.Hide();
+            }
             if (_uiArrow != null)
+            {
                 _uiArrow.Hide();
+            }
             if (_buttonFocus != null)
+            {
                 _buttonFocus.Hide();
+            }
 
             gameObject.SetActive(_startOnAwake);
         }
@@ -55,16 +61,22 @@ namespace Tutorial.Tutorial3D
         private void Start()
         {
             if (_startOnAwake)
+            {
                 Begin();
+            }
         }
 
         private void Update()
         {
             if (IsRunning == false)
+            {
                 return;
+            }
 
             if (_currentCondition != null && _currentCondition.IsComplete)
+            {
                 CompleteCurrentStep();
+            }
 
             RefreshSaleTarget();
             RefreshResourceTarget();
@@ -85,12 +97,16 @@ namespace Tutorial.Tutorial3D
         public void CompleteCurrentStep()
         {
             if (!IsRunning)
+            {
                 return;
+            }
 
             int nextIndex = _currentStepIndex + 1;
 
             if (nextIndex >= _steps.Length)
+            {
                 Finish();
+            }
             else
                 ShowStep(nextIndex);
         }
@@ -98,7 +114,9 @@ namespace Tutorial.Tutorial3D
         public void Skip()
         {
             if (IsRunning)
+            {
                 Finish();
+            }
         }
 
         private void ShowStep(int index)
@@ -122,16 +140,22 @@ namespace Tutorial.Tutorial3D
             {
                 if (_arrow != null) _arrow.Hide();
                 if (_buttonFocus != null)
+                {
                     _buttonFocus.Show(step.Button.transform as RectTransform);
+                }
                 if (_uiArrow != null)
+                {
                     _uiArrow.SetTarget(step.Button.transform as RectTransform);
+                }
                 else
                     Debug.LogError("TutorialController: UI Arrow is not assigned for a button step.", this);
             }
             else
             {
-                if (_uiArrow != null) 
+                if (_uiArrow != null)
+                {
                     _uiArrow.Hide();
+                }
 
                 if (_arrow != null)
                 {
@@ -151,7 +175,10 @@ namespace Tutorial.Tutorial3D
 
         private void RefreshSaleTarget()
         {
-            if (!_isSaleStep || _arrow == null || !IsRunning) return;
+            if (!_isSaleStep || _arrow == null || !IsRunning)
+            {
+                return;
+            }
             Transform target = _steps[_currentStepIndex].Target;
             UnloadZone zone = FindTargetComponent<UnloadZone>(target);
             Trader trader = zone != null ? zone.BuiltTrader : FindTargetComponent<Trader>(target);
@@ -160,14 +187,23 @@ namespace Tutorial.Tutorial3D
 
         private void RefreshResourceTarget()
         {
-            if (!_resourceLootType.HasValue || _arrow == null) return;
+            if (!_resourceLootType.HasValue || _arrow == null)
+            {
+                return;
+            }
             if (!CanShowWorldArrow) { _arrow.Hide(); return; }
             if (_currentCondition != null && _currentCondition.IsComplete) { _arrow.Hide(); return; }
-            if (_guidedResource != null && _guidedResource.IsAvailable) return;
+            if (_guidedResource != null && _guidedResource.IsAvailable)
+            {
+                return;
+            }
 
             _arrow.Hide();
             _guidedResource = null;
-            if (Time.unscaledTime < _nextResourceSearch) return;
+            if (Time.unscaledTime < _nextResourceSearch)
+            {
+                return;
+            }
             _nextResourceSearch = Time.unscaledTime + .25f;
             Vector3 origin = _harvester != null ? _harvester.transform.position : transform.position;
             float nearest = float.PositiveInfinity;
@@ -176,7 +212,10 @@ namespace Tutorial.Tutorial3D
                 if (candidate.gameObject.scene != gameObject.scene || !candidate.IsAvailable ||
                     candidate.LootType != _resourceLootType.Value) continue;
                 float distance = (candidate.transform.position - origin).sqrMagnitude;
-                if (distance >= nearest) continue;
+                if (distance >= nearest)
+                {
+                    continue;
+                }
                 nearest = distance;
                 _guidedResource = candidate;
             }
@@ -192,9 +231,13 @@ namespace Tutorial.Tutorial3D
             enabled = false;
 
             if (_arrow != null)
+            {
                 _arrow.gameObject.SetActive(false);
+            }
             if (_uiArrow != null)
+            {
                 _uiArrow.Hide();
+            }
 
             Completed?.Invoke();
         }
@@ -202,18 +245,24 @@ namespace Tutorial.Tutorial3D
         private ITutorialStepCondition CreateCondition(TutorialStep step)
         {
             if (step == null)
+            {
                 return InvalidStep("Step is empty.");
+            }
 
             switch (step.Type)
             {
                 case TutorialStepType.ClickButton:
                     if (step.Button == null || _uiArrow == null)
+                    {
                         return InvalidStep("Assign Button and UI Arrow.");
+                    }
                     return new TutorialButtonClickCondition(step.Button);
 
                 case TutorialStepType.ReachTarget:
                     if (step.Target == null || _harvester == null)
+                    {
                         return InvalidStep("Assign a target Transform and Harvester.");
+                    }
                     return new TutorialDistanceCondition(step.Target, step.completionDistance, _harvester);
 
                 case TutorialStepType.CollectResource:
@@ -228,7 +277,9 @@ namespace Tutorial.Tutorial3D
                     {
                         Collector collector = GetCollector();
                         if (collector == null || collector.BackpackStacks == null)
+                        {
                             return InvalidStep("Player Backpack is missing.");
+                        }
                         _resourceLootType = step.InventoryLootType;
                         return new TutorialInventoryCondition(collector.BackpackStacks, step.InventoryLootType,
                             step.RequiredInventoryAmount);
@@ -247,9 +298,13 @@ namespace Tutorial.Tutorial3D
                         Trader trader = zone != null ? zone.BuiltTrader : FindTargetComponent<Trader>(step.Target);
                         Collector collector = GetCollector();
                         if (zone == null && trader == null)
+                        {
                             return InvalidStep("Target must reference a Trader or its building UnloadZone.");
+                        }
                         if (collector == null || collector.BackpackStacks == null)
+                        {
                             return InvalidStep("Player Backpack is missing.");
+                        }
                         _isSaleStep = true;
                         return new TutorialSaleCondition(trader, collector.BackpackStacks,
                             step.SaleLootType, step.RequiredSaleAmount, zone);
@@ -258,7 +313,9 @@ namespace Tutorial.Tutorial3D
                 case TutorialStepType.ObjectiveWithBalance:
                     {
                         if (step.Wallet == null || step.Target == null)
+                        {
                             return InvalidStep("Assign Wallet and an arrow Target for the balance step.");
+                        }
                         ITutorialStepCondition condition = CreateObjectiveCondition(step);
                         if (condition != null)
                         {
@@ -296,11 +353,15 @@ namespace Tutorial.Tutorial3D
                 case TutorialStepType.LightBonfire:
                     {
                         if (!string.IsNullOrWhiteSpace(step.ObjectiveId))
+                        {
                             return CreateObjectiveCondition(step);
+                        }
 
                         CampfireResourceTaker campfire = FindTargetComponent<CampfireResourceTaker>(step.Target);
                         if (campfire != null)
+                        {
                             return new TutorialBonfireLitCondition(campfire);
+                        }
 
                         return InvalidStep("Assign a Target with CampfireResourceTaker or an Objective ID.");
                     }
@@ -320,7 +381,9 @@ namespace Tutorial.Tutorial3D
                     if (objective.Definition.Id == step.ObjectiveId)
                     {
                         if (objective.Definition.Type == LevelObjectiveType.CollectResource)
+                        {
                             _resourceLootType = objective.Definition.LootType;
+                        }
                         _isSaleStep = objective.Definition.Type == LevelObjectiveType.SellResource;
                         return new TutorialObjectiveCondition(objective);
                     }
@@ -351,20 +414,28 @@ namespace Tutorial.Tutorial3D
         private void OnEnable()
         {
             if (IsRunning && _currentCondition == null)
+            {
                 ShowStep(_currentStepIndex);
+            }
         }
 
         private void OnGuidanceMoneyChanged(int money)
         {
             if (!IsRunning || _arrow == null || _steps[_currentStepIndex].Type == TutorialStepType.ClickButton)
+            {
                 return;
+            }
 
             if (!CanShowWorldArrow)
+            {
                 _arrow.Hide();
+            }
             else if (_resourceLootType.HasValue)
             {
                 if (_guidedResource != null && _guidedResource.IsAvailable)
+                {
                     _arrow.SetTarget(_guidedResource.transform);
+                }
                 else
                     RefreshResourceTarget();
             }
@@ -390,7 +461,9 @@ namespace Tutorial.Tutorial3D
         private static T FindTargetComponent<T>(Transform target) where T : Component
         {
             if (target == null)
+            {
                 return null;
+            }
 
             return target.GetComponentInChildren<T>(true);
         }

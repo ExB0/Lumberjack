@@ -20,7 +20,9 @@ namespace Buildings
         public void Show(UpgradableBuilding building)
         {
             if (building == null)
+            {
                 return;
+            }
 
             if (_building != building)
             {
@@ -31,7 +33,9 @@ namespace Buildings
             }
 
             if (_smoothCanvas == null)
+            {
                 _smoothCanvas = GetComponent<SmoothCanvas>();
+            }
 
             _smoothCanvas.Show();
             Refresh();
@@ -58,7 +62,10 @@ namespace Buildings
 
             foreach (var cost in stage.Costs)
             {
-                if (cost == null) continue;
+                if (cost == null)
+                {
+                    continue;
+                }
 
                 var req = new UnloadRequirement(cost.LootType, cost.RequiredAmount);
 
@@ -79,7 +86,10 @@ namespace Buildings
 
         public void OnUpgradeClicked()
         {
-            if (_building == null) return;
+            if (_building == null)
+            {
+                return;
+            }
             _building.TryUpgrade();
             _smoothCanvas.Hide();
         }

@@ -51,7 +51,9 @@ namespace UI
         private void OnDestroy()
         {
             if (Instance != this)
+            {
                 return;
+            }
 
             Instance = null;
         }

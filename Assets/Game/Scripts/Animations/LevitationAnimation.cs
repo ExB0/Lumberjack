@@ -41,8 +41,10 @@ namespace Animations
 
         private void OnEnable()
         {
-            if (_playOnEnable) 
+            if (_playOnEnable)
+            {
                 Play();
+            }
         }
 
         private void OnDisable() => 
@@ -55,8 +57,10 @@ namespace Animations
             CacheStartTransform();
             PlaySway();
 
-            if (_rotateWhileLevitating) 
+            if (_rotateWhileLevitating)
+            {
                 PlayTilt();
+            }
         }
 
         public void Stop()
@@ -80,7 +84,9 @@ namespace Animations
             PlaySway();
 
             if (_rotateWhileLevitating)
+            {
                 PlayTilt();
+            }
         }
 
         private void PlaySway()

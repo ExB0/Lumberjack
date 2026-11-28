@@ -42,7 +42,9 @@ namespace Tutorial.TutorialUI
         public void Stop()
         {
             if (_clickSequence != null && _clickSequence.IsActive())
+            {
                 _clickSequence.Kill();
+            }
 
             _clickSequence = null;
             transform.localScale = _initialScale;

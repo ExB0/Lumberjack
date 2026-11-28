@@ -59,7 +59,9 @@ namespace Spawners.Footprints
         private void Spawn(Transform foot, Sprite sprite)
         {
             if (!isActiveAndEnabled || _pool == null || !IsMoving || foot == null || sprite == null)
+            {
                 return;
+            }
 
             Vector3 position = foot.position;
             Vector3 normal = Vector3.up;
@@ -89,7 +91,9 @@ namespace Spawners.Footprints
             Vector3 planarFacing = Vector3.ProjectOnPlane(facing, normal).normalized;
 
             if (planarFacing.sqrMagnitude < 0.001f)
+            {
                 planarFacing = Vector3.ProjectOnPlane(transform.root.right, normal).normalized;
+            }
 
             position += normal * _groundOffset;
 

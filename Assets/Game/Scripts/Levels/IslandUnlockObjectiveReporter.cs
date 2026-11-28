@@ -14,7 +14,9 @@ namespace Levels
         private void OnEnable()
         {
             if (_purchase == null)
+            {
                 return;
+            }
 
             _purchase.StateChanged += OnPurchaseStateChanged;
             OnPurchaseStateChanged();
@@ -29,7 +31,9 @@ namespace Levels
         private void OnPurchaseStateChanged()
         {
             if (_reported || _purchase == null || !_purchase.IsPurchased || _objectivesTracker == null)
+            {
                 return;
+            }
 
             _reported = _objectivesTracker.ReportIslandUnlocked(_objectiveId);
         }

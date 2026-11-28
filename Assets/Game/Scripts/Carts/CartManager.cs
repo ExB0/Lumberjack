@@ -27,7 +27,9 @@ namespace Carts
         private void Awake()
         {
             if (_cart != null)
+            {
                 _initialCartX = _cart.transform.position.x;
+            }
         }
 
         private void OnEnable()
@@ -58,7 +60,9 @@ namespace Carts
         private void HandleCartEmpty()
         {
             if (_isProcessing)
+            {
                 return;
+            }
 
             if (_cart == null || _unloadPoint == null)
             {
@@ -73,7 +77,9 @@ namespace Carts
             _cartSequence = DOTween.Sequence();
 
             if (_voiceover != null)
+            {
                 _voiceover.Play();
+            }
 
             _cartSequence.Append(
                 _cart.transform.DOMoveX(
@@ -89,11 +95,15 @@ namespace Carts
                 _cart.ResetCart();
 
                 if (_voiceover != null)
+                {
                     _voiceover.Stop();
+                }
             });
 
             if (_voiceover != null)
+            {
                 _voiceover.Play();
+            }
 
             _cartSequence.Append(
                 _cart.transform.DOMoveX(
@@ -109,7 +119,9 @@ namespace Carts
                 OnCartReady?.Invoke();
 
                 if (_voiceover != null)
+                {
                     _voiceover.Stop();
+                }
             });
         }
     }

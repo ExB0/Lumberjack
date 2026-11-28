@@ -32,11 +32,16 @@ namespace Buildings
 
             foreach (var cost in _costs)
             {
-                if (cost == null || cost.IsComplete) continue;
+                if (cost == null || cost.IsComplete)
+                {
+                    continue;
+                }
 
                 // Если у игрока есть хоть сколько-то этого ресурса
                 if (LootSpend.GetAvailableAmount(backpack, cost.LootType) > 0)
+                {
                     return true;
+                }
             }
             return false;
         }
@@ -53,7 +58,10 @@ namespace Buildings
 
             foreach (var cost in _costs)
             {
-                if (cost == null || cost.IsComplete) continue;
+                if (cost == null || cost.IsComplete)
+                {
+                    continue;
+                }
 
                 int available = LootSpend.GetAvailableAmount(backpack, cost.LootType);
                 if (available > 0)

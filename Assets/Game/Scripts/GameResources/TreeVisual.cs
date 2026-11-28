@@ -89,10 +89,14 @@ namespace GameResources
             Vector3 localPosition = _hitLocalPosition;
 
             if (_hitParticleSpawner != null)
+            {
                 _hitParticleSpawner.PlayAttached(transform, localPosition);
+            }
 
             if (_shardSpawner != null)
+            {
                 _shardSpawner.Play(transform.position);
+            }
         }
 
         public void PlayDestroy(Action onComplete)
@@ -161,14 +165,18 @@ namespace GameResources
         private void PlaySnow(bool falling)
         {
             if (_snowParticles == null || (!falling && Time.time < _nextSnowTime))
+            {
                 return;
+            }
             
             // Bound overlapping bursts; ordinary trees have no snow spawner.
             _nextSnowTime = Time.time + 0.25f;
             ParticleSystem particles = _snowParticles.Play(
                 transform.TransformPoint(_snowLocalPosition));
             if (falling && particles != null)
+            {
                 particles.Emit(10);
+            }
         }
 
         private void UpdateHitRotation(float progress)

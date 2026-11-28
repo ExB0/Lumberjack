@@ -38,8 +38,10 @@ namespace Spawners
 
         public void Release(ParticleSystem instance)
         {
-            if (instance == null) 
+            if (instance == null)
+            {
                 return;
+            }
 
             _pool.Release(instance);
         }
@@ -60,16 +62,20 @@ namespace Spawners
 
         private void OnGet(ParticleSystem instance)
         {
-            if (instance == null) 
+            if (instance == null)
+            {
                 return;
+            }
 
             instance.gameObject.SetActive(true);
         }
 
         private void OnRelease(ParticleSystem instance)
         {
-            if (instance == null) 
+            if (instance == null)
+            {
                 return;
+            }
 
             instance.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             instance.gameObject.SetActive(false);
@@ -77,8 +83,10 @@ namespace Spawners
 
         private void OnDestroyInstance(ParticleSystem instance)
         {
-            if (instance == null) 
+            if (instance == null)
+            {
                 return;
+            }
 
             Object.Destroy(instance.gameObject);
         }

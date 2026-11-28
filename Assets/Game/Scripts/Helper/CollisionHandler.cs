@@ -17,10 +17,14 @@ namespace Helper
             if (collision.collider.TryGetComponent(out ScaleDecreaser scaleDecreaser))
             {
                 if (scaleDecreaser == null)
+                {
                     return;
+                }
 
                 if (_scaleDecreaser != null)
+                {
                     return;
+                }
 
                 _scaleDecreaser = scaleDecreaser;
 

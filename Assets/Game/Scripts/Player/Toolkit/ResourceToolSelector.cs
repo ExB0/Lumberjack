@@ -48,7 +48,9 @@ namespace Player.Toolkit
             {
                 ToolDamageHitbox oldHitbox = _selectedTool.GetComponent<ToolDamageHitbox>();
                 if (oldHitbox != null)
+                {
                     oldHitbox.SetHitWindow(false);
+                }
 
                 _selectedTool.gameObject.SetActive(false);
             }
@@ -61,11 +63,15 @@ namespace Player.Toolkit
         public bool SetHitWindow(bool isOpen)
         {
             if (_selectedTool == null)
+            {
                 return false;
+            }
 
             ToolDamageHitbox hitbox = _selectedTool.GetComponent<ToolDamageHitbox>();
             if (hitbox == null)
+            {
                 return false;
+            }
 
             hitbox.SetHitWindow(isOpen);
             return true;
@@ -74,7 +80,9 @@ namespace Player.Toolkit
         public bool IsSelected(ToolDamageHitbox hitbox)
         {
             if (_selectedTool == null || hitbox == null)
+            {
                 return false;
+            }
 
             return _selectedTool.GetComponent<ToolDamageHitbox>() == hitbox;
         }
@@ -115,7 +123,9 @@ namespace Player.Toolkit
         private static void SetInactive(Transform tool)
         {
             if (tool != null && tool.gameObject.activeSelf)
+            {
                 tool.gameObject.SetActive(false);
+            }
         }
     }
 }

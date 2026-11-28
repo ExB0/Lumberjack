@@ -36,7 +36,10 @@ namespace IK
         {
             if (other.TryGetComponent(out Item item))
             {
-                if (_currentItem != null) return;
+                if (_currentItem != null)
+                {
+                    return;
+                }
 
                 _currentItem = item.transform;
 

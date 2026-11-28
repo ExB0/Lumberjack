@@ -29,7 +29,9 @@ namespace Spawners.Footprints
         public void Spawn(Sprite sprite, Vector3 position, Quaternion rotation, float scale, Color color)
         {
             if (!isActiveAndEnabled || _pool == null || sprite == null)
+            {
                 return;
+            }
 
             Footprint footprint = _pool.Get();
             _active.Add(footprint);
@@ -39,7 +41,9 @@ namespace Spawners.Footprints
         private void Return(Footprint footprint)
         {
             if (footprint == null || !_active.Remove(footprint) || _pool == null)
+            {
                 return;
+            }
 
             _pool.Release(footprint);
         }
@@ -47,11 +51,15 @@ namespace Spawners.Footprints
         private void OnDisable()
         {
             if (_pool == null)
+            {
                 return;
+            }
 
             var activeSnapshot = new List<Footprint>(_active);
             foreach (Footprint footprint in activeSnapshot)
+            {
                 Return(footprint);
+            }
         }
 
         private void OnDestroy()
@@ -60,7 +68,9 @@ namespace Spawners.Footprints
             {
                 var activeSnapshot = new List<Footprint>(_active);
                 foreach (Footprint footprint in activeSnapshot)
+                {
                     Return(footprint);
+                }
             }
 
             _pool?.Clear();
@@ -86,13 +96,17 @@ namespace Spawners.Footprints
         private static void OnRelease(Footprint footprint)
         {
             if (footprint != null)
+            {
                 footprint.ResetForPool();
+            }
         }
 
         private static void OnDestroyFootprint(Footprint footprint)
         {
             if (footprint != null)
+            {
                 Destroy(footprint.gameObject);
+            }
         }
     }
 }

@@ -60,7 +60,9 @@ namespace Controller
         private void LateUpdate()
         {
             if (!ShouldRefreshProjection())
+            {
                 return;
+            }
 
             RefreshProjection();
             RecordRefresh();
@@ -72,7 +74,9 @@ namespace Controller
             _meshRenderer = GetComponent<MeshRenderer>();
 
             if (_meshFilter != null && _meshRenderer != null && _meshRenderer.sharedMaterial != null)
+            {
                 return true;
+            }
 
             Debug.LogError(
                 $"{nameof(GroundProjectedCircle)} requires assigned MeshFilter, MeshRenderer, and material.",
@@ -99,7 +103,9 @@ namespace Controller
             _uvs = new Vector2[_vertices.Length];
 
             for (int i = 0; i <= _segments; i++)
+            {
                 CreateRingSegment(i);
+            }
 
             _mesh = new Mesh { name = "Ground Projected Player Circle" };
             _mesh.vertices = _vertices;
@@ -132,7 +138,9 @@ namespace Controller
         {
             int[] triangles = new int[_segments * TriangleIndicesPerSegment];
             for (int segment = 0; segment < _segments; segment++)
+            {
                 SetSegmentTriangles(triangles, segment);
+            }
 
             return triangles;
         }
@@ -182,10 +190,14 @@ namespace Controller
         private void OnDestroy()
         {
             if (_mesh != null)
+            {
                 Destroy(_mesh);
+            }
 
             if (_meshFilter != null && _meshFilter.sharedMesh == _mesh)
+            {
                 _meshFilter.sharedMesh = null;
+            }
         }
     }
 }

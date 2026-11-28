@@ -64,12 +64,16 @@ namespace Water
         private void OnValidate()
         {
             if (!isActiveAndEnabled)
+            {
                 return;
+            }
 
             EnsureRT();
 
             if (!Application.isPlaying)
+            {
                 Bake();
+            }
         }
 
         private void Update()
@@ -92,7 +96,9 @@ namespace Water
         private void SaveFoamMapAsPNG()
         {
             if (foamMap == null)
+            {
                 return;
+            }
 
             RenderTexture previous =
                 RenderTexture.active;
@@ -197,7 +203,9 @@ namespace Water
             }
 
             if (foamMap != null)
+            {
                 foamMap.Release();
+            }
 
             foamMap =
                 new RenderTexture(
@@ -222,7 +230,9 @@ namespace Water
         private void Bake()
         {
             if (!ComputeWorldBounds())
+            {
                 return;
+            }
 
             EnsureRT();
 
@@ -307,7 +317,9 @@ namespace Water
                         waterCollider;
 
                     if (!water)
+                    {
                         continue;
+                    }
 
                     waterHits++;
 
@@ -318,7 +330,9 @@ namespace Water
                         );
 
                     if (!contact)
+                    {
                         continue;
+                    }
 
                     contactHits++;
 
@@ -490,7 +504,9 @@ namespace Water
                     terrainCollider;
 
                 if (terrain)
+                {
                     return true;
+                }
             }
 
             return false;

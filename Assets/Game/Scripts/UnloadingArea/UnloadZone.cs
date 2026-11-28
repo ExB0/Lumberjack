@@ -320,7 +320,9 @@ namespace UnloadingArea
             _construction.SetBackpackStacks(_player.BackpackStacks, _upgradeBoard);
 
             if (_construction.TryGetComponent(out TradingTable table))
+            {
                 table.ConfigureRewards(_player.PlayerWallet, _player.RewardPool);
+            }
 
             _isCompleted = true;
             _player = null;

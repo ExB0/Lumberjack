@@ -39,7 +39,9 @@ namespace IK
         private void OnAnimatorIK(int layerIndex)
         {
             if (_animator == null)
+            {
                 return;
+            }
 
             ApplyHand(AvatarIKGoal.RightHand, _rightHandTarget, _rightPositionWeight, _rightRotationWeight);
             ApplyHand(AvatarIKGoal.LeftHand, _leftHandTarget, _leftPositionWeight, _leftRotationWeight);
@@ -82,7 +84,9 @@ namespace IK
             _animator.SetIKRotationWeight(hand, rotationWeight * weight);
 
             if (target == null)
+            {
                 return;
+            }
 
             _animator.SetIKPosition(hand, target.position);
             _animator.SetIKRotation(hand, target.rotation);

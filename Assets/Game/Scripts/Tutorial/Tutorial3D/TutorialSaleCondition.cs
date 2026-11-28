@@ -42,7 +42,10 @@ namespace Tutorial.Tutorial3D
 
         private void AttachTrader(Trader trader)
         {
-            if (_trader == trader) return;
+            if (_trader == trader)
+            {
+                return;
+            }
             if (_trader != null) _trader.SaleCommitted -= OnSaleCommitted;
             _trader = trader;
             if (_trader != null) _trader.SaleCommitted += OnSaleCommitted;
@@ -55,7 +58,9 @@ namespace Tutorial.Tutorial3D
             int _)
         {
             if (_playerBackpack == null || sourceBackpack != _playerBackpack || lootType != _lootType || amount <= 0)
+            {
                 return;
+            }
 
             _soldAmount += UnityEngine.Mathf.Min(_requiredAmount - _soldAmount, amount);
         }

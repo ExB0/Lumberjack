@@ -146,7 +146,9 @@ namespace Paths
             }
 
             if (_endCapPrefab != null)
+            {
                 AddFittedSegment(_endCapPrefab, capLength, offset, direction, rotation, index);
+            }
         }
 
         private void AddFittedSegment(GameObject prefab, float length, float offset,
@@ -172,7 +174,9 @@ namespace Paths
             if (_sequentialPlacement)
             {
                 if (index > 0)
+                {
                     _sequence.AppendInterval(_spawnInterval);
+                }
                 _sequence.Append(animation);
             }
             else
@@ -222,11 +226,15 @@ namespace Paths
 
                 Vector3 span = _endPoint.position - _startPoint.position;
                 if (Vector3.Cross(span.normalized, Vector3.up).sqrMagnitude < 0.0001f)
+                {
                     return false;
+                }
 
                 float capLength = _endCapPrefab != null ? GetLength(_endCapPrefab) : 0f;
                 if (Vector3.Distance(_startPoint.position, _endPoint.position) <= 2f * capLength + 0.01f)
+                {
                     return false;
+                }
             }
 
             return true;
@@ -235,7 +243,9 @@ namespace Paths
         private void OnDrawGizmosSelected()
         {
             if (_startPoint == null || _endPoint == null)
+            {
                 return;
+            }
             Gizmos.color = Color.cyan;
             Gizmos.DrawLine(_startPoint.position, _endPoint.position);
             Gizmos.DrawWireSphere(_startPoint.position, 0.15f);

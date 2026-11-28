@@ -1,4 +1,3 @@
-using Animations;
 using Audio;
 using System.Collections;
 using UnityEngine;
@@ -37,8 +36,14 @@ namespace Animations
         private Coroutine routine;
         private Voiceover _voiceover;
 
+        private WaitForSeconds _holdAtTopWait;
+        private WaitForSeconds _startDelayWait;
+
         private void Awake()
         {
+            _holdAtTopWait = new WaitForSeconds(holdAtTop);
+            _startDelayWait = new WaitForSeconds(startDelay);
+
             startLocalPosition = transform.localPosition;
             _voiceover = GetComponent<Voiceover>();
         }
@@ -51,36 +56,46 @@ namespace Animations
         private void OnDisable()
         {
             if (routine != null)
+            {
                 StopCoroutine(routine);
+            }
 
             transform.localPosition = startLocalPosition;
         }
 
         private IEnumerator Cycle()
         {
-            while (true)
+            while (isActiveAndEnabled)
             {
                 if (_voiceover != null)
+                {
                     _voiceover.Play();
+                }
 
-                yield return new WaitForSeconds(startDelay);
+                yield return _startDelayWait;
 
                 ParticleSystemStop();
                 _physicalContinuousRotation.TurnOff();
                 _visuallyContinuousRotation.Stop();
                 if (_voiceover != null)
+                {
                     _voiceover.Stop();
+                }
 
                 Vector3 topPosition = startLocalPosition + Vector3.up * raiseHeight;
                 yield return MoveLocalY(startLocalPosition, topPosition, raiseDuration);
 
                 if (holdAtTop > 0f)
-                    yield return new WaitForSeconds(holdAtTop);
+                {
+                    yield return _holdAtTopWait;
+                }
 
                 yield return MoveLocalY(topPosition, startLocalPosition, lowerDuration);
 
                 if (_voiceover != null)
+                {
                     _voiceover.Play();
+                }
 
                 ParticleSystemPlay();
                 _physicalContinuousRotation.TurnOn();
@@ -88,7 +103,9 @@ namespace Animations
 
 
                 if (!loop)
+                {
                     yield break;
+                }
             }
         }
 

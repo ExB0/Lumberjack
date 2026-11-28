@@ -21,7 +21,10 @@ namespace UI.Stars
 
         private void Update()
         {
-            if (_life <= 0f) return;
+            if (_life <= 0f)
+            {
+                return;
+            }
 
             _t += Time.deltaTime;
             float p = Mathf.Clamp01(_t / _life);

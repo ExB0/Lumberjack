@@ -37,7 +37,9 @@ namespace Paths
         private void OnTriggerEnter(Collider other)
         {
             if (other.TryGetComponent(out PlayerWallet _) == false || _isPlayerInside)
+            {
                 return;
+            }
 
             _isPlayerInside = true;
             PresenceChanged?.Invoke();
@@ -46,7 +48,9 @@ namespace Paths
         private void OnTriggerExit(Collider other)
         {
             if (other.TryGetComponent(out PlayerWallet _) == false || !_isPlayerInside)
+            {
                 return;
+            }
 
             _isPlayerInside = false;
             ResetProgress();
@@ -56,7 +60,9 @@ namespace Paths
         private void OnTriggerStay(Collider other)
         {
             if (!other.TryGetComponent(out PlayerWallet _))
+            {
                 return;
+            }
 
             if (!_isPlayerInside || !_purchaseData.CanPurchase)
             {
@@ -78,7 +84,9 @@ namespace Paths
         private void ResetProgress()
         {
             if (_elapsedTime == 0f)
+            {
                 return;
+            }
 
             _elapsedTime = 0f;
             _circleProgress.Cancel();

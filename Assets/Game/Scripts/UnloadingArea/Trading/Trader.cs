@@ -42,7 +42,9 @@ namespace UnloadingArea.Trading
             _view = GetComponent<TraderRequirementView>();
 
             if (HasView)
+            {
                 _view.Bind(_requirements);
+            }
         }
 
         protected override void OnDisable()
@@ -60,7 +62,9 @@ namespace UnloadingArea.Trading
             _hasRewardView = HasView && wallet != null && wallet.RectTransform != null && rewardPool != null;
 
             if (!_hasRewardView)
+            {
                 return;
+            }
 
             _view.SetComponents(wallet.RectTransform, rewardPool);
         }
@@ -68,13 +72,19 @@ namespace UnloadingArea.Trading
         public void StartInteraction(UnloadingAreaImpacter impacter)
         {
             if (!isActiveAndEnabled || _isPlayerTrading)
+            {
                 return;
+            }
 
             if (impacter == null || impacter.PlayerWallet == null)
+            {
                 return;
+            }
 
             if (!HasSellableItems(impacter))
+            {
                 return;
+            }
 
             ConfigureRewards(impacter.PlayerWallet, impacter.RewardPool);
 
@@ -93,7 +103,9 @@ namespace UnloadingArea.Trading
             foreach (TraderRequirement requirement in _requirements)
             {
                 if (requirement == null || requirement.PendingAmount != 0)
+                {
                     continue;
+                }
 
                 requirement.Reset();
             }
@@ -106,12 +118,16 @@ namespace UnloadingArea.Trading
     CancellationToken token)
         {
             if (wallet == null || backpack == null)
+            {
                 return 0;
+            }
 
             TraderRequirement requirement = FindRequirement(lootType);
 
             if (requirement == null)
+            {
                 return 0;
+            }
 
             int amountBefore = backpack.GetAmount(lootType);
 
@@ -122,7 +138,9 @@ namespace UnloadingArea.Trading
                 bool started = TryTransferOne(backpack, requirement, wallet, null);
 
                 if (!started)
+                {
                     break;
+                }
 
                 await UniTask.Delay(
                     TimeSpan.FromSeconds(TransferDelay),
@@ -145,14 +163,18 @@ namespace UnloadingArea.Trading
             PlayerWallet wallet)
         {
             if (requirement is not TraderRequirement traderRequirement)
+            {
                 return;
+            }
 
             traderRequirement.AddSold(amount);
 
             wallet.AddMoney(CalculateReward(amount, traderRequirement.PricePerUnit));
 
             if (_hasRewardView && HasView)
+            {
                 _view.OnItemTraded(null);
+            }
         }
 
         protected override void OnTransferCommitted(
@@ -162,7 +184,9 @@ namespace UnloadingArea.Trading
             PlayerWallet wallet)
         {
             if (requirement is not TraderRequirement traderRequirement || amount <= 0)
+            {
                 return;
+            }
 
             SaleCommitted?.Invoke(
                 backpack,
@@ -188,10 +212,14 @@ namespace UnloadingArea.Trading
                     token.ThrowIfCancellationRequested();
 
                     if (impacter == null)
+                    {
                         return;
+                    }
 
                     if (requirement == null)
+                    {
                         continue;
+                    }
 
                     await SellAllAsync(impacter.BackpackStacks, impacter.PlayerWallet, requirement.LootType, token);
                 }
@@ -230,7 +258,9 @@ namespace UnloadingArea.Trading
                 completionSource.TrySetResult(success));
 
             if (!started)
+            {
                 completionSource.TrySetResult(false);
+            }
 
             try
             {
@@ -247,7 +277,9 @@ namespace UnloadingArea.Trading
             foreach (TraderRequirement requirement in _requirements)
             {
                 if (requirement != null && requirement.LootType == lootType)
+                {
                     return requirement;
+                }
             }
 
             return null;
@@ -258,10 +290,14 @@ namespace UnloadingArea.Trading
             foreach (TraderRequirement requirement in _requirements)
             {
                 if (requirement == null || requirement.Remaining <= 0)
+                {
                     continue;
+                }
 
                 if (impacter.BackpackStacks.GetAmount(requirement.LootType) > 0)
+                {
                     return true;
+                }
             }
 
             return false;

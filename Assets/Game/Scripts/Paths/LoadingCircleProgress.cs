@@ -14,7 +14,9 @@ namespace Paths
         private void Awake()
         {
             if (_circleRenderer == null)
+            {
                 _circleRenderer = GetComponent<Renderer>();
+            }
 
             if (_circleRenderer == null)
             {
@@ -50,7 +52,9 @@ namespace Paths
         public void SetProgress(float progress)
         {
             if (_materialInstance == null)
+            {
                 return;
+            }
 
             _currentProgress = Mathf.Clamp01(progress);
             _materialInstance.SetFloat(ProgressId, _currentProgress);
@@ -59,7 +63,9 @@ namespace Paths
         private void OnDestroy()
         {
             if (_materialInstance != null)
+            {
                 Destroy(_materialInstance);
+            }
         }
     }
 }

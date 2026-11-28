@@ -44,7 +44,9 @@ namespace GameResources
             foreach (MeshFilter filter in GetComponentsInChildren<MeshFilter>(true))
             {
                 if (!filter.gameObject.activeInHierarchy || filter.sharedMesh == null || !filter.sharedMesh.isReadable)
+                {
                     continue;
+                }
                 Vector3[] vertices = filter.sharedMesh.vertices;
                 int stride = Mathf.Max(1, vertices.Length / 512);
                 for (int i = 0; i < vertices.Length; i += stride)
@@ -58,7 +60,10 @@ namespace GameResources
 
         public void PlayHit()
         {
-            if (_destroying) return;
+            if (_destroying)
+            {
+                return;
+            }
             _shake?.Kill();
             transform.localRotation = _startRotation;
             _shake = DOVirtual.Float(0f, 1f, _shakeDuration, progress =>
@@ -72,7 +77,10 @@ namespace GameResources
 
         public void PlayDestroy(Action onComplete)
         {
-            if (_destroying) return;
+            if (_destroying)
+            {
+                return;
+            }
             _destroying = true;
             _shake?.Kill();
             _shake = null;
@@ -113,7 +121,10 @@ namespace GameResources
             int count = 0;
             foreach (Vector3 point in _contactSamples)
             {
-                if (point.y < Mathf.Lerp(_cutLocalPosition.y, top, 0.75f)) continue;
+                if (point.y < Mathf.Lerp(_cutLocalPosition.y, top, 0.75f))
+                {
+                    continue;
+                }
                 crown += transform.TransformPoint(point);
                 count++;
             }
@@ -124,7 +135,9 @@ namespace GameResources
                 lean.y = 0f;
                 // Bent trunks must fall with their existing centre of mass.
                 if (lean.magnitude > height * 0.18f)
+                {
                     return Quaternion.AngleAxis(UnityEngine.Random.Range(-30f, 30f), Vector3.up) * lean.normalized;
+                }
             }
             return Quaternion.Euler(0f, UnityEngine.Random.Range(0f, 360f), 0f) * Vector3.forward;
         }

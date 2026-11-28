@@ -61,10 +61,20 @@ namespace NPC
         private Tween _turnTween;
         private Tween _spinTween;
 
+        private WaitForSeconds _retryDelayWait;
+        private WaitForSeconds _spinBeginTimeWait;
+        private WaitForSeconds _spinStopTimeWait;
+
         private void Awake()
         {
+            _retryDelayWait = new WaitForSeconds(_retryDelay);
+            _spinBeginTimeWait = new WaitForSeconds(_spinBeginTime);
+            _spinStopTimeWait = new WaitForSeconds(_spinStopTime);
+
             if (_animator == null)
+            {
                 _animator = GetComponent<Animator>();
+            }
         }
 
         private void OnEnable()
@@ -117,11 +127,11 @@ namespace NPC
 
         private IEnumerator SkateRoutine()
         {
-            while (true)
+            while (isActiveAndEnabled)
             {
                 if (!SelectNextTarget())
                 {
-                    yield return new WaitForSeconds(_retryDelay);
+                    yield return _retryDelayWait;
                     continue;
                 }
 
@@ -152,7 +162,9 @@ namespace NPC
             if (wantToSpin)
             {
                 if (TryFindFreePoint(true))
+                {
                     return true;
+                }
             }
 
             return TryFindFreePoint(false);
@@ -168,7 +180,9 @@ namespace NPC
                 IceSkatingPoint point = _pathPoints[checkIndex];
 
                 if (point == null || !point.TryReserve())
+                {
                     continue;
+                }
 
                 _targetPoint = point;
                 _isSpinTarget = spinTarget;
@@ -192,7 +206,9 @@ namespace NPC
                 targetPosition);
 
             if (distance <= _arrivalThreshold)
+            {
                 yield break;
+            }
 
             float duration = distance * 2f / _maxSpeed;
 
@@ -223,10 +239,14 @@ namespace NPC
                 Random.value > 0.5f ? Spin01 : Spin02;
 
             if (_animator != null)
+            {
                 _animator.SetBool(_activeSpinParameter, true);
+            }
 
             if (_spinBeginTime > 0f)
-                yield return new WaitForSeconds(_spinBeginTime);
+            {
+                yield return _spinBeginTimeWait;
+            }
 
             float totalAngle = -_spinSpeed * _spinDuration;
 
@@ -244,18 +264,24 @@ namespace NPC
             _spinTween = null;
 
             if (_animator != null)
+            {
                 _animator.SetBool(_activeSpinParameter, false);
+            }
 
             _activeSpinParameter = null;
 
             if (_spinStopTime > 0f)
-                yield return new WaitForSeconds(_spinStopTime);
+            {
+                yield return _spinStopTimeWait;
+            }
         }
 
         private void ReleaseTarget()
         {
             if (!_hasReservation || _targetPoint == null)
+            {
                 return;
+            }
 
             _targetPoint.Release();
 
@@ -265,7 +291,9 @@ namespace NPC
         private void ResetAnimation()
         {
             if (_animator == null)
+            {
                 return;
+            }
 
             _animator.SetBool(Spin01, false);
             _animator.SetBool(Spin02, false);

@@ -89,19 +89,25 @@ namespace Paths
             }
 
             foreach (Vector3 offset in _landingEffectOffsets)
+            {
                 spawner.Play(position + transform.TransformVector(offset));
+            }
         }
 
         private void SetCollisionEnabled(bool value)
         {
             _surface.enabled = value;
             if (_landingColliders == null)
+            {
                 return;
+            }
 
             foreach (Collider landingCollider in _landingColliders)
             {
                 if (landingCollider != null)
+                {
                     landingCollider.enabled = value;
+                }
             }
         }
 
@@ -110,7 +116,9 @@ namespace Paths
             SetCollisionEnabled(true);
             GetComponent<NavMeshModifier>().ignoreFromBuild = !_includeInNavigation;
             if (_landingClip != null && SoundManager.Instance != null)
+            {
                 SoundManager.Instance.PlayHitSound(_landingClip);
+            }
         }
     }
 }

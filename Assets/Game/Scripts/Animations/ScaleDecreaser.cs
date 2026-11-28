@@ -26,7 +26,9 @@ namespace Animations
         private void Awake()
         {
             if (_startScale <= 0)
+            {
                 _startScale = transform.localScale.x;
+            }
         }
 
         public void DecreaseScaleOnHit()

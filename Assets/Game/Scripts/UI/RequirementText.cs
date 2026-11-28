@@ -34,7 +34,9 @@ namespace UI
             EnsureTextComponent();
 
             if (_textMeshPro == null)
+            {
                 return;
+            }
 
             _stringBuilder.Clear();
 
@@ -45,7 +47,9 @@ namespace UI
                     UnloadRequirement requirement = requirements[i];
 
                     if (requirement == null)
+                    {
                         continue;
+                    }
 
                     AppendIcon(requirement.LootType, GetSizePercent());
 
@@ -54,7 +58,9 @@ namespace UI
                     _stringBuilder.Append(requirement.RequiredAmount);
 
                     if (i < requirements.Count - 1)
+                    {
                         _stringBuilder.Append('\n');
+                    }
                 }
             }
 
@@ -76,7 +82,9 @@ namespace UI
         {
             EnsureTextComponent();
             if (_textMeshPro == null)
+            {
                 return;
+            }
 
             _stringBuilder.Clear();
             AppendIcon(type, GetSizePercent());
@@ -91,7 +99,9 @@ namespace UI
         {
             EnsureTextComponent();
             if (_textMeshPro == null || requirements == null)
+            {
                 return;
+            }
 
             _stringBuilder.Clear();
 
@@ -99,7 +109,9 @@ namespace UI
             {
                 TraderRequirement traderRequirement = requirements[i];
                 if (traderRequirement == null)
+                {
                     continue;
+                }
 
                 AppendIcon(traderRequirement.LootType, GetSizePercent());
 
@@ -109,7 +121,9 @@ namespace UI
                 _stringBuilder.Append(' ');
 
                 if (i < requirements.Count - 1)
+                {
                     _stringBuilder.Append('\n');
+                }
             }
 
             _textMeshPro.text = _stringBuilder.ToString();
@@ -120,7 +134,9 @@ namespace UI
         private void EnsureTextComponent()
         {
             if (_textMeshPro == null)
+            {
                 _textMeshPro = GetComponent<TMP_Text>();
+            }
 
             if (_textMeshPro == null)
                 Debug.LogError($"[{nameof(RequirementText)}] TextMeshPro not found.", this);
