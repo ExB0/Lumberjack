@@ -40,7 +40,6 @@ namespace Player
             _startLocalRotation = _transform.localRotation;
         }
 
-
         public void TiltBack()
         {
             PlayRoutine(TiltTo(-_maxAngle, -_maxOffset, _tiltBackDuration));

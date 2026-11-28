@@ -101,7 +101,6 @@ namespace Animations
                 _physicalContinuousRotation.TurnOn();
                 _visuallyContinuousRotation.Play();
 
-
                 if (!loop)
                 {
                     yield break;

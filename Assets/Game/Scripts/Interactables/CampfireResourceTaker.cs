@@ -92,7 +92,6 @@ namespace Interactables
             _requirementIndex = 0;
             _isRunning = true;
 
-          
             if (_view != null)
             {
                 _view.gameObject.SetActive(true);

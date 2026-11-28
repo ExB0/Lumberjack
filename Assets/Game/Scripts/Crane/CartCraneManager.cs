@@ -18,8 +18,7 @@ namespace Crane
             {
                 Debug.LogError(
                     "[CartCraneManager] Не назначены ссылки!",
-                    this
-                );
+                    this);
 
                 return;
             }

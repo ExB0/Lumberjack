@@ -33,8 +33,6 @@ namespace UI
         private bool isShown;
         private Tween currentTween;
 
-        public bool IsShown => isShown;
-
         private void Awake()
         {
             canvasGroup = GetComponent<CanvasGroup>();
@@ -56,7 +54,6 @@ namespace UI
                 Show();
             }
         }
-
 
         public void Show()
         {

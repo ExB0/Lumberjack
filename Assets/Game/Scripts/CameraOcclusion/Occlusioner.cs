@@ -61,8 +61,7 @@ namespace CameraOcclusion
                 direction.normalized,
                 distance,
                 Physics.AllLayers,
-                QueryTriggerInteraction.Ignore
-            );
+                QueryTriggerInteraction.Ignore);
 
             foreach (var hit in hits)
             {

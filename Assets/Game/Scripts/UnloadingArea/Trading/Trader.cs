@@ -19,7 +19,6 @@ namespace UnloadingArea.Trading
         [SerializeField] private List<TraderRequirement> _requirements = new();
 
         [Header("Interaction")]
-        [SerializeField, Min(0f)] private float _interactDistance = 3f;
 
         [Header("Helper")]
         [SerializeField] private Transform _helperSpawnPoint;
@@ -30,7 +29,6 @@ namespace UnloadingArea.Trading
         private bool _isPlayerTrading;
         private bool _hasRewardView;
 
-        public float InteractDistance => _interactDistance;
         public Transform HelperSpawnPoint => _helperSpawnPoint;
         public Transform HelperDeliveryPoint => _helperDeliveryPoint;
         public event Action<BackpackStacks, LootType, int, int> SaleCommitted;
@@ -234,41 +232,6 @@ namespace UnloadingArea.Trading
                 operation.Dispose();
 
                 _isPlayerTrading = false;
-            }
-        }
-
-        private async UniTask<bool> TransferOneAsync(
-            BackpackStacks backpack,
-            LootRequirementBase requirement,
-            PlayerWallet wallet,
-            CancellationToken token)
-        {
-            token.ThrowIfCancellationRequested();
-
-            UniTaskCompletionSource<bool> completionSource = new();
-
-            using CancellationTokenRegistration registration = token.Register(() =>
-                completionSource.TrySetCanceled(token));
-
-            bool started = TryTransferOne(
-                backpack,
-                requirement,
-                wallet,
-                success =>
-                completionSource.TrySetResult(success));
-
-            if (!started)
-            {
-                completionSource.TrySetResult(false);
-            }
-
-            try
-            {
-                return await completionSource.Task;
-            }
-            catch (OperationCanceledException) when (token.IsCancellationRequested)
-            {
-                return false;
             }
         }
 

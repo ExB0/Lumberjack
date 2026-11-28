@@ -111,19 +111,16 @@ namespace Water
                     foamMap.width,
                     foamMap.height,
                     TextureFormat.R8,
-                    false
-                );
+                    false);
 
             texture.ReadPixels(
                 new Rect(
                     0,
                     0,
                     foamMap.width,
-                    foamMap.height
-                ),
+                    foamMap.height),
                 0,
-                0
-            );
+                0);
 
             texture.Apply();
 
@@ -133,15 +130,13 @@ namespace Water
 
             System.IO.File.WriteAllBytes(
                 path,
-                texture.EncodeToPNG()
-            );
+                texture.EncodeToPNG());
 
             RenderTexture.active =
                 previous;
 
             Debug.Log(
-                $"[FoamBaker] Сохранено: {path}"
-            );
+                $"[FoamBaker] Сохранено: {path}");
 
             DestroyImmediate(texture);
         }
@@ -165,8 +160,7 @@ namespace Water
                 Debug.LogWarning(
                     "[FoamBaker] " +
                     "waterCollider или terrainCollider " +
-                    "не назначены."
-                );
+                    "не назначены.");
 
                 return false;
             }
@@ -175,20 +169,17 @@ namespace Water
                 waterCollider.bounds;
 
             bounds.Encapsulate(
-                terrainCollider.bounds
-            );
+                terrainCollider.bounds);
 
             _worldMin =
                 new Vector2(
                     bounds.min.x - padding,
-                    bounds.min.z - padding
-                );
+                    bounds.min.z - padding);
 
             _worldMax =
                 new Vector2(
                     bounds.max.x + padding,
-                    bounds.max.z + padding
-                );
+                    bounds.max.z + padding);
 
             return true;
         }
@@ -212,8 +203,7 @@ namespace Water
                     resolution,
                     resolution,
                     0,
-                    RenderTextureFormat.R8
-                );
+                    RenderTextureFormat.R8);
 
             foamMap.name =
                 "FoamMap";
@@ -259,8 +249,7 @@ namespace Water
                         0,
                         0,
                         0,
-                        byte.MaxValue
-                    );
+                        byte.MaxValue);
             }
 
             int waterHits = 0;
@@ -270,8 +259,7 @@ namespace Water
                 Mathf.Max(
                     1,
                     resolution /
-                    samplesPerAxis
-                );
+                    samplesPerAxis);
 
             for (int y = 0;
                  y < samplesPerAxis;
@@ -301,8 +289,7 @@ namespace Water
                         new(
                             worldX,
                             rayStartHeight,
-                            worldZ
-                        );
+                            worldZ);
 
                     bool water =
                         Physics.Raycast(
@@ -326,8 +313,7 @@ namespace Water
                     bool contact =
                         IsNearTerrain(
                             worldX,
-                            worldZ
-                        );
+                            worldZ);
 
                     if (!contact)
                     {
@@ -340,15 +326,13 @@ namespace Water
                         Mathf.Clamp(
                             (int)(u * resolution),
                             0,
-                            resolution - 1
-                        );
+                            resolution - 1);
 
                     int pixelY =
                         Mathf.Clamp(
                             (int)(v * resolution),
                             0,
-                            resolution - 1
-                        );
+                            resolution - 1);
 
                     for (int by = 0;
                          by < blockSize;
@@ -362,15 +346,13 @@ namespace Water
                                 Mathf.Clamp(
                                     pixelX + bx,
                                     0,
-                                    resolution - 1
-                                );
+                                    resolution - 1);
 
                             int py =
                                 Mathf.Clamp(
                                     pixelY + by,
                                     0,
-                                    resolution - 1
-                                );
+                                    resolution - 1);
 
                             pixels[
                                 py *
@@ -381,8 +363,7 @@ namespace Water
                                     byte.MaxValue,
                                     byte.MaxValue,
                                     byte.MaxValue,
-                                    byte.MaxValue
-                                );
+                                    byte.MaxValue);
                         }
                     }
                 }
@@ -393,8 +374,7 @@ namespace Water
                 Debug.Log(
                     $"[FoamBaker] " +
                     $"water={waterHits}, " +
-                    $"contact={contactHits}"
-                );
+                    $"contact={contactHits}");
             }
 
             Texture2D texture =
@@ -402,12 +382,10 @@ namespace Water
                     resolution,
                     resolution,
                     TextureFormat.R8,
-                    false
-                );
+                    false);
 
             texture.SetPixels32(
-                pixels
-            );
+                pixels);
 
             texture.Apply();
 
@@ -420,13 +398,11 @@ namespace Water
             GL.Clear(
                 true,
                 true,
-                Color.black
-            );
+                Color.black);
 
             Graphics.Blit(
                 texture,
-                foamMap
-            );
+                foamMap);
 
             RenderTexture.active =
                 previous;
@@ -435,8 +411,7 @@ namespace Water
 
             Shader.SetGlobalTexture(
                 FoamMapID,
-                foamMap
-            );
+                foamMap);
 
             Shader.SetGlobalVector(
                 FoamMapMinID,
@@ -444,9 +419,7 @@ namespace Water
                     _worldMin.x,
                     _worldMin.y,
                     0,
-                    0
-                )
-            );
+                    0));
 
             Shader.SetGlobalVector(
                 FoamMapSizeID,
@@ -454,15 +427,12 @@ namespace Water
                     sizeX,
                     sizeZ,
                     0,
-                    0
-                )
-            );
+                    0));
         }
 
         private bool IsNearTerrain(
             float worldX,
-            float worldZ
-        )
+            float worldZ)
         {
             for (int i = 0;
                  i < contactProbes;
@@ -488,8 +458,7 @@ namespace Water
                     new(
                         x,
                         rayStartHeight,
-                        z
-                    );
+                        z);
 
                 bool terrain =
                     Physics.Raycast(

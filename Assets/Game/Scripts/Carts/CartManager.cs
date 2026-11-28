@@ -85,8 +85,7 @@ namespace Carts
                 _cart.transform.DOMoveX(
                     _unloadPoint.position.x,
                     _travelDuration
-                ).SetEase(Ease.InOutQuad)
-            );
+                ).SetEase(Ease.InOutQuad));
 
             _cartSequence.AppendInterval(_waitTimeAtUnload);
 
@@ -109,8 +108,7 @@ namespace Carts
                 _cart.transform.DOMoveX(
                     _initialCartX,
                     _travelDuration
-                ).SetEase(Ease.InOutQuad)
-            );
+                ).SetEase(Ease.InOutQuad));
 
             _cartSequence.OnComplete(() =>
             {

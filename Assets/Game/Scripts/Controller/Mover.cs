@@ -24,7 +24,6 @@ namespace Controller
         private MovementCollisionChecker _collisionChecker;
         private NavMeshMovement _movement;
         private MoverAnimation _animation;
-        private float _speedMultiplier = 1f;
         private bool _wasMoving;
         private bool _isMoving;
         private bool _movementBlocked;
@@ -114,7 +113,7 @@ namespace Controller
             }
 
             float deltaTime = Time.deltaTime;
-            float expectedMovement = GetSpeed() * deltaTime;
+            float expectedMovement = _baseSpeed * deltaTime;
             Vector3 requestedMovement = GetRequestedMovement(expectedMovement);
 
             Vector3 actualMovement = TryMove(requestedMovement);
@@ -167,14 +166,6 @@ namespace Controller
 
             _animation.Update(_isMoving, animationSpeed, deltaTime);
         }
-
-        public void SetSpeedMultiplier(float multiplier) =>
-            _speedMultiplier = Mathf.Max(0f, multiplier);
-
-        public void ResetSpeedMultiplier() =>
-            _speedMultiplier = 1f;
-
-        private float GetSpeed() => _baseSpeed * _speedMultiplier;
 
         private void PublishMovementChanged()
         {

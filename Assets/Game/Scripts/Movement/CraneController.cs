@@ -56,8 +56,6 @@ namespace Movement
         public event Action OnProcessedUnloaded;
         public event Action<float, float> OnWinchMoving;
 
-        public bool IsPaused => _isPaused;
-
         private void Awake()
         {
             _loadTimeWait = new WaitForSeconds(_loadTime);

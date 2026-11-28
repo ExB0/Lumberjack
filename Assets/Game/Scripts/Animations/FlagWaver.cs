@@ -34,7 +34,6 @@ namespace Animations
                 vertices[i] = vertex;
             }
 
-
             mesh.vertices = vertices;
             mesh.RecalculateNormals();
         }

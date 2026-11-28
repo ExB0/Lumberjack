@@ -1,6 +1,5 @@
 using UnityEngine;
 
-
 namespace Animations
 {
     [RequireComponent(typeof(SpriteRenderer))]

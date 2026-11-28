@@ -7,6 +7,7 @@ namespace Paths
 {
     public class FloorFallController : MonoBehaviour
     {
+        private const float ParticleOriginGizmoRadius = 0.15f;
         private const float MinimumFallDistance = 0.0001f;
         private const float ImpactParticleLifetime = 0.5f;
 
@@ -308,7 +309,6 @@ namespace Paths
             }
         }
 
-#if UNITY_EDITOR
         private void OnDrawGizmosSelected()
         {
             Gizmos.color = Color.yellow;
@@ -322,10 +322,9 @@ namespace Paths
                 }
 
                 Vector3 worldPos = segment.transform.TransformPoint(_particleLocalPosition);
-                Gizmos.DrawWireSphere(worldPos, 0.15f);
+                Gizmos.DrawWireSphere(worldPos, ParticleOriginGizmoRadius);
                 Gizmos.DrawLine(segment.transform.position, worldPos);
             }
         }
-#endif
     }
 }

@@ -16,7 +16,6 @@ namespace Spawners
         private ObjectPool<T> _pool;
         private readonly List<T> _active = new();
 
-        public IReadOnlyList<T> Active => _active;
         public T Prefab => _prefab;
 
         protected virtual void Awake()

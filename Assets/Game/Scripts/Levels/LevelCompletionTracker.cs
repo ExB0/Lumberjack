@@ -183,7 +183,6 @@ namespace Levels
                 return;
             }
 
-
             ShowWinWindow();
             PlayWinSound();
         }

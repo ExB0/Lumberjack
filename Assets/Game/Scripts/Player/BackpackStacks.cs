@@ -18,8 +18,6 @@ namespace Player
 
         public event Action<LootType, int> ResourceChanged;
 
-        public Transform StacksRoot => _stacksRoot;
-        
         private int _runtimeCapacity;
         
         public int Capacity =>
@@ -98,7 +96,6 @@ namespace Player
 
             return ResourceTypeCount < MaxResourceTypes;
         }
-        
 
         public void SetCapacity(int capacity)
         {

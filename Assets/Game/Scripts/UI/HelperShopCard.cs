@@ -20,7 +20,6 @@ namespace UI
         [Header("Card")]
         [SerializeField] private GameObject _lockedIcon;
         [SerializeField] private GameObject _purchasedLabel;
-        
 
         private void Awake()
         {

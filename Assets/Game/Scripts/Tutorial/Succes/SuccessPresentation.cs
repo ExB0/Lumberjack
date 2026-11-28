@@ -19,7 +19,6 @@ namespace Tutorial.Succes
             SetScale(Mathf.LerpUnclamped(StartScale, 1f, EaseOutBack(appear)));
         }
 
-
         public void ResetState()
         {
             SetAlpha(0f);

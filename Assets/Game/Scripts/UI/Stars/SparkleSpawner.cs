@@ -47,8 +47,7 @@ namespace UI.Stars
         {
             Vector2 offset = new Vector2(
                 Random.Range(-areaSize.x * 0.5f, areaSize.x * 0.5f),
-                Random.Range(-areaSize.y * 0.5f, areaSize.y * 0.5f)
-            );
+                Random.Range(-areaSize.y * 0.5f, areaSize.y * 0.5f));
 
             Vector3 pos = transform.position + (Vector3)offset;
             GameObject go = Instantiate(sparklePrefab, pos, Quaternion.identity);

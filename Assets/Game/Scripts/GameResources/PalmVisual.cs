@@ -21,6 +21,8 @@ namespace GameResources
         private const float FallAngleSearchStep = 2f;
         private const int ContactAngleRefinementSteps = 7;
         private const float GroundContactClearance = 0.03f;
+        private const float DegreesPerTurn = 360f;
+        private const float RadiansPerTurn = Mathf.PI * 2f;
 
         [SerializeField] private GameObject _stumpPrefab;
         [SerializeField] private Vector3 _cutLocalPosition = new Vector3(0f, 0.35f, 0f);
@@ -52,7 +54,9 @@ namespace GameResources
             _colliders = GetComponentsInChildren<Collider>(true);
             _colliderEnabled = new bool[_colliders.Length];
             for (int i = 0; i < _colliders.Length; i++)
+            {
                 _colliderEnabled[i] = _colliders[i].enabled;
+            }
 
             foreach (MeshFilter filter in GetComponentsInChildren<MeshFilter>(true))
             {
@@ -66,7 +70,10 @@ namespace GameResources
                 {
                     Vector3 point = transform.InverseTransformPoint(filter.transform.TransformPoint(vertices[i]));
                     // The short portion below the cut overlaps the fixed stump.
-                    if (point.y > _cutLocalPosition.y + MinimumSampleHeightAboveCut) _contactSamples.Add(point);
+                    if (point.y > _cutLocalPosition.y + MinimumSampleHeightAboveCut)
+                    {
+                        _contactSamples.Add(point);
+                    }
                 }
             }
         }
@@ -81,10 +88,14 @@ namespace GameResources
             transform.localRotation = _startRotation;
             _shake = DOVirtual.Float(0f, 1f, _shakeDuration, progress =>
             {
-                float angle = Mathf.Sin(progress * Mathf.PI * 2f) * _shakeAngle;
+                float angle = Mathf.Sin(progress * RadiansPerTurn) * _shakeAngle;
                 transform.localRotation = _startRotation * Quaternion.Euler(0f, 0f, angle);
             }).SetEase(Ease.Linear).SetRecyclable(false)
-                .OnComplete(() => { transform.localRotation = _startRotation; _shake = null; });
+                .OnComplete(() =>
+                {
+                    transform.localRotation = _startRotation;
+                    _shake = null;
+                });
             _particles?.PlayAttached(transform, _hitLocalPosition);
         }
 
@@ -102,13 +113,22 @@ namespace GameResources
             if (_stumpPrefab != null)
             {
                 // A sibling survives Resource's sinking and SetActive(false).
-                if (_stump == null) _stump = Instantiate(_stumpPrefab, transform.parent);
+                if (_stump == null)
+                {
+                    _stump = Instantiate(_stumpPrefab, transform.parent);
+                }
+
                 _stump.transform.SetPositionAndRotation(transform.position, transform.rotation);
                 _stump.transform.localScale = transform.localScale;
                 _stump.SetActive(true);
             }
             foreach (Collider collider in _colliders)
-                if (collider != null) collider.enabled = false;
+            {
+                if (collider != null)
+                {
+                    collider.enabled = false;
+                }
+            }
 
             Vector3 origin = transform.position;
             Quaternion rotation = transform.rotation;
@@ -123,18 +143,27 @@ namespace GameResources
                 transform.SetPositionAndRotation(pivot + delta * (origin - pivot), delta * rotation);
             }).SetEase(Ease.InQuad));
             _fall.AppendInterval(Mathf.Max(0f, _destroyDelay));
-            _fall.OnComplete(() => { _fall = null; onComplete?.Invoke(); });
+            _fall.OnComplete(() =>
+            {
+                _fall = null;
+                onComplete?.Invoke();
+            });
         }
 
         private Vector3 GetFallDirection(Vector3 pivot)
         {
             float top = _cutLocalPosition.y;
-            foreach (Vector3 point in _contactSamples) top = Mathf.Max(top, point.y);
+            foreach (Vector3 point in _contactSamples)
+            {
+                top = Mathf.Max(top, point.y);
+            }
+
+            float crownStart = Mathf.Lerp(_cutLocalPosition.y, top, CrownStartFraction);
             Vector3 crown = Vector3.zero;
             int count = 0;
             foreach (Vector3 point in _contactSamples)
             {
-                if (point.y < Mathf.Lerp(_cutLocalPosition.y, top, CrownStartFraction))
+                if (point.y < crownStart)
                 {
                     continue;
                 }
@@ -152,15 +181,22 @@ namespace GameResources
                     return Quaternion.AngleAxis(UnityEngine.Random.Range(MinimumLeanYawDegrees, MaximumLeanYawDegrees), Vector3.up) * lean.normalized;
                 }
             }
-            return Quaternion.Euler(0f, UnityEngine.Random.Range(0f, 360f), 0f) * Vector3.forward;
+            return Quaternion.Euler(0f, UnityEngine.Random.Range(0f, DegreesPerTurn), 0f) * Vector3.forward;
         }
 
         private float FindContactAngle(Vector3 pivot, Vector3 axis, float groundY)
         {
-            if (_contactSamples.Count == 0) return Mathf.Min(FallbackFallAngle, _maximumFallAngle);
-            var offsets = new Vector3[_contactSamples.Count];
+            if (_contactSamples.Count == 0)
+            {
+                return Mathf.Min(FallbackFallAngle, _maximumFallAngle);
+            }
+
+            Vector3[] offsets = new Vector3[_contactSamples.Count];
             for (int i = 0; i < offsets.Length; i++)
+            {
                 offsets[i] = transform.TransformPoint(_contactSamples[i]) - pivot;
+            }
+
             float previous = 0f;
             for (float angle = FallAngleSearchStep; angle <= _maximumFallAngle + FallAngleSearchStep; angle += FallAngleSearchStep)
             {
@@ -170,8 +206,14 @@ namespace GameResources
                     for (int step = 0; step < ContactAngleRefinementSteps; step++)
                     {
                         float middle = (previous + current) * 0.5f;
-                        if (TouchesGround(middle, pivot, axis, offsets, groundY)) current = middle;
-                        else previous = middle;
+                        if (TouchesGround(middle, pivot, axis, offsets, groundY))
+                        {
+                            current = middle;
+                        }
+                        else
+                        {
+                            previous = middle;
+                        }
                     }
                     return previous;
                 }
@@ -184,7 +226,13 @@ namespace GameResources
         {
             Quaternion delta = Quaternion.AngleAxis(angle, axis);
             foreach (Vector3 offset in offsets)
-                if ((pivot + delta * offset).y < groundY + GroundContactClearance) return true;
+            {
+                if ((pivot + delta * offset).y < groundY + GroundContactClearance)
+                {
+                    return true;
+                }
+            }
+
             return false;
         }
 
@@ -192,18 +240,30 @@ namespace GameResources
         {
             StopTweens();
             _destroying = false;
-            if (_stump != null) _stump.SetActive(false);
+            if (_stump != null)
+            {
+                _stump.SetActive(false);
+            }
+
             transform.SetLocalPositionAndRotation(_startPosition, _startRotation);
             transform.localScale = _startScale;
             for (int i = 0; i < _colliders.Length; i++)
-                if (_colliders[i] != null) _colliders[i].enabled = _colliderEnabled[i];
+            {
+                if (_colliders[i] != null)
+                {
+                    _colliders[i].enabled = _colliderEnabled[i];
+                }
+            }
         }
 
         private void OnDisable() => StopTweens();
         private void OnDestroy()
         {
             StopTweens();
-            if (_stump != null) Destroy(_stump);
+            if (_stump != null)
+            {
+                Destroy(_stump);
+            }
         }
 
         private void StopTweens()

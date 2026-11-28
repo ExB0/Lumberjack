@@ -67,14 +67,12 @@ namespace Butterfly
 
             float noise = Mathf.PerlinNoise(
                 _noiseOffset,
-                Time.time * _trajectoryChangeSpeed
-            );
+                Time.time * _trajectoryChangeSpeed);
 
             float currentRadius = _flightRadius * Mathf.Lerp(
                 _minRadiusMultiplier,
                 _maxRadiusMultiplier,
-                noise
-            );
+                noise);
 
             float angle = _phase;
 
@@ -98,8 +96,7 @@ namespace Butterfly
             Vector3 targetPosition = _zoneCenter.position + new Vector3(
                 x,
                 height,
-                z
-            );
+                z);
 
             transform.position = targetPosition;
         }
@@ -120,14 +117,12 @@ namespace Butterfly
                 Quaternion.Euler(_modelForwardOffset);
 
             float rotationFactor = 1f - Mathf.Exp(
-                -_rotationSpeed * Time.deltaTime
-            );
+                -_rotationSpeed * Time.deltaTime);
 
             transform.rotation = Quaternion.Slerp(
                 transform.rotation,
                 targetRotation,
-                rotationFactor
-            );
+                rotationFactor);
         }
 
         private void OnDrawGizmosSelected()

@@ -34,8 +34,6 @@ namespace Player
         private float _catchTimer;
         private bool _initialized;
 
-        public Transform CurrentButterfly => _currentButterfly;
-
         private void Start()
         {
             if (_characterRoot == null || _rightHandTarget == null)
@@ -149,36 +147,30 @@ namespace Player
 
             float distance = Vector3.Distance(
                 _characterRoot.position,
-                butterfly.position
-            );
+                butterfly.position);
 
             float closeness = 1f - Mathf.Clamp01(
-                distance / Mathf.Max(MinimumReachDistance, _reachStartDistance)
-            );
+                distance / Mathf.Max(MinimumReachDistance, _reachStartDistance));
 
             Vector3 reachPosition = butterfly.position;
 
             reachPosition.y = Mathf.Min(
                 butterfly.position.y,
-                _characterRoot.position.y + _maxReachHeight
-            );
+                _characterRoot.position.y + _maxReachHeight);
 
             Vector3 desiredPosition = Vector3.Lerp(
                 handHomeWorld,
                 reachPosition,
-                closeness
-            );
+                closeness);
 
             _rightHandTarget.position = Vector3.Lerp(
                 _rightHandTarget.position,
                 desiredPosition,
-                1f - Mathf.Exp(-_handMoveSpeed * Time.deltaTime)
-            );
+                1f - Mathf.Exp(-_handMoveSpeed * Time.deltaTime));
 
             float handDistance = Vector3.Distance(
                 _rightHandTarget.position,
-                butterfly.position
-            );
+                butterfly.position);
 
             if (handDistance <= _catchDistance)
             {
@@ -203,8 +195,7 @@ namespace Player
             _rightHandTarget.position = Vector3.Lerp(
                 _rightHandTarget.position,
                 homePosition,
-                1f - Mathf.Exp(-_handReturnSpeed * Time.deltaTime)
-            );
+                1f - Mathf.Exp(-_handReturnSpeed * Time.deltaTime));
 
             _catchTimer = 0f;
         }

@@ -49,7 +49,6 @@ namespace Room
                 item.Setup(this, _roomCamera);
             }
 
-
             _bridge.SetActive(true);
         }
 
@@ -106,7 +105,6 @@ namespace Room
             {
                 Debug.LogWarning("RoomSearchManager: Кошелек игрока не назначен в инспекторе, награда не выдана!");
             }
-
 
             _mainCamera.gameObject.SetActive(true);
 

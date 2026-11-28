@@ -62,7 +62,6 @@ namespace Helper
 
         public HelperState State { get; private set; }
 
-        public Trader HomeTrader => _trader;
         public Collector Collector => _collector;
 
         private void Awake()
@@ -204,7 +203,6 @@ namespace Helper
                 _collector.BackpackStacks.SetCapacity(capacity);
             }
         }
-        
 
         private async UniTask RunAsync(
             CancellationTokenSource operation)

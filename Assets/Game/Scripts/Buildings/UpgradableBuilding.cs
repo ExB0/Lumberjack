@@ -54,8 +54,6 @@ namespace Buildings
         public bool IsReady => _currentVisual != null;
         public BackpackStacks Backpack => _backpack;
 
-        public GameObject CurrentVisual => _currentVisual;
-
         public BuildingUpgradeStage NextStage =>
             _stages != null && Level >= 0 && Level < _stages.Count
                 ? _stages[Level]
@@ -372,8 +370,6 @@ namespace Buildings
             return hintPos;
         }
 
-
-
         public float CalculateFitFOV(Camera cam, float padding = 1.2f)
         {
             if (cam == null || _currentVisual == null)
@@ -436,8 +432,7 @@ namespace Buildings
                     {
                         corners[index++] = center + Vector3.Scale(
                             extents,
-                            new Vector3(x, y, z)
-                        );
+                            new Vector3(x, y, z));
                     }
                 }
             }
@@ -447,8 +442,7 @@ namespace Buildings
                 Vector3 cameraPosition = new Vector3(
                     originalPosition.x,
                     originalPosition.y,
-                    cameraZ
-                );
+                    cameraZ);
 
                 foreach (Vector3 corner in corners)
                 {
@@ -541,8 +535,7 @@ namespace Buildings
                 camTransform.position = new Vector3(
                     originalPosition.x,
                     originalPosition.y,
-                    direction < 0f ? minZ : maxZ
-                );
+                    direction < 0f ? minZ : maxZ);
             }
 
             return targetFOV;

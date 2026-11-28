@@ -13,14 +13,6 @@ namespace Tutorial
             }
         }
 
-        public static bool IsDesktopDevice
-        {
-            get
-            {
-                return YG2.envir.isDesktop;
-            }
-        }
-
         public static string DeviceType
         {
             get

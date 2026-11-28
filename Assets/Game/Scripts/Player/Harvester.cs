@@ -144,7 +144,6 @@ namespace Player
             StartHarvesting(resource);
         }
 
-#if UNITY_EDITOR
         private void OnDrawGizmosSelected()
         {
             Gizmos.color = Color.yellow;
@@ -153,7 +152,6 @@ namespace Player
                 GetRayOrigin(),
                 transform.forward * _detectRange);
         }
-#endif
 
         public void AnimationHit()
         {

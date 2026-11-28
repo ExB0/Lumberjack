@@ -35,8 +35,6 @@ namespace Animations
         private Quaternion _placementRotation = Quaternion.identity;
         private Quaternion _prefabRotation;
 
-        public Quaternion PrefabRotation => _prefabRotation;
-
         private void Awake()
         {
             _prefabRotation = transform.localRotation;

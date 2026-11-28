@@ -21,8 +21,6 @@ namespace Carts
 
         private Queue<Block> _blocksQueue;
 
-        public int BlocksCount => _blocksQueue.Count;
-
         public event Action OnCartEmpty;
 
         private void Awake()

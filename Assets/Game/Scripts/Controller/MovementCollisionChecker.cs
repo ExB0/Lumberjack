@@ -47,8 +47,7 @@ namespace Controller
 
             float halfSegment = Mathf.Max(
                 0f,
-                _agent.height * 0.5f - radius
-            );
+                _agent.height * 0.5f - radius);
 
             Vector3 center = _moverTransform.position +
                 Vector3.up * (_agent.baseOffset + _agent.height * 0.5f);
@@ -64,8 +63,7 @@ namespace Controller
                 _hits,
                 distance + Clearance,
                 _obstacleMask,
-                QueryTriggerInteraction.Ignore
-            );
+                QueryTriggerInteraction.Ignore);
 
             float nearestDistance = distance + Clearance;
 
@@ -115,8 +113,7 @@ namespace Controller
 
             float safeDistance = Mathf.Max(
                 0f,
-                nearestDistance - Clearance
-            );
+                nearestDistance - Clearance);
 
             return direction * Mathf.Min(distance, safeDistance);
         }
