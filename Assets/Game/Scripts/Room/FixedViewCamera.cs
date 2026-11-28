@@ -5,13 +5,11 @@ namespace Room
     [RequireComponent(typeof(Camera))]
     public class FixedViewCamera : MonoBehaviour
     {
-        public enum LockMode { LockWidth, LockHeight }
-
-        [Header("Настройки фиксации")]
-        [Tooltip("Что фиксируем: ширину обзора (чтобы не обрезало по бокам) или высоту (чтобы не обрезало сверху/снизу)")]
+        [Header("РќР°СЃС‚СЂРѕР№РєРё С„РёРєСЃР°С†РёРё")]
+        [Tooltip("Р§С‚Рѕ С„РёРєСЃРёСЂСѓРµРј: С€РёСЂРёРЅСѓ РѕР±Р·РѕСЂР° (С‡С‚РѕР±С‹ РЅРµ РѕР±СЂРµР·Р°Р»Рѕ РїРѕ Р±РѕРєР°Рј) РёР»Рё РІС‹СЃРѕС‚Сѓ (С‡С‚РѕР±С‹ РЅРµ РѕР±СЂРµР·Р°Р»Рѕ СЃРІРµСЂС…Сѓ/СЃРЅРёР·Сѓ)")]
         [SerializeField] private LockMode _lockMode = LockMode.LockWidth;
 
-        [Tooltip("Эталонное разрешение, при котором вы настраивали камеру (например, 1920x1080)")]
+        [Tooltip("Р­С‚Р°Р»РѕРЅРЅРѕРµ СЂР°Р·СЂРµС€РµРЅРёРµ, РїСЂРё РєРѕС‚РѕСЂРѕРј РІС‹ РЅР°СЃС‚СЂР°РёРІР°Р»Рё РєР°РјРµСЂСѓ (РЅР°РїСЂРёРјРµСЂ, 1920x1080)")]
         [SerializeField] private Vector2 _referenceResolution = new Vector2(1920f, 1080f);
 
         private Camera _camera;
@@ -20,6 +18,8 @@ namespace Room
         private float _referenceAspect;
         private int _lastScreenWidth;
         private int _lastScreenHeight;
+
+        public enum LockMode { LockWidth, LockHeight }
 
         private void Awake()
         {

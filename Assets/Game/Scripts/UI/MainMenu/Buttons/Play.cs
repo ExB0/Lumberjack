@@ -2,31 +2,12 @@ using UnityEngine;
 
 namespace UI.MainMenu.Buttons
 {
-    public class Play : MenuButton
+    public class Play : CanvasMenuButton
     {
         [SerializeField] private LevelSelectionController _levelSelectionController;
 
-        private SmoothCanvas _targetCanvas;
+        protected override Component Target => _levelSelectionController;
 
-        protected override void Awake()
-        {
-            base.Awake();
-
-            if (_levelSelectionController == null)
-            {
-                Debug.LogError($"[{name}] LevelSelectionController не назначен!", this);
-                return;
-            }
-
-            if (!_levelSelectionController.TryGetComponent(out _targetCanvas))
-            {
-                Debug.LogError($"[{name}] На LevelSelectionController нет SmoothCanvas!", this);
-            }
-        }
-
-        public override void OnClick()
-        {
-            SwitchTo(_targetCanvas);
-        }
+        protected override bool HideWithoutTarget => false;
     }
 }

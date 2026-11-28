@@ -7,13 +7,13 @@ namespace Animations
     {
         private const float DegreesPerTurn = 360f;
 
-        [Tooltip("��� ��������. ������ Z (0, 0, 1) ��� X (1, 0, 0). ������� �� ������.")]
+        [Tooltip("Локальная ось вращения. Для большинства моделей подходит Z (0, 0, 1) или X (1, 0, 0).")]
         [SerializeField] private Vector3 _rotationAxis = new Vector3(0, 0, 1);
 
-        [Tooltip("�������� �������� (� �������� � �������)")]
+        [Tooltip("Скорость вращения в градусах в секунду.")]
         [SerializeField] private float _degreesPerSecond = 90f;
 
-        [Tooltip("� ����� ������� �������: true - �� �������, false - ������")]
+        [Tooltip("Вращать по часовой стрелке.")]
         [SerializeField] private bool _clockwise = true;
 
         private Tween _rotationTween;
@@ -21,9 +21,22 @@ namespace Animations
 
         private void Start()
         {
-                _propellerTransform = transform;
+            _propellerTransform = transform;
 
             StartRotation();
+        }
+
+        private void OnValidate()
+        {
+            if (Application.isPlaying && _propellerTransform != null)
+            {
+                StartRotation();
+            }
+        }
+
+        private void OnDestroy()
+        {
+            _rotationTween?.Kill();
         }
 
         private void StartRotation()
@@ -44,19 +57,6 @@ namespace Animations
                 .DOLocalRotate(finalRotation, duration, RotateMode.LocalAxisAdd)
                 .SetEase(Ease.Linear)
                 .SetLoops(-1, LoopType.Restart);
-        }
-
-        private void OnValidate()
-        {
-            if (Application.isPlaying && _propellerTransform != null)
-            {
-                StartRotation();
-            }
-        }
-
-        private void OnDestroy()
-        {
-            _rotationTween?.Kill();
         }
     }
 }

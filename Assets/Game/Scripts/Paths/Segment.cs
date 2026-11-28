@@ -5,21 +5,28 @@ namespace Paths
     public class Segment : MonoBehaviour
     {
         private const int RectangleSideCount = 4;
-
         private const int MaxRejectionAttempts = 32;
 
-        [Header("Îáëàñòü ñïàâíà ÷àñòèö (ïðÿìîóãîëüíèê)")]
-        [Tooltip("Ñìåùåíèå öåíòðà îáëàñòè îòíîñèòåëüíî ñåãìåíòà (ëîêàëüíî)")]
+        [Header("ÐžÐ±Ð»Ð°ÑÑ‚ÑŒ ÑÐ¿Ð°Ð²Ð½Ð° Ñ‡Ð°ÑÑ‚Ð¸Ñ† (Ð¿Ñ€ÑÐ¼Ð¾ÑƒÐ³Ð¾Ð»ÑŒÐ½Ð¸Ðº)")]
+        [Tooltip("Ð¡Ð¼ÐµÑ‰ÐµÐ½Ð¸Ðµ Ñ†ÐµÐ½Ñ‚Ñ€Ð° Ð¾Ð±Ð»Ð°ÑÑ‚Ð¸ Ð¾Ñ‚Ð½Ð¾ÑÐ¸Ñ‚ÐµÐ»ÑŒÐ½Ð¾ ÑÐµÐ³Ð¼ÐµÐ½Ñ‚Ð° (Ð»Ð¾ÐºÐ°Ð»ÑŒÐ½Ð¾)")]
         [SerializeField] private Vector3 _spawnOffset = Vector3.zero;
 
-        [Tooltip("Âíåøíèé ðàçìåð ïðÿìîóãîëüíèêà: X = øèðèíà, Y = äëèíà (ïî îñÿì X è Z)")]
+        [Tooltip("Ð’Ð½ÐµÑˆÐ½Ð¸Ð¹ Ñ€Ð°Ð·Ð¼ÐµÑ€ Ð¿Ñ€ÑÐ¼Ð¾ÑƒÐ³Ð¾Ð»ÑŒÐ½Ð¸ÐºÐ°: X = ÑˆÐ¸Ñ€Ð¸Ð½Ð°, Y = Ð´Ð»Ð¸Ð½Ð° (Ð¿Ð¾ Ð¾ÑÑÐ¼ X Ð¸ Z)")]
         [SerializeField] private Vector2 _outerSize = new(3f, 3f);
 
-        [Tooltip("Âíóòðåííèé ðàçìåð ïðÿìîóãîëüíèêà: X = øèðèíà, Y = äëèíà. Áëèæå ÷àñòèöû íå ñïàâíÿòñÿ")]
+        [Tooltip("Ð’Ð½ÑƒÑ‚Ñ€ÐµÐ½Ð½Ð¸Ð¹ Ñ€Ð°Ð·Ð¼ÐµÑ€ Ð¿Ñ€ÑÐ¼Ð¾ÑƒÐ³Ð¾Ð»ÑŒÐ½Ð¸ÐºÐ°: X = ÑˆÐ¸Ñ€Ð¸Ð½Ð°, Y = Ð´Ð»Ð¸Ð½Ð°. Ð‘Ð»Ð¸Ð¶Ðµ Ñ‡Ð°ÑÑ‚Ð¸Ñ†Ñ‹ Ð½Ðµ ÑÐ¿Ð°Ð²Ð½ÑÑ‚ÑÑ")]
         [SerializeField] private Vector2 _innerSize = new(1f, 1f);
 
-        [Tooltip("Ðàçáðîñ ïî âûñîòå (Y)")]
+        [Tooltip("Ð Ð°Ð·Ð±Ñ€Ð¾Ñ Ð¿Ð¾ Ð²Ñ‹ÑÐ¾Ñ‚Ðµ (Y)")]
         [SerializeField, Min(0f)] private float _heightScatter = 0.2f;
+
+        private enum RectSide
+        {
+            Top = 0,
+            Bottom = 1,
+            Right = 2,
+            Left = 3,
+        }
 
         public Vector3 GetParticleSpawnPoint()
         {
@@ -74,13 +81,20 @@ namespace Paths
             float tX = Random.Range(-halfSize.x, halfSize.x);
             float tY = Random.Range(-halfSize.y, halfSize.y);
 
-            return side switch
+            switch (side)
             {
-                RectSide.Top => new Vector2(tX, halfSize.y),
-                RectSide.Bottom => new Vector2(tX, -halfSize.y),
-                RectSide.Right => new Vector2(halfSize.x, tY),
-                _ => new Vector2(-halfSize.x, tY),
-            };
+                case RectSide.Top:
+                    return new Vector2(tX, halfSize.y);
+
+                case RectSide.Bottom:
+                    return new Vector2(tX, -halfSize.y);
+
+                case RectSide.Right:
+                    return new Vector2(halfSize.x, tY);
+
+                default:
+                    return new Vector2(-halfSize.x, tY);
+            }
         }
 
         private static RectSide GetRandomRectSide()
@@ -93,14 +107,6 @@ namespace Paths
             return new Vector2(
                 Mathf.Min(inner.x, outer.x),
                 Mathf.Min(inner.y, outer.y));
-        }
-
-        private enum RectSide
-        {
-            Top = 0,
-            Bottom = 1,
-            Right = 2,
-            Left = 3,
         }
     }
 }

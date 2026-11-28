@@ -7,14 +7,14 @@ namespace Carts
 {
     public class CartManager : MonoBehaviour
     {
-        [Header("Ссылки")]
+        [Header("РЎСЃС‹Р»РєРё")]
         [SerializeField] private Cart _cart;
 
-        [Tooltip("Точка разгрузки тележки")]
+        [Tooltip("РўРѕС‡РєР° СЂР°Р·РіСЂСѓР·РєРё С‚РµР»РµР¶РєРё")]
         [SerializeField] private Transform _unloadPoint;
         [SerializeField] private Voiceover _voiceover;
 
-        [Header("Настройки движения")]
+        [Header("РќР°СЃС‚СЂРѕР№РєРё РґРІРёР¶РµРЅРёСЏ")]
         [SerializeField] private float _travelDuration = 3f;
         [SerializeField] private float _waitTimeAtUnload = 2f;
 
@@ -22,7 +22,7 @@ namespace Carts
         private bool _isProcessing;
         private Sequence _cartSequence;
 
-        public event Action OnCartReady;
+        public event Action BecameReady;
 
         private void Awake()
         {
@@ -36,7 +36,7 @@ namespace Carts
         {
             if (_cart != null)
             {
-                _cart.OnCartEmpty += HandleCartEmpty;
+                _cart.Emptied += OnCartEmptied;
             }
         }
 
@@ -44,24 +44,24 @@ namespace Carts
         {
             if (_cart == null)
             {
-                Debug.LogError("[CartManager] Телега не назначена!", this);
+                Debug.LogError("[CartManager] РўРµР»РµРіР° РЅРµ РЅР°Р·РЅР°С‡РµРЅР°!", this);
                 return;
             }
 
-            OnCartReady?.Invoke();
+            BecameReady?.Invoke();
         }
 
         private void OnDisable()
         {
             if (_cart != null)
             {
-                _cart.OnCartEmpty -= HandleCartEmpty;
+                _cart.Emptied -= OnCartEmptied;
             }
 
             _cartSequence?.Kill();
         }
 
-        private void HandleCartEmpty()
+        private void OnCartEmptied()
         {
             if (_isProcessing)
             {
@@ -70,7 +70,7 @@ namespace Carts
 
             if (_cart == null || _unloadPoint == null)
             {
-                Debug.LogError("[CartManager] Не назначены ссылки!", this);
+                Debug.LogError("[CartManager] РќРµ РЅР°Р·РЅР°С‡РµРЅС‹ СЃСЃС‹Р»РєРё!", this);
                 return;
             }
 
@@ -118,7 +118,7 @@ namespace Carts
             {
                 _isProcessing = false;
 
-                OnCartReady?.Invoke();
+                BecameReady?.Invoke();
 
                 if (_voiceover != null)
                 {

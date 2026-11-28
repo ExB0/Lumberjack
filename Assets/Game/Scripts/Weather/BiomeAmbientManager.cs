@@ -11,15 +11,17 @@ namespace Weather
         private const float MinimumGustMultiplier = 0.15f;
         private const float GustSharpness = 2f;
         private const float IntensityChangePerSecond = 2f;
-
         private const float IntensityEpsilon = 0.01f;
 
         [Header("References")]
         [SerializeField] private Transform _target;
+
         [Header("Settings")]
         [SerializeField] private bool _gusts = true;
+
         [SerializeField] private float _teleportThreshold = 35f;
-        [Tooltip("Радиус плавного затухания частиц за пределами коллайдера")]
+
+        [Tooltip("Р Р°РґРёСѓСЃ РїР»Р°РІРЅРѕРіРѕ Р·Р°С‚СѓС…Р°РЅРёСЏ С‡Р°СЃС‚РёС† Р·Р° РїСЂРµРґРµР»Р°РјРё РєРѕР»Р»Р°Р№РґРµСЂР°")]
         [SerializeField] private float _fadeDistance = 10f;
 
         private BiomeType _currentBiomeType = BiomeType.None;
@@ -29,7 +31,7 @@ namespace Weather
         private bool _hasPreviousPosition;
         private bool _isForced;
 
-        public event Action<BiomeType> OnBiomeChanged;
+        public event Action<BiomeType> BiomeChanged;
 
         private void Awake()
         {
@@ -47,7 +49,7 @@ namespace Weather
 
             if (_biomes.Count == 0)
             {
-                Debug.LogWarning("Не найдено ни одного объекта с компонентом BiomeAmbientData!");
+                Debug.LogWarning("РќРµ РЅР°Р№РґРµРЅРѕ РЅРё РѕРґРЅРѕРіРѕ РѕР±СЉРµРєС‚Р° СЃ РєРѕРјРїРѕРЅРµРЅС‚РѕРј BiomeAmbientData!");
             }
 
             _currentIntensities = new float[_biomes.Count];
@@ -59,6 +61,33 @@ namespace Weather
 
         private void OnDisable() =>
             ClearAll();
+
+        private void LateUpdate()
+        {
+            if (!_target || _biomes.Count == 0)
+            {
+                return;
+            }
+
+            Vector3 position = _target.position;
+
+            if (IsTeleport(position))
+            {
+                ClearAll();
+            }
+
+            _previousPosition = position;
+            _hasPreviousPosition = true;
+
+            float gust = CalculateGust();
+
+            if (!_isForced)
+            {
+                SetBiome(FindDominantBiome(position));
+            }
+
+            UpdateBiomes(position, gust);
+        }
 
         public void ForceBiome(BiomeType type)
         {
@@ -75,7 +104,7 @@ namespace Weather
 
             _currentBiomeType = newType;
 
-            OnBiomeChanged?.Invoke(_currentBiomeType);
+            BiomeChanged?.Invoke(_currentBiomeType);
         }
 
         private void ClearAll()
@@ -108,33 +137,6 @@ namespace Weather
             }
         }
 
-        private void LateUpdate()
-        {
-            if (!_target || _biomes.Count == 0)
-            {
-                return;
-            }
-
-            Vector3 position = _target.position;
-
-            if (IsTeleport(position))
-            {
-                ClearAll();
-            }
-
-            _previousPosition = position;
-            _hasPreviousPosition = true;
-
-            float gust = CalculateGust();
-
-            if (!_isForced)
-            {
-                SetBiome(FindDominantBiome(position));
-            }
-
-            UpdateBiomes(position, gust);
-        }
-
         private bool IsTeleport(Vector3 position)
         {
             return _hasPreviousPosition && (position - _previousPosition).sqrMagnitude > _teleportThreshold * _teleportThreshold;
@@ -151,6 +153,7 @@ namespace Weather
 
             return Mathf.Lerp(MinimumGustMultiplier, 1f, Mathf.Pow(wave, GustSharpness));
         }
+
         private BiomeType FindDominantBiome(Vector3 position)
         {
             BiomeType bestBiome = BiomeType.None;
@@ -251,15 +254,5 @@ namespace Weather
 
             return 1f - Mathf.Clamp01(distance / _fadeDistance);
         }
-    }
-
-    public enum BiomeType
-    {
-        None = 0,
-        Tropical = 1,
-        Snowy = 2,
-        Desert = 3,
-        Forest = 4,
-        AmberCove = 5
     }
 }

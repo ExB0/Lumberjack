@@ -13,7 +13,9 @@ namespace Controller
 
         [Header("Настройки камеры")]
         [SerializeField] private float _height = 20;
+
         [SerializeField] private float _distance = 20;
+
         [SerializeField] private float _smoothSpeed = 10f;
 
         [Header("Поворот")]
@@ -21,7 +23,6 @@ namespace Controller
 
         private Transform _targetTransform;
         private Transform _cameraTransform;
-
         private Vector3 _shakeOffset;
         private float _shakeRoll;
         private Tween _shakeTween;
@@ -62,6 +63,11 @@ namespace Controller
             LookAtTarget();
 
             _cameraTransform.rotation *= Quaternion.Euler(0f, 0f, _shakeRoll);
+        }
+
+        private void OnDestroy()
+        {
+            _shakeTween?.Kill();
         }
 
         public void Shake(float duration,
@@ -115,11 +121,6 @@ namespace Controller
             {
                 _cameraTransform.rotation = Quaternion.LookRotation(direction, Vector3.up);
             }
-        }
-
-        private void OnDestroy()
-        {
-            _shakeTween?.Kill();
         }
     }
 }

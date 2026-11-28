@@ -7,7 +7,7 @@ namespace Animations
     [RequireComponent(typeof(Animator))]
     public class HammerSequence : MonoBehaviour
     {
-        private readonly WaitForSeconds HammerReturnDelay = new WaitForSeconds(1f);
+        private readonly WaitForSeconds _hammerReturnDelay = new WaitForSeconds(1f);
 
         private const string IsHammering = nameof(IsHammering);
 
@@ -27,7 +27,7 @@ namespace Animations
         {
             if (_scaleDecreaser != null)
             {
-                _scaleDecreaser.OnTargetScaleReached += StopHammerRoutine;
+                _scaleDecreaser.TargetScaleReached += StopHammerRoutine;
             }
         }
 
@@ -36,7 +36,7 @@ namespace Animations
 
             if (_scaleDecreaser != null)
             {
-                _scaleDecreaser.OnTargetScaleReached -= StopHammerRoutine;
+                _scaleDecreaser.TargetScaleReached -= StopHammerRoutine;
             }
         }
 
@@ -69,7 +69,7 @@ namespace Animations
 
         private IEnumerator WaitToReturn()
         {
-            yield return HammerReturnDelay;
+            yield return _hammerReturnDelay;
             StopHammered?.Invoke();
         }
     }

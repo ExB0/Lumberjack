@@ -8,13 +8,17 @@ namespace UI
 {
     public sealed class LevelObjectivesView : MonoBehaviour
     {
+        private readonly List<LevelObjectiveRowView> _rows = new();
+
         [Header("References")]
         [SerializeField] private LevelObjectivesTracker _tracker;
+
         [SerializeField] private Transform _content;
+
         [SerializeField] private LevelObjectiveRowView _rowPrefab;
+
         [SerializeField] private TMP_Text _completionText;
 
-        private readonly List<LevelObjectiveRowView> _rows = new();
         private bool _hasBuiltRows;
 
         private void Awake()
@@ -55,16 +59,6 @@ namespace UI
         }
 
         public void Open()
-        {
-            Refresh();
-        }
-
-        private void OnLanguageChanged(string language)
-        {
-            Refresh();
-        }
-
-        private void OnProgressChanged(LevelObjectiveState _)
         {
             Refresh();
         }
@@ -117,6 +111,16 @@ namespace UI
             {
                 _completionText.text = $"{completedCount} / {objectives.Count}";
             }
+        }
+
+        private void OnLanguageChanged(string language)
+        {
+            Refresh();
+        }
+
+        private void OnProgressChanged(LevelObjectiveState _)
+        {
+            Refresh();
         }
     }
 }

@@ -47,7 +47,7 @@ namespace Levels
 
             if (_objectiveCompletionToast != null)
             {
-                _objectiveCompletionToast.Finished += CompleteLevel;
+                _objectiveCompletionToast.Finished += OnObjectiveToastFinished;
             }
 
             foreach (UnloadZone zone in _unloadZones)
@@ -78,7 +78,7 @@ namespace Levels
 
             if (_objectiveCompletionToast != null)
             {
-                _objectiveCompletionToast.Finished -= CompleteLevel;
+                _objectiveCompletionToast.Finished -= OnObjectiveToastFinished;
             }
         }
 
@@ -113,40 +113,15 @@ namespace Levels
                 return;
             }
 
-            if (_catalog == null)
-            {
-                Debug.LogError(
-                    "LevelCompletionTracker: LevelCatalog is not assigned.",
-                    this);
-
-                return;
-            }
-
-            LevelDefinition level =
-                _catalog.GetByIndex(_levelIndex);
-
-            if (level == null)
-            {
-                Debug.LogError(
-                    $"LevelCompletionTracker: level {_levelIndex} is missing in LevelCatalog.",
-                    this);
-
-                return;
-            }
-
-            if (!LevelProgressService.IsUnlocked(_levelIndex))
-            {
-                Debug.LogError(
-                    $"LevelCompletionTracker: level {_levelIndex} is locked. Check Level Index.",
-                    this);
-
-                return;
-            }
-
-            CompleteLevel(level);
+            TryCompleteLevel();
         }
 
         private void OnAllObjectivesCompleted()
+        {
+            TryCompleteLevel();
+        }
+
+        private void TryCompleteLevel()
         {
             if (_catalog == null)
             {
@@ -182,7 +157,7 @@ namespace Levels
             LevelProgressService.CompleteLevel(_levelIndex, score);
         }
 
-        private void CompleteLevel()
+        private void OnObjectiveToastFinished()
         {
             if (_isCompleted == false)
             {

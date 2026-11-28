@@ -15,15 +15,17 @@ namespace UnloadingArea
 
         [Header("Transfer Animation")]
         [SerializeField, Min(0f)] private float _jumpHeight = 2f;
+
         [SerializeField, Min(MinimumDuration)] private float _duration = 0.3f;
+
         [SerializeField, Min(MinimumDuration)] private float _betweenItemsDelay = 0.1f;
 
         private readonly List<LootItem> _activeItems = new();
+
         private int _activeTransfers;
 
         protected float Duration => _duration;
         protected float BetweenItemsDelay => _betweenItemsDelay;
-
         protected bool HasActiveTransfers => _activeTransfers > 0;
 
         protected virtual void OnDisable()
@@ -124,19 +126,6 @@ namespace UnloadingArea
             return true;
         }
 
-        protected abstract void OnAccepted(
-            LootRequirementBase requirement,
-            int amount,
-            PlayerWallet wallet);
-
-        protected virtual void OnTransferCommitted(
-            BackpackStacks backpack,
-            LootRequirementBase requirement,
-            int amount,
-            PlayerWallet wallet)
-        {
-        }
-
         private void CompleteTransfer(
             BackpackStacks backpack,
             ResourceStack stack,
@@ -222,6 +211,19 @@ namespace UnloadingArea
             }
 
             onCompleted?.Invoke(isCommitted);
+        }
+
+        protected abstract void OnAccepted(
+            LootRequirementBase requirement,
+            int amount,
+            PlayerWallet wallet);
+
+        protected virtual void OnTransferCommitted(
+            BackpackStacks backpack,
+            LootRequirementBase requirement,
+            int amount,
+            PlayerWallet wallet)
+        {
         }
     }
 }

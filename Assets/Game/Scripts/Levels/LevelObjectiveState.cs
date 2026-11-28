@@ -2,18 +2,19 @@ namespace Levels
 {
     public sealed class LevelObjectiveState
     {
-        public LevelObjectiveDefinition Definition { get; }
-        public int CurrentAmount { get; private set; }
-        public int RequiredAmount => Definition.RequiredAmount;
-        public bool IsComplete => CurrentAmount >= RequiredAmount;
-        public float Progress => RequiredAmount > 0
-            ? (float)CurrentAmount / RequiredAmount
-            : 0f;
-
         public LevelObjectiveState(LevelObjectiveDefinition definition)
         {
             Definition = definition;
         }
+
+        public LevelObjectiveDefinition Definition { get; }
+        public int CurrentAmount { get; private set; }
+        public int RequiredAmount => Definition.RequiredAmount;
+        public bool IsComplete => CurrentAmount >= RequiredAmount;
+
+        public float Progress => RequiredAmount > 0
+            ? (float)CurrentAmount / RequiredAmount
+            : 0f;
 
         public bool AddProgress(int amount)
         {

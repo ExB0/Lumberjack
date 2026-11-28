@@ -98,7 +98,13 @@ namespace Buildings
             _smoothCanvas.Hide();
         }
 
-        public void SetUpgradableBuilding(UpgradableBuilding upgradableBuilding) => _upgradeIcon.SetUpgradableBuilding(upgradableBuilding);
+        public void SetUpgradableBuilding(UpgradableBuilding upgradableBuilding)
+        {
+            if (_upgradeIcon != null)
+            {
+                _upgradeIcon.SetUpgradableBuilding(upgradableBuilding);
+            }
+        }
 
         private void ReleaseBuilding()
         {

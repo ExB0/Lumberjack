@@ -32,12 +32,22 @@ namespace UI.LanguageSelection
 
         private void ApplyLanguage(string language)
         {
-            _image.sprite = language switch
+            _image.sprite = GetLogo(language);
+        }
+
+        private Sprite GetLogo(string language)
+        {
+            switch (language)
             {
-                "ru" => _russian,
-                "tr" => _turkish,
-                _ => _defaultLogo
-            };
+                case "ru":
+                    return _russian;
+
+                case "tr":
+                    return _turkish;
+
+                default:
+                    return _defaultLogo;
+            }
         }
     }
 }

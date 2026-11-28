@@ -20,21 +20,17 @@ namespace Buildings
 
         [Header("Color")]
         [SerializeField, Range(0.5f, 2f)] private float _brightness = 1.20f;
+
         [SerializeField, Range(0f, 2f)] private float _saturation = 1.10f;
 
         [Header("Options")]
         [SerializeField] private bool _applyOnAwake = true;
-        [SerializeField] private bool _skipWindowsAndMetal = true;
 
-        private struct Entry
-        {
-            public Material Material;
-            public string Property;
-            public Color BaseColor;
-        }
+        [SerializeField] private bool _skipWindowsAndMetal = true;
 
         private readonly List<Entry> _entries = new();
         private readonly List<Material> _instances = new();
+
         private bool _applied;
 
         private void Awake()
@@ -167,6 +163,13 @@ namespace Buildings
                    materialName.IndexOf("Metal", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
                    materialName.IndexOf("Shadow", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
                    materialName.IndexOf("Lantern", System.StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
+        private struct Entry
+        {
+            public Material Material;
+            public string Property;
+            public Color BaseColor;
         }
     }
 }

@@ -8,8 +8,11 @@ namespace UI
     {
         [Header("Scale Settings")]
         [SerializeField] private float _hoverScale = 1.1f;
+
         [SerializeField] private float _animationDuration = 0.2f;
+
         [SerializeField] private Ease _easeIn = Ease.OutBack;
+
         [SerializeField] private Ease _easeOut = Ease.OutQuad;
 
         private Vector3 _defaultScale;
@@ -20,14 +23,15 @@ namespace UI
             _defaultScale = transform.localScale;
         }
 
-        public void OnPointerEnter(PointerEventData eventData)
+        private void OnDisable()
         {
-            AnimateScale(_defaultScale * _hoverScale, _easeIn);
+            _scaleTween?.Kill();
+            transform.localScale = _defaultScale;
         }
 
-        public void OnPointerExit(PointerEventData eventData)
+        private void OnDestroy()
         {
-            AnimateScale(_defaultScale, _easeOut);
+            _scaleTween?.Kill();
         }
 
         private void AnimateScale(Vector3 targetScale, Ease ease)
@@ -40,15 +44,14 @@ namespace UI
                 .SetUpdate(true);
         }
 
-        private void OnDisable()
+        public void OnPointerEnter(PointerEventData eventData)
         {
-            _scaleTween?.Kill();
-            transform.localScale = _defaultScale;
+            AnimateScale(_defaultScale * _hoverScale, _easeIn);
         }
 
-        private void OnDestroy()
+        public void OnPointerExit(PointerEventData eventData)
         {
-            _scaleTween?.Kill();
+            AnimateScale(_defaultScale, _easeOut);
         }
     }
 }

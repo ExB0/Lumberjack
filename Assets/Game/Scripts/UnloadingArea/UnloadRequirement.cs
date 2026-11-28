@@ -17,28 +17,25 @@ namespace UnloadingArea
         }
 
         public int RequiredAmount => _requiredAmount;
-
         public int UnloadedAmount { get; private set; }
-
         public override bool IsComplete => UnloadedAmount >= _requiredAmount;
-
         public override int Remaining => CalculateRemaining();
-
-        public void ConfirmUnloaded(int amount)
-        {
-            base.ConfirmPending(amount);
-            UnloadedAmount = Mathf.Min(UnloadedAmount + amount, _requiredAmount);
-        }
-
-        public void AddUnloaded(int amount)
-        {
-            UnloadedAmount = Mathf.Min(UnloadedAmount + amount, _requiredAmount);
-        }
 
         public override void Reset()
         {
             base.Reset();
             UnloadedAmount = 0;
+        }
+
+        public void ConfirmUnloaded(int amount)
+        {
+            base.ConfirmPending(amount);
+            AddUnloaded(amount);
+        }
+
+        public void AddUnloaded(int amount)
+        {
+            UnloadedAmount = Mathf.Min(UnloadedAmount + amount, _requiredAmount);
         }
 
         private int CalculateRemaining()

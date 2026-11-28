@@ -9,8 +9,11 @@ namespace Player
         private const float MinimumSwaySpeed = 0.01f;
 
         [SerializeField] private float _maxAngle = 8f;
+
         [SerializeField] private float _swaySpeed = 8f;
+
         [SerializeField] private float _returnDuration = 0.35f;
+
         [SerializeField] private Ease _returnEase = Ease.OutBack;
 
         private Vector3 _startLocalPosition;
@@ -57,29 +60,6 @@ namespace Player
             _returnTween?.Kill();
         }
 
-        private void OnMovingChanged(bool isMoving)
-        {
-            if (isMoving)
-            {
-                StartSway();
-                _isMoving = true;
-                return;
-            }
-
-            StopSway();
-            _isMoving = false;
-
-            if (_mover == null || !_mover.isActiveAndEnabled)
-            {
-                _returnTween?.Kill();
-                _returnTween = null;
-                transform.SetLocalPositionAndRotation(_startLocalPosition, _startLocalRotation);
-                return;
-            }
-
-            ReturnToStart();
-        }
-
         private void StartSway()
         {
             if (_isMoving)
@@ -111,6 +91,29 @@ namespace Player
                 .Append(transform.DOLocalMove(_startLocalPosition, _returnDuration).SetEase(_returnEase))
                 .Join(transform.DOLocalRotateQuaternion(_startLocalRotation, _returnDuration).SetEase(_returnEase))
                 .SetLink(gameObject);
+        }
+
+        private void OnMovingChanged(bool isMoving)
+        {
+            if (isMoving)
+            {
+                StartSway();
+                _isMoving = true;
+                return;
+            }
+
+            StopSway();
+            _isMoving = false;
+
+            if (_mover == null || !_mover.isActiveAndEnabled)
+            {
+                _returnTween?.Kill();
+                _returnTween = null;
+                transform.SetLocalPositionAndRotation(_startLocalPosition, _startLocalRotation);
+                return;
+            }
+
+            ReturnToStart();
         }
     }
 }

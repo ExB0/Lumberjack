@@ -8,23 +8,23 @@ namespace Room
     public class HayFire : MonoBehaviour
     {
         [Header("References")]
-        [Tooltip("Ссылка на скрипт точки (LevelObjectiveTarget)")]
+        [Tooltip("РЎСЃС‹Р»РєР° РЅР° СЃРєСЂРёРїС‚ С‚РѕС‡РєРё (LevelObjectiveTarget)")]
         [SerializeField] private LevelObjectiveTarget _objectiveTarget;
 
-        [Tooltip("Объект с нормальным сеном (родитель Hay)")]
+        [Tooltip("РћР±СЉРµРєС‚ СЃ РЅРѕСЂРјР°Р»СЊРЅС‹Рј СЃРµРЅРѕРј (СЂРѕРґРёС‚РµР»СЊ Hay)")]
         [SerializeField] private GameObject _normalHay;
 
-        [Tooltip("Объект со сгоревшим сеном (Burnt Hay)")]
+        [Tooltip("РћР±СЉРµРєС‚ СЃРѕ СЃРіРѕСЂРµРІС€РёРј СЃРµРЅРѕРј (Burnt Hay)")]
         [SerializeField] private GameObject _burntHay;
+
         [SerializeField] private WaypointWalker _npcWalker;
 
         [Header("Settings")]
-        [Tooltip("Сколько секунд горит сено перед тем, как превратиться в пепел")]
+        [Tooltip("РЎРєРѕР»СЊРєРѕ СЃРµРєСѓРЅРґ РіРѕСЂРёС‚ СЃРµРЅРѕ РїРµСЂРµРґ С‚РµРј, РєР°Рє РїСЂРµРІСЂР°С‚РёС‚СЊСЃСЏ РІ РїРµРїРµР»")]
         [SerializeField] private float _burnDuration = 3f;
 
         private ParticleSystem[] _fireParticles;
         private Coroutine _burnCoroutine;
-
         private WaitForSeconds _burnDurationWait;
 
         private void Awake()
@@ -58,10 +58,23 @@ namespace Room
             }
         }
 
-        private void OnTargetReached()
+        [ContextMenu("Reset Hay (For Testing)")]
+        public void ResetHay()
         {
+            if (_burnCoroutine != null)
+            {
+                StopCoroutine(_burnCoroutine);
+                _burnCoroutine = null;
+            }
 
-            _burnCoroutine = StartCoroutine(BurnRoutine());
+            SetNormalState();
+
+            if (_objectiveTarget != null && !_objectiveTarget.gameObject.activeSelf)
+            {
+                _objectiveTarget.gameObject.SetActive(true);
+            }
+
+            Debug.Log("<color=green>РЎРµРЅРѕ СѓСЃРїРµС€РЅРѕ СЃР±СЂРѕС€РµРЅРѕ РґР»СЏ С‚РµСЃС‚РёСЂРѕРІР°РЅРёСЏ!</color>");
         }
 
         private IEnumerator BurnRoutine()
@@ -138,23 +151,10 @@ namespace Room
             _objectiveTarget.gameObject.SetActive(false);
         }
 
-        [ContextMenu("Reset Hay (For Testing)")]
-        public void ResetHay()
+        private void OnTargetReached()
         {
-            if (_burnCoroutine != null)
-            {
-                StopCoroutine(_burnCoroutine);
-                _burnCoroutine = null;
-            }
 
-            SetNormalState();
-
-            if (_objectiveTarget != null && !_objectiveTarget.gameObject.activeSelf)
-            {
-                _objectiveTarget.gameObject.SetActive(true);
-            }
-
-            Debug.Log("<color=green>Сено успешно сброшено для тестирования!</color>");
+            _burnCoroutine = StartCoroutine(BurnRoutine());
         }
     }
 }

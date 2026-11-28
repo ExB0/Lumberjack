@@ -14,12 +14,19 @@ namespace Spawners.Footprints
 
         [Header("Footprints")]
         [SerializeField] private Sprite _leftFootprint;
+
         [SerializeField] private Sprite _rightFootprint;
+
         [SerializeField] private Transform _leftFoot;
+
         [SerializeField] private Transform _rightFoot;
+
         [SerializeField] private NavMeshAgent _agent;
+
         [SerializeField, Min(0.001f)] private float _footprintScale = 0.08f;
+
         [SerializeField, Min(0.01f)] private float _groundOffset = 0.015f;
+
         [SerializeField] private Color _color = new(1f, 1f, 1f, 0.65f);
 
         [Header("Movement Detection")]
@@ -28,6 +35,24 @@ namespace Spawners.Footprints
 
         private Mover _mover;
         private FootprintPool _pool;
+
+        private bool IsMoving
+        {
+            get
+            {
+                if (_mover != null && _mover.IsMoving)
+                {
+                    return true;
+                }
+
+                if (_agent != null && _agent.velocity.sqrMagnitude > _minVelocity * _minVelocity)
+                {
+                    return true;
+                }
+
+                return false;
+            }
+        }
 
         private void Awake()
         {
@@ -48,24 +73,6 @@ namespace Spawners.Footprints
 
         public void SpawnRightFootprint() =>
             Spawn(_rightFoot, _rightFootprint);
-
-        private bool IsMoving
-        {
-            get
-            {
-                if (_mover != null && _mover.IsMoving)
-                {
-                    return true;
-                }
-
-                if (_agent != null && _agent.velocity.sqrMagnitude > _minVelocity * _minVelocity)
-                {
-                    return true;
-                }
-
-                return false;
-            }
-        }
 
         private void Spawn(Transform foot, Sprite sprite)
         {

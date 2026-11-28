@@ -10,6 +10,7 @@ namespace CameraOcclusion
 
         [Header("Target")]
         [SerializeField] private Transform _target;
+
         [SerializeField] private Vector3 _targetOffset = new(0f, 1f, 0f);
 
         [Header("Detection")]
@@ -38,6 +39,11 @@ namespace CameraOcclusion
             _timer = 0f;
 
             CheckObstacles();
+        }
+
+        private void OnDisable()
+        {
+            ClearTargets();
         }
 
         private void CheckObstacles()
@@ -130,11 +136,6 @@ namespace CameraOcclusion
 
             _currentTargets.Clear();
             _nextTargets.Clear();
-        }
-
-        private void OnDisable()
-        {
-            ClearTargets();
         }
     }
 }

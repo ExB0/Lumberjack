@@ -4,7 +4,7 @@ namespace GameResources
 {
     public class StumpSwitcher : MonoBehaviour
     {
-        [Tooltip("Перетащите сюда упавший пенек SM_Generic_Tree_01_Stump (1)")]
+        [Tooltip("РџРµСЂРµС‚Р°С‰РёС‚Рµ СЃСЋРґР° СѓРїР°РІС€РёР№ РїРµРЅРµРє SM_Generic_Tree_01_Stump (1)")]
         [SerializeField] private GameObject _fallenStump;
 
         private void OnEnable()

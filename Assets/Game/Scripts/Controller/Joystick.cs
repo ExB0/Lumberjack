@@ -8,13 +8,14 @@ namespace Controller
         private const float MinimumCanvasScale = 0.0001f;
 
         [SerializeField] private RectTransform _joystickRect;
-        [SerializeField] private RectTransform _stickRect;
 
-        public Vector2 Value { get; private set; }
+        [SerializeField] private RectTransform _stickRect;
 
         private Vector2 _startPosition;
         private float _radius;
         private Camera _eventCamera;
+
+        public Vector2 Value { get; private set; }
 
         private void Awake()
         {
@@ -23,19 +24,19 @@ namespace Controller
             _joystickRect.gameObject.SetActive(false);
         }
 
-        public void ResetInput()
-        {
-            _joystickRect.gameObject.SetActive(false);
-            _stickRect.localPosition = Vector3.zero;
-            Value = Vector2.zero;
-        }
-
         private void OnApplicationFocus(bool focused)
         {
             if (!focused)
             {
                 ResetInput();
             }
+        }
+
+        public void ResetInput()
+        {
+            _joystickRect.gameObject.SetActive(false);
+            _stickRect.localPosition = Vector3.zero;
+            Value = Vector2.zero;
         }
 
         public void OnDown(PointerEventData eventData)

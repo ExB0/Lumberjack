@@ -25,15 +25,23 @@ namespace GameResources
         private const float RadiansPerTurn = Mathf.PI * 2f;
 
         [SerializeField] private GameObject _stumpPrefab;
+
         [SerializeField] private Vector3 _cutLocalPosition = new Vector3(0f, 0.35f, 0f);
+
         [SerializeField] private Vector3 _hitLocalPosition = new Vector3(0f, 2f, 0f);
+
         [SerializeField, Min(0f)] private float _shakeAngle = 4f;
+
         [SerializeField, Min(0.01f)] private float _shakeDuration = 0.18f;
+
         [SerializeField, Min(0.01f)] private float _fallDuration = 0.85f;
+
         [SerializeField, Range(30f, 110f)] private float _maximumFallAngle = 95f;
+
         [SerializeField, Min(0f)] private float _destroyDelay = 0.3f;
 
         private readonly List<Vector3> _contactSamples = new();
+
         private Vector3 _startPosition;
         private Quaternion _startRotation;
         private Vector3 _startScale;
@@ -75,6 +83,17 @@ namespace GameResources
                         _contactSamples.Add(point);
                     }
                 }
+            }
+        }
+
+        private void OnDisable() => StopTweens();
+
+        private void OnDestroy()
+        {
+            StopTweens();
+            if (_stump != null)
+            {
+                Destroy(_stump);
             }
         }
 
@@ -148,6 +167,26 @@ namespace GameResources
                 _fall = null;
                 onComplete?.Invoke();
             });
+        }
+
+        public void ResetToStart()
+        {
+            StopTweens();
+            _destroying = false;
+            if (_stump != null)
+            {
+                _stump.SetActive(false);
+            }
+
+            transform.SetLocalPositionAndRotation(_startPosition, _startRotation);
+            transform.localScale = _startScale;
+            for (int i = 0; i < _colliders.Length; i++)
+            {
+                if (_colliders[i] != null)
+                {
+                    _colliders[i].enabled = _colliderEnabled[i];
+                }
+            }
         }
 
         private Vector3 GetFallDirection(Vector3 pivot)
@@ -234,36 +273,6 @@ namespace GameResources
             }
 
             return false;
-        }
-
-        public void ResetToStart()
-        {
-            StopTweens();
-            _destroying = false;
-            if (_stump != null)
-            {
-                _stump.SetActive(false);
-            }
-
-            transform.SetLocalPositionAndRotation(_startPosition, _startRotation);
-            transform.localScale = _startScale;
-            for (int i = 0; i < _colliders.Length; i++)
-            {
-                if (_colliders[i] != null)
-                {
-                    _colliders[i].enabled = _colliderEnabled[i];
-                }
-            }
-        }
-
-        private void OnDisable() => StopTweens();
-        private void OnDestroy()
-        {
-            StopTweens();
-            if (_stump != null)
-            {
-                Destroy(_stump);
-            }
         }
 
         private void StopTweens()

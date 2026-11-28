@@ -7,10 +7,13 @@ namespace Spawners.Footprints
     public sealed class FootprintPool : MonoBehaviour
     {
         [SerializeField, Min(0.01f)] private float _lifetime = 8f;
+
         [SerializeField, Min(1)] private int _initialSize = 16;
+
         [SerializeField, Min(1)] private int _maxSize = 64;
 
         private readonly HashSet<Footprint> _active = new();
+
         private ObjectPool<Footprint> _pool;
 
         private void Awake()
@@ -24,28 +27,6 @@ namespace Spawners.Footprints
                 collectionCheck: true,
                 defaultCapacity: capacity,
                 maxSize: Mathf.Max(capacity, _maxSize));
-        }
-
-        public void Spawn(Sprite sprite, Vector3 position, Quaternion rotation, float scale, Color color)
-        {
-            if (!isActiveAndEnabled || _pool == null || sprite == null)
-            {
-                return;
-            }
-
-            Footprint footprint = _pool.Get();
-            _active.Add(footprint);
-            footprint.Show(sprite, position, rotation, scale, color, _lifetime);
-        }
-
-        private void Return(Footprint footprint)
-        {
-            if (footprint == null || !_active.Remove(footprint) || _pool == null)
-            {
-                return;
-            }
-
-            _pool.Release(footprint);
         }
 
         private void OnDisable()
@@ -75,6 +56,28 @@ namespace Spawners.Footprints
 
             _pool?.Clear();
             _pool = null;
+        }
+
+        public void Spawn(Sprite sprite, Vector3 position, Quaternion rotation, float scale, Color color)
+        {
+            if (!isActiveAndEnabled || _pool == null || sprite == null)
+            {
+                return;
+            }
+
+            Footprint footprint = _pool.Get();
+            _active.Add(footprint);
+            footprint.Show(sprite, position, rotation, scale, color, _lifetime);
+        }
+
+        private void Return(Footprint footprint)
+        {
+            if (footprint == null || !_active.Remove(footprint) || _pool == null)
+            {
+                return;
+            }
+
+            _pool.Release(footprint);
         }
 
         private Footprint CreateFootprint()

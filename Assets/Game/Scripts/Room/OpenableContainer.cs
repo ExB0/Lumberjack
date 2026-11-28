@@ -6,14 +6,14 @@ namespace Room
     [RequireComponent(typeof(Collider))]
     public class OpenableContainer : MonoBehaviour
     {
-        [Header("Целевой объект (дверь/крышка)")]
-        [Tooltip("Transform двери или крышки, которая будет вращаться. Пивот должен быть на петлях!")]
+        [Header("Р¦РµР»РµРІРѕР№ РѕР±СЉРµРєС‚ (РґРІРµСЂСЊ/РєСЂС‹С€РєР°)")]
+        [Tooltip("Transform РґРІРµСЂРё РёР»Рё РєСЂС‹С€РєРё, РєРѕС‚РѕСЂР°СЏ Р±СѓРґРµС‚ РІСЂР°С‰Р°С‚СЊСЃСЏ. РџРёРІРѕС‚ РґРѕР»Р¶РµРЅ Р±С‹С‚СЊ РЅР° РїРµС‚Р»СЏС…!")]
         [SerializeField] private Transform _doorTransform;
 
-        [Tooltip("Локальный поворот открытого состояния (например, (0, 90, 0) для двери, (-100, 0, 0) для крышки сундука)")]
+        [Tooltip("Р›РѕРєР°Р»СЊРЅС‹Р№ РїРѕРІРѕСЂРѕС‚ РѕС‚РєСЂС‹С‚РѕРіРѕ СЃРѕСЃС‚РѕСЏРЅРёСЏ (РЅР°РїСЂРёРјРµСЂ, (0, 90, 0) РґР»СЏ РґРІРµСЂРё, (-100, 0, 0) РґР»СЏ РєСЂС‹С€РєРё СЃСѓРЅРґСѓРєР°)")]
         [SerializeField] private Vector3 _openLocalEulerAngles = new Vector3(0, 90, 0);
 
-        [Header("Настройки анимации")]
+        [Header("РќР°СЃС‚СЂРѕР№РєРё Р°РЅРёРјР°С†РёРё")]
         [SerializeField] private float _animationDuration = 0.6f;
         [SerializeField] private Ease _openEase = Ease.OutBack;
         [SerializeField] private Ease _closeEase = Ease.InOutQuad;

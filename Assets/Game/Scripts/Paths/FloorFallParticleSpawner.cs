@@ -36,7 +36,6 @@ namespace Paths
         [SerializeField, Min(0.1f)] private float _maxLifetimeFallback = 5f;
 
         private FloorFallController _fallController;
-
         private WaitForSeconds _delayBetweenSpawnsWait;
 
         private void Awake()
@@ -66,16 +65,6 @@ namespace Paths
             {
                 _fallController.SegmentLanded -= OnSegmentLanded;
             }
-        }
-
-        private void OnSegmentLanded(Segment segment)
-        {
-            if (segment == null)
-            {
-                return;
-            }
-
-            SpawnBurst(segment);
         }
 
         public void SpawnBurst(Segment segment)
@@ -149,6 +138,16 @@ namespace Paths
                 particleSystem.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
                 _particlePool.Release(particleSystem);
             }
+        }
+
+        private void OnSegmentLanded(Segment segment)
+        {
+            if (segment == null)
+            {
+                return;
+            }
+
+            SpawnBurst(segment);
         }
     }
 }

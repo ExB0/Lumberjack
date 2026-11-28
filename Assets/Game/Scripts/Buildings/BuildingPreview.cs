@@ -7,17 +7,17 @@ namespace Buildings
     {
         private const float PreviewYawDegrees = 180f;
 
-        [Header("Ссылки")]
-        [Tooltip("Зона разгрузки, которая строит дом")]
+        [Header("РЎСЃС‹Р»РєРё")]
+        [Tooltip("Р—РѕРЅР° СЂР°Р·РіСЂСѓР·РєРё, РєРѕС‚РѕСЂР°СЏ СЃС‚СЂРѕРёС‚ РґРѕРј")]
         [SerializeField] private UnloadZone _unloadZone;
 
-        [Tooltip("Камера для превью (ModelCamera)")]
+        [Tooltip("РљР°РјРµСЂР° РґР»СЏ РїСЂРµРІСЊСЋ (ModelCamera)")]
         [SerializeField] private Camera _modelCamera;
 
-        [Tooltip("Точка спавна. Если пусто, будет использован transform этого объекта (Image)")]
+        [Tooltip("РўРѕС‡РєР° СЃРїР°РІРЅР°. Р•СЃР»Рё РїСѓСЃС‚Рѕ, Р±СѓРґРµС‚ РёСЃРїРѕР»СЊР·РѕРІР°РЅ transform СЌС‚РѕРіРѕ РѕР±СЉРµРєС‚Р° (Image)")]
         [SerializeField] private Transform _spawnPoint;
 
-        [Tooltip("Объект-заглушка (Tent), который нужно скрыть")]
+        [Tooltip("РћР±СЉРµРєС‚-Р·Р°РіР»СѓС€РєР° (Tent), РєРѕС‚РѕСЂС‹Р№ РЅСѓР¶РЅРѕ СЃРєСЂС‹С‚СЊ")]
         [SerializeField] private GameObject _defaultVisual;
 
         private UpgradableBuilding _targetBuilding;
@@ -40,7 +40,7 @@ namespace Buildings
         {
             if (_unloadZone == null)
             {
-                Debug.LogError("[BuildingPreview] UnloadZone не назначен в инспекторе!", this);
+                Debug.LogError("[BuildingPreview] UnloadZone РЅРµ РЅР°Р·РЅР°С‡РµРЅ РІ РёРЅСЃРїРµРєС‚РѕСЂРµ!", this);
                 return;
             }
 
@@ -72,27 +72,6 @@ namespace Buildings
             }
         }
 
-        private void OnBuildingBuilt(GameObject builtHouse)
-        {
-            if (builtHouse.TryGetComponent(out UpgradableBuilding upgradable))
-            {
-                _targetBuilding = upgradable;
-
-                _targetBuilding.Upgraded += OnBuildingUpgraded;
-
-                OnBuildingUpgraded();
-            }
-            else
-            {
-                Debug.LogError("[BuildingPreview] На построенном объекте нет компонента UpgradableBuilding!");
-            }
-        }
-
-        private void OnBuildingUpgraded()
-        {
-            SpawnNextLevelPreview();
-        }
-
         private void SpawnNextLevelPreview()
         {
             if (_currentPreviewInstance != null)
@@ -115,7 +94,7 @@ namespace Buildings
 
             if (nextStage == null || nextStage.Prefab == null)
             {
-                Debug.LogError($"[BuildingPreview] Ошибка: У следующего уровня (индекс {_targetBuilding.Level}) не назначен Prefab в списке Stages!");
+                Debug.LogError($"[BuildingPreview] РћС€РёР±РєР°: РЈ СЃР»РµРґСѓСЋС‰РµРіРѕ СѓСЂРѕРІРЅСЏ (РёРЅРґРµРєСЃ {_targetBuilding.Level}) РЅРµ РЅР°Р·РЅР°С‡РµРЅ Prefab РІ СЃРїРёСЃРєРµ Stages!");
                 return;
             }
 
@@ -128,6 +107,27 @@ namespace Buildings
             {
                 col.enabled = false;
             }
+        }
+
+        private void OnBuildingBuilt(GameObject builtHouse)
+        {
+            if (builtHouse.TryGetComponent(out UpgradableBuilding upgradable))
+            {
+                _targetBuilding = upgradable;
+
+                _targetBuilding.Upgraded += OnBuildingUpgraded;
+
+                OnBuildingUpgraded();
+            }
+            else
+            {
+                Debug.LogError("[BuildingPreview] РќР° РїРѕСЃС‚СЂРѕРµРЅРЅРѕРј РѕР±СЉРµРєС‚Рµ РЅРµС‚ РєРѕРјРїРѕРЅРµРЅС‚Р° UpgradableBuilding!");
+            }
+        }
+
+        private void OnBuildingUpgraded()
+        {
+            SpawnNextLevelPreview();
         }
     }
 }

@@ -9,52 +9,56 @@ namespace Movement
 {
     public class CraneController : MonoBehaviour
     {
-        [Header("Ссылки на объекты")]
-        [Tooltip("Объект лебедки/крюка, который будет опускаться вниз")]
+        [Header("РЎСЃС‹Р»РєРё РЅР° РѕР±СЉРµРєС‚С‹")]
+        [Tooltip("РћР±СЉРµРєС‚ Р»РµР±РµРґРєРё/РєСЂСЋРєР°, РєРѕС‚РѕСЂС‹Р№ Р±СѓРґРµС‚ РѕРїСѓСЃРєР°С‚СЊСЃСЏ РІРЅРёР·")]
         [SerializeField] private Transform _winchTarget;
+
         [SerializeField] private Voiceover _voiceoverCrane;
+
         [SerializeField] private Voiceover _voiceoverWinch;
+
         [SerializeField] private Voiceover _voiceoverStone;
 
-        [Header("Настройки угла разгрузки")]
-        [Tooltip("Угол поворота крана для разгрузки")]
+        [Header("РќР°СЃС‚СЂРѕР№РєРё СѓРіР»Р° СЂР°Р·РіСЂСѓР·РєРё")]
+        [Tooltip("РЈРіРѕР» РїРѕРІРѕСЂРѕС‚Р° РєСЂР°РЅР° РґР»СЏ СЂР°Р·РіСЂСѓР·РєРё")]
         [SerializeField] private float _unloadingAngle = 180f;
 
-        [Tooltip("Смещение угла поворота")]
+        [Tooltip("РЎРјРµС‰РµРЅРёРµ СѓРіР»Р° РїРѕРІРѕСЂРѕС‚Р°")]
         [SerializeField] private float _rotationOffset = 0f;
 
-        [Header("Настройки движения")]
+        [Header("РќР°СЃС‚СЂРѕР№РєРё РґРІРёР¶РµРЅРёСЏ")]
         [SerializeField] private float _rotationDuration = 2f;
+
         [SerializeField] private float _winchDuration = 1.5f;
 
-        [Header("Настройки глубины лебедки")]
+        [Header("РќР°СЃС‚СЂРѕР№РєРё РіР»СѓР±РёРЅС‹ Р»РµР±РµРґРєРё")]
         [SerializeField] private float _loadingWinchY = -2f;
+
         [SerializeField] private float _unloadingWinchY = -2.5f;
+
         [SerializeField] private float _unloadingY = -2.5f;
 
-        [Header("Тайминги процессов")]
+        [Header("РўР°Р№РјРёРЅРіРё РїСЂРѕС†РµСЃСЃРѕРІ")]
         [SerializeField] private float _loadTime = 2f;
+
         [SerializeField] private float _unloadTime = 2f;
 
         private WaitForSeconds _loadTimeWait;
         private WaitForSeconds _unloadTimeWait;
-
         private Vector3 _initialWinchPosition;
         private Quaternion _initialCraneRotation;
-
         private Sequence _craneSequence;
         private Coroutine _activeCoroutine;
-
         private bool _isPaused = true;
         private bool _pauseRequested;
         private bool _useAlternativeCycle;
 
-        public event Action OnCraneActionCompleted;
-        public event Action OnUnprocessedLoaded;
-        public event Action OnUnprocessedUnloaded;
-        public event Action OnProcessedLoaded;
-        public event Action OnProcessedUnloaded;
-        public event Action<float, float> OnWinchMoving;
+        public event Action CraneActionCompleted;
+        public event Action UnprocessedLoaded;
+        public event Action UnprocessedUnloaded;
+        public event Action ProcessedLoaded;
+        public event Action ProcessedUnloaded;
+        public event Action<float, float> WinchMoving;
 
         private void Awake()
         {
@@ -67,6 +71,11 @@ namespace Movement
             }
 
             _initialCraneRotation = transform.rotation;
+        }
+
+        private void OnDestroy()
+        {
+            _craneSequence?.Kill();
         }
 
         public void PauseWork()
@@ -100,6 +109,87 @@ namespace Movement
             _isPaused = false;
 
             StartWorkCycle();
+        }
+
+        public void RemoveFinishedStone()
+        {
+            if (_isPaused || _pauseRequested)
+            {
+                Debug.LogWarning("[Crane] РќРµР»СЊР·СЏ Р·Р°РїСѓСЃС‚РёС‚СЊ Р°Р»СЊС‚РµСЂРЅР°С‚РёРІРЅС‹Р№ С†РёРєР»: РєСЂР°РЅ РѕСЃС‚Р°РЅР°РІР»РёРІР°РµС‚СЃСЏ.");
+                return;
+            }
+
+            if (_useAlternativeCycle && _activeCoroutine != null)
+            {
+                Debug.LogWarning("[Crane] РђР»СЊС‚РµСЂРЅР°С‚РёРІРЅС‹Р№ С†РёРєР» СѓР¶Рµ РІС‹РїРѕР»РЅСЏРµС‚СЃСЏ.");
+                return;
+            }
+
+            StopActiveRoutine();
+
+            _craneSequence?.Kill();
+            _craneSequence = null;
+
+            _useAlternativeCycle = true;
+
+            _activeCoroutine = StartCoroutine(AlternativeWorkCycleRoutine());
+        }
+
+        public Sequence ReturnToStart()
+        {
+            _craneSequence?.Kill();
+
+            _craneSequence = DOTween.Sequence();
+
+            _craneSequence.Append(transform.DORotateQuaternion(_initialCraneRotation, _rotationDuration)
+                .SetEase(Ease.InOutQuad));
+
+            return _craneSequence;
+        }
+
+        public Sequence MoveCraneToAngle(float targetAngle)
+        {
+            _craneSequence?.Kill();
+
+            _craneSequence = DOTween.Sequence();
+
+            _craneSequence.Append(CreateRotateTweenAngle(targetAngle));
+            _craneSequence.Append(CreateLowerTween(_unloadingWinchY));
+
+            return _craneSequence;
+        }
+
+        public Sequence RotateToAngle(float targetAngle)
+        {
+            _craneSequence?.Kill();
+
+            _craneSequence = DOTween.Sequence();
+
+            _craneSequence.Append(CreateRotateTweenAngle(targetAngle));
+
+            return _craneSequence;
+        }
+
+        public Sequence LowerWinch(float targetY)
+        {
+            _craneSequence?.Kill();
+
+            _craneSequence = DOTween.Sequence();
+
+            _craneSequence.Append(CreateLowerTween(targetY));
+
+            return _craneSequence;
+        }
+
+        public Sequence RaiseWinch()
+        {
+            _craneSequence?.Kill();
+
+            _craneSequence = DOTween.Sequence();
+
+            _craneSequence.Append(CreateRaiseTween());
+
+            return _craneSequence;
         }
 
         private void CompletePause()
@@ -136,30 +226,6 @@ namespace Movement
             _activeCoroutine = null;
         }
 
-        public void RemoveFinishedStone()
-        {
-            if (_isPaused || _pauseRequested)
-            {
-                Debug.LogWarning("[Crane] Нельзя запустить альтернативный цикл: кран останавливается.");
-                return;
-            }
-
-            if (_useAlternativeCycle && _activeCoroutine != null)
-            {
-                Debug.LogWarning("[Crane] Альтернативный цикл уже выполняется.");
-                return;
-            }
-
-            StopActiveRoutine();
-
-            _craneSequence?.Kill();
-            _craneSequence = null;
-
-            _useAlternativeCycle = true;
-
-            _activeCoroutine = StartCoroutine(AlternativeWorkCycleRoutine());
-        }
-
         private IEnumerator WorkCycleRoutine()
         {
             if (_voiceoverWinch != null)
@@ -179,7 +245,7 @@ namespace Movement
                 yield break;
             }
             
-            OnUnprocessedLoaded?.Invoke();
+            UnprocessedLoaded?.Invoke();
             
             yield return _loadTimeWait;
 
@@ -222,8 +288,8 @@ namespace Movement
                 yield break;
             }
 
-            OnCraneActionCompleted?.Invoke();
-            OnUnprocessedUnloaded?.Invoke();
+            CraneActionCompleted?.Invoke();
+            UnprocessedUnloaded?.Invoke();
 
             yield return _unloadTimeWait;
 
@@ -285,7 +351,7 @@ namespace Movement
                 yield break;
             }
 
-            OnProcessedLoaded?.Invoke();
+            ProcessedLoaded?.Invoke();
 
             if (_voiceoverWinch != null)
             {
@@ -347,7 +413,7 @@ namespace Movement
 
             yield return _unloadTimeWait;
 
-            OnProcessedUnloaded?.Invoke();
+            ProcessedUnloaded?.Invoke();
 
             if (_voiceoverWinch != null)
             {
@@ -385,63 +451,6 @@ namespace Movement
             StartWorkCycle();
         }
 
-        public Sequence ReturnToStart()
-        {
-            _craneSequence?.Kill();
-
-            _craneSequence = DOTween.Sequence();
-
-            _craneSequence.Append(transform.DORotateQuaternion(_initialCraneRotation, _rotationDuration)
-                .SetEase(Ease.InOutQuad));
-
-            return _craneSequence;
-        }
-
-        public Sequence MoveCraneToAngle(float targetAngle)
-        {
-            _craneSequence?.Kill();
-
-            _craneSequence = DOTween.Sequence();
-
-            _craneSequence.Append(CreateRotateTweenAngle(targetAngle));
-            _craneSequence.Append(CreateLowerTween(_unloadingWinchY));
-
-            return _craneSequence;
-        }
-
-        public Sequence RotateToAngle(float targetAngle)
-        {
-            _craneSequence?.Kill();
-
-            _craneSequence = DOTween.Sequence();
-
-            _craneSequence.Append(CreateRotateTweenAngle(targetAngle));
-
-            return _craneSequence;
-        }
-
-        public Sequence LowerWinch(float targetY)
-        {
-            _craneSequence?.Kill();
-
-            _craneSequence = DOTween.Sequence();
-
-            _craneSequence.Append(CreateLowerTween(targetY));
-
-            return _craneSequence;
-        }
-
-        public Sequence RaiseWinch()
-        {
-            _craneSequence?.Kill();
-
-            _craneSequence = DOTween.Sequence();
-
-            _craneSequence.Append(CreateRaiseTween());
-
-            return _craneSequence;
-        }
-
         private Tween CreateRotateTweenAngle(float targetAngle)
         {
             float finalAngle = targetAngle + _rotationOffset;
@@ -452,7 +461,7 @@ namespace Movement
 
         private Tween CreateLowerTween(float targetY)
         {
-            OnWinchMoving?.Invoke(targetY, _winchDuration);
+            WinchMoving?.Invoke(targetY, _winchDuration);
 
             return _winchTarget.DOLocalMoveY(targetY, _winchDuration)
                 .SetEase(Ease.InOutQuad);
@@ -460,15 +469,10 @@ namespace Movement
 
         private Tween CreateRaiseTween()
         {
-            OnWinchMoving?.Invoke(_initialWinchPosition.y, _winchDuration);
+            WinchMoving?.Invoke(_initialWinchPosition.y, _winchDuration);
 
             return _winchTarget.DOLocalMoveY(_initialWinchPosition.y, _winchDuration)
                 .SetEase(Ease.InOutQuad);
-        }
-
-        private void OnDestroy()
-        {
-            _craneSequence?.Kill();
         }
     }
 }

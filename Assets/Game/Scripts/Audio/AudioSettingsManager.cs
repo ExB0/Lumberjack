@@ -19,12 +19,6 @@ namespace Audio
         public float CurrentVolume => _currentVolume;
         public bool IsSoundEnabled => _isSoundEnabled;
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-        private static void ApplySavedVolume()
-        {
-            AudioListener.volume = ReadSavedEnabled() ? ReadSavedVolume() : 0f;
-        }
-
         public void LoadSettings()
         {
             _currentVolume = ReadSavedVolume();
@@ -53,6 +47,12 @@ namespace Audio
             PlayerPrefs.SetInt(EnabledKey, value ? 1 : 0);
             ApplyOutputVolume();
             SoundEnabledChanged?.Invoke(_isSoundEnabled);
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        private static void ApplySavedVolume()
+        {
+            AudioListener.volume = ReadSavedEnabled() ? ReadSavedVolume() : 0f;
         }
 
         private void ApplyOutputVolume()

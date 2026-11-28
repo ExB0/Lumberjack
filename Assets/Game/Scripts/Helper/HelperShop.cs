@@ -14,19 +14,25 @@ namespace Helper
     public sealed class HelperShop : MonoBehaviour
     {
         private const float MinimumSpawnSampleRadius = 0.05f;
-
-        private readonly Dictionary<LootType, HelperOffer> OffersByType = new();
-        private readonly List<Helper> Helpers = new();
+        private readonly Dictionary<LootType, HelperOffer> _offersByType = new();
+        private readonly List<Helper> _helpers = new();
 
         [SerializeField] private HelperUpgrades _upgrades;
 
         [SerializeField] private PlayerWallet _wallet;
+
         [SerializeField] private ResourceRegistry _registry;
+
         [SerializeField] private LevelCompletionTracker _levelTracker;
+
         [SerializeField] private RewardPool _rewardPool;
+
         [SerializeField] private Transform _helpersRoot;
+
         [SerializeField] private NavMeshSurface _navigationSurface;
+
         [SerializeField] private List<HelperOffer> _offers = new();
+
         [SerializeField, Min(MinimumSpawnSampleRadius)] private float _spawnSampleRadius = 0.5f;
 
         private bool _isPurchasing;
@@ -35,7 +41,7 @@ namespace Helper
         public event Action Changed;
         public event Action<LootType, Helper> PurchaseCommitted;
 
-        public IReadOnlyList<Helper> PurchasedHelpers => Helpers;
+        public IReadOnlyList<Helper> PurchasedHelpers => _helpers;
 
         private void Awake()
         {
@@ -59,7 +65,7 @@ namespace Helper
                 return;
             }
 
-            foreach (HelperOffer offer in OffersByType.Values)
+            foreach (HelperOffer offer in _offersByType.Values)
             {
                 if (!offer.StartHired || offer.Purchased || !IsTraderOpen(offer))
                 {
@@ -96,7 +102,7 @@ namespace Helper
 
         public int GetPrice(LootType type)
         {
-            return OffersByType.TryGetValue(
+            return _offersByType.TryGetValue(
                 type,
                 out HelperOffer offer)
                 ? offer.Price
@@ -105,7 +111,7 @@ namespace Helper
 
         public HelperPurchaseState GetState(LootType type)
         {
-            if (!OffersByType.TryGetValue(
+            if (!_offersByType.TryGetValue(
                     type,
                     out HelperOffer offer))
             {
@@ -120,14 +126,6 @@ namespace Helper
             return IsTraderOpen(offer)
                 ? HelperPurchaseState.Available
                 : HelperPurchaseState.Locked;
-        }
-
-        private static bool IsTraderOpen(
-            HelperOffer offer)
-        {
-            return offer.Trader != null &&
-                   offer.Trader.isActiveAndEnabled &&
-                   offer.Trader.Supports(offer.Type);
         }
 
         public bool CanPurchase(LootType type)
@@ -147,7 +145,7 @@ namespace Helper
                 return false;
             }
 
-            HelperOffer offer = OffersByType[type];
+            HelperOffer offer = _offersByType[type];
 
             if (offer.Trader == null ||
                 !offer.Trader.isActiveAndEnabled)
@@ -180,7 +178,7 @@ namespace Helper
             }
 
             HelperOffer offer =
-                OffersByType[type];
+                _offersByType[type];
 
             _isPurchasing = true;
 
@@ -242,6 +240,14 @@ namespace Helper
             }
         }
 
+        private static bool IsTraderOpen(
+            HelperOffer offer)
+        {
+            return offer.Trader != null &&
+                   offer.Trader.isActiveAndEnabled &&
+                   offer.Trader.Supports(offer.Type);
+        }
+
         private bool ValidateDependencies()
         {
             return _wallet != null &&
@@ -253,7 +259,7 @@ namespace Helper
 
         private bool BuildOfferLookup()
         {
-            OffersByType.Clear();
+            _offersByType.Clear();
 
             bool isValid = true;
 
@@ -266,7 +272,7 @@ namespace Helper
                     continue;
                 }
 
-                if (OffersByType.ContainsKey(
+                if (_offersByType.ContainsKey(
                         offer.Type))
                 {
                     Debug.LogError(
@@ -278,7 +284,7 @@ namespace Helper
                     continue;
                 }
 
-                OffersByType.Add(
+                _offersByType.Add(
                     offer.Type,
                     offer);
 
@@ -327,7 +333,7 @@ namespace Helper
         private void SubscribeToOffers()
         {
             foreach (HelperOffer offer
-                     in OffersByType.Values)
+                     in _offersByType.Values)
             {
                 if (offer.BuildingZone != null)
                 {
@@ -352,7 +358,7 @@ namespace Helper
         private void UnsubscribeFromOffers()
         {
             foreach (HelperOffer offer
-                     in OffersByType.Values)
+                     in _offersByType.Values)
             {
                 if (offer.BuildingZone == null)
                 {
@@ -379,7 +385,7 @@ namespace Helper
         {
             offer.Trader.ConfigureRewards(_wallet, _rewardPool);
             offer.Purchased = true;
-            Helpers.Add(helper);
+            _helpers.Add(helper);
             _upgrades.Register(helper);
             helper.StartWork();
         }
@@ -396,7 +402,7 @@ namespace Helper
                     _upgrades.Unregister(helper);
                 }
 
-                Helpers.Remove(helper);
+                _helpers.Remove(helper);
 
                 Destroy(
                     helper.gameObject);
@@ -413,7 +419,7 @@ namespace Helper
 
         private void StopHelpers()
         {
-            foreach (Helper helper in Helpers)
+            foreach (Helper helper in _helpers)
             {
                 if (helper == null)
                 {

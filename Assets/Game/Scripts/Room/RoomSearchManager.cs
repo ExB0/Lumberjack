@@ -10,22 +10,28 @@ namespace Room
     public class RoomSearchManager : MonoBehaviour
     {
         private const float SearchCompletionDelaySeconds = 0.5f;
-        private readonly WaitForSeconds SearchCompletionDelay = new WaitForSeconds(SearchCompletionDelaySeconds);
+        private readonly WaitForSeconds _searchCompletionDelay = new WaitForSeconds(SearchCompletionDelaySeconds);
 
         [Header("Камеры")]
         [SerializeField] private Camera _mainCamera;
+
         [SerializeField] private Camera _roomCamera;
 
         [Header("Игрок")]
         [SerializeField] private MonoBehaviour[] _playerScriptsToDisable;
+
         [SerializeField] private GameObject _playerModel;
+
         [SerializeField] private GameObject _bridge;
+
         [SerializeField] private TextMeshPro _price;
+
         [SerializeField] private LevelObjectiveTarget _target;
 
         [Header("Награда")]
         [Tooltip("Кошелек игрока, куда будут зачислены деньги")]
         [SerializeField] private PlayerWallet _playerWallet;
+
         [Tooltip("Сколько денег начислить за прох    ождение комнаты")]
         [SerializeField] private int _moneyReward = 50;
 
@@ -74,22 +80,9 @@ namespace Room
             }
         }
 
-        public void OnItemDestroyed(FindableItem destroyedItem)
-        {
-            if (_activeItems.Contains(destroyedItem))
-            {
-                _activeItems.Remove(destroyedItem);
-            }
-
-            if (_activeItems.Count == 0)
-            {
-                StartCoroutine(EndSearchRoutine());
-            }
-        }
-
         private IEnumerator EndSearchRoutine()
         {
-            yield return SearchCompletionDelay;
+            yield return _searchCompletionDelay;
             EndSearch();
         }
 
@@ -119,6 +112,19 @@ namespace Room
             }
 
             gameObject.SetActive(false);
+        }
+
+        public void OnItemDestroyed(FindableItem destroyedItem)
+        {
+            if (_activeItems.Contains(destroyedItem))
+            {
+                _activeItems.Remove(destroyedItem);
+            }
+
+            if (_activeItems.Count == 0)
+            {
+                StartCoroutine(EndSearchRoutine());
+            }
         }
     }
 }

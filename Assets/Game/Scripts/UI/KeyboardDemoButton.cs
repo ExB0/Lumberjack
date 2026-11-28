@@ -26,12 +26,4 @@ namespace UI
         private void OnDisable() => 
             GetComponentInParent<KeyboardInstructionDemo>()?.Unregister(this);
     }
-
-    public enum MovementButtonDirection
-    {
-        Up,
-        Left,
-        Down,
-        Right
-    }
 }

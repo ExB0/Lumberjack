@@ -21,7 +21,7 @@ namespace UnloadingArea
         {
             if (_thirdPerson == null)
             {
-                Debug.LogWarning("CameraShaker: ThirdPerson νε νΰιδεν.", this);
+                Debug.LogWarning("CameraShaker: ThirdPerson Π½Πµ Π½Π°ΠΉΠ΄ΠµΠ½.", this);
                 return;
             }
 

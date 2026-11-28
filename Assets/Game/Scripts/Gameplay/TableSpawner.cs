@@ -8,7 +8,7 @@ namespace Gameplay
     public class TableSpawner : MonoBehaviour
     {
         private const float BetweenTablesDelaySeconds = 0.1f;
-        private readonly WaitForSeconds BetweenTablesDelay = new WaitForSeconds(BetweenTablesDelaySeconds);
+        private readonly WaitForSeconds _betweenTablesDelay = new WaitForSeconds(BetweenTablesDelaySeconds);
 
         [SerializeField] private LevitationAnimation _tablePrefab;
         [SerializeField] private Transform _mainTable;
@@ -39,7 +39,7 @@ namespace Gameplay
 
             SpawnTable(_leftTargetOffset, _leftRotationY);
 
-            yield return BetweenTablesDelay;
+            yield return _betweenTablesDelay;
 
             SpawnTable(_rightTargetOffset, _rightRotationY);
         }

@@ -6,6 +6,24 @@ namespace UI
     [RequireComponent(typeof(RectTransform))]
     public class UIEnterAnimation : MonoBehaviour
     {
+        [Header("РќР°СЃС‚СЂРѕР№РєРё РїРѕСЏРІР»РµРЅРёСЏ")]
+        [SerializeField] private EnterSide _enterFrom = EnterSide.Left;
+
+        [SerializeField] private float _duration = 0.6f;
+
+        [SerializeField] private float _delay = 0f;
+
+        [SerializeField] private Ease _easeType = Ease.OutBack;
+
+        [Header("РџРѕРІРµРґРµРЅРёРµ")]
+        [Tooltip("Р—Р°РїСѓСЃРєР°С‚СЊ Р°РЅРёРјР°С†РёСЋ Р°РІС‚РѕРјР°С‚РёС‡РµСЃРєРё РїСЂРё СЃС‚Р°СЂС‚Рµ?")]
+        [SerializeField] private bool _playOnStart = true;
+
+        private RectTransform _rectTransform;
+        private Canvas _canvas;
+        private Vector2 _originalPosition;
+        private Vector2 _offscreenPosition;
+
         public enum EnterSide
         {
             Left,
@@ -14,21 +32,6 @@ namespace UI
             Bottom
         }
 
-        [Header("Настройки появления")]
-        [SerializeField] private EnterSide _enterFrom = EnterSide.Left;
-        [SerializeField] private float _duration = 0.6f;
-        [SerializeField] private float _delay = 0f;
-        [SerializeField] private Ease _easeType = Ease.OutBack;
-
-        [Header("Поведение")]
-        [Tooltip("Запускать анимацию автоматически при старте?")]
-        [SerializeField] private bool _playOnStart = true;
-
-        private RectTransform _rectTransform;
-        private Canvas _canvas;
-        private Vector2 _originalPosition;
-        private Vector2 _offscreenPosition;
-
         private void Awake()
         {
             _rectTransform = GetComponent<RectTransform>();
@@ -36,7 +39,7 @@ namespace UI
             _canvas = GetComponentInParent<Canvas>();
             if (_canvas == null)
             {
-                Debug.LogError($"[{name}] Не удалось найти Canvas в родителях!", this);
+                Debug.LogError($"[{name}] РќРµ СѓРґР°Р»РѕСЃСЊ РЅР°Р№С‚Рё Canvas РІ СЂРѕРґРёС‚РµР»СЏС…!", this);
             }
 
             _originalPosition = _rectTransform.anchoredPosition;
@@ -64,7 +67,7 @@ namespace UI
             _rectTransform.DOAnchorPos(_originalPosition, _duration)
                 .SetDelay(_delay)
                 .SetEase(_easeType)
-                .SetUpdate(true); // true, если анимация должна работать при Time.timeScale = 0
+                .SetUpdate(true); // true, РµСЃР»Рё Р°РЅРёРјР°С†РёСЏ РґРѕР»Р¶РЅР° СЂР°Р±РѕС‚Р°С‚СЊ РїСЂРё Time.timeScale = 0
         }
 
         public void SetDirection(EnterSide newSide)
@@ -79,25 +82,23 @@ namespace UI
             float elementWidth = _rectTransform.rect.width;
             float elementHeight = _rectTransform.rect.height;
 
-            Vector2 offscreenPos = _originalPosition;
-
             switch (_enterFrom)
             {
                 case EnterSide.Left:
-                    offscreenPos.x -= (canvasRect.width + elementWidth);
-                    break;
-                case EnterSide.Right:
-                    offscreenPos.x += (canvasRect.width + elementWidth);
-                    break;
-                case EnterSide.Top:
-                    offscreenPos.y += (canvasRect.height + elementHeight);
-                    break;
-                case EnterSide.Bottom:
-                    offscreenPos.y -= (canvasRect.height + elementHeight);
-                    break;
-            }
+                    return new Vector2(_originalPosition.x - (canvasRect.width + elementWidth), _originalPosition.y);
 
-            return offscreenPos;
+                case EnterSide.Right:
+                    return new Vector2(_originalPosition.x + (canvasRect.width + elementWidth), _originalPosition.y);
+
+                case EnterSide.Top:
+                    return new Vector2(_originalPosition.x, _originalPosition.y + (canvasRect.height + elementHeight));
+
+                case EnterSide.Bottom:
+                    return new Vector2(_originalPosition.x, _originalPosition.y - (canvasRect.height + elementHeight));
+
+                default:
+                    return _originalPosition;
+            }
         }
     }
 }

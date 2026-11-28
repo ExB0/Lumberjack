@@ -6,16 +6,17 @@ namespace Animations
     public class PunchScaleOnTarget : MonoBehaviour
     {
         [Header("Pulse")]
-        [Tooltip("Во сколько раз увеличить относительно базового масштаба")]
+        [Tooltip("Р’Рѕ СЃРєРѕР»СЊРєРѕ СЂР°Р· СѓРІРµР»РёС‡РёС‚СЊ РѕС‚РЅРѕСЃРёС‚РµР»СЊРЅРѕ Р±Р°Р·РѕРІРѕРіРѕ РјР°СЃС€С‚Р°Р±Р°")]
         [SerializeField] private float _scaleFactor = 1.25f;
 
-        [Tooltip("Длительность увеличения")]
+        [Tooltip("Р”Р»РёС‚РµР»СЊРЅРѕСЃС‚СЊ СѓРІРµР»РёС‡РµРЅРёСЏ")]
         [SerializeField, Min(0.01f)] private float _upDuration = 0.12f;
 
-        [Tooltip("Длительность возврата")]
+        [Tooltip("Р”Р»РёС‚РµР»СЊРЅРѕСЃС‚СЊ РІРѕР·РІСЂР°С‚Р°")]
         [SerializeField, Min(0.01f)] private float _downDuration = 0.18f;
 
         [SerializeField] private Ease _upEase = Ease.OutQuad;
+
         [SerializeField] private Ease _downEase = Ease.InQuad;
 
         private Tween _pulseTween;
@@ -31,6 +32,11 @@ namespace Animations
         {
             _transform = transform;
             _baseScale = transform.localScale;
+        }
+
+        private void OnDisable()
+        {
+            Kill();
         }
 
         public void Play()
@@ -56,11 +62,6 @@ namespace Animations
         {
             _pulseTween?.Kill();
             _pulseTween = null;
-        }
-
-        private void OnDisable()
-        {
-            Kill();
         }
     }
 }

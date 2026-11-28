@@ -4,40 +4,27 @@ using UnityEngine;
 
 namespace UI.MainMenu.Buttons
 {
-    public class ButtonBuildingImprover : MenuButton
+    public class ButtonBuildingImprover : CanvasMenuButton
     {
         [SerializeField] private BuildingUpgradeBoard _buildingUpgradeBoard;
+
         [SerializeField] private TextMeshProUGUI _textUpgrade;
+
         [SerializeField] private TextMeshProUGUI _textMaximum;
 
-        private SmoothCanvas _targetCanvas;
-
-        protected override void Awake()
-        {
-            base.Awake();
-
-            if (_buildingUpgradeBoard == null)
-            {
-                Debug.LogError($"[{name}] LevelSelectionController не назначен!", this);
-                return;
-            }
-
-            if (!_buildingUpgradeBoard.TryGetComponent(out _targetCanvas))
-            {
-                Debug.LogError($"[{name}] На LevelSelectionController нет SmoothCanvas!", this);
-            }
-        }
-
-        public override void OnClick()
-        {
-            SwitchTo(_targetCanvas);
-            _buildingUpgradeBoard.OnUpgradeClicked();
-        }
+        protected override Component Target => _buildingUpgradeBoard;
+        protected override bool HideWithoutTarget => false;
 
         public void SetText()
         {
             _textUpgrade.gameObject.SetActive(false);
             _textMaximum.gameObject.SetActive(true);
+        }
+
+        public override void OnClick()
+        {
+            base.OnClick();
+            _buildingUpgradeBoard.OnUpgradeClicked();
         }
     }
 }

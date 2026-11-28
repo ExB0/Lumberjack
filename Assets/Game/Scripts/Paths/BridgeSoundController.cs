@@ -9,9 +9,9 @@ namespace Paths
     public class BridgeSoundController : MonoBehaviour
     {
         private const float SprayEndDelaySeconds = 2f;
-        private readonly WaitForSeconds SprayEndDelay = new WaitForSeconds(SprayEndDelaySeconds);
+        private readonly WaitForSeconds _sprayEndDelay = new WaitForSeconds(SprayEndDelaySeconds);
 
-        [Header("Пулы звуков")]
+        [Header("РџСѓР»С‹ Р·РІСѓРєРѕРІ")]
         [SerializeField] private AudioPool _rumblePool;
         [SerializeField] private Voiceover _burstsPool;
 
@@ -80,7 +80,7 @@ namespace Paths
 
         private IEnumerator WaitEndSpray()
         {
-            yield return SprayEndDelay;
+            yield return _sprayEndDelay;
 
             _burstsPool.Stop();
 

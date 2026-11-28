@@ -6,24 +6,12 @@ namespace Animations
 {
     public sealed class PassageGateOpener : MonoBehaviour
     {
-        [Serializable]
-        public struct GateHinge
-        {
-            [Tooltip("Объект-петля, вокруг которого вращается створка. Pivot должен быть на краю створки.")]
-            public Transform Hinge;
-
-            [Tooltip("Угол открытия в градусах. Положительный/отрицательный задаёт сторону поворота.")]
-            public float OpenAngle;
-
-            [Tooltip("Ось вращения в локальных координатах петли. По умолчанию Y (поворот в горизонтальной плоскости).")]
-            public Vector3 Axis;
-        }
-
         [Header("Hinges")]
         [SerializeField] private GateHinge[] _hinges;
 
         [Header("Open")]
         [SerializeField, Min(0.01f)] private float _openDuration = 0.7f;
+
         [SerializeField] private Ease _openEase = Ease.OutQuad;
 
         [Header("After open")]
@@ -41,7 +29,7 @@ namespace Animations
             if (_hinges == null || _hinges.Length == 0)
             {
                 Debug.LogError(
-                    "PassageGateOpener: не назначено ни одной петли (Hinges).", this);
+                    "PassageGateOpener: РЅРµ РЅР°Р·РЅР°С‡РµРЅРѕ РЅРё РѕРґРЅРѕР№ РїРµС‚Р»Рё (Hinges).", this);
                 enabled = false;
                 return;
             }
@@ -53,7 +41,7 @@ namespace Animations
                 if (_hinges[i].Hinge == null)
                 {
                     Debug.LogError(
-                        $"PassageGateOpener: Hinges[{i}] пустой.", this);
+                        $"PassageGateOpener: Hinges[{i}] РїСѓСЃС‚РѕР№.", this);
                     enabled = false;
                     return;
                 }
@@ -67,6 +55,11 @@ namespace Animations
 
                 _startRotations[i] = _hinges[i].Hinge.localRotation;
             }
+        }
+
+        private void OnDestroy()
+        {
+            _openSequence?.Kill();
         }
 
         public void Open()
@@ -145,9 +138,17 @@ namespace Animations
             }
         }
 
-        private void OnDestroy()
+        [Serializable]
+        public struct GateHinge
         {
-            _openSequence?.Kill();
+            [Tooltip("РћР±СЉРµРєС‚-РїРµС‚Р»СЏ, РІРѕРєСЂСѓРі РєРѕС‚РѕСЂРѕРіРѕ РІСЂР°С‰Р°РµС‚СЃСЏ СЃС‚РІРѕСЂРєР°. Pivot РґРѕР»Р¶РµРЅ Р±С‹С‚СЊ РЅР° РєСЂР°СЋ СЃС‚РІРѕСЂРєРё.")]
+            public Transform Hinge;
+
+            [Tooltip("РЈРіРѕР» РѕС‚РєСЂС‹С‚РёСЏ РІ РіСЂР°РґСѓСЃР°С…. РџРѕР»РѕР¶РёС‚РµР»СЊРЅС‹Р№/РѕС‚СЂРёС†Р°С‚РµР»СЊРЅС‹Р№ Р·Р°РґР°С‘С‚ СЃС‚РѕСЂРѕРЅСѓ РїРѕРІРѕСЂРѕС‚Р°.")]
+            public float OpenAngle;
+
+            [Tooltip("РћСЃСЊ РІСЂР°С‰РµРЅРёСЏ РІ Р»РѕРєР°Р»СЊРЅС‹С… РєРѕРѕСЂРґРёРЅР°С‚Р°С… РїРµС‚Р»Рё. РџРѕ СѓРјРѕР»С‡Р°РЅРёСЋ Y (РїРѕРІРѕСЂРѕС‚ РІ РіРѕСЂРёР·РѕРЅС‚Р°Р»СЊРЅРѕР№ РїР»РѕСЃРєРѕСЃС‚Рё).")]
+            public Vector3 Axis;
         }
     }
 }

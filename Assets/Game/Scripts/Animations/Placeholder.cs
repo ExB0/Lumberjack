@@ -11,7 +11,9 @@ namespace Animations
         private const float TintBrightness = 0.95f;
 
         [SerializeField] private float _minWidth = 0f;
+
         [SerializeField] private float _maxWidth = 1f;
+
         [SerializeField] private bool _tintZoneWithProgress;
 
         private float _currentValue = 0f;
@@ -22,7 +24,6 @@ namespace Animations
         private float _animStartFill;
         private float _animTargetFill;
         private float _animTargetValue;
-
         private Tween _currentTween;
         private SpriteRenderer _spriteRenderer;
         private SpriteRenderer _zoneRenderer;
@@ -31,6 +32,11 @@ namespace Animations
         {
             EnsureInitialized();
             UpdateBar(0f);
+        }
+
+        private void OnDestroy()
+        {
+            KillTween();
         }
 
         public void SetProgress(float current, float max)
@@ -76,13 +82,6 @@ namespace Animations
             _animStartFill, fill => 
             UpdateBar(fill), _animTargetFill, duration)
                 .OnComplete(OnTweenComplete);
-        }
-
-        private void OnTweenComplete()
-        {
-            _currentValue = _animTargetValue;
-            UpdateBar(_animTargetFill);
-            _currentTween = null;
         }
 
         private void UpdateBar(float fill)
@@ -136,9 +135,11 @@ namespace Animations
             }
         }
 
-        private void OnDestroy()
+        private void OnTweenComplete()
         {
-            KillTween();
+            _currentValue = _animTargetValue;
+            UpdateBar(_animTargetFill);
+            _currentTween = null;
         }
     }
 }

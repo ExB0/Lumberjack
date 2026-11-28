@@ -5,23 +5,23 @@ namespace Butterfly
 {
     public class ButterflyWingFlap : MonoBehaviour
     {
-        [Header("Настройки махания")]
-        [Tooltip("Угол взмаха. Если крыло машет не в ту сторону, сделай значение отрицательным")]
+        [Header("РќР°СЃС‚СЂРѕР№РєРё РјР°С…Р°РЅРёСЏ")]
+        [Tooltip("РЈРіРѕР» РІР·РјР°С…Р°. Р•СЃР»Рё РєСЂС‹Р»Рѕ РјР°С€РµС‚ РЅРµ РІ С‚Сѓ СЃС‚РѕСЂРѕРЅСѓ, СЃРґРµР»Р°Р№ Р·РЅР°С‡РµРЅРёРµ РѕС‚СЂРёС†Р°С‚РµР»СЊРЅС‹Рј")]
         public float flapAngle = 45f;
 
-        [Tooltip("Время одного взмаха (в секундах)")]
+        [Tooltip("Р’СЂРµРјСЏ РѕРґРЅРѕРіРѕ РІР·РјР°С…Р° (РІ СЃРµРєСѓРЅРґР°С…)")]
         public float flapDuration = 0.15f;
 
-        [Tooltip("Ось, вокруг которой происходит взмах. Обычно это Z или X")]
+        [Tooltip("РћСЃСЊ, РІРѕРєСЂСѓРі РєРѕС‚РѕСЂРѕР№ РїСЂРѕРёСЃС…РѕРґРёС‚ РІР·РјР°С…. РћР±С‹С‡РЅРѕ СЌС‚Рѕ Z РёР»Рё X")]
         public Vector3 rotationAxis = new Vector3(0, 0, 1);
 
-        private Tween wingTween;
+        private Tween _wingTween;
 
         private void Start()
         {
             Vector3 startRot = transform.localEulerAngles;
 
-            wingTween = DOTween.Sequence()
+            _wingTween = DOTween.Sequence()
                 .Append(transform.DOLocalRotate(startRot + (rotationAxis * flapAngle), flapDuration / 2).SetEase(Ease.InOutSine))
                 .Append(transform.DOLocalRotate(startRot, flapDuration / 2).SetEase(Ease.InOutSine))
                 .SetLoops(-1, LoopType.Restart);
@@ -29,7 +29,7 @@ namespace Butterfly
 
         private void OnDestroy()
         {
-            wingTween?.Kill();
+            _wingTween?.Kill();
         }
     }
 }

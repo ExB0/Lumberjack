@@ -17,11 +17,11 @@ namespace GameResources
         private const float FragmentAnimationDuration = 0.4f;
         private const float FragmentArcHeight = 0.09f;
         private const float MinimumPostFracturePause = 0.2f;
-
         private readonly Transform _owner;
         private readonly GameObject _prefab;
         private readonly MeshRenderer[] _originalRenderers;
         private readonly bool[] _originalEnabled;
+
         private GameObject _fragments;
         private ParticleSystem _dust;
         private Vector3[] _positions;
@@ -36,6 +36,32 @@ namespace GameResources
             for (int i = 0; i < _originalRenderers.Length; i++)
             {
                 _originalEnabled[i] = _originalRenderers[i].enabled;
+            }
+        }
+
+        internal void Reset()
+        {
+            for (int i = 0; i < _originalRenderers.Length; i++)
+            {
+                if (_originalRenderers[i] != null)
+                {
+                    _originalRenderers[i].enabled = _originalEnabled[i];
+                }
+            }
+
+            if (_fragments == null)
+            {
+                return;
+            }
+            // Unity's missing component wrappers need its overloaded null check.
+            if (_dust != null)
+            {
+                _dust.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            }
+            _fragments.SetActive(false);
+            for (int i = 0; i < _positions.Length; i++)
+            {
+                _fragments.transform.GetChild(i).SetLocalPositionAndRotation(_positions[i], _rotations[i]);
             }
         }
 
@@ -94,32 +120,6 @@ namespace GameResources
             sequence.AppendInterval(Mathf.Max(MinimumPostFracturePause, pause));
             sequence.OnComplete(() => onComplete?.Invoke());
             return sequence;
-        }
-
-        internal void Reset()
-        {
-            for (int i = 0; i < _originalRenderers.Length; i++)
-            {
-                if (_originalRenderers[i] != null)
-                {
-                    _originalRenderers[i].enabled = _originalEnabled[i];
-                }
-            }
-
-            if (_fragments == null)
-            {
-                return;
-            }
-            // Unity's missing component wrappers need its overloaded null check.
-            if (_dust != null)
-            {
-                _dust.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-            }
-            _fragments.SetActive(false);
-            for (int i = 0; i < _positions.Length; i++)
-            {
-                _fragments.transform.GetChild(i).SetLocalPositionAndRotation(_positions[i], _rotations[i]);
-            }
         }
 
         private void EnsureFragments()

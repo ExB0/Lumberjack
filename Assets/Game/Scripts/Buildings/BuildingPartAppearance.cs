@@ -12,29 +12,22 @@ namespace Buildings
 
         private const float MinimumDuration = 0.01f;
 
-        [Serializable]
-        private sealed class PartGroup
+        private static readonly BuildingPartGroup[] s_defaultGroups =
         {
-            public string Name;
-            public string[] MaterialPrefixes;
-        }
-
-        private static readonly PartGroup[] DefaultGroups =
-        {
-            new PartGroup { Name = "Stone", MaterialPrefixes = new[] { "Stone" } },
-            new PartGroup { Name = "Walls", MaterialPrefixes = new[] { "Plaster", "Log" } },
-            new PartGroup { Name = "Timber", MaterialPrefixes = new[] { "Timber" } },
-            new PartGroup
+            new BuildingPartGroup { Name = "Stone", MaterialPrefixes = new[] { "Stone" } },
+            new BuildingPartGroup { Name = "Walls", MaterialPrefixes = new[] { "Plaster", "Log" } },
+            new BuildingPartGroup { Name = "Timber", MaterialPrefixes = new[] { "Timber" } },
+            new BuildingPartGroup
             {
                 Name = "Roof",
                 MaterialPrefixes = new[] { "Thatch", "Tile", "Slate", "Shingle" }
             },
-            new PartGroup
+            new BuildingPartGroup
             {
                 Name = "Openings",
                 MaterialPrefixes = new[] { "Glass", "Door", "Metal", "Shadow" }
             },
-            new PartGroup
+            new BuildingPartGroup
             {
                 Name = "Decor",
                 MaterialPrefixes = new[] { "Foliage", "Flower", "Lantern" }
@@ -52,7 +45,7 @@ namespace Buildings
         [SerializeField, Min(0f)] private float _startScale = 0.01f;
         [SerializeField, Min(0f)] private float _startHeight = 0.55f;
 
-        private readonly List<PartRuntime> _parts = new();
+        private readonly List<BuildingPart> _parts = new();
         private readonly List<MeshRenderer> _sourceRenderers = new();
         private Sequence _sequence;
         private bool _built;
@@ -60,18 +53,6 @@ namespace Buildings
         public event Action Completed;
 
         public bool IsPlaying => _sequence != null && _sequence.IsActive();
-
-        private sealed class PartRuntime
-        {
-            public Transform Transform;
-            public MeshRenderer Renderer;
-            public Vector3 BasePosition;
-            public Vector3 BaseScale;
-            public int GroupIndex;
-            public int OrderInGroup;
-            public float CenterY;
-            public float Delay;
-        }
 
         private void OnEnable()
         {
@@ -106,7 +87,7 @@ namespace Buildings
 
             _sequence = DOTween.Sequence();
 
-            foreach (PartRuntime part in _parts)
+            foreach (BuildingPart part in _parts)
             {
                 Transform target = part.Transform;
                 if (target == null)
@@ -156,7 +137,7 @@ namespace Buildings
 
             _sequence.OnComplete(() =>
             {
-                foreach (PartRuntime part in _parts)
+                foreach (BuildingPart part in _parts)
                 {
                     if (part.Renderer != null)
                     {
@@ -180,7 +161,7 @@ namespace Buildings
             BuildIfNeeded();
             StopSequence();
 
-            foreach (PartRuntime part in _parts)
+            foreach (BuildingPart part in _parts)
             {
                 if (part.Transform == null)
                 {
@@ -209,7 +190,7 @@ namespace Buildings
         {
             StopSequence();
 
-            foreach (PartRuntime part in _parts)
+            foreach (BuildingPart part in _parts)
             {
                 if (part.Transform == null)
                 {
@@ -290,7 +271,7 @@ namespace Buildings
                         continue;
                     }
 
-                    Mesh partMesh = CreatePartMesh(mesh, submesh, out Vector3 center);
+                    Mesh partMesh = BuildingPartMeshFactory.Create(mesh, submesh, out Vector3 center);
                     if (partMesh == null)
                     {
                         continue;
@@ -320,7 +301,7 @@ namespace Buildings
                         source.allowOcclusionWhenDynamic;
                     partRenderer.enabled = false;
 
-                    _parts.Add(new PartRuntime
+                    _parts.Add(new BuildingPart
                     {
                         Transform = part.transform,
                         Renderer = partRenderer,
@@ -343,7 +324,7 @@ namespace Buildings
 
             int lastGroup = -1;
             int order = 0;
-            foreach (PartRuntime part in _parts)
+            foreach (BuildingPart part in _parts)
             {
                 if (part.GroupIndex != lastGroup)
                 {
@@ -363,15 +344,11 @@ namespace Buildings
 
         private string ResolveGroup(Material material, out int groupIndex)
         {
-            //PartGroup[] groups = _groups != null && _groups.Length > 0
-            //    ? _groups
-            //    : DefaultGroups;
-
             string materialName = material != null ? material.name : string.Empty;
 
-            for (int i = 0; i < DefaultGroups.Length; i++)
+            for (int i = 0; i < s_defaultGroups.Length; i++)
             {
-                PartGroup group = DefaultGroups[i];
+                BuildingPartGroup group = s_defaultGroups[i];
                 string[] prefixes = group.MaterialPrefixes;
                 if (prefixes == null)
                 {
@@ -389,130 +366,8 @@ namespace Buildings
                 }
             }
 
-            groupIndex = DefaultGroups.Length;
+            groupIndex = s_defaultGroups.Length;
             return "Other";
-        }
-
-        private static Mesh CreatePartMesh(Mesh source, int submesh, out Vector3 center)
-        {
-            if (!source.isReadable)
-            {
-                center = Vector3.zero;
-                return null;
-            }
-
-            int[] triangles = source.GetTriangles(submesh);
-            if (triangles == null || triangles.Length == 0)
-            {
-                center = Vector3.zero;
-                return null;
-            }
-
-            Vector3[] sourceVertices = source.vertices;
-            Vector3[] sourceNormals = source.normals;
-            Vector2[] sourceUv = source.uv;
-            Vector4[] sourceTangents = source.tangents;
-            Color[] sourceColors = source.colors;
-
-            bool hasNormals = sourceNormals != null &&
-                              sourceNormals.Length == sourceVertices.Length;
-            bool hasUv = sourceUv != null && sourceUv.Length == sourceVertices.Length;
-            bool hasTangents = sourceTangents != null &&
-                               sourceTangents.Length == sourceVertices.Length;
-            bool hasColors = sourceColors != null &&
-                             sourceColors.Length == sourceVertices.Length;
-
-            Dictionary<int, int> map = new Dictionary<int, int>(triangles.Length);
-            List<Vector3> vertices = new List<Vector3>(triangles.Length);
-            List<Vector3> normals = hasNormals ? new List<Vector3>(triangles.Length) : null;
-            List<Vector2> uvs = hasUv ? new List<Vector2>(triangles.Length) : null;
-            List<Vector4> tangents = hasTangents
-                ? new List<Vector4>(triangles.Length)
-                : null;
-            List<Color> colors = hasColors ? new List<Color>(triangles.Length) : null;
-            int[] newTriangles = new int[triangles.Length];
-
-            Vector3 min = new Vector3(float.MaxValue, float.MaxValue, float.MaxValue);
-            Vector3 max = new Vector3(float.MinValue, float.MinValue, float.MinValue);
-
-            for (int i = 0; i < triangles.Length; i++)
-            {
-                int index = triangles[i];
-                if (!map.TryGetValue(index, out int newIndex))
-                {
-                    newIndex = vertices.Count;
-                    map.Add(index, newIndex);
-
-                    Vector3 vertex = sourceVertices[index];
-                    vertices.Add(vertex);
-                    min = Vector3.Min(min, vertex);
-                    max = Vector3.Max(max, vertex);
-
-                    if (hasNormals)
-                    {
-                        normals.Add(sourceNormals[index]);
-                    }
-
-                    if (hasUv)
-                    {
-                        uvs.Add(sourceUv[index]);
-                    }
-
-                    if (hasTangents)
-                    {
-                        tangents.Add(sourceTangents[index]);
-                    }
-
-                    if (hasColors)
-                    {
-                        colors.Add(sourceColors[index]);
-                    }
-                }
-
-                newTriangles[i] = newIndex;
-            }
-
-            center = (min + max) * 0.5f;
-            for (int i = 0; i < vertices.Count; i++)
-            {
-                vertices[i] -= center;
-            }
-
-            Mesh partMesh = new Mesh
-            {
-                name = source.name + "_part_" + submesh
-            };
-
-            partMesh.SetVertices(vertices);
-            if (hasNormals)
-            {
-                partMesh.SetNormals(normals);
-            }
-
-            if (hasUv)
-            {
-                partMesh.SetUVs(0, uvs);
-            }
-
-            if (hasTangents)
-            {
-                partMesh.SetTangents(tangents);
-            }
-
-            if (hasColors)
-            {
-                partMesh.SetColors(colors);
-            }
-
-            partMesh.SetTriangles(newTriangles, 0);
-
-            if (!hasNormals)
-            {
-                partMesh.RecalculateNormals();
-            }
-
-            partMesh.RecalculateBounds();
-            return partMesh;
         }
     }
 }

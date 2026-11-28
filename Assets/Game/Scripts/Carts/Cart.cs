@@ -1,4 +1,3 @@
-
 using System;
 using System.Collections.Generic;
 using DG.Tweening;
@@ -9,19 +8,19 @@ namespace Carts
 {
     public class Cart : MonoBehaviour
     {
-        [Header("Настройки в инспекторе")]
-        [Tooltip("Блоки, которые изначально лежат в тележке")]
+        [Header("РќР°СЃС‚СЂРѕР№РєРё РІ РёРЅСЃРїРµРєС‚РѕСЂРµ")]
+        [Tooltip("Р‘Р»РѕРєРё, РєРѕС‚РѕСЂС‹Рµ РёР·РЅР°С‡Р°Р»СЊРЅРѕ Р»РµР¶Р°С‚ РІ С‚РµР»РµР¶РєРµ")]
         [SerializeField] private Block[] _initialBlocks;
 
-        [Tooltip("Точка, в которой кран забирает блок")]
+        [Tooltip("РўРѕС‡РєР°, РІ РєРѕС‚РѕСЂРѕР№ РєСЂР°РЅ Р·Р°Р±РёСЂР°РµС‚ Р±Р»РѕРє")]
         [SerializeField] private Transform _targetPosition;
 
-        [Tooltip("Время сдвига тележки")]
+        [Tooltip("Р’СЂРµРјСЏ СЃРґРІРёРіР° С‚РµР»РµР¶РєРё")]
         [SerializeField] private float _moveDuration = 0.5f;
 
         private Queue<Block> _blocksQueue;
 
-        public event Action OnCartEmpty;
+        public event Action Emptied;
 
         private void Awake()
         {
@@ -30,22 +29,23 @@ namespace Carts
 
         public bool TryDequeue(out Block block)
         {
-            if (_blocksQueue.Count > 0)
+            if (_blocksQueue.Count == 0)
             {
-                block = _blocksQueue.Dequeue();
-
-                MoveToNextBlock();
-
-                if (_blocksQueue.Count == 0)
-                {
-                    OnCartEmpty?.Invoke();
-                }
-
-                return true;
+                block = null;
+                return false;
             }
 
-            block = null;
-            return false;
+            block = _blocksQueue.Dequeue();
+            if (_blocksQueue.Count == 0)
+            {
+                Emptied?.Invoke();
+            }
+            else
+            {
+                MoveToNextBlock();
+            }
+
+            return true;
         }
 
         public void ResetCart()
@@ -65,22 +65,19 @@ namespace Carts
 
         private void MoveToNextBlock()
         {
-            if (_blocksQueue.Count > 0)
+            if (_targetPosition == null)
             {
-                if (_targetPosition == null)
-                {
-                    Debug.LogError("[Cart] Точка захвата (_targetPosition) не назначена в инспекторе!", this);
-                    return;
-                }
-
-                Block nextBlock = _blocksQueue.Peek();
-
-                float targetCartX = _targetPosition.position.x - nextBlock.transform.localPosition.x;
-
-                transform.DOKill();
-
-                transform.DOMoveX(targetCartX, _moveDuration).SetEase(Ease.InOutQuad);
+                Debug.LogError("[Cart] РўРѕС‡РєР° Р·Р°С…РІР°С‚Р° (_targetPosition) РЅРµ РЅР°Р·РЅР°С‡РµРЅР° РІ РёРЅСЃРїРµРєС‚РѕСЂРµ!", this);
+                return;
             }
+
+            Block nextBlock = _blocksQueue.Peek();
+
+            float targetCartX = _targetPosition.position.x - nextBlock.transform.localPosition.x;
+
+            transform.DOKill();
+
+            transform.DOMoveX(targetCartX, _moveDuration).SetEase(Ease.InOutQuad);
         }
     }
 }

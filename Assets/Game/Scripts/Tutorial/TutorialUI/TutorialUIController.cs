@@ -6,8 +6,11 @@ namespace Tutorial.TutorialUI
     public class TutorialUIController : MonoBehaviour
     {
         [SerializeField] private TutorialUIArrow _arrow;
+
         [SerializeField] private TutorialUIStep[] _steps;
+
         [SerializeField] private bool _startOnAwake = true;
+
         [SerializeField] private TutorialActivationCondition _activationCondition;
 
         private int _currentStepIndex = -1;
@@ -118,11 +121,6 @@ namespace Tutorial.TutorialUI
             }
         }
 
-        private void OnActivationConditionSatisfied()
-        {
-            Begin();
-        }
-
         private void StopWaitingForActivation()
         {
             if (_activationCondition == null)
@@ -186,6 +184,11 @@ namespace Tutorial.TutorialUI
             }
 
             Completed?.Invoke();
+        }
+
+        private void OnActivationConditionSatisfied()
+        {
+            Begin();
         }
     }
 }

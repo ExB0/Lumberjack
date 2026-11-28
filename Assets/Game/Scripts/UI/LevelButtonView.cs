@@ -9,7 +9,9 @@ namespace UI
     public class LevelButtonView : MonoBehaviour
     {
         [SerializeField] private LevelDefinition _level;
+
         [SerializeField] private TMP_Text _numberText;
+
         [SerializeField] private GameObject _lockIcon;
 
         private Button _button;
@@ -20,22 +22,6 @@ namespace UI
             {
                 _button.onClick.AddListener(OnClick);
             }
-        }
-
-        private bool EnsureButton()
-        {
-            if (_button == null)
-            {
-                _button = GetComponent<Button>();
-            }
-
-            if (_button != null)
-            {
-                return true;
-            }
-
-            Debug.LogError("LevelButtonView requires a Button component on the same GameObject.", this);
-            return false;
         }
 
         private void OnEnable()
@@ -82,6 +68,22 @@ namespace UI
             {
                 _lockIcon.SetActive(!isUnlocked);
             }
+        }
+
+        private bool EnsureButton()
+        {
+            if (_button == null)
+            {
+                _button = GetComponent<Button>();
+            }
+
+            if (_button != null)
+            {
+                return true;
+            }
+
+            Debug.LogError("LevelButtonView requires a Button component on the same GameObject.", this);
+            return false;
         }
 
         private void OnClick()

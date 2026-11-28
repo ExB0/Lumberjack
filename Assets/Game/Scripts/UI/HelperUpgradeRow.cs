@@ -9,16 +9,21 @@ namespace UI
     public sealed class HelperUpgradeRow : MonoBehaviour
     {
         [SerializeField] private HelperUpgrades _upgrades;
+
         [SerializeField] private HelperUpgradeType _type;
 
         [Header("Texts")]
         [SerializeField] private TMP_Text _titleText;
+
         [SerializeField] private TMP_Text _levelText;
+
         [SerializeField] private TMP_Text _effectText;
+
         [SerializeField] private TMP_Text _priceText;
 
         [Header("Purchase")]
         [SerializeField] private Button _buyButton;
+
         [SerializeField] private GameObject _coinIcon;
 
         private void Awake()
@@ -71,11 +76,6 @@ namespace UI
             }
         }
 
-        private void OnLanguageChanged(string language)
-        {
-            Refresh();
-        }
-
         private void Refresh()
         {
             bool configured =
@@ -90,12 +90,7 @@ namespace UI
 
             if (_levelText != null)
             {
-                string label = YG2.lang switch
-                {
-                    "ru" => "Уровень",
-                    "tr" => "Seviye",
-                    _ => "Level"
-                };
+                string label = GetLevelLabel(YG2.lang);
 
                 _levelText.text = configured ? $"{label}: {level + 1}" : "—";
             }
@@ -118,6 +113,26 @@ namespace UI
             {
                 _buyButton.interactable =
                     configured && _upgrades.CanBuy(_type);
+            }
+        }
+
+        private void OnLanguageChanged(string language)
+        {
+            Refresh();
+        }
+
+        private static string GetLevelLabel(string language)
+        {
+            switch (language)
+            {
+                case "ru":
+                    return "Уровень";
+
+                case "tr":
+                    return "Seviye";
+
+                default:
+                    return "Level";
             }
         }
     }

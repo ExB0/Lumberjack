@@ -9,7 +9,9 @@ namespace UI
     public class UnloadRequirementView : MonoBehaviour
     {
         [SerializeField] private RequirementText _requirementText;
+
         [SerializeField] private Placeholder _placeholder;
+
         [SerializeField] private float _placeholderDuration = 0.75f;
 
         private IReadOnlyList<UnloadRequirement> _requirements;
@@ -34,23 +36,6 @@ namespace UI
         private void OnDisable()
         {
             _requirementText.gameObject.SetActive(false);
-        }
-
-        public void OnItemUnloaded(int amount, float animationDuration)
-        {
-            _totalUnloaded += amount;
-
-            if (_totalUnloaded > _totalRequired)
-            {
-                _totalUnloaded = _totalRequired;
-            }
-
-            RefreshText();
-
-            if (_placeholder != null)
-            {
-                _placeholder.AddAmountSmooth(amount, animationDuration * _placeholderDuration);
-            }
         }
 
         public void SetResourceAmount(Loot.LootType type, int currentAmount, int requiredAmount)
@@ -101,6 +86,23 @@ namespace UI
 
                 _totalRequired += requirement.RequiredAmount;
                 _totalUnloaded += requirement.UnloadedAmount;
+            }
+        }
+
+        public void OnItemUnloaded(int amount, float animationDuration)
+        {
+            _totalUnloaded += amount;
+
+            if (_totalUnloaded > _totalRequired)
+            {
+                _totalUnloaded = _totalRequired;
+            }
+
+            RefreshText();
+
+            if (_placeholder != null)
+            {
+                _placeholder.AddAmountSmooth(amount, animationDuration * _placeholderDuration);
             }
         }
     }

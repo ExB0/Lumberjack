@@ -8,6 +8,7 @@ namespace Player
     {
         [Header("Interaction")]
         [SerializeField] private bool _autoInteract = true;
+
         [SerializeField] private KeyCode _interactKey = KeyCode.E;
 
         [Header("References")]
@@ -40,6 +41,11 @@ namespace Player
             _currentTrader?.StartInteraction(_impacter);
         }
 
+        private void OnDisable()
+        {
+            ReleaseCurrent();
+        }
+
         private void ReleaseCurrent()
         {
             if (_currentTrader != null)
@@ -48,11 +54,6 @@ namespace Player
             }
 
             _currentTrader = null;
-        }
-
-        private void OnDisable()
-        {
-            ReleaseCurrent();
         }
     }
 }

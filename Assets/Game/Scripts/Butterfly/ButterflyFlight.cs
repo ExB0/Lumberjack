@@ -16,20 +16,28 @@ namespace Butterfly
         private const float MinimumFacingDirectionSquared = 0.000001f;
 
         [SerializeField] private Transform _zoneCenter;
+
         [SerializeField] private float _flightRadius = 3f;
+
         [SerializeField] private float _flightSpeed = 1.5f;
+
         [SerializeField] private float _verticalLoops = 2f;
+
         [SerializeField] private float _rotationSpeed = 4f;
+
         [SerializeField] private float _floatAmplitude = 0.5f;
+
         [SerializeField] private float _trajectoryChangeSpeed = 0.2f;
+
         [SerializeField] private Vector3 _modelForwardOffset = Vector3.zero;
+
         [Range(0.1f, 0.9f)][SerializeField] private float _minRadiusMultiplier = 0.35f;
+
         [Range(0.1f, 0.9f)][SerializeField] private float _maxRadiusMultiplier = 0.7f;
 
         private float _phase;
         private float _noiseOffset;
         private float _verticalOffset;
-
         private Vector3 _previousPosition;
         private bool _initialized;
 
@@ -57,6 +65,17 @@ namespace Butterfly
 
             MoveButterfly();
             RotateButterfly();
+        }
+
+        private void OnDrawGizmosSelected()
+        {
+            if (_zoneCenter == null)
+            {
+                return;
+            }
+
+            Gizmos.color = Color.yellow;
+            Gizmos.DrawWireSphere(_zoneCenter.position, _flightRadius);
         }
 
         private void MoveButterfly()
@@ -123,17 +142,6 @@ namespace Butterfly
                 transform.rotation,
                 targetRotation,
                 rotationFactor);
-        }
-
-        private void OnDrawGizmosSelected()
-        {
-            if (_zoneCenter == null)
-            {
-                return;
-            }
-
-            Gizmos.color = Color.yellow;
-            Gizmos.DrawWireSphere(_zoneCenter.position, _flightRadius);
         }
     }
 }

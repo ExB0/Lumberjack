@@ -14,10 +14,10 @@ namespace IK
         [SerializeField] private float _pickupSpeed = 0.5f;
 
         [Header("After Pickup")]
-        [Tooltip("Объект, который нужно включить после подбора предмета (например, точка LevelObjectiveTarget)")]
+        [Tooltip("РћР±СЉРµРєС‚, РєРѕС‚РѕСЂС‹Р№ РЅСѓР¶РЅРѕ РІРєР»СЋС‡РёС‚СЊ РїРѕСЃР»Рµ РїРѕРґР±РѕСЂР° РїСЂРµРґРјРµС‚Р° (РЅР°РїСЂРёРјРµСЂ, С‚РѕС‡РєР° LevelObjectiveTarget)")]
         [SerializeField] private GameObject _targetToEnable;
 
-        [Tooltip("Разрешить поджигать сено после подбора этого предмета?")]
+        [Tooltip("Р Р°Р·СЂРµС€РёС‚СЊ РїРѕРґР¶РёРіР°С‚СЊ СЃРµРЅРѕ РїРѕСЃР»Рµ РїРѕРґР±РѕСЂР° СЌС‚РѕРіРѕ РїСЂРµРґРјРµС‚Р°?")]
         [SerializeField] private bool _allowBurningHay = true;
 
         private Transform _originalHandTarget;
@@ -78,6 +78,11 @@ namespace IK
             }
         }
 
+        private void OnDestroy()
+        {
+            _weightTween?.Kill();
+        }
+
         private void PickupComplete()
         {
             if (_currentItem != null)
@@ -100,11 +105,6 @@ namespace IK
             _ik.SetRightHandPositionWeight(0f);
             _ik.SetRightHandTarget(_originalHandTarget);
             _currentItem = null;
-        }
-
-        private void OnDestroy()
-        {
-            _weightTween?.Kill();
         }
     }
 }

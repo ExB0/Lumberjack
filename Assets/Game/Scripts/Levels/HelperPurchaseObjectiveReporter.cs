@@ -8,10 +8,11 @@ namespace Levels
 {
     public sealed class HelperPurchaseObjectiveReporter : MonoBehaviour
     {
-        [SerializeField] private HelperShop _shop;
-        [SerializeField] private LevelObjectivesTracker _objectivesTracker;
-
         private readonly HashSet<Collector> _collectors = new();
+
+        [SerializeField] private HelperShop _shop;
+
+        [SerializeField] private LevelObjectivesTracker _objectivesTracker;
 
         private void OnEnable()
         {
@@ -44,16 +45,6 @@ namespace Levels
             _collectors.Clear();
         }
 
-        private void OnPurchaseCommitted(LootType lootType, Helper.Helper helper)
-        {
-            RegisterHelper(helper);
-
-            if (_objectivesTracker != null)
-            {
-                _objectivesTracker.ReportHelperPurchased(lootType);
-            }
-        }
-
         private void RegisterHelper(Helper.Helper helper)
         {
             if (helper == null || helper.Collector == null || _objectivesTracker == null)
@@ -63,6 +54,16 @@ namespace Levels
 
             _collectors.Add(helper.Collector);
             _objectivesTracker.RegisterCollector(helper.Collector);
+        }
+
+        private void OnPurchaseCommitted(LootType lootType, Helper.Helper helper)
+        {
+            RegisterHelper(helper);
+
+            if (_objectivesTracker != null)
+            {
+                _objectivesTracker.ReportHelperPurchased(lootType);
+            }
         }
     }
 }

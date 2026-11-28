@@ -9,39 +9,39 @@ namespace UI
         private const float ExitMovementDurationFraction = 0.8f;
         private const float FadeDurationFraction = 0.6f;
 
-        [Header("Настройки анимации")]
-        [Tooltip("Длительность анимации в секундах")]
+        [Header("РќР°СЃС‚СЂРѕР№РєРё Р°РЅРёРјР°С†РёРё")]
+        [Tooltip("Р”Р»РёС‚РµР»СЊРЅРѕСЃС‚СЊ Р°РЅРёРјР°С†РёРё РІ СЃРµРєСѓРЅРґР°С…")]
         [SerializeField] private float duration = 0.35f;
 
-        [Tooltip("Насколько высоко UI поднимается перед выпадением (px)")]
+        [Tooltip("РќР°СЃРєРѕР»СЊРєРѕ РІС‹СЃРѕРєРѕ UI РїРѕРґРЅРёРјР°РµС‚СЃСЏ РїРµСЂРµРґ РІС‹РїР°РґРµРЅРёРµРј (px)")]
         [SerializeField] private float offsetY = 150f;
 
-        [Tooltip("Кривая анимации")]
+        [Tooltip("РљСЂРёРІР°СЏ Р°РЅРёРјР°С†РёРё")]
         [SerializeField] private Ease easeType = Ease.OutBack;
 
-        [Tooltip("Задержка перед появлением")]
+        [Tooltip("Р—Р°РґРµСЂР¶РєР° РїРµСЂРµРґ РїРѕСЏРІР»РµРЅРёРµРј")]
         [SerializeField] private float delay = 0f;
 
-        [Header("Автозапуск")]
-        [Tooltip("Показывать при старте?")]
+        [Header("РђРІС‚РѕР·Р°РїСѓСЃРє")]
+        [Tooltip("РџРѕРєР°Р·С‹РІР°С‚СЊ РїСЂРё СЃС‚Р°СЂС‚Рµ?")]
         [SerializeField] private bool showOnStart = false;
 
-        private CanvasGroup canvasGroup;
-        private RectTransform rectTransform;
-        private Vector2 initialPos;
-        private bool isShown;
-        private Tween currentTween;
+        private CanvasGroup _canvasGroup;
+        private RectTransform _rectTransform;
+        private Vector2 _initialPos;
+        private bool _isShown;
+        private Tween _currentTween;
 
         private void Awake()
         {
-            canvasGroup = GetComponent<CanvasGroup>();
-            rectTransform = GetComponent<RectTransform>();
-            initialPos = rectTransform.anchoredPosition;
+            _canvasGroup = GetComponent<CanvasGroup>();
+            _rectTransform = GetComponent<RectTransform>();
+            _initialPos = _rectTransform.anchoredPosition;
 
-            canvasGroup.alpha = 0f;
-            canvasGroup.blocksRaycasts = false;
-            canvasGroup.interactable = false;
-            rectTransform.anchoredPosition = initialPos + Vector2.up * offsetY;
+            _canvasGroup.alpha = 0f;
+            _canvasGroup.blocksRaycasts = false;
+            _canvasGroup.interactable = false;
+            _rectTransform.anchoredPosition = _initialPos + Vector2.up * offsetY;
         }
 
         private void OnEnable()
@@ -54,54 +54,59 @@ namespace UI
             }
         }
 
+        private void OnDestroy()
+        {
+            KillTween();
+        }
+
         public void Show()
         {
-            if (isShown)
+            if (_isShown)
             {
                 return;
             }
-            isShown = true;
+            _isShown = true;
 
             KillTween();
 
-            canvasGroup.blocksRaycasts = true;
-            canvasGroup.interactable = true;
+            _canvasGroup.blocksRaycasts = true;
+            _canvasGroup.interactable = true;
 
-            // Стартовая позиция — выше на offsetY
-            rectTransform.anchoredPosition = initialPos + Vector2.up * offsetY;
-            canvasGroup.alpha = 0f;
+            // РЎС‚Р°СЂС‚РѕРІР°СЏ РїРѕР·РёС†РёСЏ вЂ” РІС‹С€Рµ РЅР° offsetY
+            _rectTransform.anchoredPosition = _initialPos + Vector2.up * offsetY;
+            _canvasGroup.alpha = 0f;
 
-            // Падение вниз + появление
-            currentTween = DOTween.Sequence()
+            // РџР°РґРµРЅРёРµ РІРЅРёР· + РїРѕСЏРІР»РµРЅРёРµ
+            _currentTween = DOTween.Sequence()
                 .SetDelay(delay)
-                .Append(rectTransform.DOAnchorPos(initialPos, duration).SetEase(easeType))
-                .Join(canvasGroup.DOFade(1f, duration * FadeDurationFraction).SetEase(Ease.OutQuad))
-                .SetUpdate(true); // true = работает при timeScale = 0
+                .Append(_rectTransform.DOAnchorPos(_initialPos, duration).SetEase(easeType))
+                .Join(_canvasGroup.DOFade(1f, duration * FadeDurationFraction).SetEase(Ease.OutQuad))
+                .SetUpdate(true); // true = СЂР°Р±РѕС‚Р°РµС‚ РїСЂРё timeScale = 0
         }
 
         public void Hide()
         {
-            if (!isShown)
+            if (!_isShown)
             {
                 return;
             }
-            isShown = false;
+            _isShown = false;
 
             KillTween();
 
-            canvasGroup.blocksRaycasts = false;
-            canvasGroup.interactable = false;
+            _canvasGroup.blocksRaycasts = false;
+            _canvasGroup.interactable = false;
 
-            currentTween = DOTween.Sequence()
-                .Append(rectTransform.DOAnchorPos(initialPos + Vector2.up * offsetY, duration * ExitMovementDurationFraction)
+            _currentTween = DOTween.Sequence()
+                .Append(_rectTransform.DOAnchorPos(_initialPos + Vector2.up * offsetY, duration * ExitMovementDurationFraction)
                     .SetEase(Ease.InBack))
-                .Join(canvasGroup.DOFade(0f, duration * FadeDurationFraction).SetEase(Ease.InQuad))
+                .Join(_canvasGroup.DOFade(0f, duration * FadeDurationFraction).SetEase(Ease.InQuad))
                 .SetUpdate(true);
         }
 
         public void Toggle()
         {
-            if (isShown)
+            if (_isShown)
             {
                 Hide();
             }
@@ -113,13 +118,8 @@ namespace UI
 
         private void KillTween()
         {
-            currentTween?.Kill();
-            currentTween = null;
-        }
-
-        private void OnDestroy()
-        {
-            KillTween();
+            _currentTween?.Kill();
+            _currentTween = null;
         }
     }
 }

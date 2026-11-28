@@ -36,6 +36,16 @@ namespace UI
             YG2.SetModalPause(this, false);
         }
 
+        private void OnDestroy()
+        {
+            if (Instance != this)
+            {
+                return;
+            }
+
+            Instance = null;
+        }
+
         public void Show()
         {
             YG2.SetModalPause(this, true);
@@ -46,16 +56,6 @@ namespace UI
         {
             _winWindow.SetActive(false);
             YG2.SetModalPause(this, false);
-        }
-
-        private void OnDestroy()
-        {
-            if (Instance != this)
-            {
-                return;
-            }
-
-            Instance = null;
         }
 
         private void OnSceneLoaded(Scene scene, LoadSceneMode mode)

@@ -18,7 +18,9 @@ namespace Spawners
 
         [Header("Pool Settings")]
         [SerializeField] private int _defaultCapacity = 10;
+
         [SerializeField] private int _maxSize = 50;
+
         [SerializeField] private bool _collectionCheck = true;
 
         private ObjectPool<TraderRewardFlyer> _pool;
@@ -60,25 +62,6 @@ namespace Spawners
             _pool = null;
         }
 
-        private void CreatePool()
-        {
-            _pool = new ObjectPool<TraderRewardFlyer>(
-                CreatePooledItem,
-                OnTakeFromPool,
-                OnReturnedToPool,
-                OnDestroyPoolObject,
-                _collectionCheck,
-                _defaultCapacity,
-                _maxSize);
-        }
-
-        private TraderRewardFlyer CreatePooledItem()
-        {
-            TraderRewardFlyer flyer = Instantiate(_rewardPrefab, _containerRect);
-            flyer.gameObject.SetActive(false);
-            return flyer;
-        }
-
         public TraderRewardFlyer Spawn(Vector3 startWorld, Camera worldCamera, Action onComplete)
         {
             if (ValidateSpawnDependencies(worldCamera) == false)
@@ -105,6 +88,30 @@ namespace Spawners
                 _container.Play();
             });
 
+            return flyer;
+        }
+
+        public void Clear()
+        {
+            _pool?.Clear();
+        }
+
+        private void CreatePool()
+        {
+            _pool = new ObjectPool<TraderRewardFlyer>(
+                CreatePooledItem,
+                OnTakeFromPool,
+                OnReturnedToPool,
+                OnDestroyPoolObject,
+                _collectionCheck,
+                _defaultCapacity,
+                _maxSize);
+        }
+
+        private TraderRewardFlyer CreatePooledItem()
+        {
+            TraderRewardFlyer flyer = Instantiate(_rewardPrefab, _containerRect);
+            flyer.gameObject.SetActive(false);
             return flyer;
         }
 
@@ -179,11 +186,6 @@ namespace Spawners
             {
                 Destroy(flyer.gameObject);
             }
-        }
-
-        public void Clear()
-        {
-            _pool?.Clear();
         }
     }
 }

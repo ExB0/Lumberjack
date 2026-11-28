@@ -17,7 +17,7 @@ namespace Movement
         private Coroutine _movementCoroutine;
         private HammerSequence _hammerSequence;
 
-        public event Action OnDestinationReached;
+        public event Action DestinationReached;
 
         private void Awake()
         {
@@ -32,13 +32,13 @@ namespace Movement
 
         private void OnEnable()
         {
-            _craneController.OnCraneActionCompleted += StartWalkingToTarget;
+            _craneController.CraneActionCompleted += StartWalkingToTarget;
             _hammerSequence.StopHammered += ReturnToStartPosition;
         }
 
         private void OnDisable()
         {
-            _craneController.OnCraneActionCompleted -= StartWalkingToTarget;
+            _craneController.CraneActionCompleted -= StartWalkingToTarget;
             _hammerSequence.StopHammered -= ReturnToStartPosition;
         }
 
@@ -68,7 +68,7 @@ namespace Movement
                 _hammerSequence.StartHammering();
             }
 
-            OnDestinationReached?.Invoke();
+            DestinationReached?.Invoke();
 
             yield return _mover.RotateTo(_startRotation);
 

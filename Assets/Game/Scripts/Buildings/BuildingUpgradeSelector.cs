@@ -95,36 +95,50 @@ namespace Buildings
             switch (touch.phase)
             {
                 case TouchPhase.Began:
-                    _pointerDown = true;
-                    _pointerStart = touch.position;
-                    _pointerId = touch.fingerId;
+                    BeginTouch(touch);
                     break;
 
                 case TouchPhase.Moved:
                 case TouchPhase.Canceled:
-                    if (touch.fingerId == _pointerId)
-                    {
-                        _pointerDown = false;
-                    }
-
+                    CancelTouch(touch);
                     break;
 
                 case TouchPhase.Ended:
-                    if (touch.fingerId == _pointerId)
-                    {
-                        bool isTap = _pointerDown && IsTap(touch.position);
-                        bool overUi = IsPointerOverUi(touch.fingerId);
-
-                        _pointerDown = false;
-                        _pointerId = -1;
-
-                        if (isTap && !overUi)
-                        {
-                            TrySelect(touch.position);
-                        }
-                    }
-
+                    EndTouch(touch);
                     break;
+            }
+        }
+
+        private void BeginTouch(Touch touch)
+        {
+            _pointerDown = true;
+            _pointerStart = touch.position;
+            _pointerId = touch.fingerId;
+        }
+
+        private void CancelTouch(Touch touch)
+        {
+            if (touch.fingerId == _pointerId)
+            {
+                _pointerDown = false;
+            }
+        }
+
+        private void EndTouch(Touch touch)
+        {
+            if (touch.fingerId != _pointerId)
+            {
+                return;
+            }
+
+            bool isTap = _pointerDown && IsTap(touch.position);
+            bool overUi = IsPointerOverUi(touch.fingerId);
+            _pointerDown = false;
+            _pointerId = -1;
+
+            if (isTap && !overUi)
+            {
+                TrySelect(touch.position);
             }
         }
 

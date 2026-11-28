@@ -59,14 +59,6 @@ namespace Tutorial.TutorialUI
             }
         }
 
-        protected virtual void OnStartMonitoring()
-        {
-        }
-
-        protected virtual void OnStopMonitoring()
-        {
-        }
-
         private void Complete()
         {
             if (_hasCompleted)
@@ -77,6 +69,14 @@ namespace Tutorial.TutorialUI
             _hasCompleted = true;
             StopMonitoring();
             Satisfied?.Invoke();
+        }
+
+        protected virtual void OnStartMonitoring()
+        {
+        }
+
+        protected virtual void OnStopMonitoring()
+        {
         }
     }
 }

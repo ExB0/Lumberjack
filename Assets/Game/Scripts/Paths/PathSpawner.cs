@@ -14,25 +14,34 @@ namespace Paths
         private const float VerticalSpanCrossThresholdSquared = 0.0001f;
         private const float MinimumBridgeSpanPadding = 0.01f;
         private const float EndpointGizmoRadius = 0.15f;
-
         private const float SegmentCenterOffset = 0.5f;
-        private readonly List<GameObject> Segments = new();
+        private readonly List<GameObject> _segments = new();
 
         [SerializeField] private Transform _startPoint;
+
         [SerializeField] private Transform _endPoint;
+
         
         [SerializeField] private GameObject _segmentPrefab;
+
         [SerializeField] private ParticleSpawner _landingEffect;
+
         
         [SerializeField, Min(1)] private int _segmentCount = 10;
+
         [SerializeField, Min(0f)] private float _spawnHeight = 3f;
+
         [SerializeField, Min(0.01f)] private float _fallDuration = 0.35f;
+
         [SerializeField, Min(0f)] private float _spawnInterval = 0.15f;
 
         [Header("Fitted bridge (local X is the span axis)")]
         [SerializeField] private bool _fitToSpan;
+
         [SerializeField] private GameObject _endCapPrefab;
+
         [SerializeField] private bool _sequentialPlacement;
+
         [SerializeField] private NavMeshSurface _navigationSurface;
 
         private Sequence _sequence;
@@ -74,6 +83,18 @@ namespace Paths
         private void OnDestroy()
         {
             _sequence?.Kill();
+        }
+
+        private void OnDrawGizmosSelected()
+        {
+            if (_startPoint == null || _endPoint == null)
+            {
+                return;
+            }
+            Gizmos.color = Color.cyan;
+            Gizmos.DrawLine(_startPoint.position, _endPoint.position);
+            Gizmos.DrawWireSphere(_startPoint.position, EndpointGizmoRadius);
+            Gizmos.DrawWireSphere(_endPoint.position, EndpointGizmoRadius);
         }
 
         public void Play()
@@ -172,7 +193,7 @@ namespace Paths
                 rotation, transform);
             instance.name = prefab.name + " " + (index + 1);
             instance.transform.localScale = scale;
-            Segments.Add(instance);
+            _segments.Add(instance);
             Sequence animation = instance.GetComponent<PathSegment>().CreateAnimation(
                 target, _fallDuration, _landingEffect, _sequentialPlacement);
 
@@ -249,30 +270,18 @@ namespace Paths
             return true;
         }
 
-        private void OnDrawGizmosSelected()
-        {
-            if (_startPoint == null || _endPoint == null)
-            {
-                return;
-            }
-            Gizmos.color = Color.cyan;
-            Gizmos.DrawLine(_startPoint.position, _endPoint.position);
-            Gizmos.DrawWireSphere(_startPoint.position, EndpointGizmoRadius);
-            Gizmos.DrawWireSphere(_endPoint.position, EndpointGizmoRadius);
-        }
-
         private void ClearFailedBuild()
         {
             _sequence?.Kill();
             _sequence = null;
 
-            foreach (GameObject segment in Segments)
+            foreach (GameObject segment in _segments)
             {
                 segment.SetActive(false);
                 Destroy(segment);
             }
 
-            Segments.Clear();
+            _segments.Clear();
             IsBuilding = false;
         }
 

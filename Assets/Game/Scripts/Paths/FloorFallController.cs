@@ -11,51 +11,56 @@ namespace Paths
         private const float MinimumFallDistance = 0.0001f;
         private const float ImpactParticleLifetime = 0.5f;
 
-        [Header("Настройки анимации")]
+        [Header("РќР°СЃС‚СЂРѕР№РєРё Р°РЅРёРјР°С†РёРё")]
         [SerializeField] private float _fallDelay = 0.1f;
+
         [SerializeField] private float _liftHeight = 2f;
 
-        [Header("Падение")]
-        [Tooltip("Ускорение падения. Больше = быстрее разгоняется. 9.81 = реальная гравитация")]
+        [Header("РџР°РґРµРЅРёРµ")]
+        [Tooltip("РЈСЃРєРѕСЂРµРЅРёРµ РїР°РґРµРЅРёСЏ. Р‘РѕР»СЊС€Рµ = Р±С‹СЃС‚СЂРµРµ СЂР°Р·РіРѕРЅСЏРµС‚СЃСЏ. 9.81 = СЂРµР°Р»СЊРЅР°СЏ РіСЂР°РІРёС‚Р°С†РёСЏ")]
         [SerializeField] private float _gravity = 30f;
-        [Tooltip("Максимальная скорость падения")]
+
+        [Tooltip("РњР°РєСЃРёРјР°Р»СЊРЅР°СЏ СЃРєРѕСЂРѕСЃС‚СЊ РїР°РґРµРЅРёСЏ")]
         [SerializeField] private float _maxFallSpeed = 40f;
 
-        [Header("Резкая остановка (impact)")]
-        [Tooltip("Небольшое проседание вниз при ударе")]
+        [Header("Р РµР·РєР°СЏ РѕСЃС‚Р°РЅРѕРІРєР° (impact)")]
+        [Tooltip("РќРµР±РѕР»СЊС€РѕРµ РїСЂРѕСЃРµРґР°РЅРёРµ РІРЅРёР· РїСЂРё СѓРґР°СЂРµ")]
         [SerializeField] private float _impactSquash = 0.08f;
-        [Tooltip("Длительность проседания и возврата")]
+
+        [Tooltip("Р”Р»РёС‚РµР»СЊРЅРѕСЃС‚СЊ РїСЂРѕСЃРµРґР°РЅРёСЏ Рё РІРѕР·РІСЂР°С‚Р°")]
         [SerializeField] private float _impactDuration = 0.12f;
 
-        [Header("Вращение при падении")]
+        [Header("Р’СЂР°С‰РµРЅРёРµ РїСЂРё РїР°РґРµРЅРёРё")]
         [SerializeField] private bool _addRotation = true;
+
         [SerializeField] private Vector3 _rotationSpeed = new(45f, 90f, 30f);
 
-        [Header("Частицы")]
+        [Header("Р§Р°СЃС‚РёС†С‹")]
         [SerializeField] private ParticleSystem _landParticlesPrefab;
 
-        [Header("Позиционирование частиц (локально к сегменту)")]
-        [Tooltip("Локальная позиция частиц относительно сегмента")]
+        [Header("РџРѕР·РёС†РёРѕРЅРёСЂРѕРІР°РЅРёРµ С‡Р°СЃС‚РёС† (Р»РѕРєР°Р»СЊРЅРѕ Рє СЃРµРіРјРµРЅС‚Сѓ)")]
+        [Tooltip("Р›РѕРєР°Р»СЊРЅР°СЏ РїРѕР·РёС†РёСЏ С‡Р°СЃС‚РёС† РѕС‚РЅРѕСЃРёС‚РµР»СЊРЅРѕ СЃРµРіРјРµРЅС‚Р°")]
         [SerializeField] private Vector3 _particleLocalPosition = new(-1.6f, -0.8f, -1.6f);
-        [Tooltip("Локальный поворот частиц относительно сегмента")]
+
+        [Tooltip("Р›РѕРєР°Р»СЊРЅС‹Р№ РїРѕРІРѕСЂРѕС‚ С‡Р°СЃС‚РёС† РѕС‚РЅРѕСЃРёС‚РµР»СЊРЅРѕ СЃРµРіРјРµРЅС‚Р°")]
         [SerializeField] private Vector3 _particleLocalRotation = new(0f, 90f, 0f);
-        [Tooltip("Локальный масштаб частиц")]
+
+        [Tooltip("Р›РѕРєР°Р»СЊРЅС‹Р№ РјР°СЃС€С‚Р°Р± С‡Р°СЃС‚РёС†")]
         [SerializeField] private Vector3 _particleLocalScale = Vector3.one;
 
         [SerializeField] private GameObject _navigationBlocker;
 
         private WaitForSeconds _fallDelayWait;
-
         private int _remainingLandings;
         private List<Segment> _segments;
         private Dictionary<Segment, Vector3> _startPositions;
         private Dictionary<Segment, Quaternion> _startRotations;
         private bool _isPlaying = false;
 
-        internal bool IsBuilding => _isPlaying || _remainingLandings > 0;
-
         public event Action<Segment> SegmentLanded;
         public event Action<Segment> SegmentLandedEnd;
+
+        internal bool IsBuilding => _isPlaying || _remainingLandings > 0;
 
         private void Awake()
         {
@@ -73,6 +78,24 @@ namespace Paths
         private void OnEnable()
         {
             StartFall();
+        }
+
+        private void OnDrawGizmosSelected()
+        {
+            Gizmos.color = Color.yellow;
+
+            Segment[] foundSegments = GetComponentsInChildren<Segment>(true);
+            foreach (Segment segment in foundSegments)
+            {
+                if (segment == null)
+                {
+                    continue;
+                }
+
+                Vector3 worldPos = segment.transform.TransformPoint(_particleLocalPosition);
+                Gizmos.DrawWireSphere(worldPos, ParticleOriginGizmoRadius);
+                Gizmos.DrawLine(segment.transform.position, worldPos);
+            }
         }
 
         public void CollectSegments()
@@ -103,6 +126,28 @@ namespace Paths
                 return;
             }
             StartCoroutine(FallSequence());
+        }
+
+        public void ResetAll()
+        {
+            StopAllCoroutines();
+            _isPlaying = false;
+            _remainingLandings = 0;
+            if (_navigationBlocker != null)
+            {
+                _navigationBlocker.SetActive(true);
+            }
+
+            foreach (Segment segment in _segments)
+            {
+                if (segment == null)
+                {
+                    continue;
+                }
+
+                segment.gameObject.SetActive(false);
+                segment.transform.SetPositionAndRotation(_startPositions[segment] + Vector3.up * _liftHeight, _startRotations[segment]);
+            }
         }
 
         private IEnumerator FallSequence()
@@ -285,46 +330,6 @@ namespace Paths
             particles.Play();
 
             Destroy(particles.gameObject, ImpactParticleLifetime);
-        }
-
-        public void ResetAll()
-        {
-            StopAllCoroutines();
-            _isPlaying = false;
-            _remainingLandings = 0;
-            if (_navigationBlocker != null)
-            {
-                _navigationBlocker.SetActive(true);
-            }
-
-            foreach (Segment segment in _segments)
-            {
-                if (segment == null)
-                {
-                    continue;
-                }
-
-                segment.gameObject.SetActive(false);
-                segment.transform.SetPositionAndRotation(_startPositions[segment] + Vector3.up * _liftHeight, _startRotations[segment]);
-            }
-        }
-
-        private void OnDrawGizmosSelected()
-        {
-            Gizmos.color = Color.yellow;
-
-            Segment[] foundSegments = GetComponentsInChildren<Segment>(true);
-            foreach (Segment segment in foundSegments)
-            {
-                if (segment == null)
-                {
-                    continue;
-                }
-
-                Vector3 worldPos = segment.transform.TransformPoint(_particleLocalPosition);
-                Gizmos.DrawWireSphere(worldPos, ParticleOriginGizmoRadius);
-                Gizmos.DrawLine(segment.transform.position, worldPos);
-            }
         }
     }
 }

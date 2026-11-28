@@ -5,10 +5,10 @@ namespace Weather
     [RequireComponent(typeof(Collider))]
     public class BiomeAmbientData : MonoBehaviour
     {
-        [Header("Настройки биома")]
+        [Header("РќР°СЃС‚СЂРѕР№РєРё Р±РёРѕРјР°")]
         [SerializeField] private BiomeType _type;
 
-        [Tooltip("Высота, на которой будут спавниться частицы над игроком")]
+        [Tooltip("Р’С‹СЃРѕС‚Р°, РЅР° РєРѕС‚РѕСЂРѕР№ Р±СѓРґСѓС‚ СЃРїР°РІРЅРёС‚СЊСЃСЏ С‡Р°СЃС‚РёС†С‹ РЅР°Рґ РёРіСЂРѕРєРѕРј")]
         [SerializeField] private float _heightOffset = 12f;
         [SerializeField] private float _rate = 3.5f;
 
@@ -30,7 +30,7 @@ namespace Weather
 
             if (_terrainWeather == null)
             {
-                Debug.LogError($"{name}: TerrainWeather НЕ найден в дочерних объектах!", this);
+                Debug.LogError($"{name}: TerrainWeather РќР• РЅР°Р№РґРµРЅ РІ РґРѕС‡РµСЂРЅРёС… РѕР±СЉРµРєС‚Р°С…!", this);
                 return;
             }
 
@@ -38,7 +38,7 @@ namespace Weather
 
             if (systems == null || systems.Length == 0)
             {
-                Debug.LogWarning($"{name}: В TerrainWeather не найдено ни одной системы частиц!", this);
+                Debug.LogWarning($"{name}: Р’ TerrainWeather РЅРµ РЅР°Р№РґРµРЅРѕ РЅРё РѕРґРЅРѕР№ СЃРёСЃС‚РµРјС‹ С‡Р°СЃС‚РёС†!", this);
                 return;
             }
 

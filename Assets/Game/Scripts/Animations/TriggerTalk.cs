@@ -8,7 +8,7 @@ namespace Animations
     {
         private const string IsPlayTalk = nameof(IsPlayTalk);
 
-        [Header("Настройки поворота и возврата")]
+        [Header("РќР°СЃС‚СЂРѕР№РєРё РїРѕРІРѕСЂРѕС‚Р° Рё РІРѕР·РІСЂР°С‚Р°")]
         [SerializeField] private float _rotationSpeed = 5f;
         [SerializeField] private float _returnDuration = 1.5f; 
 

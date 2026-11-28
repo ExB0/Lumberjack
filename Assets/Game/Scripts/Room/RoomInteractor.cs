@@ -4,7 +4,7 @@ namespace Room
 {
     public class RoomInteractor : MonoBehaviour
     {
-        [Header("Настройки взаимодействия")]
+        [Header("РќР°СЃС‚СЂРѕР№РєРё РІР·Р°РёРјРѕРґРµР№СЃС‚РІРёСЏ")]
         [SerializeField] private Camera _roomCamera;
         [SerializeField] private float _interactDistance = 15f;
         [SerializeField] private LayerMask _interactableLayer;

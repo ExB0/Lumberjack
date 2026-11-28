@@ -8,28 +8,30 @@ namespace Levels
     public sealed class LevelObjectiveTarget : MonoBehaviour
     {
         [SerializeField] private LevelObjectivesTracker _tracker;
+
         [SerializeField] private string _objectiveId;
 
         [Header("Tutorial Sequence")]
-        [Tooltip("Объект, который нужно включить после достижения этой точки")]
+        [Tooltip("РћР±СЉРµРєС‚, РєРѕС‚РѕСЂС‹Р№ РЅСѓР¶РЅРѕ РІРєР»СЋС‡РёС‚СЊ РїРѕСЃР»Рµ РґРѕСЃС‚РёР¶РµРЅРёСЏ СЌС‚РѕР№ С‚РѕС‡РєРё")]
         [SerializeField] private GameObject _nextMarkerToEnable;
 
         [Header("Collision Settings")]
-        [Tooltip("Слой игрока, при касании которого сработает цель")]
+        [Tooltip("РЎР»РѕР№ РёРіСЂРѕРєР°, РїСЂРё РєР°СЃР°РЅРёРё РєРѕС‚РѕСЂРѕРіРѕ СЃСЂР°Р±РѕС‚Р°РµС‚ С†РµР»СЊ")]
         [SerializeField] private LayerMask _playerLayerMask;
-        [SerializeField] private bool _isDisable = true;
 
-        public event Action Reached;
+        [SerializeField] private bool _isDisable = true;
 
         private Collider _trigger;
         private bool _alreadyReported;
         private bool _arrivalReported;
 
+        public event Action Reached;
+
         private void Awake()
         {
             if (!TryGetComponent(out _trigger))
             {
-                Debug.LogError("LevelObjectiveTarget: Collider не найден.", this);
+                Debug.LogError("LevelObjectiveTarget: Collider РЅРµ РЅР°Р№РґРµРЅ.", this);
                 enabled = false;
                 return;
             }
@@ -75,19 +77,6 @@ namespace Levels
             }
         }
 
-        private void OnProgressChanged(LevelObjectiveState objective)
-        {
-            if (objective.Definition.Id != _objectiveId)
-            {
-                return;
-            }
-         
-            if (objective.IsComplete)
-            {
-                CompleteTarget();
-            }
-        }
-
         private void OnTriggerEnter(Collider other)
         {
             if (_alreadyReported || _arrivalReported)
@@ -129,6 +118,19 @@ namespace Levels
             if (_isDisable)
             {
                 gameObject.SetActive(false);
+            }
+        }
+
+        private void OnProgressChanged(LevelObjectiveState objective)
+        {
+            if (objective.Definition.Id != _objectiveId)
+            {
+                return;
+            }
+
+            if (objective.IsComplete)
+            {
+                CompleteTarget();
             }
         }
     }

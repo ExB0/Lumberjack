@@ -8,6 +8,7 @@ namespace Tutorial.Tutorial3D
         private readonly Collector _collector;
         private readonly Loot.LootType _lootType;
         private readonly int _requiredAmount;
+
         private int _collectedAmount;
 
         public TutorialCollectionCondition(Collector collector, Loot.LootType lootType, int amount)
@@ -20,19 +21,19 @@ namespace Tutorial.Tutorial3D
 
         public bool IsComplete => _collectedAmount >= _requiredAmount;
 
-        private void OnCollected(Loot.LootType type, int amount)
-        {
-            if (type == _lootType && amount > 0)
-            {
-                _collectedAmount += Mathf.Min(_requiredAmount - _collectedAmount, amount);
-            }
-        }
-
         public void Dispose()
         {
             if (_collector != null)
             {
                 _collector.ItemCollected -= OnCollected;
+            }
+        }
+
+        private void OnCollected(Loot.LootType type, int amount)
+        {
+            if (type == _lootType && amount > 0)
+            {
+                _collectedAmount += Mathf.Min(_requiredAmount - _collectedAmount, amount);
             }
         }
     }

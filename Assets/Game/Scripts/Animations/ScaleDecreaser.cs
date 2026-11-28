@@ -5,23 +5,23 @@ namespace Animations
 {
     public class ScaleDecreaser : MonoBehaviour
     {
-        [Header("Настройки уменьшения")]
-        [Tooltip("Шаг, на который будет уменьшаться масштаб по всем осям при каждом вызове")]
+        [Header("РќР°СЃС‚СЂРѕР№РєРё СѓРјРµРЅСЊС€РµРЅРёСЏ")]
+        [Tooltip("РЁР°Рі, РЅР° РєРѕС‚РѕСЂС‹Р№ Р±СѓРґРµС‚ СѓРјРµРЅСЊС€Р°С‚СЊСЃСЏ РјР°СЃС€С‚Р°Р± РїРѕ РІСЃРµРј РѕСЃСЏРј РїСЂРё РєР°Р¶РґРѕРј РІС‹Р·РѕРІРµ")]
         [SerializeField] private float _scaleStep = 0.05f;
 
-        [Tooltip("Минимально допустимый масштаб (защита от нулевого или отрицательного значения)")]
+        [Tooltip("РњРёРЅРёРјР°Р»СЊРЅРѕ РґРѕРїСѓСЃС‚РёРјС‹Р№ РјР°СЃС€С‚Р°Р± (Р·Р°С‰РёС‚Р° РѕС‚ РЅСѓР»РµРІРѕРіРѕ РёР»Рё РѕС‚СЂРёС†Р°С‚РµР»СЊРЅРѕРіРѕ Р·РЅР°С‡РµРЅРёСЏ)")]
         [SerializeField] private float _minScale = 0.1f;
 
-        [Header("Целевой масштаб")]
-        [Tooltip("Стартовый масштаб камня")]
+        [Header("Р¦РµР»РµРІРѕР№ РјР°СЃС€С‚Р°Р±")]
+        [Tooltip("РЎС‚Р°СЂС‚РѕРІС‹Р№ РјР°СЃС€С‚Р°Р± РєР°РјРЅСЏ")]
         [SerializeField] private float _startScale = 2.5f;
 
-        [Tooltip("Масштаб, при достижении которого сработает событие")]
+        [Tooltip("РњР°СЃС€С‚Р°Р±, РїСЂРё РґРѕСЃС‚РёР¶РµРЅРёРё РєРѕС‚РѕСЂРѕРіРѕ СЃСЂР°Р±РѕС‚Р°РµС‚ СЃРѕР±С‹С‚РёРµ")]
         [SerializeField] private float _targetScale = 1.35f;
 
-        public event Action OnTargetScaleReached;
-
         private bool _isTargetReached = false;
+
+        public event Action TargetScaleReached;
 
         private void Awake()
         {
@@ -50,19 +50,19 @@ namespace Animations
             CheckTargetScale();
         }
 
+        public void ResetScale()
+        {
+            transform.localScale = Vector3.one * _startScale;
+            _isTargetReached = false;
+        }
+
         private void CheckTargetScale()
         {
             if (!_isTargetReached && transform.localScale.x <= _targetScale)
             {
                 _isTargetReached = true;
-                OnTargetScaleReached?.Invoke();
+                TargetScaleReached?.Invoke();
             }
-        }
-
-        public void ResetScale()
-        {
-            transform.localScale = Vector3.one * _startScale;
-            _isTargetReached = false;
         }
     }
 }

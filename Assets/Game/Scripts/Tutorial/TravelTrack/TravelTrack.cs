@@ -8,7 +8,7 @@ namespace Tutorial.TravelTrack
     {
         [SerializeField] private Image _progress;
 
-        [Tooltip("Ñêîðîñòü ñãëàæèâàíèÿ fillAmount (åäèíèö â ñåêóíäó)")]
+        [Tooltip("Ð¡ÐºÐ¾Ñ€Ð¾ÑÑ‚ÑŒ ÑÐ³Ð»Ð°Ð¶Ð¸Ð²Ð°Ð½Ð¸Ñ fillAmount (ÐµÐ´Ð¸Ð½Ð¸Ñ† Ð² ÑÐµÐºÑƒÐ½Ð´Ñƒ)")]
         [SerializeField] private float _smoothingSpeed = 3f;
 
         public float Current => _progress != null ? _progress.fillAmount : 0f;

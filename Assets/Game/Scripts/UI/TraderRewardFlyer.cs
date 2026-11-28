@@ -9,11 +9,14 @@ namespace UI
     {
         [Header("Animation")]
         [SerializeField] private float _duration = 0.6f;
+
         [SerializeField] private float _arcHeight = 100f;
+
         [SerializeField] private Ease _ease = Ease.InOutQuad;
 
         [Header("Scale")]
         [SerializeField] private float _startScale = 0.6f;
+
         [SerializeField] private float _endScale = 0.9f;
 
         private RectTransform _rectTransform;
@@ -24,6 +27,12 @@ namespace UI
         private void Awake()
         {
             _rectTransform = GetComponent<RectTransform>();
+        }
+
+        private void OnDisable()
+        {
+            _sequence?.Kill();
+            _sequence = null;
         }
 
         public void Play(Vector2 startPosition, Vector2 targetPosition, Action onComplete)
@@ -43,6 +52,7 @@ namespace UI
             _sequence.OnComplete(() =>
                 onComplete?.Invoke());
         }
+
         private void PrepareStartState(Vector2 startPosition)
         {
             _rectTransform.anchoredPosition = startPosition;
@@ -107,12 +117,6 @@ namespace UI
         private static float QuadraticBezierWeightTarget(float progress)
         {
             return progress * progress;
-        }
-
-        private void OnDisable()
-        {
-            _sequence?.Kill();
-            _sequence = null;
         }
     }
 }

@@ -9,28 +9,28 @@ namespace Player.Toolkit
     {
         private const int DegreesPerTurn = 360;
 
-        [Header("Настройки полета")]
+        [Header("РќР°СЃС‚СЂРѕР№РєРё РїРѕР»РµС‚Р°")]
         public float flyDuration = 0.8f;
         public float spinSpeed = 720f;
         public Ease flyEase = Ease.InQuad;
 
-        [Header("Эффекты")]
+        [Header("Р­С„С„РµРєС‚С‹")]
         public GameObject hitParticles;
 
-        private Transform target;
-        private bool isFlying = false;
-        private Action onHitCallback;
+        private Transform _target;
+        private bool _isFlying = false;
+        private Action _onHitCallback;
 
         public void Launch(Transform targetTransform, Action callbackOnHit)
         {
-            if (isFlying)
+            if (_isFlying)
             {
                 return;
             }
 
-            target = targetTransform;
-            onHitCallback = callbackOnHit;
-            isFlying = true;
+            _target = targetTransform;
+            _onHitCallback = callbackOnHit;
+            _isFlying = true;
 
             float timeForOneSpin = 1f / (spinSpeed / DegreesPerTurn);
             transform.DORotate(new Vector3(0, 0, DegreesPerTurn), timeForOneSpin, RotateMode.FastBeyond360)
@@ -47,7 +47,7 @@ namespace Player.Toolkit
 
             while (elapsedTime < flyDuration)
             {
-                if (target == null)
+                if (_target == null)
                 {
                     yield break;
                 }
@@ -55,7 +55,7 @@ namespace Player.Toolkit
                 elapsedTime += Time.deltaTime;
                 float progress = DOVirtual.EasedValue(0f, 1f, elapsedTime / flyDuration, flyEase);
 
-                transform.position = Vector3.Lerp(startPos, target.position, progress);
+                transform.position = Vector3.Lerp(startPos, _target.position, progress);
                 yield return null;
             }
 
@@ -64,7 +64,7 @@ namespace Player.Toolkit
 
         private void OnReachTarget()
         {
-            isFlying = false;
+            _isFlying = false;
             transform.DOKill();
 
             if (hitParticles != null)
@@ -72,7 +72,7 @@ namespace Player.Toolkit
                 Instantiate(hitParticles, transform.position, Quaternion.identity);
             }
 
-            onHitCallback?.Invoke();
+            _onHitCallback?.Invoke();
 
             Destroy(gameObject);
         }

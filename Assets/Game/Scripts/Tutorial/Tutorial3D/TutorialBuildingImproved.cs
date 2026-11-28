@@ -5,9 +5,8 @@ namespace Tutorial.Tutorial3D
     public class TutorialBuildingImproved : ITutorialStepCondition
     {
         private readonly UpgradableBuilding _building;
-        private bool _isComplete;
 
-        public bool IsComplete => _isComplete;
+        private bool _isComplete;
 
         public TutorialBuildingImproved(UpgradableBuilding building)
         {
@@ -19,10 +18,7 @@ namespace Tutorial.Tutorial3D
             }
         }
 
-        private void OnBuildingUpgraded()
-        {
-            _isComplete = true;
-        }
+        public bool IsComplete => _isComplete;
 
         public void Dispose()
         {
@@ -30,6 +26,11 @@ namespace Tutorial.Tutorial3D
             {
                 _building.Upgraded -= OnBuildingUpgraded;
             }
+        }
+
+        private void OnBuildingUpgraded()
+        {
+            _isComplete = true;
         }
     }
 }

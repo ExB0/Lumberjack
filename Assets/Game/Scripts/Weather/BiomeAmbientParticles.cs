@@ -11,19 +11,18 @@ namespace Weather
         private const float GustAngularSpeed = 0.55f;
         private const float GustSharpness = 2f;
 
-        [Serializable]
-        private struct Layer
-        {
-            public ParticleSystem particles;
-            [Min(0f)] public float rate;
-        }
-
         [SerializeField] private Transform _target;
+
         [SerializeField] private Vector2 _center;
+
         [SerializeField] private Vector2 _radii = new Vector2(30f, 30f);
+
         [SerializeField, Range(0.1f, 0.5f)] private float _edgeFade = 0.3f;
+
         [SerializeField] private Layer[] _layers;
+
         [SerializeField] private bool _gusts;
+
         private Vector3 _previousPosition;
         private bool _hasPreviousPosition;
 
@@ -36,26 +35,14 @@ namespace Weather
             }
         }
 
-        private void OnEnable() { Clear(); }
-        private void OnDisable() { Clear(); }
-
-        private void Clear()
+        private void OnEnable()
         {
-            _hasPreviousPosition = false;
-            if (_layers == null)
-            {
-                return;
-            }
-            foreach (var layer in _layers)
-            {
-                if (!layer.particles)
-                {
-                    continue;
-                }
-                var emission = layer.particles.emission;
-                emission.rateOverTime = 0f;
-                layer.particles.Stop(false, ParticleSystemStopBehavior.StopEmittingAndClear);
-            }
+            Clear();
+        }
+
+        private void OnDisable()
+        {
+            Clear();
         }
 
         private void LateUpdate()
@@ -96,6 +83,32 @@ namespace Weather
                     layer.particles.Stop(false, ParticleSystemStopBehavior.StopEmittingAndClear);
                 }
             }
+        }
+
+        private void Clear()
+        {
+            _hasPreviousPosition = false;
+            if (_layers == null)
+            {
+                return;
+            }
+            foreach (var layer in _layers)
+            {
+                if (!layer.particles)
+                {
+                    continue;
+                }
+                var emission = layer.particles.emission;
+                emission.rateOverTime = 0f;
+                layer.particles.Stop(false, ParticleSystemStopBehavior.StopEmittingAndClear);
+            }
+        }
+
+        [Serializable]
+        private struct Layer
+        {
+            public ParticleSystem particles;
+            [Min(0f)] public float rate;
         }
     }
 }

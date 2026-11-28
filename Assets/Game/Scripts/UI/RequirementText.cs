@@ -53,11 +53,7 @@ namespace UI
                         continue;
                     }
 
-                    AppendIcon(requirement.LootType, GetSizePercent());
-
-                    _stringBuilder.Append(requirement.UnloadedAmount);
-                    _stringBuilder.Append('/');
-                    _stringBuilder.Append(requirement.RequiredAmount);
+                    AppendAmount(requirement.LootType, requirement.UnloadedAmount, requirement.RequiredAmount);
 
                     if (i < requirements.Count - 1)
                     {
@@ -66,8 +62,7 @@ namespace UI
                 }
             }
 
-            _textMeshPro.text = _stringBuilder.ToString();
-            _textMeshPro.ForceMeshUpdate();
+            ApplyText();
         }
 
         public void SetText(string text)
@@ -89,12 +84,8 @@ namespace UI
             }
 
             _stringBuilder.Clear();
-            AppendIcon(type, GetSizePercent());
-            _stringBuilder.Append(currentAmount);
-            _stringBuilder.Append('/');
-            _stringBuilder.Append(requiredAmount);
-            _textMeshPro.text = _stringBuilder.ToString();
-            _textMeshPro.ForceMeshUpdate();
+            AppendAmount(type, currentAmount, requiredAmount);
+            ApplyText();
         }
 
         public void SetPrice(IReadOnlyList<TraderRequirement> requirements)
@@ -128,9 +119,7 @@ namespace UI
                 }
             }
 
-            _textMeshPro.text = _stringBuilder.ToString();
-
-            _textMeshPro.ForceMeshUpdate();
+            ApplyText();
         }
 
         private void EnsureTextComponent()
@@ -144,6 +133,20 @@ namespace UI
             {
                 Debug.LogError($"[{nameof(RequirementText)}] TextMeshPro not found.", this);
             }
+        }
+
+        private void AppendAmount(LootType type, int currentAmount, int requiredAmount)
+        {
+            AppendIcon(type, GetSizePercent());
+            _stringBuilder.Append(currentAmount);
+            _stringBuilder.Append('/');
+            _stringBuilder.Append(requiredAmount);
+        }
+
+        private void ApplyText()
+        {
+            _textMeshPro.text = _stringBuilder.ToString();
+            _textMeshPro.ForceMeshUpdate();
         }
 
         private float GetSizePercent()

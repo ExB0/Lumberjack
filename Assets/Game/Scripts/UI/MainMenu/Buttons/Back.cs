@@ -16,12 +16,12 @@ namespace UI.MainMenu.Buttons
 
             if (_menuController == null)
             {
-                Debug.LogError($"[{name}] MenuController не назначен в инспекторе!", this);
+                Debug.LogError($"[{name}] MenuController РЅРµ РЅР°Р·РЅР°С‡РµРЅ РІ РёРЅСЃРїРµРєС‚РѕСЂРµ!", this);
             }
 
             if (_ownCanvas == null)
             {
-                Debug.LogError($"[{name}] SmoothCanvas не найден в родителях!", this);
+                Debug.LogError($"[{name}] SmoothCanvas РЅРµ РЅР°Р№РґРµРЅ РІ СЂРѕРґРёС‚РµР»СЏС…!", this);
             }
         }
 
@@ -29,7 +29,7 @@ namespace UI.MainMenu.Buttons
         {
             if (_menuController == null || _ownCanvas == null)
             {
-                Debug.LogError($"[{name}] Невозможно выполнить OnClick — не хватает ссылок!", this);
+                Debug.LogError($"[{name}] РќРµРІРѕР·РјРѕР¶РЅРѕ РІС‹РїРѕР»РЅРёС‚СЊ OnClick вЂ” РЅРµ С…РІР°С‚Р°РµС‚ СЃСЃС‹Р»РѕРє!", this);
                 return;
             }
 

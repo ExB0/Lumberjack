@@ -7,30 +7,33 @@ namespace Water
     {
         private const int FoamNoiseSeed = 12345;
         private const float InitialCellDistance = 999f;
+        private static readonly int s_foamTexId = Shader.PropertyToID("_FoamTex");
+        private static readonly int s_foamTexMinId = Shader.PropertyToID("_FoamTexMin");
+        private static readonly int s_foamTexSizeId = Shader.PropertyToID("_FoamTexSize");
 
-        [Header("Размер текстуры")]
+        [Header("Р Р°Р·РјРµСЂ С‚РµРєСЃС‚СѓСЂС‹")]
         [Range(64, 2048)] public int resolution = 512;
 
-        [Header("Ячейки")]
+        [Header("РЇС‡РµР№РєРё")]
         [Range(4, 64)] public int cellCount = 10;
+
         [Range(0f, 1f)] public float randomness = 0.8f;
 
-        [Header("Рёбра")]
+        [Header("Р С‘Р±СЂР°")]
         [Range(0.001f, 0.2f)] public float edgeWidth = 0.06f;
+
         [Range(0.001f, 0.2f)] public float edgeSoftness = 0.04f;
 
-        [Header("Мир (границы)")]
+        [Header("РњРёСЂ (РіСЂР°РЅРёС†С‹)")]
         public Vector2 worldMin = new Vector2(-50, -50);
+
         public Vector2 worldMax = new Vector2(50, 50);
 
-        [Header("Результат")]
+        [Header("Р РµР·СѓР»СЊС‚Р°С‚")]
         public Texture2D foamTexture;
 
-        private static readonly int FoamTexID = Shader.PropertyToID("_FoamTex");
-        private static readonly int FoamTexMinID = Shader.PropertyToID("_FoamTexMin");
-        private static readonly int FoamTexSizeID = Shader.PropertyToID("_FoamTexSize");
-
         private void OnEnable() => Bake();
+
         private void OnValidate()
         {
             if (isActiveAndEnabled && !Application.isPlaying)
@@ -52,7 +55,7 @@ namespace Water
                 pixels[i] = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, byte.MaxValue);
             }
 
-            // Генерируем случайные точки ячеек
+            // Р“РµРЅРµСЂРёСЂСѓРµРј СЃР»СѓС‡Р°Р№РЅС‹Рµ С‚РѕС‡РєРё СЏС‡РµРµРє
             var points = new Vector2[cellCount * cellCount];
             var rng = new System.Random(FoamNoiseSeed);
             for (int y = 0; y < cellCount; y++)
@@ -67,7 +70,7 @@ namespace Water
                 }
             }
 
-            // Для каждого пикселя — расстояние до 2 ближайших ячеек
+            // Р”Р»СЏ РєР°Р¶РґРѕРіРѕ РїРёРєСЃРµР»СЏ вЂ” СЂР°СЃСЃС‚РѕСЏРЅРёРµ РґРѕ 2 Р±Р»РёР¶Р°Р№С€РёС… СЏС‡РµРµРє
             for (int py = 0; py < resolution; py++)
             {
                 for (int px = 0; px < resolution; px++)
@@ -81,13 +84,20 @@ namespace Water
                         float dx = u - points[k].x;
                         float dy = v - points[k].y;
                         float d = Mathf.Sqrt(dx * dx + dy * dy);
-                        if (d < f1) { f2 = f1; f1 = d; }
-                        else if (d < f2) { f2 = d; }
+                        if (d < f1)
+                        {
+                            f2 = f1;
+                            f1 = d;
+                        }
+                        else if (d < f2)
+                        {
+                            f2 = d;
+                        }
                     }
 
                     float edge = f2 - f1;
                     float t = Mathf.InverseLerp(edgeWidth, edgeWidth + edgeSoftness, edge);
-                    float foam = 1f - t;  // 1 на ребре, 0 внутри ячейки
+                    float foam = 1f - t;  // 1 РЅР° СЂРµР±СЂРµ, 0 РІРЅСѓС‚СЂРё СЏС‡РµР№РєРё
 
                     byte value = (byte)(Mathf.Clamp01(foam) * byte.MaxValue);
                     pixels[py * resolution + px] = new Color32(value, value, value, byte.MaxValue);
@@ -97,10 +107,10 @@ namespace Water
             foamTexture.SetPixels32(pixels);
             foamTexture.Apply();
 
-            // Передаём в шейдер глобально
-            Shader.SetGlobalTexture(FoamTexID, foamTexture);
-            Shader.SetGlobalVector(FoamTexMinID, new Vector4(worldMin.x, worldMin.y, 0, 0));
-            Shader.SetGlobalVector(FoamTexSizeID, new Vector4(
+            // РџРµСЂРµРґР°С‘Рј РІ С€РµР№РґРµСЂ РіР»РѕР±Р°Р»СЊРЅРѕ
+            Shader.SetGlobalTexture(s_foamTexId, foamTexture);
+            Shader.SetGlobalVector(s_foamTexMinId, new Vector4(worldMin.x, worldMin.y, 0, 0));
+            Shader.SetGlobalVector(s_foamTexSizeId, new Vector4(
                 worldMax.x - worldMin.x,
                 worldMax.y - worldMin.y, 0, 0));
         }

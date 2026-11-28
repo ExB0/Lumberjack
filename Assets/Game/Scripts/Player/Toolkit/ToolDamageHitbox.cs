@@ -31,11 +31,6 @@ namespace Player.Toolkit
             }
         }
 
-        public void SetHitWindow(bool isOpen)
-        {
-            _isHitWindowOpen = isOpen;
-        }
-
         private void OnTriggerEnter(Collider other)
         {
             TryReportResourceContact(other);
@@ -61,6 +56,11 @@ namespace Player.Toolkit
             {
                 TryReportResourceContact(overlap, true);
             }
+        }
+
+        public void SetHitWindow(bool isOpen)
+        {
+            _isHitWindowOpen = isOpen;
         }
 
         private void TryReportResourceContact(Collider other)

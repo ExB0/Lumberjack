@@ -8,28 +8,29 @@ namespace Movement
         private const float CameraDirectionThresholdSquared = 0.01f;
         private const float WaypointGizmoRadius = 0.5f;
 
-        [Header("Настройки маршрута")]
-        [Tooltip("Массив точек. ПОСЛЕДНЯЯ точка используется только для события с пожаром!")]
+        [Header("РќР°СЃС‚СЂРѕР№РєРё РјР°СЂС€СЂСѓС‚Р°")]
+        [Tooltip("РњР°СЃСЃРёРІ С‚РѕС‡РµРє. РџРћРЎР›Р•Р”РќРЇРЇ С‚РѕС‡РєР° РёСЃРїРѕР»СЊР·СѓРµС‚СЃСЏ С‚РѕР»СЊРєРѕ РґР»СЏ СЃРѕР±С‹С‚РёСЏ СЃ РїРѕР¶Р°СЂРѕРј!")]
         [SerializeField] private Transform[] _waypoints;
 
-        [Tooltip("Зациклить маршрут?")]
+        [Tooltip("Р—Р°С†РёРєР»РёС‚СЊ РјР°СЂС€СЂСѓС‚?")]
         [SerializeField] private bool _loop = true;
 
-        [Tooltip("Задержка в секундах в каждой точке")]
+        [Tooltip("Р—Р°РґРµСЂР¶РєР° РІ СЃРµРєСѓРЅРґР°С… РІ РєР°Р¶РґРѕР№ С‚РѕС‡РєРµ")]
         [SerializeField] private float _waitTimeAtPoint = 2f;
 
-        [Header("Взаимодействие с камерой")]
+        [Header("Р’Р·Р°РёРјРѕРґРµР№СЃС‚РІРёРµ СЃ РєР°РјРµСЂРѕР№")]
         [SerializeField] private bool _lookAtCameraOnStop = true;
+
         [SerializeField] private Transform _cameraTransform;
 
-        [Header("Анимация")]
+        [Header("РђРЅРёРјР°С†РёСЏ")]
         [SerializeField] private Animator _animator;
-        [Tooltip("Имя параметра (Bool) для анимации разговора")]
+
+        [Tooltip("РРјСЏ РїР°СЂР°РјРµС‚СЂР° (Bool) РґР»СЏ Р°РЅРёРјР°С†РёРё СЂР°Р·РіРѕРІРѕСЂР°")]
         [SerializeField] private string _talkAnimParam = "isPlayTalk";
 
         private CharacterMover _mover;
         private Coroutine _patrolCoroutine;
-
         private WaitForSeconds _waitTimeAtPointWait;
 
         private void Awake()
@@ -59,6 +60,34 @@ namespace Movement
         private void OnEnable()
         {
             StartPatrol();
+        }
+
+        private void OnDrawGizmosSelected()
+        {
+            if (_waypoints == null || _waypoints.Length == 0)
+            {
+                return;
+            }
+
+            for (int i = 0; i < _waypoints.Length; i++)
+            {
+                if (_waypoints[i] == null)
+                {
+                    continue;
+                }
+
+                Gizmos.color = (i == _waypoints.Length - 1) ? Color.red : Color.green;
+                Gizmos.DrawWireSphere(_waypoints[i].position, WaypointGizmoRadius);
+
+                if (i < _waypoints.Length - 1)
+                {
+                    int nextIndex = (i + 1) % (_waypoints.Length - 1);
+                    if (_waypoints[nextIndex] != null && i != _waypoints.Length - 2)
+                    {
+                        Gizmos.DrawLine(_waypoints[i].position, _waypoints[nextIndex].position);
+                    }
+                }
+            }
         }
 
         public void StartPatrol(int startIndex = 0)
@@ -182,34 +211,6 @@ namespace Movement
             }
 
             _patrolCoroutine = null;
-        }
-
-        private void OnDrawGizmosSelected()
-        {
-            if (_waypoints == null || _waypoints.Length == 0)
-            {
-                return;
-            }
-
-            for (int i = 0; i < _waypoints.Length; i++)
-            {
-                if (_waypoints[i] == null)
-                {
-                    continue;
-                }
-
-                Gizmos.color = (i == _waypoints.Length - 1) ? Color.red : Color.green;
-                Gizmos.DrawWireSphere(_waypoints[i].position, WaypointGizmoRadius);
-
-                if (i < _waypoints.Length - 1)
-                {
-                    int nextIndex = (i + 1) % (_waypoints.Length - 1);
-                    if (_waypoints[nextIndex] != null && i != _waypoints.Length - 2)
-                    {
-                        Gizmos.DrawLine(_waypoints[i].position, _waypoints[nextIndex].position);
-                    }
-                }
-            }
         }
     }
 }

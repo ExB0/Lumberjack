@@ -16,11 +16,11 @@ namespace UnloadingArea
     public class UnloadZone : LootInteractor
     {
         private const float RightVectorThresholdSquared = 0.001f;
-
         private const float MinimumTransferDelay = 0.01f;
 
         [Header("Build")]
         [SerializeField] private AppearEffect _appearEffect;
+
         [SerializeField] private BuildingUpgradeBoard _upgradeBoard;
 
         [Header("Level objective")]
@@ -45,12 +45,16 @@ namespace UnloadingArea
         public event Action<GameObject> Built;
 
         public GameObject BuiltStructure { get; private set; }
-
         public Trader BuiltTrader { get; private set; }
-
         public AppearEffect Construction => _construction;
-
         public string ObjectiveId => _objectiveId;
+
+        protected override void OnDisable()
+        {
+            StopUnloading();
+
+            base.OnDisable();
+        }
 
         private void Awake()
         {
@@ -58,13 +62,6 @@ namespace UnloadingArea
             _listNecessarySupplies = GetComponent<ListNecessarySupplies>();
 
             _requirements = _listNecessarySupplies.Requirements;
-        }
-
-        protected override void OnDisable()
-        {
-            StopUnloading();
-
-            base.OnDisable();
         }
 
         private void OnTriggerEnter(Collider other)
@@ -98,22 +95,12 @@ namespace UnloadingArea
             _finalSoundEffect = finalSoundEffect;
         }
 
-        protected override void OnAccepted(
-            LootRequirementBase requirement,
-            int amount,
-            PlayerWallet wallet)
+        public Quaternion GetBuildingRotation()
         {
-            if (requirement is not UnloadRequirement unloadRequirement)
-            {
-                return;
-            }
-
-            unloadRequirement.AddUnloaded(amount);
-
-            if (_view != null)
-            {
-                _view.OnItemUnloaded(amount, Duration);
-            }
+            Vector3 right = Vector3.ProjectOnPlane(transform.right, Vector3.up);
+            return right.sqrMagnitude > RightVectorThresholdSquared
+                ? Quaternion.LookRotation(Vector3.Cross(right.normalized, Vector3.up), Vector3.up)
+                : Quaternion.identity;
         }
 
         private void TryStartUnloading(Collider other)
@@ -254,20 +241,6 @@ namespace UnloadingArea
             return false;
         }
 
-        private void OnTransferCompleted(bool success)
-        {
-            if (!_isRunning)
-            {
-                return;
-            }
-
-            if (!HasActiveTransfers &&
-                _requirementIndex >= _requirements.Count)
-            {
-                FinishUnloading();
-            }
-        }
-
         private void ScheduleNextTransfer()
         {
             if (!_isRunning)
@@ -333,14 +306,6 @@ namespace UnloadingArea
             gameObject.SetActive(false);
         }
 
-        public Quaternion GetBuildingRotation()
-        {
-            Vector3 right = Vector3.ProjectOnPlane(transform.right, Vector3.up);
-            return right.sqrMagnitude > RightVectorThresholdSquared
-                ? Quaternion.LookRotation(Vector3.Cross(right.normalized, Vector3.up), Vector3.up)
-                : Quaternion.identity;
-        }
-
         private bool AreRequirementsComplete()
         {
             foreach (UnloadRequirement requirement in _requirements)
@@ -383,6 +348,38 @@ namespace UnloadingArea
         private bool IsCollectorLayer(int layer)
         {
             return (_collectorLayer.value & (1 << layer)) != 0;
+        }
+
+        protected override void OnAccepted(
+            LootRequirementBase requirement,
+            int amount,
+            PlayerWallet wallet)
+        {
+            if (requirement is not UnloadRequirement unloadRequirement)
+            {
+                return;
+            }
+
+            unloadRequirement.AddUnloaded(amount);
+
+            if (_view != null)
+            {
+                _view.OnItemUnloaded(amount, Duration);
+            }
+        }
+
+        private void OnTransferCompleted(bool success)
+        {
+            if (!_isRunning)
+            {
+                return;
+            }
+
+            if (!HasActiveTransfers &&
+                _requirementIndex >= _requirements.Count)
+            {
+                FinishUnloading();
+            }
         }
 
         private void OnStructureCreated(GameObject instance)

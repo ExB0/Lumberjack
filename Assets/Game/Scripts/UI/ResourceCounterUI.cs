@@ -11,6 +11,7 @@ namespace UI
     {
         [Header("Resource")]
         [SerializeField] private LootType _lootType;
+
         [SerializeField] private BackpackStacks _backpack;
 
         private CanvasGroup _group;
@@ -56,14 +57,6 @@ namespace UI
             }
         }
 
-        private void OnResourceChanged(LootType type, int amount)
-        {
-            if (type == _lootType)
-            {
-                UpdateAmount(amount);
-            }
-        }
-
         private void Refresh()
         {
             UpdateAmount(
@@ -93,6 +86,14 @@ namespace UI
             if (_layout != null)
             {
                 _layout.ignoreLayout = !visible;
+            }
+        }
+
+        private void OnResourceChanged(LootType type, int amount)
+        {
+            if (type == _lootType)
+            {
+                UpdateAmount(amount);
             }
         }
     }

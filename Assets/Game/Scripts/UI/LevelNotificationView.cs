@@ -14,24 +14,24 @@ namespace UI
         [SerializeField] private LevelObjectiveTarget _target;
 
         [Header("View")]
-        [SerializeField] private GameObject _panel;           
+        [SerializeField] private GameObject _panel;
+
         [SerializeField] private Image _messageText;
 
         [Header("Settings")]
         [SerializeField] private float _showDuration = 2f;
+
         [SerializeField] private bool _useUnscaledTime = true;
 
         [SerializeField] private UnityEvent _onHidden = new UnityEvent();
 
         private WaitForSeconds _showDurationWait;
         private WaitForSecondsRealtime _unscaledShowDurationWait;
-
         private TypewriterEffect _typewriterEffect;
-
-        public event Action Hidden;
-
         private Coroutine _routine;
         private int _openedFrame;
+
+        public event Action Hidden;
 
         public bool IsVisible { get; private set; }
 
@@ -55,6 +55,48 @@ namespace UI
             {
                 Advance();
             }
+        }
+
+        private void Awake()
+        {
+            _showDurationWait = new WaitForSeconds(_showDuration);
+            _unscaledShowDurationWait = new WaitForSecondsRealtime(_showDuration);
+
+            if (_target == null)
+            {
+                Debug.LogError("LevelNotificationView: Target не назначен.", this);
+                enabled = false;
+                return;
+            }
+            if (_messageText != null)
+            {
+                _typewriterEffect = _messageText.GetComponent<TypewriterEffect>();
+            }
+           
+            SetVisible(false);
+        }
+
+        private void OnEnable()
+        {
+            if (_target != null)
+            {
+                _target.Reached += OnReached;
+            }
+        }
+
+        private void OnDisable()
+        {
+            if (_target != null)
+            {
+                _target.Reached -= OnReached;
+            }
+
+            if (_routine != null)
+            {
+                StopCoroutine(_routine);
+                _routine = null;
+            }
+            SetVisible(false);
         }
 
         public void Advance()
@@ -92,60 +134,6 @@ namespace UI
             _onHidden?.Invoke();
         }
 
-        private void Awake()
-        {
-            _showDurationWait = new WaitForSeconds(_showDuration);
-            _unscaledShowDurationWait = new WaitForSecondsRealtime(_showDuration);
-
-            if (_target == null)
-            {
-                Debug.LogError("LevelNotificationView: Target не назначен.", this);
-                enabled = false;
-                return;
-            }
-            if (_messageText != null)
-            {
-                _typewriterEffect = _messageText.GetComponent<TypewriterEffect>();
-            }
-           
-            SetVisible(false);
-        }
-
-        private void OnEnable()
-        {
-            if (_target != null)
-            {
-                _target.Reached += OnReached;
-            }
-        }
-
-        private void OnDisable()
-        {
-            if (_target != null)
-            {
-                _target.Reached -= OnReached;
-            }
-
-            if (_routine != null) { StopCoroutine(_routine); _routine = null; }
-            SetVisible(false);
-        }
-
-        private void OnReached()
-        {
-            _openedFrame = Time.frameCount;
-            if (_routine != null)
-            {
-                StopCoroutine(_routine);
-            }
-
-            _routine = StartCoroutine(ShowRoutine());
-
-            if (_typewriterEffect != null)
-            {
-                _typewriterEffect.StartTyping(_showDuration, _useUnscaledTime);
-            }
-        }
-
         private IEnumerator ShowRoutine()
         {
             SetVisible(true);
@@ -176,6 +164,22 @@ namespace UI
             if (_messageText != null)
             {
                 _messageText.gameObject.SetActive(visible);
+            }
+        }
+
+        private void OnReached()
+        {
+            _openedFrame = Time.frameCount;
+            if (_routine != null)
+            {
+                StopCoroutine(_routine);
+            }
+
+            _routine = StartCoroutine(ShowRoutine());
+
+            if (_typewriterEffect != null)
+            {
+                _typewriterEffect.StartTyping(_showDuration, _useUnscaledTime);
             }
         }
     }

@@ -15,7 +15,7 @@ namespace UI.MainMenu.Buttons
 
             if (_button == null)
             {
-                Debug.LogError($"[{name}] Íåò êîìïîíåíòà UI.Button!", this);
+                Debug.LogError($"[{name}] ÐÐµÑ‚ ÐºÐ¾Ð¼Ð¿Ð¾Ð½ÐµÐ½Ñ‚Ð° UI.Button!", this);
                 enabled = false;
                 return;
             }
@@ -31,10 +31,8 @@ namespace UI.MainMenu.Buttons
             }
         }
 
-        public virtual void OnClick()
-        {
-            _smoothCanvas.Hide();
-        }
+        public void SetOwnCanvas(SmoothCanvas smoothCanvas) =>
+            _smoothCanvas = smoothCanvas;
 
         protected void SwitchTo(SmoothCanvas target)
         {
@@ -55,7 +53,9 @@ namespace UI.MainMenu.Buttons
             own.Hide(onComplete: () => target.Show());
         }
 
-        public void SetOwnCanvas(SmoothCanvas smoothCanvas) => 
-            _smoothCanvas = smoothCanvas;
+        public virtual void OnClick()
+        {
+            _smoothCanvas.Hide();
+        }
     }
 }

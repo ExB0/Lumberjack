@@ -37,19 +37,19 @@ namespace Tutorial.Tutorial3D
         [Tooltip("Количество отрезков для плавного отображения градиента.")]
         [SerializeField, Min(2)] private int gradientSegments = 32;
 
-        private LineRenderer line;
-        private Material mat;
-        private float uvOffset;
+        private LineRenderer _line;
+        private Material _mat;
+        private float _uvOffset;
         private Transform _target;
 
         private void Awake()
         {
-            line = GetComponent<LineRenderer>();
+            _line = GetComponent<LineRenderer>();
 
-            line.textureMode = LineTextureMode.Tile;
-            line.textureScale = new Vector2(1f, 1f);
-            line.colorGradient = lineGradient;
-            mat = line.material;
+            _line.textureMode = LineTextureMode.Tile;
+            _line.textureScale = new Vector2(1f, 1f);
+            _line.colorGradient = lineGradient;
+            _mat = _line.material;
         }
 
         private void Update()
@@ -62,9 +62,9 @@ namespace Tutorial.Tutorial3D
 
             if (!_target.gameObject.activeInHierarchy)
             {
-                if (line != null)
+                if (_line != null)
                 {
-                    line.positionCount = 0;
+                    _line.positionCount = 0;
                 }
 
                 return;
@@ -89,9 +89,9 @@ namespace Tutorial.Tutorial3D
         public void Hide()
         {
             _target = null;
-            if (line != null)
+            if (_line != null)
             {
-                line.positionCount = 0;
+                _line.positionCount = 0;
             }
         }
 
@@ -121,16 +121,16 @@ namespace Tutorial.Tutorial3D
 
             float castTop = Mathf.Max(start.y, end.y) + Mathf.Max(MinimumCastHeight, surfaceCastHeight);
             float castDistance = castTop - Mathf.Min(start.y, end.y) + Mathf.Max(MinimumCastDepth, surfaceCastDepth);
-            line.positionCount = segments + 1;
+            _line.positionCount = segments + 1;
             for (int i = 0; i <= segments; i++)
             {
                 float t = (float)i / segments;
                 Vector3 point = Vector3.Lerp(start, end, t);
-                line.SetPosition(i, GetSurfacePoint(point, castTop, castDistance));
+                _line.SetPosition(i, GetSurfacePoint(point, castTop, castDistance));
             }
 
-            uvOffset += scrollSpeed * Time.deltaTime;
-            mat.mainTextureOffset = new Vector2(-uvOffset, 0f);
+            _uvOffset += scrollSpeed * Time.deltaTime;
+            _mat.mainTextureOffset = new Vector2(-_uvOffset, 0f);
         }
 
         private Vector3 GetSurfacePoint(Vector3 point, float castTop, float castDistance)

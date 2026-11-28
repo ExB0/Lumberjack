@@ -7,29 +7,23 @@ namespace UnloadingArea.Trading
     public class TraderRequirement : LootRequirementBase
     {
         [SerializeField] private int _pricePerUnit = 1;
+
         [SerializeField] private int _maxAmount = -1;
+
         [SerializeField] private bool _isComplete;
 
         private int _soldAmount;
 
         public int PricePerUnit => _pricePerUnit;
-
         public override bool IsComplete => _isComplete;
-
         public bool HasLimit => _maxAmount >= 0;
-
         public override int Remaining => CalculateRemaining();
 
-        private int CalculateRemaining()
+        public override void Reset()
         {
-            if (HasLimit == false)
-            {
-                return int.MaxValue;
-            }
-
-            int available = _maxAmount - _soldAmount - PendingAmount;
-
-            return Mathf.Max(0, available);
+            base.Reset();
+            _soldAmount = 0;
+            _isComplete = false;
         }
 
         public void AddSold(int amount)
@@ -42,11 +36,16 @@ namespace UnloadingArea.Trading
             }
         }
 
-        public override void Reset()
+        private int CalculateRemaining()
         {
-            base.Reset();
-            _soldAmount = 0;
-            _isComplete = false;
+            if (HasLimit == false)
+            {
+                return int.MaxValue;
+            }
+
+            int available = _maxAmount - _soldAmount - PendingAmount;
+
+            return Mathf.Max(0, available);
         }
     }
 }

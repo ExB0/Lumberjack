@@ -7,6 +7,7 @@ namespace UI
     public class SoundSettingsUI : MonoBehaviour
     {
         [SerializeField] private Slider _slider;
+
         [SerializeField] private Toggle _toggle;
 
         private void OnEnable()
@@ -46,6 +47,20 @@ namespace UI
             }
         }
 
+        private void UpdateUI()
+        {
+            if (_slider == null || _toggle == null || SoundManager.Instance == null)
+            {
+                return;
+            }
+
+            float volume = SoundManager.Instance.CurrentVolume;
+            bool enabled = SoundManager.Instance.IsSoundEnabled;
+
+            _slider.SetValueWithoutNotify(volume);
+            _toggle.SetIsOnWithoutNotify(enabled);
+        }
+
         private void OnSliderValueChanged(float value)
         {
             SoundManager.Instance?.SetVolume(value);
@@ -70,20 +85,6 @@ namespace UI
             {
                 _toggle.SetIsOnWithoutNotify(isEnabled);
             }
-        }
-
-        private void UpdateUI()
-        {
-            if (_slider == null || _toggle == null || SoundManager.Instance == null)
-            {
-                return;
-            }
-            
-            float volume = SoundManager.Instance.CurrentVolume;
-            bool enabled = SoundManager.Instance.IsSoundEnabled;
-
-            _slider.SetValueWithoutNotify(volume);
-            _toggle.SetIsOnWithoutNotify(enabled);
         }
     }
 }

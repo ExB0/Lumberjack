@@ -6,13 +6,6 @@ using Player;
 
 namespace Helper
 {
-    public enum HelperUpgradeType
-    {
-        Speed,
-        Backpack,
-        Damage
-    }
-
     public sealed class HelperUpgrades : MonoBehaviour
     {
         private const int UpgradeCategoryCount = 3;
@@ -141,13 +134,7 @@ namespace Helper
                 return 0;
             }
 
-            int firstPrice = type switch
-            {
-                HelperUpgradeType.Speed => _speedPrice,
-                HelperUpgradeType.Backpack => _backpackPrice,
-                HelperUpgradeType.Damage => _damagePrice,
-                _ => 0
-            };
+            int firstPrice = GetInitialPrice(type);
 
             long price =
                 Mathf.Max(1, firstPrice) *
@@ -250,6 +237,24 @@ namespace Helper
         private void OnLevelCompleted()
         {
             Changed?.Invoke();
+        }
+
+        private int GetInitialPrice(HelperUpgradeType type)
+        {
+            switch (type)
+            {
+                case HelperUpgradeType.Speed:
+                    return _speedPrice;
+
+                case HelperUpgradeType.Backpack:
+                    return _backpackPrice;
+
+                case HelperUpgradeType.Damage:
+                    return _damagePrice;
+
+                default:
+                    return 0;
+            }
         }
     }
 }

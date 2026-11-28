@@ -7,11 +7,12 @@ namespace Tutorial.Tutorial3D
 {
     public sealed class TutorialSaleCondition : ITutorialStepCondition
     {
-        private Trader _trader;
         private readonly UnloadZone _zone;
         private readonly BackpackStacks _playerBackpack;
         private readonly LootType _lootType;
         private readonly int _requiredAmount;
+
+        private Trader _trader;
         private int _soldAmount;
 
         public TutorialSaleCondition(

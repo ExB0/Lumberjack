@@ -10,8 +10,11 @@ namespace GameResources
         private const float MinimumHitTweenDuration = 0.01f;
 
         [SerializeField] private float _hitScalePunch = 0.12f;
+
         [SerializeField] private float _hitDuration = 0.16f;
+
         [SerializeField] private float _destroyDelay = 0.15f;
+
         [SerializeField] private GameObject _fracturedPrefab;
 
         private RockFractureAnimation _fracture;
@@ -33,6 +36,10 @@ namespace GameResources
             _particles = GetComponentInChildren<ParticleSpawner>();
             _shards = GetComponentInChildren<ShardSpawner>();
         }
+
+        private void OnDisable() => StopTweens();
+
+        private void OnDestroy() => StopTweens();
 
         public void PlayHit()
         {
@@ -70,9 +77,6 @@ namespace GameResources
             transform.localRotation = _rotation;
             transform.localScale = _scale;
         }
-
-        private void OnDisable() => StopTweens();
-        private void OnDestroy() => StopTweens();
 
         private void StopTweens()
         {

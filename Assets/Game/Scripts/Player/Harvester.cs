@@ -12,34 +12,37 @@ namespace Player
     public class Harvester : MonoBehaviour
     {
         private const float DirectionThresholdSquared = 0.0001f;
-
         private const float CancelDelaySeconds = 0.05f;
-        private readonly WaitForSeconds CancelDelay = new WaitForSeconds(CancelDelaySeconds);
-
+        private readonly WaitForSeconds _cancelDelay = new WaitForSeconds(CancelDelaySeconds);
         private const float RayHeight = 0.5f;
 
-        private static readonly int HarvestParameter =
+        private static readonly int s_harvestParameter =
             Animator.StringToHash("Harvest");
-        private static readonly int IsPickaxeParameter =
+
+        private static readonly int s_isPickaxeParameter =
             Animator.StringToHash("IsPickaxe");
 
         [Header("Detection")]
         [SerializeField, Min(0.1f)] private float _detectRange = 2f;
+
         [SerializeField, Range(1f, 120f)] private float _detectHalfAngle = 60f;
+
         [SerializeField] private LayerMask _resourceLayerMask;
 
         [Header("Harvest")]
         [SerializeField, Min(1)] private int _damagePerHit = 1;
+
         [SerializeField] private bool _logHarvestIssues = true;
+
         [SerializeField, Min(0.01f)] private float _hitWindowDuration = 0.15f;
 
         [Header("Axe Unlock")]
         [Tooltip("Нужно ли подобрать топор, чтобы рубить?")]
         [SerializeField] private bool _requiresAxe = true;
+
         [SerializeField] private string _axeRequiredSceneName = "Level01";
 
         private bool _hasAxe = false;
-
         private Animator _animator;
         private Mover _mover;
         private ResourceToolSelector _toolSelector;
@@ -49,7 +52,6 @@ namespace Player
         private bool _isHarvesting;
         private bool _isHitWindowOpen;
         private bool _hasHitThisWindow;
-
         private WaitForSeconds _hitWindowDurationWait;
 
         private void Awake()
@@ -101,18 +103,6 @@ namespace Player
             StopHarvesting();
         }
 
-        public void EquipAxe()
-        {
-            if (_hasAxe)
-            {
-                return;
-            }
-
-            _toolSelector.ShowFor(LootType.Wood);
-
-            _hasAxe = true;
-        }
-
         private void Update()
         {
             if (!_hasAxe)
@@ -151,6 +141,18 @@ namespace Player
             Gizmos.DrawRay(
                 GetRayOrigin(),
                 transform.forward * _detectRange);
+        }
+
+        public void EquipAxe()
+        {
+            if (_hasAxe)
+            {
+                return;
+            }
+
+            _toolSelector.ShowFor(LootType.Wood);
+
+            _hasAxe = true;
         }
 
         public void AnimationHit()
@@ -194,21 +196,6 @@ namespace Player
             _cancelAfterHitCoroutine = StartCoroutine(CancelAfterOneFrame());
         }
 
-        private IEnumerator CancelAfterOneFrame()
-        {
-            yield return CancelDelay;
-
-            if (_animator != null)
-            {
-                _animator.SetFloat("Speed", 0f);
-                _animator.Play("Locomotion", 0, 0f);
-            }
-
-            StopHarvesting();
-
-            _cancelAfterHitCoroutine = null;
-        }
-
         public void TryApplyToolDamage(ToolDamageHitbox hitbox, Resource resource)
         {
             if (!_isHarvesting ||
@@ -246,6 +233,21 @@ namespace Player
             }
         }
 
+        private IEnumerator CancelAfterOneFrame()
+        {
+            yield return _cancelDelay;
+
+            if (_animator != null)
+            {
+                _animator.SetFloat("Speed", 0f);
+                _animator.Play("Locomotion", 0, 0f);
+            }
+
+            StopHarvesting();
+
+            _cancelAfterHitCoroutine = null;
+        }
+
         private void StartHarvesting(Resource resource)
         {
             if (!ValidateHarvestStart(resource))
@@ -266,12 +268,12 @@ namespace Player
 
             if (resource.LootType is LootType.Wood or LootType.Bamboo or LootType.Birch or LootType.Palm or LootType.Spruce)
             {
-                _animator.SetBool(HarvestParameter, true);
+                _animator.SetBool(s_harvestParameter, true);
             }
 
             if (resource.LootType is LootType.Stone or LootType.Iron or LootType.Amber or LootType.Crystal or LootType.Gold)
             {
-                _animator.SetBool(IsPickaxeParameter, true);
+                _animator.SetBool(s_isPickaxeParameter, true);
             }
         }
 
@@ -334,8 +336,8 @@ namespace Player
 
             if (_animator != null)
             {
-                _animator.SetBool(HarvestParameter, false);
-                _animator.SetBool(IsPickaxeParameter, false);
+                _animator.SetBool(s_harvestParameter, false);
+                _animator.SetBool(s_isPickaxeParameter, false);
             }
         }
 
@@ -416,16 +418,6 @@ namespace Player
             return transform.position + Vector3.up * RayHeight;
         }
 
-        private void OnMovingChanged(bool isMoving)
-        {
-            if (!isMoving)
-            {
-                return;
-            }
-
-            StopHarvesting();
-        }
-
         private void LogHarvestIssue(string message, UnityEngine.Object context)
         {
             if (_logHarvestIssues)
@@ -459,6 +451,16 @@ namespace Player
             {
                 _toolSelector.SetHitWindow(false);
             }
+        }
+
+        private void OnMovingChanged(bool isMoving)
+        {
+            if (!isMoving)
+            {
+                return;
+            }
+
+            StopHarvesting();
         }
     }
 }

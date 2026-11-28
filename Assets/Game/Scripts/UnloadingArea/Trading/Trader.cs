@@ -22,6 +22,7 @@ namespace UnloadingArea.Trading
 
         [Header("Helper")]
         [SerializeField] private Transform _helperSpawnPoint;
+
         [SerializeField] private Transform _helperDeliveryPoint;
 
         private TraderRequirementView _view;
@@ -29,11 +30,19 @@ namespace UnloadingArea.Trading
         private bool _isPlayerTrading;
         private bool _hasRewardView;
 
-        public Transform HelperSpawnPoint => _helperSpawnPoint;
-        public Transform HelperDeliveryPoint => _helperDeliveryPoint;
         public event Action<BackpackStacks, LootType, int, int> SaleCommitted;
 
+        public Transform HelperSpawnPoint => _helperSpawnPoint;
+        public Transform HelperDeliveryPoint => _helperDeliveryPoint;
         private bool HasView => _view != null;
+        private float TransferDelay => Mathf.Max(MinimumTransferDelay, BetweenItemsDelay);
+
+        protected override void OnDisable()
+        {
+            StopInteraction();
+
+            base.OnDisable();
+        }
 
         private void Awake()
         {
@@ -43,13 +52,6 @@ namespace UnloadingArea.Trading
             {
                 _view.Bind(_requirements);
             }
-        }
-
-        protected override void OnDisable()
-        {
-            StopInteraction();
-
-            base.OnDisable();
         }
 
         public bool Supports(LootType lootType) =>
@@ -155,44 +157,6 @@ namespace UnloadingArea.Trading
         protected override bool CanCommit(PlayerWallet wallet) => 
             wallet != null;
 
-        protected override void OnAccepted(
-            LootRequirementBase requirement,
-            int amount,
-            PlayerWallet wallet)
-        {
-            if (requirement is not TraderRequirement traderRequirement)
-            {
-                return;
-            }
-
-            traderRequirement.AddSold(amount);
-
-            wallet.AddMoney(CalculateReward(amount, traderRequirement.PricePerUnit));
-
-            if (_hasRewardView && HasView)
-            {
-                _view.OnItemTraded(null);
-            }
-        }
-
-        protected override void OnTransferCommitted(
-            BackpackStacks backpack,
-            LootRequirementBase requirement,
-            int amount,
-            PlayerWallet wallet)
-        {
-            if (requirement is not TraderRequirement traderRequirement || amount <= 0)
-            {
-                return;
-            }
-
-            SaleCommitted?.Invoke(
-                backpack,
-                traderRequirement.LootType,
-                amount,
-                CalculateReward(amount, traderRequirement.PricePerUnit));
-        }
-
         private async UniTask PlayerTradeAsync(
             UnloadingAreaImpacter impacter,
             CancellationTokenSource operation)
@@ -279,13 +243,49 @@ namespace UnloadingArea.Trading
                    backpack.GetAmount(lootType) > 0;
         }
 
-        private float TransferDelay => Mathf.Max(MinimumTransferDelay, BetweenItemsDelay);
-
         private static int CalculateReward(int amount, int pricePerUnit)
         {
             long reward = (long)amount * Mathf.Max(0, pricePerUnit);
 
             return (int)Math.Min(reward, int.MaxValue);
+        }
+
+        protected override void OnAccepted(
+            LootRequirementBase requirement,
+            int amount,
+            PlayerWallet wallet)
+        {
+            if (requirement is not TraderRequirement traderRequirement)
+            {
+                return;
+            }
+
+            traderRequirement.AddSold(amount);
+
+            wallet.AddMoney(CalculateReward(amount, traderRequirement.PricePerUnit));
+
+            if (_hasRewardView && HasView)
+            {
+                _view.OnItemTraded(null);
+            }
+        }
+
+        protected override void OnTransferCommitted(
+            BackpackStacks backpack,
+            LootRequirementBase requirement,
+            int amount,
+            PlayerWallet wallet)
+        {
+            if (requirement is not TraderRequirement traderRequirement || amount <= 0)
+            {
+                return;
+            }
+
+            SaleCommitted?.Invoke(
+                backpack,
+                traderRequirement.LootType,
+                amount,
+                CalculateReward(amount, traderRequirement.PricePerUnit));
         }
     }
 }

@@ -7,13 +7,16 @@ namespace UI.LanguageSelection
     [RequireComponent(typeof(Toggle))]
     public class ToggleScaleEffect : MonoBehaviour
     {
-        [Header("Ã‡Ò¯Ú‡·˚")]
+        [Header("–ú–∞—Å—à—Ç–∞–±—ã")]
         [SerializeField] private float _normalScale = 1f;
+
         [SerializeField] private float _selectedScale = 1.15f;
 
-        [Header("¿ÌËÏ‡ˆËˇ")]
+        [Header("–ê–Ω–∏–º–∞—Ü–∏—è")]
         [SerializeField] private float _duration = 0.2f;
+
         [SerializeField] private Ease _selectEase = Ease.OutBack;
+
         [SerializeField] private Ease _deselectEase = Ease.OutQuad;
 
         private Toggle _toggle;
@@ -28,14 +31,10 @@ namespace UI.LanguageSelection
             transform.localScale = Vector3.one * (_toggle.isOn ? _selectedScale : _normalScale);
         }
 
-        private void OnValueChanged(bool isOn)
+        private void OnDestroy()
         {
+            _toggle.onValueChanged.RemoveListener(OnValueChanged);
             _scaleTween?.Kill();
-
-            _scaleTween = transform
-                .DOScale(GetTargetScale(isOn), _duration)
-                .SetEase(GetEase(isOn))
-                .SetUpdate(true);
         }
 
         private float GetTargetScale(bool isOn)
@@ -48,10 +47,14 @@ namespace UI.LanguageSelection
             return isOn ? _selectEase : _deselectEase;
         }
 
-        private void OnDestroy()
+        private void OnValueChanged(bool isOn)
         {
-            _toggle.onValueChanged.RemoveListener(OnValueChanged);
             _scaleTween?.Kill();
+
+            _scaleTween = transform
+                .DOScale(GetTargetScale(isOn), _duration)
+                .SetEase(GetEase(isOn))
+                .SetUpdate(true);
         }
     }
 }

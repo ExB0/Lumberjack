@@ -64,35 +64,6 @@ namespace Paths
             _activationAreaColor = bridgeActivationAreaColor;
         }
 
-        private bool ValidateDependencies()
-        {
-            bool isValid = true;
-
-            isValid &= RequireComponent(_purchaseData, typeof(LandPurchaseData), "без него нечего покупать", ref isValid);
-            isValid &= RequireComponent(_zone, typeof(LandPurchaseZone), "без неё не отслеживается присутствие игрока", ref isValid);
-            isValid &= RequireComponent(_unloadRequirementView, typeof(UnloadRequirementView), "без него нет цены", ref isValid);
-
-            if (_purchaseData != null && _purchaseData.LoadingDuration <= 0f)
-            {
-                Debug.LogError($"[{name}] LoadingDuration должно быть > 0", _purchaseData);
-                isValid = false;
-            }
-
-            return isValid;
-        }
-
-        private bool RequireComponent(Object component, System.Type type, string consequence, ref bool isValid)
-        {
-            if (component != null)
-            {
-                return true;
-            }
-
-            Debug.LogError($"[{name}] Отсутствует компонент {type.Name}: {consequence}.", this);
-            isValid = false;
-            return false;
-        }
-
         private void OnEnable()
         {
             if (_purchaseData != null)
@@ -124,6 +95,35 @@ namespace Paths
         private void Start()
         {
             Refresh();
+        }
+
+        private bool ValidateDependencies()
+        {
+            bool isValid = true;
+
+            isValid &= RequireComponent(_purchaseData, typeof(LandPurchaseData), "без него нечего покупать", ref isValid);
+            isValid &= RequireComponent(_zone, typeof(LandPurchaseZone), "без неё не отслеживается присутствие игрока", ref isValid);
+            isValid &= RequireComponent(_unloadRequirementView, typeof(UnloadRequirementView), "без него нет цены", ref isValid);
+
+            if (_purchaseData != null && _purchaseData.LoadingDuration <= 0f)
+            {
+                Debug.LogError($"[{name}] LoadingDuration должно быть > 0", _purchaseData);
+                isValid = false;
+            }
+
+            return isValid;
+        }
+
+        private bool RequireComponent(Object component, System.Type type, string consequence, ref bool isValid)
+        {
+            if (component != null)
+            {
+                return true;
+            }
+
+            Debug.LogError($"[{name}] Отсутствует компонент {type.Name}: {consequence}.", this);
+            isValid = false;
+            return false;
         }
 
         private void Refresh()

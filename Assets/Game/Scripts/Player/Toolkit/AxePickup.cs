@@ -39,7 +39,7 @@ namespace Player.Toolkit
 
             if (_flyingAxe == null)
             {
-                Debug.LogWarning("На топоре нет компонента FlyingAxe!");
+                Debug.LogWarning("РќР° С‚РѕРїРѕСЂРµ РЅРµС‚ РєРѕРјРїРѕРЅРµРЅС‚Р° FlyingAxe!");
                 harvester.EquipAxe();
                 Destroy(gameObject);
                 return;
@@ -56,7 +56,7 @@ namespace Player.Toolkit
 
                 if (_particleSystem == null)
                 {
-                    Debug.LogWarning("Нет компонента ParticleSystem!");
+                    Debug.LogWarning("РќРµС‚ РєРѕРјРїРѕРЅРµРЅС‚Р° ParticleSystem!");
                     return;
                 }
 

@@ -11,63 +11,15 @@ namespace UI
         private const float ManualReleaseDuration = .12f;
         private const int KeyPressOffset = 4;
         private const float PressedKeyScale = .95f;
-
-        private sealed class ButtonAnimation
-        {
-            public KeyboardDemoButton Button;
-            public Vector2 StartPosition;
-            public Tween InputTween;
-            public bool WasPressed;
-        }
-
-        private readonly List<ButtonAnimation> _buttons = new();
-        private bool _isPlaying;
-        private Sequence _demoSequence;
-        private static readonly Color IdleColor = new (1, .93f, .71f);
-        private static readonly Color PressedColor = new (.65f, 1, .28f);
+        private readonly List<KeyboardButtonAnimation> _buttons = new();
+        private static readonly Color s_idleColor = new (1, .93f, .71f);
+        private static readonly Color s_pressedColor = new (.65f, 1, .28f);
         private const float DemoPressDuration = .45f;
         private const float DemoReleaseDuration = .5f;
         private const float ButtonHoldDuration = .35f;
 
-        public void Register(KeyboardDemoButton button)
-        {
-            if (button == null || _buttons.Exists(item => item.Button == button))
-            {
-                return;
-            }
-
-            var animation = new ButtonAnimation
-            {
-                Button = button,
-                StartPosition = button.RectTransform.anchoredPosition
-            };
-            _buttons.Add(animation);
-            if (_isPlaying)
-            {
-                RebuildDemoSequence();
-            }
-        }
-
-        public void Unregister(KeyboardDemoButton button)
-        {
-            int index = _buttons.FindIndex(item => item.Button == button);
-            if (index < 0)
-            {
-                return;
-            }
-
-            StopDemo(_buttons[index]);
-            _buttons.RemoveAt(index);
-            if (_isPlaying)
-            {
-                RebuildDemoSequence();
-            }
-        }
-
-        public void SetVisible(bool visible)
-        {
-            gameObject.SetActive(visible);
-        }
+        private bool _isPlaying;
+        private Sequence _demoSequence;
 
         private void Awake()
         {
@@ -110,7 +62,7 @@ namespace UI
                     animation.InputTween = DOTween.Sequence()
                         .Join(animation.Button.RectTransform.DOAnchorPos(animation.StartPosition + Vector2.down * KeyPressOffset, ManualPressDuration).SetEase(Ease.OutQuad))
                         .Join(animation.Button.RectTransform.DOScale(PressedKeyScale, ManualPressDuration).SetEase(Ease.OutQuad))
-                        .Join(animation.Button.Face.DOColor(PressedColor, ManualPressDuration))
+                        .Join(animation.Button.Face.DOColor(s_pressedColor, ManualPressDuration))
                         .SetUpdate(true)
                         .SetLink(gameObject);
                 }
@@ -119,7 +71,7 @@ namespace UI
                     animation.InputTween = DOTween.Sequence()
                         .Join(animation.Button.RectTransform.DOAnchorPos(animation.StartPosition, ManualReleaseDuration).SetEase(Ease.OutQuad))
                         .Join(animation.Button.RectTransform.DOScale(1, ManualReleaseDuration).SetEase(Ease.OutQuad))
-                        .Join(animation.Button.Face.DOColor(IdleColor, ManualReleaseDuration))
+                        .Join(animation.Button.Face.DOColor(s_idleColor, ManualReleaseDuration))
                         .SetUpdate(true)
                         .SetLink(gameObject)
                         .OnComplete(() =>
@@ -131,6 +83,56 @@ namespace UI
                         });
                 }
             }
+        }
+
+        private void OnDisable()
+        {
+            _isPlaying = false;
+            _demoSequence?.Kill();
+            for (int i = _buttons.Count - 1; i >= 0; i--)
+            {
+                StopDemo(_buttons[i]);
+            }
+        }
+
+        public void Register(KeyboardDemoButton button)
+        {
+            if (button == null || _buttons.Exists(item => item.Button == button))
+            {
+                return;
+            }
+
+            var animation = new KeyboardButtonAnimation
+            {
+                Button = button,
+                StartPosition = button.RectTransform.anchoredPosition
+            };
+            _buttons.Add(animation);
+            if (_isPlaying)
+            {
+                RebuildDemoSequence();
+            }
+        }
+
+        public void Unregister(KeyboardDemoButton button)
+        {
+            int index = _buttons.FindIndex(item => item.Button == button);
+            if (index < 0)
+            {
+                return;
+            }
+
+            StopDemo(_buttons[index]);
+            _buttons.RemoveAt(index);
+            if (_isPlaying)
+            {
+                RebuildDemoSequence();
+            }
+        }
+
+        public void SetVisible(bool visible)
+        {
+            gameObject.SetActive(visible);
         }
 
         private void RebuildDemoSequence()
@@ -148,10 +150,10 @@ namespace UI
                 _demoSequence
                     .Append(animation.Button.RectTransform.DOAnchorPos(animation.StartPosition + Vector2.down * KeyPressOffset, DemoPressDuration).SetEase(Ease.OutQuad))
                     .Join(animation.Button.RectTransform.DOScale(PressedKeyScale, DemoPressDuration).SetEase(Ease.OutQuad))
-                    .Join(animation.Button.Face.DOColor(PressedColor, DemoPressDuration).SetEase(Ease.OutQuad))
+                    .Join(animation.Button.Face.DOColor(s_pressedColor, DemoPressDuration).SetEase(Ease.OutQuad))
                     .Append(animation.Button.RectTransform.DOAnchorPos(animation.StartPosition, DemoReleaseDuration).SetEase(Ease.OutQuad))
                     .Join(animation.Button.RectTransform.DOScale(1, DemoReleaseDuration).SetEase(Ease.OutQuad))
-                    .Join(animation.Button.Face.DOColor(IdleColor, DemoReleaseDuration).SetEase(Ease.OutQuad))
+                    .Join(animation.Button.Face.DOColor(s_idleColor, DemoReleaseDuration).SetEase(Ease.OutQuad))
                     .AppendInterval(ButtonHoldDuration);
             }
 
@@ -167,18 +169,22 @@ namespace UI
             {
                 case MovementButtonDirection.Up:
                     return Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow);
+
                 case MovementButtonDirection.Left:
                     return Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow);
+
                 case MovementButtonDirection.Down:
                     return Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow);
+
                 case MovementButtonDirection.Right:
                     return Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow);
+
                 default:
                     return false;
             }
         }
 
-        private static void ResetButton(ButtonAnimation animation)
+        private static void ResetButton(KeyboardButtonAnimation animation)
         {
             if (animation.Button == null)
             {
@@ -188,25 +194,15 @@ namespace UI
             animation.Button.RectTransform.localScale = Vector3.one;
             if (animation.Button.Face != null)
             {
-                animation.Button.Face.color = IdleColor;
+                animation.Button.Face.color = s_idleColor;
             }
             animation.WasPressed = false;
         }
 
-        private static void StopDemo(ButtonAnimation animation)
+        private static void StopDemo(KeyboardButtonAnimation animation)
         {
             animation.InputTween?.Kill();
             ResetButton(animation);
-        }
-
-        private void OnDisable()
-        {
-            _isPlaying = false;
-            _demoSequence?.Kill();
-            for (int i = _buttons.Count - 1; i >= 0; i--)
-            {
-                StopDemo(_buttons[i]);
-            }
         }
     }
 }

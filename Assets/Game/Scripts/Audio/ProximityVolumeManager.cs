@@ -14,11 +14,14 @@ namespace Audio
 
         [Header("Дистанция")]
         [SerializeField] private float _minDistance = 2f;
+
         [SerializeField] private float _maxDistance = 15f;
 
         [Header("Громкость (в децибелах)")]
         [SerializeField] private float _maxVolumeDB = 0f;
+
         [SerializeField] private float _minVolumeDB = -40f;
+
         [SerializeField] private float _silenceThresholdDB = -70f;
 
         [SerializeField] private AnimationCurve _falloff = AnimationCurve.EaseInOut(0f, 1f, 1f, 0f);
@@ -26,13 +29,8 @@ namespace Audio
         [Header("Оптимизация")]
         [SerializeField] private bool _pauseWhenSilent = true;
 
-        private class Entry
-        {
-            public Voiceover Voiceover;
-            public bool Paused;
-        }
+        private readonly List<ProximityVoice> _entries = new List<ProximityVoice>();
 
-        private readonly List<Entry> _entries = new List<Entry>();
         private bool _initialized;
 
         private void OnEnable()
@@ -62,35 +60,6 @@ namespace Audio
             }
 
             _initialized = true;
-        }
-
-        private void OnRegistered(Voiceover voiceover)
-        {
-            if (voiceover == null)
-            {
-                return;
-            }
-
-            foreach (Entry existing in _entries)
-            {
-                if (existing.Voiceover == voiceover)
-                {
-                    return;
-                }
-            }
-
-            var entry = new Entry { Voiceover = voiceover };
-            _entries.Add(entry);
-
-            if (_initialized)
-            {
-                voiceover.PlayOnRegistration();
-            }
-        }
-
-        private void OnUnregistered(Voiceover voiceover)
-        {
-            _entries.RemoveAll(e => e.Voiceover == voiceover);
         }
 
         private void Update()
@@ -133,6 +102,35 @@ namespace Audio
                     e.Voiceover.SetVolume(Mathf.Pow(DecibelBase, volumeDB / AmplitudeDecibelDivisor));
                 }
             }
+        }
+
+        private void OnRegistered(Voiceover voiceover)
+        {
+            if (voiceover == null)
+            {
+                return;
+            }
+
+            foreach (ProximityVoice existing in _entries)
+            {
+                if (existing.Voiceover == voiceover)
+                {
+                    return;
+                }
+            }
+
+            var entry = new ProximityVoice { Voiceover = voiceover };
+            _entries.Add(entry);
+
+            if (_initialized)
+            {
+                voiceover.PlayOnRegistration();
+            }
+        }
+
+        private void OnUnregistered(Voiceover voiceover)
+        {
+            _entries.RemoveAll(e => e.Voiceover == voiceover);
         }
     }
 }

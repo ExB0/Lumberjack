@@ -6,7 +6,7 @@ namespace Player
 {
     public class ResourceStack : MonoBehaviour
     {
-        private readonly List<LootItem> Items = new();
+        private readonly List<LootItem> _items = new();
         private readonly List<LootItem> _incomingItems = new();
 
         [SerializeField] private float _itemSpacing = 0.02f;
@@ -20,7 +20,7 @@ namespace Player
             get
             {
                 RemoveMissingItems();
-                return Items.Count;
+                return _items.Count;
             }
         }
 
@@ -34,7 +34,7 @@ namespace Player
 
                 int totalAmount = 0;
 
-                foreach (LootItem item in Items)
+                foreach (LootItem item in _items)
                 {
                     totalAmount += item.Amount;
                 }
@@ -51,14 +51,14 @@ namespace Player
         
                 long amount = 0;
         
-                foreach (LootItem item in Items)
+                foreach (LootItem item in _items)
                 {
                     amount += item.Amount;
                 }
 
                 foreach (LootItem item in _incomingItems)
                 {
-                    if (!Items.Contains(item))
+                    if (!_items.Contains(item))
                     {
                         amount += item.Amount;
                     }
@@ -80,7 +80,7 @@ namespace Player
 
                 int totalAmount = 0;
 
-                foreach (LootItem item in Items)
+                foreach (LootItem item in _items)
                 {
                     if (item != null && item.CanTransfer)
                     {
@@ -121,11 +121,11 @@ namespace Player
             float height = 0f;
             int visibleItemsCount = Mathf.Max(1, _maxVisibleItems);
 
-            int addedCount = Mathf.Min(Items.Count, visibleItemsCount - 1);
+            int addedCount = Mathf.Min(_items.Count, visibleItemsCount - 1);
 
             for (int i = 0; i < addedCount; i++)
             {
-                height += Items[i].Height + _itemSpacing;
+                height += _items[i].Height + _itemSpacing;
             }
 
             int incomingToCount = Mathf.Min(
@@ -147,12 +147,12 @@ namespace Player
 
         public void Add(LootItem item)
         {
-            if (item == null || Items.Contains(item))
+            if (item == null || _items.Contains(item))
             {
                 return;
             }
 
-            Items.Add(item);
+            _items.Add(item);
 
             item.SetStack(this);
 
@@ -165,11 +165,11 @@ namespace Player
         {
             RemoveMissingItems();
 
-            for (int i = Items.Count - 1; i >= 0; i--)
+            for (int i = _items.Count - 1; i >= 0; i--)
             {
-                if (Items[i].CanTransfer)
+                if (_items[i].CanTransfer)
                 {
-                    return Items[i];
+                    return _items[i];
                 }
             }
 
@@ -178,7 +178,7 @@ namespace Player
 
         public bool Remove(LootItem item)
         {
-            if (!Items.Remove(item))
+            if (!_items.Remove(item))
             {
                 return false;
             }
@@ -213,9 +213,9 @@ namespace Player
             float lastPositionY = 0f;
             int visibleItemsCount = Mathf.Max(1, _maxVisibleItems);
 
-            for (int i = 0; i < Items.Count; i++)
+            for (int i = 0; i < _items.Count; i++)
             {
-                LootItem item = Items[i];
+                LootItem item = _items[i];
 
                 if (i < visibleItemsCount)
                 {
@@ -237,11 +237,11 @@ namespace Player
 
         private void RemoveMissingItems()
         {
-            for (int i = Items.Count - 1; i >= 0; i--)
+            for (int i = _items.Count - 1; i >= 0; i--)
             {
-                if (Items[i] == null)
+                if (_items[i] == null)
                 {
-                    Items.RemoveAt(i);
+                    _items.RemoveAt(i);
                 }
             }
 

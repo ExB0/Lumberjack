@@ -5,52 +5,55 @@ namespace Water
     [ExecuteAlways]
     public class FoamBaker : MonoBehaviour
     {
-        [Header("Коллайдеры")]
+        private static readonly int s_foamMapId =
+            Shader.PropertyToID("_FoamMap");
+
+        private static readonly int s_foamMapMinId =
+            Shader.PropertyToID("_FoamMapMin");
+
+        private static readonly int s_foamMapSizeId =
+            Shader.PropertyToID("_FoamMapSize");
+
+        [Header("РљРѕР»Р»Р°Р№РґРµСЂС‹")]
         public Collider waterCollider;
+
         public Collider terrainCollider;
 
-        [Header("Границы карты")]
+        [Header("Р“СЂР°РЅРёС†С‹ РєР°СЂС‚С‹")]
         public float padding = 5f;
+
         public Vector2 manualWorldMin = new(-50, -50);
         public Vector2 manualWorldMax = new(50, 50);
         public bool useManualBounds;
 
-        [Header("Разрешение карты")]
+        [Header("Р Р°Р·СЂРµС€РµРЅРёРµ РєР°СЂС‚С‹")]
         [Range(64, 2048)]
         public int resolution = 512;
 
-        [Header("Плотность сэмплов")]
+        [Header("РџР»РѕС‚РЅРѕСЃС‚СЊ СЃСЌРјРїР»РѕРІ")]
         [Range(64, 512)]
         public int samplesPerAxis = 256;
 
-        [Header("Высота рейкаста")]
+        [Header("Р’С‹СЃРѕС‚Р° СЂРµР№РєР°СЃС‚Р°")]
         public float rayStartHeight = 100f;
+
         public float rayDistance = 200f;
 
-        [Header("Контакт воды с берегом")]
+        [Header("РљРѕРЅС‚Р°РєС‚ РІРѕРґС‹ СЃ Р±РµСЂРµРіРѕРј")]
         [Range(0.05f, 2f)]
         public float contactRadius = 0.5f;
 
         [Range(4, 16)]
         public int contactProbes = 8;
 
-        [Header("Обновление")]
+        [Header("РћР±РЅРѕРІР»РµРЅРёРµ")]
         public bool bakeEveryFrame;
 
-        [Header("Отладка")]
+        [Header("РћС‚Р»Р°РґРєР°")]
         public bool debugLog = true;
 
         [Header("Render Texture")]
         public RenderTexture foamMap;
-
-        private static readonly int FoamMapID =
-            Shader.PropertyToID("_FoamMap");
-
-        private static readonly int FoamMapMinID =
-            Shader.PropertyToID("_FoamMapMin");
-
-        private static readonly int FoamMapSizeID =
-            Shader.PropertyToID("_FoamMapSize");
 
         private Vector2 _worldMin;
         private Vector2 _worldMax;
@@ -136,7 +139,7 @@ namespace Water
                 previous;
 
             Debug.Log(
-                $"[FoamBaker] Сохранено: {path}");
+                $"[FoamBaker] РЎРѕС…СЂР°РЅРµРЅРѕ: {path}");
 
             DestroyImmediate(texture);
         }
@@ -159,8 +162,8 @@ namespace Water
             {
                 Debug.LogWarning(
                     "[FoamBaker] " +
-                    "waterCollider или terrainCollider " +
-                    "не назначены.");
+                    "waterCollider РёР»Рё terrainCollider " +
+                    "РЅРµ РЅР°Р·РЅР°С‡РµРЅС‹.");
 
                 return false;
             }
@@ -410,11 +413,11 @@ namespace Water
             DestroyImmediate(texture);
 
             Shader.SetGlobalTexture(
-                FoamMapID,
+                s_foamMapId,
                 foamMap);
 
             Shader.SetGlobalVector(
-                FoamMapMinID,
+                s_foamMapMinId,
                 new Vector4(
                     _worldMin.x,
                     _worldMin.y,
@@ -422,7 +425,7 @@ namespace Water
                     0));
 
             Shader.SetGlobalVector(
-                FoamMapSizeID,
+                s_foamMapSizeId,
                 new Vector4(
                     sizeX,
                     sizeZ,

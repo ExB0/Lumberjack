@@ -12,38 +12,43 @@ namespace Levels
 {
     public sealed class LevelObjectivesTracker : MonoBehaviour
     {
+        private readonly LevelObjectiveProgress _progress = new();
+        private readonly HashSet<Trader> _subscribedTraders = new();
+        private readonly HashSet<Collector> _registeredCollectors = new();
+        private readonly HashSet<Collector> _subscribedCollectors = new();
+        private readonly Dictionary<UnloadZone, Action<GameObject>> _subscribedZones = new();
+
         [Header("Level data")]
         [SerializeField] private LevelDefinition _levelDefinition;
 
         [Header("Player actions")]
         [SerializeField] private Collector _playerCollector;
+
         [SerializeField] private CampfireResourceTaker _campfireResourceTaker;
 
         [Header("Level sources")]
         [SerializeField] private Trader[] _traders;
+
         [SerializeField] private UnloadZone[] _buildZones;
 
-        private readonly List<LevelObjectiveState> _objectives = new();
-        private readonly Dictionary<string, LevelObjectiveState> _objectivesById = new(StringComparer.Ordinal);
-        private readonly HashSet<Trader> _subscribedTraders = new();
-        private readonly HashSet<Collector> _registeredCollectors = new();
-        private readonly HashSet<Collector> _subscribedCollectors = new();
-        private readonly Dictionary<UnloadZone, Action<GameObject>> _subscribedZones = new();
-        private IReadOnlyList<LevelObjectiveState> _readOnlyObjectives;
         private bool _isInitialized;
-        private bool _completionWasReported;
         private SoundEffecter _finalSoundEffect;
 
-        public event Action<LevelObjectiveState> ProgressChanged;
-        public event Action AllObjectivesCompleted;
+        public event Action<LevelObjectiveState> ProgressChanged
+        {
+            add => _progress.ProgressChanged += value;
+            remove => _progress.ProgressChanged -= value;
+        }
 
-        public IReadOnlyList<LevelObjectiveState> Objectives =>
-            _readOnlyObjectives ?? Array.Empty<LevelObjectiveState>();
+        public event Action AllObjectivesCompleted
+        {
+            add => _progress.AllObjectivesCompleted += value;
+            remove => _progress.AllObjectivesCompleted -= value;
+        }
 
-        public bool HasObjectives => _objectives.Count > 0;
-
-        public bool AreAllObjectivesCompleted =>
-            HasObjectives && _objectives.All(objective => objective.IsComplete);
+        public IReadOnlyList<LevelObjectiveState> Objectives => _progress.Objectives;
+        public bool HasObjectives => _progress.HasObjectives;
+        public bool AreAllObjectivesCompleted => _progress.AreAllObjectivesCompleted;
 
         private void Awake()
         {
@@ -90,7 +95,7 @@ namespace Levels
 
             if (_campfireResourceTaker != null)
             {
-                _campfireResourceTaker.Fired += HandleBonfireLit;
+                _campfireResourceTaker.Fired += OnBonfireLit;
             }
         }
 
@@ -129,7 +134,7 @@ namespace Levels
 
             if (_campfireResourceTaker != null)
             {
-                _campfireResourceTaker.Fired -= HandleBonfireLit;
+                _campfireResourceTaker.Fired -= OnBonfireLit;
             }
 
             _subscribedZones.Clear();
@@ -158,26 +163,13 @@ namespace Levels
                     continue;
                 }
 
-                if (_objectivesById.ContainsKey(definition.Id))
+                if (!_progress.TryRegister(definition))
                 {
                     Debug.LogError($"LevelObjectivesTracker: Duplicate objective ID '{definition.Id}'.", this);
-                    continue;
                 }
-
-                LevelObjectiveState state = new(definition);
-                if (definition.Type == LevelObjectiveType.ReachHelperSkillLevel ||
-                    definition.Type == LevelObjectiveType.ReachAllHelperSkillsLevel)
-                {
-                    state.AddProgress(1);
-                }
-
-                _objectives.Add(state);
-                _objectivesById.Add(definition.Id, state);
             }
 
-            _readOnlyObjectives = _objectives.AsReadOnly();
-
-            if (_objectives.Count == 0)
+            if (!HasObjectives)
             {
                 Debug.LogError("LevelObjectivesTracker: Level has no valid objectives.", this);
             }
@@ -185,29 +177,18 @@ namespace Levels
 
         public bool ReportReached(string objectiveId)
         {
-            if (!TryGetObjective(objectiveId, LevelObjectiveType.ReachTarget, out LevelObjectiveState objective))
-            {
-                return false;
-            }
-
-            if (!objective.Complete())
-            {
-                return false;
-            }
-
-            NotifyProgressChanged(objective);
-            return true;
+            return _progress.ReportReached(objectiveId);
         }
 
         public bool ReportBuilt(string objectiveId, int amount = 1)
         {
-            return AddProgress(objectiveId, LevelObjectiveType.BuildStructure, amount);
+            return _progress.AddProgress(objectiveId, LevelObjectiveType.BuildStructure, amount);
         }
 
         public bool ReportIslandUnlocked(string objectiveId)
         {
             Initialize();
-            return AddProgress(objectiveId, LevelObjectiveType.UnlockIsland, 1);
+            return _progress.AddProgress(objectiveId, LevelObjectiveType.UnlockIsland, 1);
         }
 
         public void RegisterCollector(Collector collector)
@@ -235,24 +216,16 @@ namespace Levels
             }
         }
 
-        private void SubscribeToCollector(Collector collector)
-        {
-            if (collector != null && _subscribedCollectors.Add(collector))
-            {
-                collector.ItemCollected += OnItemCollected;
-            }
-        }
-
         public void ReportHelperPurchased(Loot.LootType lootType)
         {
             Initialize();
 
-            foreach (LevelObjectiveState objective in _objectives)
+            foreach (LevelObjectiveState objective in Objectives)
             {
                 if (objective.Definition.Type == LevelObjectiveType.BuyHelper &&
                     (objective.Definition.AnyLootType || objective.Definition.LootType == lootType))
                 {
-                    AddProgress(objective, 1);
+                    _progress.AddProgress(objective, 1);
                 }
             }
         }
@@ -261,67 +234,29 @@ namespace Levels
         {
             Initialize();
 
-            foreach (LevelObjectiveState objective in _objectives)
+            foreach (LevelObjectiveState objective in Objectives)
             {
                 if (objective.Definition.Type == LevelObjectiveType.UpgradeHelper)
                 {
-                    AddProgress(objective, 1);
+                    _progress.AddProgress(objective, 1);
                 }
                 else if (objective.Definition.Type == LevelObjectiveType.ReachHelperSkillLevel)
                 {
-                    AddProgress(objective, skillLevel - objective.CurrentAmount);
+                    _progress.AddProgress(objective, skillLevel - objective.CurrentAmount);
                 }
                 else if (objective.Definition.Type == LevelObjectiveType.ReachAllHelperSkillsLevel)
                 {
-                    AddProgress(objective, lowestSkillLevel - objective.CurrentAmount);
+                    _progress.AddProgress(objective, lowestSkillLevel - objective.CurrentAmount);
                 }
             }
         }
 
-        private void OnItemCollected(Loot.LootType lootType, int amount)
+        private void SubscribeToCollector(Collector collector)
         {
-            foreach (LevelObjectiveState objective in _objectives)
+            if (collector != null && _subscribedCollectors.Add(collector))
             {
-                if (objective.Definition.Type == LevelObjectiveType.CollectResource &&
-                    objective.Definition.LootType == lootType)
-                {
-                    AddProgress(objective, amount);
-                }
+                collector.ItemCollected += OnItemCollected;
             }
-        }
-
-        private void OnSaleCommitted(
-            BackpackStacks sourceBackpack,
-            Loot.LootType lootType,
-            int amount,
-            int earnings)
-        {
-            if (sourceBackpack == null ||
-                !_registeredCollectors.Any(collector =>
-                    collector != null && collector.BackpackStacks == sourceBackpack))
-            {
-                return;
-            }
-
-            foreach (LevelObjectiveState objective in _objectives)
-            {
-                LevelObjectiveDefinition definition = objective.Definition;
-
-                if (definition.Type == LevelObjectiveType.SellResource &&
-                    definition.LootType == lootType)
-                {
-                    AddProgress(objective, amount);
-                }
-                else if (definition.Type == LevelObjectiveType.EarnMoneyFromSales)
-                {
-                    AddProgress(objective, earnings);
-                }
-            }
-        }
-
-        private void OnBuildZoneBuilt(UnloadZone zone)
-        {
-            ReportBuilt(zone.ObjectiveId);
         }
 
         private void SubscribeToTrader(Trader trader)
@@ -357,64 +292,61 @@ namespace Levels
             }
         }
 
-        private bool AddProgress(
-            string objectiveId,
-            LevelObjectiveType expectedType,
-            int amount)
+        private void OnItemCollected(Loot.LootType lootType, int amount)
         {
-            return TryGetObjective(objectiveId, expectedType, out LevelObjectiveState objective) &&
-                   AddProgress(objective, amount);
-        }
-
-        private bool AddProgress(LevelObjectiveState objective, int amount)
-        {
-            if (!objective.AddProgress(amount))
+            foreach (LevelObjectiveState objective in Objectives)
             {
-                return false;
+                if (objective.Definition.Type == LevelObjectiveType.CollectResource &&
+                    objective.Definition.LootType == lootType)
+                {
+                    _progress.AddProgress(objective, amount);
+                }
             }
-
-            NotifyProgressChanged(objective);
-            return true;
         }
 
-        private void NotifyProgressChanged(LevelObjectiveState objective)
+        private void OnSaleCommitted(
+            BackpackStacks sourceBackpack,
+            Loot.LootType lootType,
+            int amount,
+            int earnings)
         {
-            ProgressChanged?.Invoke(objective);
-
-            if (_completionWasReported || !AreAllObjectivesCompleted)
+            if (sourceBackpack == null ||
+                !_registeredCollectors.Any(collector =>
+                    collector != null && collector.BackpackStacks == sourceBackpack))
             {
                 return;
             }
 
-            _completionWasReported = true;
-            AllObjectivesCompleted?.Invoke();
-        }
-
-        private bool TryGetObjective(
-            string objectiveId,
-            LevelObjectiveType expectedType,
-            out LevelObjectiveState objective)
-        {
-            if (!string.IsNullOrWhiteSpace(objectiveId) &&
-                _objectivesById.TryGetValue(objectiveId, out objective) &&
-                objective.Definition.Type == expectedType)
+            foreach (LevelObjectiveState objective in Objectives)
             {
-                return true;
-            }
+                LevelObjectiveDefinition definition = objective.Definition;
 
-            objective = null;
-            return false;
+                if (definition.Type == LevelObjectiveType.SellResource &&
+                    definition.LootType == lootType)
+                {
+                    _progress.AddProgress(objective, amount);
+                }
+                else if (definition.Type == LevelObjectiveType.EarnMoneyFromSales)
+                {
+                    _progress.AddProgress(objective, earnings);
+                }
+            }
         }
 
-        private void HandleBonfireLit(CampfireResourceTaker campfire)
+        private void OnBuildZoneBuilt(UnloadZone zone)
+        {
+            ReportBuilt(zone.ObjectiveId);
+        }
+
+        private void OnBonfireLit(CampfireResourceTaker campfire)
         {
             Initialize();
 
-            foreach (LevelObjectiveState objective in _objectives)
+            foreach (LevelObjectiveState objective in Objectives)
             {
                 if (objective.Definition.Type == LevelObjectiveType.LightBonfire)
                 {
-                    AddProgress(objective, 1);
+                    _progress.AddProgress(objective, 1);
                 }
             }
         }

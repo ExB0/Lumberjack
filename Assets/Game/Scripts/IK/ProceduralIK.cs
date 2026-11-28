@@ -18,13 +18,13 @@ namespace IK
         [SerializeField][Range(0f, 1f)] private float _leftRotationWeight = 0f;
 
         [Header("Head Look-At")]
-        [Tooltip("Точка, куда смотрит голова")]
+        [Tooltip("РўРѕС‡РєР°, РєСѓРґР° СЃРјРѕС‚СЂРёС‚ РіРѕР»РѕРІР°")]
         [SerializeField] private Transform _headTarget;
         [SerializeField][Range(0f, 1f)] private float _headWeight = 1f;
         [SerializeField][Range(0f, 1f)] private float _bodyWeight = 0f;
         [SerializeField][Range(0f, 1f)] private float _headWeightBone = 1f;
         [SerializeField][Range(0f, 1f)] private float _eyesWeight = 1f;
-        [Tooltip("0 — без ограничений (можно неестественный поворот), 1 — естественные лимиты")]
+        [Tooltip("0 вЂ” Р±РµР· РѕРіСЂР°РЅРёС‡РµРЅРёР№ (РјРѕР¶РЅРѕ РЅРµРµСЃС‚РµСЃС‚РІРµРЅРЅС‹Р№ РїРѕРІРѕСЂРѕС‚), 1 вЂ” РµСЃС‚РµСЃС‚РІРµРЅРЅС‹Рµ Р»РёРјРёС‚С‹")]
         [SerializeField][Range(0f, 1f)] private float _clampWeight = 1f;
 
         private Animator _animator;

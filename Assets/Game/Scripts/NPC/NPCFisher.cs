@@ -5,32 +5,32 @@ namespace NPC
 {
     public class NPCFisher : MonoBehaviour
     {
+        private static readonly int s_castHash = Animator.StringToHash("Cast");
+        private static readonly int s_biteHash = Animator.StringToHash("Bite");
+
         [Header("References")]
         [SerializeField] private Animator _animator;
+
         [SerializeField] private GameObject _fishingRod;
 
         [Header("Timing Settings (seconds)")]
-        [Tooltip("Случайная пауза перед забросом (X - мин, Y - макс)")]
+        [Tooltip("РЎР»СѓС‡Р°Р№РЅР°СЏ РїР°СѓР·Р° РїРµСЂРµРґ Р·Р°Р±СЂРѕСЃРѕРј (X - РјРёРЅ, Y - РјР°РєСЃ)")]
         [SerializeField] private Vector2 _waitBeforeCast = new Vector2(2f, 5f);
 
-        [Tooltip("Случайная пауза ожидания поклевки (X - мин, Y - макс)")]
+        [Tooltip("РЎР»СѓС‡Р°Р№РЅР°СЏ РїР°СѓР·Р° РѕР¶РёРґР°РЅРёСЏ РїРѕРєР»РµРІРєРё (X - РјРёРЅ, Y - РјР°РєСЃ)")]
         [SerializeField] private Vector2 _waitForBite = new Vector2(5f, 15f);
 
-        [Tooltip("Время, отведенное на анимацию вытягивания рыбы")]
+        [Tooltip("Р’СЂРµРјСЏ, РѕС‚РІРµРґРµРЅРЅРѕРµ РЅР° Р°РЅРёРјР°С†РёСЋ РІС‹С‚СЏРіРёРІР°РЅРёСЏ СЂС‹Р±С‹")]
         [SerializeField, Min(0.1f)] private float _durationOfPulling = 4f;
 
         [Header("Animation Sync Settings")]
-        [Tooltip("Задержка после появления удочки в руке, перед началом анимации заброса")]
+        [Tooltip("Р—Р°РґРµСЂР¶РєР° РїРѕСЃР»Рµ РїРѕСЏРІР»РµРЅРёСЏ СѓРґРѕС‡РєРё РІ СЂСѓРєРµ, РїРµСЂРµРґ РЅР°С‡Р°Р»РѕРј Р°РЅРёРјР°С†РёРё Р·Р°Р±СЂРѕСЃР°")]
         [SerializeField, Min(0f)] private float _rodEquipDelay = 0.3f;
 
-        [Tooltip("Время, за которое проигрывается анимация заброса (Cast) до ожидания")]
+        [Tooltip("Р’СЂРµРјСЏ, Р·Р° РєРѕС‚РѕСЂРѕРµ РїСЂРѕРёРіСЂС‹РІР°РµС‚СЃСЏ Р°РЅРёРјР°С†РёСЏ Р·Р°Р±СЂРѕСЃР° (Cast) РґРѕ РѕР¶РёРґР°РЅРёСЏ")]
         [SerializeField, Min(0.1f)] private float _castAnimationTime = 2.5f;
 
-        private static readonly int CastHash = Animator.StringToHash("Cast");
-        private static readonly int BiteHash = Animator.StringToHash("Bite");
-
         private Coroutine _fishingRoutine;
-
         private WaitForSeconds _castAnimationTimeWait;
         private WaitForSeconds _durationOfPullingWait;
         private WaitForSeconds _rodEquipDelayWait;
@@ -79,14 +79,14 @@ namespace NPC
 
                 yield return _rodEquipDelayWait;
 
-                _animator.SetTrigger(CastHash);
+                _animator.SetTrigger(s_castHash);
 
                 yield return _castAnimationTimeWait;
 
                 float biteDelay = Random.Range(_waitForBite.x, _waitForBite.y);
                 yield return new WaitForSeconds(biteDelay);
 
-                _animator.SetTrigger(BiteHash);
+                _animator.SetTrigger(s_biteHash);
 
                 yield return _durationOfPullingWait;
 

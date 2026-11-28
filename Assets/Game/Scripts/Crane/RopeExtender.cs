@@ -6,22 +6,22 @@ namespace Crane
 {
     public class RopeExtender : MonoBehaviour
     {
-        [Header("Ссылки")]
+        [Header("РЎСЃС‹Р»РєРё")]
         [SerializeField] private CraneController _craneController;
         [SerializeField] private Transform _winchTarget;
 
-        [Header("Настройки веревки")]
-        [Tooltip("Базовый масштаб веревки (обычно 1)")]
+        [Header("РќР°СЃС‚СЂРѕР№РєРё РІРµСЂРµРІРєРё")]
+        [Tooltip("Р‘Р°Р·РѕРІС‹Р№ РјР°СЃС€С‚Р°Р± РІРµСЂРµРІРєРё (РѕР±С‹С‡РЅРѕ 1)")]
         [SerializeField] private float _baseScaleY = 1f;
 
-        [Tooltip("Начальная физическая длина веревки в метрах (высота её меша)")]
+        [Tooltip("РќР°С‡Р°Р»СЊРЅР°СЏ С„РёР·РёС‡РµСЃРєР°СЏ РґР»РёРЅР° РІРµСЂРµРІРєРё РІ РјРµС‚СЂР°С… (РІС‹СЃРѕС‚Р° РµС‘ РјРµС€Р°)")]
         [SerializeField] private float _ropeLength = 2f;
 
         private void OnEnable()
         {
             if (_craneController != null)
             {
-                _craneController.OnWinchMoving += SyncRope;
+                _craneController.WinchMoving += SyncRope;
             }
         }
 
@@ -29,7 +29,7 @@ namespace Crane
         {
             if (_craneController != null)
             {
-                _craneController.OnWinchMoving -= SyncRope;
+                _craneController.WinchMoving -= SyncRope;
             }
         }
 

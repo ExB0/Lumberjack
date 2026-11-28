@@ -12,11 +12,11 @@ namespace NPC
     public class NpcRobberyTrigger : MonoBehaviour
     {
         [Header("UI Elements")]
-        [Tooltip("Панель с текстом, которая будет появляться")]
+        [Tooltip("РџР°РЅРµР»СЊ СЃ С‚РµРєСЃС‚РѕРј, РєРѕС‚РѕСЂР°СЏ Р±СѓРґРµС‚ РїРѕСЏРІР»СЏС‚СЊСЃСЏ")]
         [SerializeField] private CanvasGroup _panelCanvasGroup;
         [SerializeField] private LevelObjectiveTarget _target;
 
-        [Tooltip("Белый экран на весь экран для эффекта 'просветления'")]
+        [Tooltip("Р‘РµР»С‹Р№ СЌРєСЂР°РЅ РЅР° РІРµСЃСЊ СЌРєСЂР°РЅ РґР»СЏ СЌС„С„РµРєС‚Р° 'РїСЂРѕСЃРІРµС‚Р»РµРЅРёСЏ'")]
         [SerializeField] private Image _whiteFlashScreen;
 
         [Header("Settings")]

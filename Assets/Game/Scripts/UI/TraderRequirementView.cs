@@ -35,7 +35,7 @@ namespace UI
         {
             if (requirements == null)
             {
-                Debug.LogError($"[{nameof(UnloadRequirementView)}] requirements is null.", this);
+                Debug.LogError($"[{nameof(TraderRequirementView)}] requirements is null.", this);
                 return;
             }
 

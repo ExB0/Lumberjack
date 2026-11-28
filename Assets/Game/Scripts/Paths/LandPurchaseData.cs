@@ -10,6 +10,7 @@ namespace Paths
 
         [Header("Purchase")]
         [SerializeField] private PlayerWallet _wallet;
+
         [SerializeField, Min(MinimumLoadingDuration)] private float _loadingDuration = 3f;
 
         [SerializeField] private Transform _passageBlockersRoot;
@@ -21,9 +22,11 @@ namespace Paths
 
         public int CurrentMoney => _wallet != null ? _wallet.Money : 0;
         public bool IsPurchased { get; protected set; }
+
         public bool HasEnoughMoney =>
             _wallet != null &&
             _wallet.CanAfford(GetPrice());
+
         public float LoadingDuration => Mathf.Max(MinimumLoadingDuration, _loadingDuration);
 
         public virtual bool CanPurchase =>
@@ -37,11 +40,8 @@ namespace Paths
             !_path.IsBuilt;
 
         protected bool IsConfigured { get; set; }
-
         protected bool IsProcessing { get; set; }
-
         protected BridgeActivationAreaColor ActivationAreaColor { get; set; }
-
         protected PlayerWallet Wallet => _wallet;
 
         protected virtual void Awake()
@@ -132,6 +132,12 @@ namespace Paths
             return true;
         }
 
+        protected void FinishProcessing()
+        {
+            IsProcessing = false;
+            StateChanged?.Invoke();
+        }
+
         private void RestorePathActivation(bool wasActive, bool wasEnabled)
         {
             _path.enabled = wasEnabled;
@@ -167,12 +173,6 @@ namespace Paths
             }
 
             return true;
-        }
-
-        protected void FinishProcessing()
-        {
-            IsProcessing = false;
-            StateChanged?.Invoke();
         }
 
         protected virtual void OnMoneyChanged(int money)

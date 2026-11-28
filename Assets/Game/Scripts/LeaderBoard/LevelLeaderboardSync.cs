@@ -21,7 +21,7 @@ namespace LeaderBoard
         private const float ResponseTimeout = 10f;
         private const float MinimumRequestInterval = 2f;
 
-        private static int _nextRequestId;
+        private static int s_nextRequestId;
         private string _playerId;
         private int _confirmedScore;
         private int _pendingRequest;
@@ -84,7 +84,7 @@ namespace LeaderBoard
                 return;
             }
 
-            _pendingRequest = ++_nextRequestId;
+            _pendingRequest = ++s_nextRequestId;
             _pendingScore = score;
             _responseDeadline = now + ResponseTimeout;
             SyncLeaderboardScore_js(_leaderboardName, score, _playerId, _pendingRequest);

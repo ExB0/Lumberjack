@@ -9,21 +9,24 @@ namespace Player
 {
     public class BackpackStacks : MonoBehaviour
     {
-        private readonly Dictionary<LootType, ResourceStack> Stacks = new();
+        private readonly Dictionary<LootType, ResourceStack> _stacks = new();
+
         
         [SerializeField, Min(1)] private int _capacity = 2;
+
         [SerializeField, Min(1)] private int _maxResourceTypes = 2;
 
         private Transform _stacksRoot;
+        private int _runtimeCapacity;
 
         public event Action<LootType, int> ResourceChanged;
 
-        private int _runtimeCapacity;
         
         public int Capacity =>
             _runtimeCapacity > 0
                 ? _runtimeCapacity
                 : Mathf.Max(1, _capacity);
+
         
         public int MaxResourceTypes =>
             Mathf.Max(1, _maxResourceTypes);
@@ -34,7 +37,7 @@ namespace Player
             {
                 int count = 0;
 
-                foreach (ResourceStack stack in Stacks.Values)
+                foreach (ResourceStack stack in _stacks.Values)
                 {
                     if (stack != null && !stack.IsEmpty)
                     {
@@ -45,6 +48,7 @@ namespace Player
                 return count;
             }
         }
+
         
         public int FreeCapacity
         {
@@ -52,7 +56,7 @@ namespace Player
             {
                 int remaining = Capacity;
 
-                foreach (ResourceStack stack in Stacks.Values)
+                foreach (ResourceStack stack in _stacks.Values)
                 {
                     if (stack == null)
                     {
@@ -72,6 +76,7 @@ namespace Player
         {
             _stacksRoot = transform;
         }
+
         
         public bool CanFit(int amount)
         {
@@ -87,7 +92,7 @@ namespace Player
                 return false;
             }
 
-            if (Stacks.TryGetValue(
+            if (_stacks.TryGetValue(
                     lootType,
                     out ResourceStack existingStack) &&
                 existingStack != null &&
@@ -106,14 +111,14 @@ namespace Player
 
         public ResourceStack GetOrCreateStack(LootType lootType)
         {
-            if (Stacks.TryGetValue(lootType, out ResourceStack stack))
+            if (_stacks.TryGetValue(lootType, out ResourceStack stack))
             {
                 return stack;
             }
 
             stack = CreateStack(lootType);
 
-            Stacks.Add(lootType, stack);
+            _stacks.Add(lootType, stack);
 
             UpdateStackPositions();
 
@@ -139,7 +144,7 @@ namespace Player
 
         public void RemoveStack(LootType lootType)
         {
-            if (!Stacks.TryGetValue(lootType, out ResourceStack stack))
+            if (!_stacks.TryGetValue(lootType, out ResourceStack stack))
             {
                 return;
             }
@@ -149,7 +154,7 @@ namespace Player
                 return;
             }
 
-            Stacks.Remove(lootType);
+            _stacks.Remove(lootType);
 
             if (stack != null)
             {
@@ -165,7 +170,7 @@ namespace Player
             LootType lootType,
             out ResourceStack stack)
         {
-            return Stacks.TryGetValue(lootType, out stack);
+            return _stacks.TryGetValue(lootType, out stack);
         }
 
         public void RemoveAmount(LootType lootType, int amount)
@@ -175,24 +180,24 @@ namespace Player
                 return;
             }
 
-            if (!Stacks.TryGetValue(lootType, out ResourceStack stack) || stack == null)
+            if (!_stacks.TryGetValue(lootType, out ResourceStack stack) || stack == null)
             {
                 return;
             }
 
-            // ВАЖНО: Если свойство Amount в ResourceStack имеет private set, 
-            // вам всё равно придется изменить его в ResourceStack на internal set 
-            // или добавить туда метод RemoveAmount. Иначе это не скомпилируется.
+            // Р’РђР–РќРћ: Р•СЃР»Рё СЃРІРѕР№СЃС‚РІРѕ Amount РІ ResourceStack РёРјРµРµС‚ private set,
+            // РІР°Рј РІСЃС‘ СЂР°РІРЅРѕ РїСЂРёРґРµС‚СЃСЏ РёР·РјРµРЅРёС‚СЊ РµРіРѕ РІ ResourceStack РЅР° internal set
+            // РёР»Рё РґРѕР±Р°РІРёС‚СЊ С‚СѓРґР° РјРµС‚РѕРґ RemoveAmount. РРЅР°С‡Рµ СЌС‚Рѕ РЅРµ СЃРєРѕРјРїРёР»РёСЂСѓРµС‚СЃСЏ.
             //stack.Amount -= amount;
 
-            // Если стек опустел, удаляем его
+            // Р•СЃР»Рё СЃС‚РµРє РѕРїСѓСЃС‚РµР», СѓРґР°Р»СЏРµРј РµРіРѕ
             if (stack.IsEmpty || stack.Amount <= 0)
             {
                 RemoveStack(lootType);
             }
             else
             {
-                // Если ресурс еще остался, просто обновляем UI
+                // Р•СЃР»Рё СЂРµСЃСѓСЂСЃ РµС‰Рµ РѕСЃС‚Р°Р»СЃСЏ, РїСЂРѕСЃС‚Рѕ РѕР±РЅРѕРІР»СЏРµРј UI
                 NotifyResourceChanged(lootType);
             }
         }
@@ -218,7 +223,7 @@ namespace Player
         {
             float currentPosition = 0f;
 
-            foreach (ResourceStack stack in Stacks.Values)
+            foreach (ResourceStack stack in _stacks.Values)
             {
                 stack.transform.localPosition =
                     new Vector3(0f, 0f, currentPosition);

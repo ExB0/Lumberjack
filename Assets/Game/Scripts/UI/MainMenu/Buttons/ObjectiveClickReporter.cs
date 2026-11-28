@@ -31,13 +31,13 @@ namespace UI.MainMenu.Buttons
         {
             if (_objectivesTracker == null)
             {
-                Debug.LogWarning($"[{name}] LevelObjectivesTracker не найден на сцене!");
+                Debug.LogWarning($"[{name}] LevelObjectivesTracker РЅРµ РЅР°Р№РґРµРЅ РЅР° СЃС†РµРЅРµ!");
                 return;
             }
 
             if (string.IsNullOrEmpty(_objectiveId))
             {
-                Debug.LogWarning($"[{name}] Не указан ID задания!");
+                Debug.LogWarning($"[{name}] РќРµ СѓРєР°Р·Р°РЅ ID Р·Р°РґР°РЅРёСЏ!");
                 return;
             }
 

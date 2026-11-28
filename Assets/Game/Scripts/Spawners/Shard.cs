@@ -8,7 +8,6 @@ namespace Spawners
     public class Shard : MonoBehaviour
     {
         private const float SpawnTorque = 8f;
-
         private const float MinimumGroundNormalDot = 0.5f;
 
         [SerializeField, Min(0f)] private float _colliderEnableDelay = 0.15f;
@@ -28,6 +27,31 @@ namespace Spawners
             _collider = GetComponent<Collider>();
             _colliders = GetComponentsInChildren<Collider>(true);
             _colliderWasTrigger = _collider != null && _collider.isTrigger;
+        }
+
+        private void OnCollisionEnter(Collision collision)
+        {
+            if (_rigidbody == null || _rigidbody.isKinematic)
+            {
+                return;
+            }
+
+            foreach (ContactPoint contact in collision.contacts)
+            {
+                if (Vector3.Dot(contact.normal, Vector3.up) < MinimumGroundNormalDot)
+                {
+                    continue;
+                }
+
+                StopMotion(isKinematic: true);
+
+                if (_collider != null)
+                {
+                    _collider.isTrigger = true;
+                }
+
+                return;
+            }
         }
 
         public void Launch(
@@ -64,31 +88,6 @@ namespace Spawners
             RestoreColliderState();
             StopMotion(isKinematic: true);
             SetCollidersEnabled(false);
-        }
-
-        private void OnCollisionEnter(Collision collision)
-        {
-            if (_rigidbody == null || _rigidbody.isKinematic)
-            {
-                return;
-            }
-
-            foreach (ContactPoint contact in collision.contacts)
-            {
-                if (Vector3.Dot(contact.normal, Vector3.up) < MinimumGroundNormalDot)
-                {
-                    continue;
-                }
-
-                StopMotion(isKinematic: true);
-
-                if (_collider != null)
-                {
-                    _collider.isTrigger = true;
-                }
-
-                return;
-            }
         }
 
         private IEnumerator EnableCollidersAfterDelay()

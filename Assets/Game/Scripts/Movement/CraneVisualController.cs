@@ -9,13 +9,16 @@ namespace Movement
     public class CraneVisualController : MonoBehaviour
     {
         [SerializeField] private Cart _cart;
+
         [SerializeField] private ScaleDecreaser _stoneDecreaser;
-        [Header("Ссылки на рендереры")]
-        [Tooltip("Рендерер необработанного камня (для стандартного цикла)")]
+
+        [Header("РЎСЃС‹Р»РєРё РЅР° СЂРµРЅРґРµСЂРµСЂС‹")]
+        [Tooltip("Р РµРЅРґРµСЂРµСЂ РЅРµРѕР±СЂР°Р±РѕС‚Р°РЅРЅРѕРіРѕ РєР°РјРЅСЏ (РґР»СЏ СЃС‚Р°РЅРґР°СЂС‚РЅРѕРіРѕ С†РёРєР»Р°)")]
         [SerializeField] private MeshRenderer _unprocessedRenderer;
+
         [SerializeField] private GameObject _unprocessed;
 
-        [Tooltip("Рендерер обработанного камня (для альтернативного цикла)")]
+        [Tooltip("Р РµРЅРґРµСЂРµСЂ РѕР±СЂР°Р±РѕС‚Р°РЅРЅРѕРіРѕ РєР°РјРЅСЏ (РґР»СЏ Р°Р»СЊС‚РµСЂРЅР°С‚РёРІРЅРѕРіРѕ С†РёРєР»Р°)")]
         [SerializeField] private MeshRenderer _processedRenderer;
 
         private CraneController _craneController;
@@ -28,21 +31,36 @@ namespace Movement
 
         private void OnEnable()
         {
-            _craneController.OnUnprocessedLoaded += HandleLoadingStarted;
-            _craneController.OnUnprocessedUnloaded += HandleUnloadingStarted;
-            _craneController.OnProcessedLoaded += OnEnableProcessedBlock;
-            _craneController.OnProcessedUnloaded += OnDisableProcessedBlock;
+            _craneController.UnprocessedLoaded += OnLoadingStarted;
+            _craneController.UnprocessedUnloaded += OnUnloadingStarted;
+            _craneController.ProcessedLoaded += OnEnableProcessedBlock;
+            _craneController.ProcessedUnloaded += OnDisableProcessedBlock;
         }
 
         private void OnDisable()
         {
-            _craneController.OnUnprocessedLoaded -= HandleLoadingStarted;
-            _craneController.OnUnprocessedUnloaded -= HandleUnloadingStarted;
-            _craneController.OnProcessedLoaded -= OnEnableProcessedBlock;
-            _craneController.OnProcessedUnloaded -= OnDisableProcessedBlock;
+            _craneController.UnprocessedLoaded -= OnLoadingStarted;
+            _craneController.UnprocessedUnloaded -= OnUnloadingStarted;
+            _craneController.ProcessedLoaded -= OnEnableProcessedBlock;
+            _craneController.ProcessedUnloaded -= OnDisableProcessedBlock;
         }
 
-        private void HandleLoadingStarted()
+        private void ShowUnprocessed()
+        {
+            _unprocessed.SetActive(true);
+        }
+
+        private void ShowProcessed()
+        {
+            OnEnableProcessedBloc();
+        }
+
+        private void HideUnprocessed()
+        {
+            _unprocessed.SetActive(false);
+        }
+
+        private void OnLoadingStarted()
         {
             if (_unprocessedRenderer != null)
             {
@@ -84,7 +102,7 @@ namespace Movement
             }
         }
 
-        private void HandleUnloadingStarted()
+        private void OnUnloadingStarted()
         {
             if (_unprocessedRenderer != null)
             {
@@ -92,21 +110,6 @@ namespace Movement
             }
 
             ShowUnprocessed();
-        }
-
-        private void ShowUnprocessed()
-        {
-            _unprocessed.SetActive(true);
-        }
-
-        private void ShowProcessed()
-        {
-            OnEnableProcessedBloc();
-        }
-
-        private void HideUnprocessed()
-        {
-            _unprocessed.SetActive(false);
         }
     }
 }

@@ -3,7 +3,6 @@ namespace Tutorial.Tutorial3D
     public sealed class TutorialButtonClickCondition : ITutorialStepCondition
     {
         private readonly UnityEngine.UI.Button _button;
-        public bool IsComplete { get; private set; }
 
         public TutorialButtonClickCondition(UnityEngine.UI.Button button)
         {
@@ -11,7 +10,7 @@ namespace Tutorial.Tutorial3D
             _button.onClick.AddListener(OnClicked);
         }
 
-        private void OnClicked() => IsComplete = true;
+        public bool IsComplete { get; private set; }
 
         public void Dispose()
         {
@@ -20,5 +19,7 @@ namespace Tutorial.Tutorial3D
                 _button.onClick.RemoveListener(OnClicked);
             }
         }
+
+        private void OnClicked() => IsComplete = true;
     }
 }

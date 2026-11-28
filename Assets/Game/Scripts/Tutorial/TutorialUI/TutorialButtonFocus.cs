@@ -9,16 +9,31 @@ namespace Tutorial.TutorialUI
         private const int RectCornerCount = 4;
 
         [SerializeField] private Image _top;
+
         [SerializeField] private Image _bottom;
+
         [SerializeField] private Image _left;
+
         [SerializeField] private Image _right;
+
         [SerializeField] private Vector2 _padding = new Vector2(6f, 6f);
 
         private readonly Vector3[] _corners = new Vector3[RectCornerCount];
+
         private RectTransform _target;
         private RectTransform _rectTransform;
         private Canvas _canvas;
         private Canvas _targetCanvas;
+
+        private void LateUpdate()
+        {
+            if (_rectTransform != null)
+            {
+                Refresh();
+            }
+        }
+
+        private void OnDisable() => Hide();
 
         public void Show(RectTransform target)
         {
@@ -40,16 +55,6 @@ namespace Tutorial.TutorialUI
             _target = null;
             SetVisible(false);
         }
-
-        private void LateUpdate()
-        {
-            if (_rectTransform != null)
-            {
-                Refresh();
-            }
-        }
-
-        private void OnDisable() => Hide();
 
         private void Refresh()
         {

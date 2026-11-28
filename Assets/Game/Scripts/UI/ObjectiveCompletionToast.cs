@@ -15,21 +15,28 @@ namespace UI
         private const float EnterDuration = .3f;
         private const float ExitDuration = .25f;
         private const int SlideOffset = 28;
-
-        private readonly Queue<(LevelObjectiveState state, float from)> Pending = new();
-        private readonly Dictionary<string, float> LastProgress = new();
-        private readonly HashSet<string> Seen = new();
-        private readonly WaitForSecondsRealtime HoldWait = new(0f);
-        private readonly WaitForSecondsRealtime AfterFillWait = new(DelayAfterFill);
+        private readonly Queue<(LevelObjectiveState state, float from)> _pending = new();
+        private readonly Dictionary<string, float> _lastProgress = new();
+        private readonly HashSet<string> _seen = new();
+        private readonly WaitForSecondsRealtime _holdWait = new(0f);
+        private readonly WaitForSecondsRealtime _afterFillWait = new(DelayAfterFill);
 
         [SerializeField] private LevelObjectivesTracker _tracker;
+
         [SerializeField] private TMP_Text _heading;
+
         [SerializeField] private TMP_Text _description;
+
         [SerializeField] private UnityEngine.UI.Image _icon;
+
         [SerializeField] private UnityEngine.UI.Image _fill;
+
         [SerializeField] private GameObject _check;
+
         [SerializeField] private TMP_Text _progress;
+
         [SerializeField, Min(1)] private float _holdSeconds = 2f;
+
         private Coroutine _routine;
         private Vector2 _rest;
         private LevelObjectiveState _current;
@@ -60,10 +67,10 @@ namespace UI
 
             foreach (var state in _tracker.Objectives)
             {
-                LastProgress[state.Definition.Id] = state.Progress;
+                _lastProgress[state.Definition.Id] = state.Progress;
                 if (state.IsComplete)
                 {
-                    Seen.Add(state.Definition.Id);
+                    _seen.Add(state.Definition.Id);
                 }
             }
 
@@ -79,30 +86,15 @@ namespace UI
             }
 
             _routine = null;
-            Pending.Clear();
+            _pending.Clear();
             _current = null;
-        }
-
-        private void OnProgress(LevelObjectiveState state)
-        {
-            LastProgress.TryGetValue(state.Definition.Id, out float from);
-            LastProgress[state.Definition.Id] = state.Progress;
-            if (!state.IsComplete || !Seen.Add(state.Definition.Id))
-            {
-                return;
-            }
-            Pending.Enqueue((state, from));
-            if (_routine == null)
-            {
-                _routine = StartCoroutine(ShowQueue());
-            }
         }
 
         private IEnumerator ShowQueue()
         {
-            while (Pending.Count > 0)
+            while (_pending.Count > 0)
             {
-                var (state, from) = Pending.Dequeue();
+                var (state, from) = _pending.Dequeue();
 
                 _current = state;
                 _fill.fillAmount = from;
@@ -124,12 +116,12 @@ namespace UI
                 _progress.text = $"{_current.RequiredAmount} / {_current.RequiredAmount}";
                 _check.SetActive(true);
 
-                HoldWait.waitTime = _holdSeconds;
-                HoldWait.Reset();
-                yield return HoldWait;
+                _holdWait.waitTime = _holdSeconds;
+                _holdWait.Reset();
+                yield return _holdWait;
                 yield return Fade(false);
-                AfterFillWait.Reset();
-                yield return AfterFillWait;
+                _afterFillWait.Reset();
+                yield return _afterFillWait;
             }
 
             Finished?.Invoke();
@@ -157,6 +149,21 @@ namespace UI
             }
             _group.alpha = entering ? 1 : 0;
             _panel.anchoredPosition = _rest;
+        }
+
+        private void OnProgress(LevelObjectiveState state)
+        {
+            _lastProgress.TryGetValue(state.Definition.Id, out float from);
+            _lastProgress[state.Definition.Id] = state.Progress;
+            if (!state.IsComplete || !_seen.Add(state.Definition.Id))
+            {
+                return;
+            }
+            _pending.Enqueue((state, from));
+            if (_routine == null)
+            {
+                _routine = StartCoroutine(ShowQueue());
+            }
         }
     }
 }

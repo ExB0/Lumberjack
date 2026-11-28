@@ -5,19 +5,19 @@ namespace Utils
 {
     public class ClearChildrenOnEnable : MonoBehaviour
     {
+        [Header("Р”РµР№СЃС‚РІРёРµ СЃ РґРµС‚СЊРјРё РїСЂРё РІРєР»СЋС‡РµРЅРёРё")]
+        [SerializeField] private ActionType _actionOnEnable = ActionType.Destroy;
+
+        [Header("РСЃРєР»СЋС‡РµРЅРёСЏ (РєРѕРіРѕ РќР• С‚СЂРѕРіР°С‚СЊ)")]
+        [Tooltip("РџРµСЂРµС‚Р°С‰РёС‚Рµ СЃСЋРґР° РґРѕС‡РµСЂРЅРёРµ РѕР±СЉРµРєС‚С‹, РєРѕС‚РѕСЂС‹Рµ РґРѕР»Р¶РЅС‹ РѕСЃС‚Р°С‚СЊСЃСЏ (РЅР°РїСЂРёРјРµСЂ, РІРёР·СѓР°Р» РёР»Рё РєРѕР»Р»Р°Р№РґРµСЂ)")]
+        [SerializeField] private List<Transform> _childrenToKeep = new List<Transform>();
+
         public enum ActionType
         {
             Destroy,    
             Deactivate, 
             Detach      
         }
-
-        [Header("Действие с детьми при включении")]
-        [SerializeField] private ActionType _actionOnEnable = ActionType.Destroy;
-
-        [Header("Исключения (кого НЕ трогать)")]
-        [Tooltip("Перетащите сюда дочерние объекты, которые должны остаться (например, визуал или коллайдер)")]
-        [SerializeField] private List<Transform> _childrenToKeep = new List<Transform>();
 
         private void OnEnable()
         {

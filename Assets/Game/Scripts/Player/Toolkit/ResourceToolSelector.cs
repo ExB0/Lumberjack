@@ -7,7 +7,9 @@ namespace Player.Toolkit
     {
         [Header("Tools under this holder")]
         [SerializeField] private Transform _woodTool;
+
         [SerializeField] private Transform _stoneTool;
+
         [SerializeField] private Transform _crystalTool;
 
         private Transform _selectedTool;
@@ -15,6 +17,11 @@ namespace Player.Toolkit
         public bool IsPickaxeSelected =>
             _selectedTool != null &&
             (_selectedTool == _stoneTool || _selectedTool == _crystalTool);
+
+        private void Awake()
+        {
+            HideAllTools();
+        }
 
         public void Configure(
             Transform woodTool,
@@ -25,11 +32,6 @@ namespace Player.Toolkit
             _woodTool = woodTool;
             _stoneTool = stoneTool;
             _crystalTool = crystalTool;
-            HideAllTools();
-        }
-
-        private void Awake()
-        {
             HideAllTools();
         }
 
@@ -95,20 +97,27 @@ namespace Player.Toolkit
 
         private Transform GetTool(LootType lootType)
         {
-            return lootType switch
+            switch (lootType)
             {
-                LootType.Wood => _woodTool,
-                LootType.Bamboo => _woodTool,
-                LootType.Birch => _woodTool,
-                LootType.Palm => _woodTool,
-                LootType.Spruce => _woodTool,
-                LootType.Stone => _stoneTool,
-                LootType.Crystal => _crystalTool,
-                LootType.Gold => _crystalTool,
-                LootType.Iron => _stoneTool,
-                LootType.Amber => _stoneTool,
-                _ => null
-            };
+                case LootType.Wood:
+                case LootType.Bamboo:
+                case LootType.Birch:
+                case LootType.Palm:
+                case LootType.Spruce:
+                    return _woodTool;
+
+                case LootType.Stone:
+                case LootType.Iron:
+                case LootType.Amber:
+                    return _stoneTool;
+
+                case LootType.Crystal:
+                case LootType.Gold:
+                    return _crystalTool;
+
+                default:
+                    return null;
+            }
         }
 
         private void HideAllTools()

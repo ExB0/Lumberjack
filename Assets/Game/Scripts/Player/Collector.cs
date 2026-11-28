@@ -9,17 +9,21 @@ namespace Player
 {
     public class Collector : MonoBehaviour
     {
-        private readonly Queue<LootItem> CollectionQueue = new();
+        private readonly Queue<LootItem> _collectionQueue = new();
         private readonly HashSet<LootItem> _activeCollections = new();
 
         [Header("Collection")]
         [SerializeField] private LayerMask _layerMask = ~0;
+
         [SerializeField] private bool _automaticPickup = true;
+
         [SerializeField] private float _collectDelay = 0.05f;
+
         [SerializeField] private float _betweenItemsDelay = 0.1f;
 
         [Header("Animation")]
         [SerializeField] private float _jumpHeight = 2f;
+
         [SerializeField] private float _duration = 0.6f;
 
         private Coroutine _collectCoroutine;
@@ -28,8 +32,9 @@ namespace Player
         private WaitForSeconds _betweenItemsDelayWait;
         private bool _isCancelling;
 
-        public BackpackStacks BackpackStacks => _backpackStacks;
         public event Action<LootType, int> ItemCollected;
+
+        public BackpackStacks BackpackStacks => _backpackStacks;
 
         private void Awake()
         {
@@ -66,18 +71,19 @@ namespace Player
             if (!isActiveAndEnabled ||
                 item == null ||
                 !item.IsAvailable ||
-                CollectionQueue.Contains(item))
+                _collectionQueue.Contains(item))
             {
                 return;
             }
 
-            CollectionQueue.Enqueue(item);
+            _collectionQueue.Enqueue(item);
 
             if (_collectCoroutine == null)
             {
                 _collectCoroutine = StartCoroutine(CollectRoutine());
             }
         }
+
         
         public bool TryCollect(
             LootItem item,
@@ -132,6 +138,7 @@ namespace Player
 
             return true;
         }
+
         
         public void CancelPendingCollections()
         {
@@ -150,7 +157,7 @@ namespace Player
                     _collectCoroutine = null;
                 }
 
-                CollectionQueue.Clear();
+                _collectionQueue.Clear();
                 
                 var items = new List<LootItem>(_activeCollections);
 
@@ -168,6 +175,7 @@ namespace Player
                 _isCancelling = false;
             }
         }
+
         
         private void TryQueue(Collider other)
         {
@@ -194,9 +202,9 @@ namespace Player
         {
             yield return _collectDelayWait;
 
-            while (CollectionQueue.Count > 0)
+            while (_collectionQueue.Count > 0)
             {
-                LootItem item = CollectionQueue.Dequeue();
+                LootItem item = _collectionQueue.Dequeue();
 
                 if (item == null || !item.IsAvailable)
                 {
@@ -214,6 +222,7 @@ namespace Player
 
             _collectCoroutine = null;
         }
+
         
         private void OnCollectionCompleted(
             LootItem item,

@@ -4,8 +4,8 @@ namespace Paths
 {
     public class BridgeActivationAreaColor : MonoBehaviour
     {
-        private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
-        private static readonly int ColorId = Shader.PropertyToID("_Color");
+        private static readonly int s_baseColorId = Shader.PropertyToID("_BaseColor");
+        private static readonly int s_colorId = Shader.PropertyToID("_Color");
 
         [SerializeField] private Color _notEnoughMoneyColor = Color.red;
         [SerializeField] private Color _enoughMoneyColor = Color.white;
@@ -45,14 +45,14 @@ namespace Paths
                     return;
                 }
             }
-            else if (material.HasProperty(BaseColorId))
+            else if (material.HasProperty(s_baseColorId))
             {
-                _colorPropertyId = BaseColorId;
+                _colorPropertyId = s_baseColorId;
                 _usesMaterialColor = true;
             }
-            else if (material.HasProperty(ColorId))
+            else if (material.HasProperty(s_colorId))
             {
-                _colorPropertyId = ColorId;
+                _colorPropertyId = s_colorId;
                 _usesMaterialColor = true;
             }
             else

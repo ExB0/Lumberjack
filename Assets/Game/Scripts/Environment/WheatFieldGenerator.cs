@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Environment
 {
-    using UnityEngine.AI; // Обязательно добавляем это пространство имен
+    using UnityEngine.AI; // РћР±СЏР·Р°С‚РµР»СЊРЅРѕ РґРѕР±Р°РІР»СЏРµРј СЌС‚Рѕ РїСЂРѕСЃС‚СЂР°РЅСЃС‚РІРѕ РёРјРµРЅ
 
     public class WheatFieldGenerator : MonoBehaviour
     {
@@ -11,28 +11,28 @@ namespace Environment
         private const int MinimumGizmoPoints = 2;
         private const float PerimeterGizmoRadius = 0.3f;
 
-        [Header("Настройки поля")]
-        [Tooltip("Точки периметра. Важно: они должны идти по порядку (по кругу)!")]
+        [Header("РќР°СЃС‚СЂРѕР№РєРё РїРѕР»СЏ")]
+        [Tooltip("РўРѕС‡РєРё РїРµСЂРёРјРµС‚СЂР°. Р’Р°Р¶РЅРѕ: РѕРЅРё РґРѕР»Р¶РЅС‹ РёРґС‚Рё РїРѕ РїРѕСЂСЏРґРєСѓ (РїРѕ РєСЂСѓРіСѓ)!")]
         [SerializeField] private Transform[] _perimeterPoints;
 
-        [Tooltip("Префаб пшеницы")]
+        [Tooltip("РџСЂРµС„Р°Р± РїС€РµРЅРёС†С‹")]
         [SerializeField] private GameObject _wheatPrefab;
 
-        [Tooltip("Расстояние между кустами пшеницы")]
+        [Tooltip("Р Р°СЃСЃС‚РѕСЏРЅРёРµ РјРµР¶РґСѓ РєСѓСЃС‚Р°РјРё РїС€РµРЅРёС†С‹")]
         [SerializeField] private float _spacing = 1.5f;
 
-        [Tooltip("Случайное смещение, чтобы поле не выглядело как сетка")]
+        [Tooltip("РЎР»СѓС‡Р°Р№РЅРѕРµ СЃРјРµС‰РµРЅРёРµ, С‡С‚РѕР±С‹ РїРѕР»Рµ РЅРµ РІС‹РіР»СЏРґРµР»Рѕ РєР°Рє СЃРµС‚РєР°")]
         [SerializeField] private float _randomOffset = 0.5f;
 
-        [Header("Настройки NavMesh")]
-        [Tooltip("Максимальная дистанция поиска NavMesh вниз/вверх от точки")]
+        [Header("РќР°СЃС‚СЂРѕР№РєРё NavMesh")]
+        [Tooltip("РњР°РєСЃРёРјР°Р»СЊРЅР°СЏ РґРёСЃС‚Р°РЅС†РёСЏ РїРѕРёСЃРєР° NavMesh РІРЅРёР·/РІРІРµСЂС… РѕС‚ С‚РѕС‡РєРё")]
         [SerializeField] private float _maxNavMeshDistance = 50f;
 
-        [Tooltip("Маска областей NavMesh (оставьте AllAreas, если не уверены)")]
+        [Tooltip("РњР°СЃРєР° РѕР±Р»Р°СЃС‚РµР№ NavMesh (РѕСЃС‚Р°РІСЊС‚Рµ AllAreas, РµСЃР»Рё РЅРµ СѓРІРµСЂРµРЅС‹)")]
         [SerializeField] private int _navMeshAreaMask = NavMesh.AllAreas;
 
-        [Header("Опции")]
-        [Tooltip("Спавнить при запуске игры?")]
+        [Header("РћРїС†РёРё")]
+        [Tooltip("РЎРїР°РІРЅРёС‚СЊ РїСЂРё Р·Р°РїСѓСЃРєРµ РёРіСЂС‹?")]
         [SerializeField] private bool _generateOnStart = true;
 
         private void Start()
@@ -43,22 +43,48 @@ namespace Environment
             }
         }
 
-        [ContextMenu("Сгенерировать поле")]
+        // Р РёСЃСѓРµРј Р»РёРЅРёРё РїРµСЂРёРјРµС‚СЂР° РІ СЂРµРґР°РєС‚РѕСЂРµ
+        private void OnDrawGizmos()
+        {
+            if (_perimeterPoints == null || _perimeterPoints.Length < MinimumGizmoPoints)
+            {
+                return;
+            }
+
+            Gizmos.color = Color.yellow;
+
+            for (int i = 0; i < _perimeterPoints.Length; i++)
+            {
+                if (_perimeterPoints[i] == null)
+                {
+                    continue;
+                }
+
+                int nextIndex = (i + 1) % _perimeterPoints.Length;
+                if (_perimeterPoints[nextIndex] != null)
+                {
+                    Gizmos.DrawLine(_perimeterPoints[i].position, _perimeterPoints[nextIndex].position);
+                    Gizmos.DrawWireSphere(_perimeterPoints[i].position, PerimeterGizmoRadius);
+                }
+            }
+        }
+
+        [ContextMenu("РЎРіРµРЅРµСЂРёСЂРѕРІР°С‚СЊ РїРѕР»Рµ")]
         public void GenerateField()
         {
             if (_perimeterPoints == null || _perimeterPoints.Length < MinimumPolygonPoints)
             {
-                Debug.LogError("Для генерации нужно минимум 3 точки периметра!");
+                Debug.LogError("Р”Р»СЏ РіРµРЅРµСЂР°С†РёРё РЅСѓР¶РЅРѕ РјРёРЅРёРјСѓРј 3 С‚РѕС‡РєРё РїРµСЂРёРјРµС‚СЂР°!");
                 return;
             }
 
             if (_wheatPrefab == null)
             {
-                Debug.LogError("Не назначен префаб пшеницы!");
+                Debug.LogError("РќРµ РЅР°Р·РЅР°С‡РµРЅ РїСЂРµС„Р°Р± РїС€РµРЅРёС†С‹!");
                 return;
             }
 
-            // 1. Находим крайние границы (Bounding Box)
+            // 1. РќР°С…РѕРґРёРј РєСЂР°Р№РЅРёРµ РіСЂР°РЅРёС†С‹ (Bounding Box)
             float minX = float.MaxValue;
             float maxX = float.MinValue;
             float minZ = float.MaxValue;
@@ -87,7 +113,7 @@ namespace Environment
                 }
             }
 
-            // Конвертируем точки в Vector3 для математики
+            // РљРѕРЅРІРµСЂС‚РёСЂСѓРµРј С‚РѕС‡РєРё РІ Vector3 РґР»СЏ РјР°С‚РµРјР°С‚РёРєРё
             Vector3[] polygonVertices = new Vector3[_perimeterPoints.Length];
             for (int i = 0; i < _perimeterPoints.Length; i++)
             {
@@ -96,32 +122,32 @@ namespace Environment
 
             int spawnedCount = 0;
 
-            // 2. Проходимся сеткой по Bounding Box
+            // 2. РџСЂРѕС…РѕРґРёРјСЃСЏ СЃРµС‚РєРѕР№ РїРѕ Bounding Box
             for (float x = minX; x <= maxX; x += _spacing)
             {
                 for (float z = minZ; z <= maxZ; z += _spacing)
                 {
-                    // Добавляем случайное смещение
+                    // Р”РѕР±Р°РІР»СЏРµРј СЃР»СѓС‡Р°Р№РЅРѕРµ СЃРјРµС‰РµРЅРёРµ
                     float offsetX = Random.Range(-_randomOffset, _randomOffset);
                     float offsetZ = Random.Range(-_randomOffset, _randomOffset);
 
-                    // Y-координата не важна для проверки полигона, ставим любую
+                    // Y-РєРѕРѕСЂРґРёРЅР°С‚Р° РЅРµ РІР°Р¶РЅР° РґР»СЏ РїСЂРѕРІРµСЂРєРё РїРѕР»РёРіРѕРЅР°, СЃС‚Р°РІРёРј Р»СЋР±СѓСЋ
                     Vector3 checkPoint = new Vector3(x + offsetX, 0, z + offsetZ);
 
-                    // 3. Проверяем, находится ли точка внутри многоугольника
+                    // 3. РџСЂРѕРІРµСЂСЏРµРј, РЅР°С…РѕРґРёС‚СЃСЏ Р»Рё С‚РѕС‡РєР° РІРЅСѓС‚СЂРё РјРЅРѕРіРѕСѓРіРѕР»СЊРЅРёРєР°
                     if (IsPointInPolygon(checkPoint, polygonVertices))
                     {
-                        // 4. Ищем ближайшую точку на NavMesh
-                        // Берем точку повыше (Y = 50), чтобы точно захватить рельеф
+                        // 4. РС‰РµРј Р±Р»РёР¶Р°Р№С€СѓСЋ С‚РѕС‡РєСѓ РЅР° NavMesh
+                        // Р‘РµСЂРµРј С‚РѕС‡РєСѓ РїРѕРІС‹С€Рµ (Y = 50), С‡С‚РѕР±С‹ С‚РѕС‡РЅРѕ Р·Р°С…РІР°С‚РёС‚СЊ СЂРµР»СЊРµС„
                         Vector3 rayStart = new Vector3(checkPoint.x, GroundRayOriginY, checkPoint.z);
 
                         if (NavMesh.SamplePosition(rayStart, out NavMeshHit hit, _maxNavMeshDistance, _navMeshAreaMask))
                         {
-                            // Спавним пшеницу на поверхности NavMesh
+                            // РЎРїР°РІРЅРёРј РїС€РµРЅРёС†Сѓ РЅР° РїРѕРІРµСЂС…РЅРѕСЃС‚Рё NavMesh
                             Quaternion randomRotation = Quaternion.Euler(0, Random.Range(0f, 360f), 0);
                             GameObject wheat = Instantiate(_wheatPrefab, hit.position, randomRotation);
 
-                            // Делаем пшеницу дочерней объекта
+                            // Р”РµР»Р°РµРј РїС€РµРЅРёС†Сѓ РґРѕС‡РµСЂРЅРµР№ РѕР±СЉРµРєС‚Р°
                             wheat.transform.SetParent(transform);
 
                             spawnedCount++;
@@ -130,10 +156,10 @@ namespace Environment
                 }
             }
 
-            Debug.Log($"Генерация завершена! Создано кустов пшеницы: {spawnedCount}");
+            Debug.Log($"Р“РµРЅРµСЂР°С†РёСЏ Р·Р°РІРµСЂС€РµРЅР°! РЎРѕР·РґР°РЅРѕ РєСѓСЃС‚РѕРІ РїС€РµРЅРёС†С‹: {spawnedCount}");
         }
 
-        // Математический алгоритм: проверяет, лежит ли точка внутри полигона
+        // РњР°С‚РµРјР°С‚РёС‡РµСЃРєРёР№ Р°Р»РіРѕСЂРёС‚Рј: РїСЂРѕРІРµСЂСЏРµС‚, Р»РµР¶РёС‚ Р»Рё С‚РѕС‡РєР° РІРЅСѓС‚СЂРё РїРѕР»РёРіРѕРЅР°
         private bool IsPointInPolygon(Vector3 point, Vector3[] polygon)
         {
             bool inside = false;
@@ -150,32 +176,6 @@ namespace Environment
             }
 
             return inside;
-        }
-
-        // Рисуем линии периметра в редакторе
-        private void OnDrawGizmos()
-        {
-            if (_perimeterPoints == null || _perimeterPoints.Length < MinimumGizmoPoints)
-            {
-                return;
-            }
-
-            Gizmos.color = Color.yellow;
-
-            for (int i = 0; i < _perimeterPoints.Length; i++)
-            {
-                if (_perimeterPoints[i] == null)
-                {
-                    continue;
-                }
-
-                int nextIndex = (i + 1) % _perimeterPoints.Length;
-                if (_perimeterPoints[nextIndex] != null)
-                {
-                    Gizmos.DrawLine(_perimeterPoints[i].position, _perimeterPoints[nextIndex].position);
-                    Gizmos.DrawWireSphere(_perimeterPoints[i].position, PerimeterGizmoRadius);
-                }
-            }
         }
     }
 }

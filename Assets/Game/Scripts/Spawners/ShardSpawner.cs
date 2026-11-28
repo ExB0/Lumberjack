@@ -6,20 +6,26 @@ namespace Spawners
     public class ShardSpawner : MonoBehaviour
     {
         private const float LaunchDirectionThresholdSquared = 0.001f;
-
         private const int MinimumPoolSize = 1;
 
         [Header("Shards")]
         [SerializeField] private Shard[] _prefabs;
+
         [SerializeField, Min(1)] private int _minShardCount = 3;
+
         [SerializeField, Min(1)] private int _maxShardCount = 6;
+
         [SerializeField, Min(0f)] private float _horizontalSpeed = 3f;
+
         [SerializeField, Min(0f)] private float _upwardSpeed = 3f;
+
         [SerializeField, Min(0f)] private float _randomSpeed = 1f;
+
         [SerializeField, Min(0f)] private float _lifetime = 3f;
 
         [Header("Pool")]
         [SerializeField, Min(MinimumPoolSize)] private int _initialSizePerPrefab = 4;
+
         [SerializeField, Min(MinimumPoolSize)] private int _maxSizePerPrefab = 16;
 
         private readonly List<ShardPool> _pools = new();
@@ -29,6 +35,27 @@ namespace Spawners
             if (!InitializePools())
             {
                 enabled = false;
+            }
+        }
+
+        private void OnDestroy()
+        {
+            ClearPools();
+        }
+
+        public void Play(Vector3 position)
+        {
+            if (!CanPlay())
+            {
+                return;
+            }
+
+            Collider[] sourceColliders = GetComponentsInChildren<Collider>(true);
+            int shardCount = GetRandomShardCount();
+
+            for (int i = 0; i < shardCount; i++)
+            {
+                SpawnShard(position, sourceColliders);
             }
         }
 
@@ -60,27 +87,6 @@ namespace Spawners
 
             Debug.LogError("ShardSpawner: No valid shard prefabs are assigned.", this);
             return false;
-        }
-
-        private void OnDestroy()
-        {
-            ClearPools();
-        }
-
-        public void Play(Vector3 position)
-        {
-            if (!CanPlay())
-            {
-                return;
-            }
-
-            Collider[] sourceColliders = GetComponentsInChildren<Collider>(true);
-            int shardCount = GetRandomShardCount();
-
-            for (int i = 0; i < shardCount; i++)
-            {
-                SpawnShard(position, sourceColliders);
-            }
         }
 
         private void ClearPools()

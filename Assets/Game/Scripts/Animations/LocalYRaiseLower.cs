@@ -7,33 +7,33 @@ namespace Animations
     public class LocalYRaiseLower : MonoBehaviour
     {
         [Header("Particle System")]
-        [Tooltip("Система частиц, которую нужно выключать во время подъёма")]
+        [Tooltip("РЎРёСЃС‚РµРјР° С‡Р°СЃС‚РёС†, РєРѕС‚РѕСЂСѓСЋ РЅСѓР¶РЅРѕ РІС‹РєР»СЋС‡Р°С‚СЊ РІРѕ РІСЂРµРјСЏ РїРѕРґСЉС‘РјР°")]
         [SerializeField] private ParticleSystem _particleSystem;
         [SerializeField] private ContinuousRotation _physicalContinuousRotation;
         [SerializeField] private ContinuousRotation _visuallyContinuousRotation;
 
         [Header("Timing")]
-        [Tooltip("Сколько ждать до начала подъёма")]
+        [Tooltip("РЎРєРѕР»СЊРєРѕ Р¶РґР°С‚СЊ РґРѕ РЅР°С‡Р°Р»Р° РїРѕРґСЉС‘РјР°")]
         [SerializeField] private float startDelay = 1f;
 
-        [Tooltip("Пауза в верхней точке перед опусканием")]
+        [Tooltip("РџР°СѓР·Р° РІ РІРµСЂС…РЅРµР№ С‚РѕС‡РєРµ РїРµСЂРµРґ РѕРїСѓСЃРєР°РЅРёРµРј")]
         [SerializeField] private float holdAtTop = 0.5f;
 
         [Header("Movement (local Y)")]
-        [Tooltip("На сколько поднять по локальной оси Y")]
+        [Tooltip("РќР° СЃРєРѕР»СЊРєРѕ РїРѕРґРЅСЏС‚СЊ РїРѕ Р»РѕРєР°Р»СЊРЅРѕР№ РѕСЃРё Y")]
         [SerializeField] private float raiseHeight = 1f;
 
-        [Tooltip("Время подъёма")]
+        [Tooltip("Р’СЂРµРјСЏ РїРѕРґСЉС‘РјР°")]
         [SerializeField] private float raiseDuration = 1f;
 
-        [Tooltip("Время опускания")]
+        [Tooltip("Р’СЂРµРјСЏ РѕРїСѓСЃРєР°РЅРёСЏ")]
         [SerializeField] private float lowerDuration = 1f;
 
         [Header("Loop")]
         [SerializeField] private bool loop = true;
 
-        private Vector3 startLocalPosition;
-        private Coroutine routine;
+        private Vector3 _startLocalPosition;
+        private Coroutine _routine;
         private Voiceover _voiceover;
 
         private WaitForSeconds _holdAtTopWait;
@@ -44,23 +44,23 @@ namespace Animations
             _holdAtTopWait = new WaitForSeconds(holdAtTop);
             _startDelayWait = new WaitForSeconds(startDelay);
 
-            startLocalPosition = transform.localPosition;
+            _startLocalPosition = transform.localPosition;
             _voiceover = GetComponent<Voiceover>();
         }
 
         private void OnEnable()
         {
-            routine = StartCoroutine(Cycle());
+            _routine = StartCoroutine(Cycle());
         }
 
         private void OnDisable()
         {
-            if (routine != null)
+            if (_routine != null)
             {
-                StopCoroutine(routine);
+                StopCoroutine(_routine);
             }
 
-            transform.localPosition = startLocalPosition;
+            transform.localPosition = _startLocalPosition;
         }
 
         private IEnumerator Cycle()
@@ -82,15 +82,15 @@ namespace Animations
                     _voiceover.Stop();
                 }
 
-                Vector3 topPosition = startLocalPosition + Vector3.up * raiseHeight;
-                yield return MoveLocalY(startLocalPosition, topPosition, raiseDuration);
+                Vector3 topPosition = _startLocalPosition + Vector3.up * raiseHeight;
+                yield return MoveLocalY(_startLocalPosition, topPosition, raiseDuration);
 
                 if (holdAtTop > 0f)
                 {
                     yield return _holdAtTopWait;
                 }
 
-                yield return MoveLocalY(topPosition, startLocalPosition, lowerDuration);
+                yield return MoveLocalY(topPosition, _startLocalPosition, lowerDuration);
 
                 if (_voiceover != null)
                 {

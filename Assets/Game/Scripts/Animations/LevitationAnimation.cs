@@ -10,10 +10,10 @@ namespace Animations
         [SerializeField] private bool _useLocalPosition = true;
 
         [Header("Sway")]
-        [Tooltip("Амплитуда покачивания по Y")]
+        [Tooltip("РђРјРїР»РёС‚СѓРґР° РїРѕРєР°С‡РёРІР°РЅРёСЏ РїРѕ Y")]
         [SerializeField] private float _swayHeight = 0.15f;
 
-        [Tooltip("Длительность одного полного цикла вверх-вниз")]
+        [Tooltip("Р”Р»РёС‚РµР»СЊРЅРѕСЃС‚СЊ РѕРґРЅРѕРіРѕ РїРѕР»РЅРѕРіРѕ С†РёРєР»Р° РІРІРµСЂС…-РІРЅРёР·")]
         [SerializeField, Min(0.01f)] private float _swayDuration = 1.6f;
 
         [SerializeField] private Ease _swayUpEase = Ease.InOutSine;
@@ -21,10 +21,10 @@ namespace Animations
         [Header("Rotation")]
         [SerializeField] private bool _rotateWhileLevitating = false;
 
-        [Tooltip("Максимальный угол наклона вокруг X и Z")]
+        [Tooltip("РњР°РєСЃРёРјР°Р»СЊРЅС‹Р№ СѓРіРѕР» РЅР°РєР»РѕРЅР° РІРѕРєСЂСѓРі X Рё Z")]
         [SerializeField] private float _tiltAngle = 4f;
 
-        [Tooltip("Длительность одного полного цикла наклона")]
+        [Tooltip("Р”Р»РёС‚РµР»СЊРЅРѕСЃС‚СЊ РѕРґРЅРѕРіРѕ РїРѕР»РЅРѕРіРѕ С†РёРєР»Р° РЅР°РєР»РѕРЅР°")]
         [SerializeField, Min(0.01f)] private float _tiltDuration = 2.2f;
 
         [SerializeField] private Ease _tiltEase = Ease.InOutSine;

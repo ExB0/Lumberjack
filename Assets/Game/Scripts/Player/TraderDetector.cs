@@ -33,6 +33,12 @@ namespace Player
             SelectCurrentTrader();
         }
 
+        private void OnDisable()
+        {
+            CurrentTrader = null;
+            _nearbyTraderColliders.Clear();
+        }
+
         private void AddTraderCollider(Trader trader, Collider collider)
         {
             if (!_nearbyTraderColliders.TryGetValue(trader, out HashSet<Collider> colliders))
@@ -98,12 +104,6 @@ namespace Player
         private bool TryGetNearbyColliders(Trader trader, out HashSet<Collider> colliders)
         {
             return _nearbyTraderColliders.TryGetValue(trader, out colliders);
-        }
-
-        private void OnDisable()
-        {
-            CurrentTrader = null;
-            _nearbyTraderColliders.Clear();
         }
     }
 }

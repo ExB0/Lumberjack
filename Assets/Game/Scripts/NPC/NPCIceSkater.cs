@@ -10,61 +10,57 @@ namespace NPC
         private const int MinimumPathPointCount = 2;
         private const float TurnDurationSpeedFactor = 2f;
         private const float FacingDirectionThresholdSquared = 0.001f;
+        private const string Spin01 = "Spin01";
+        private const string Spin02 = "Spin02";
 
         [Header("General")]
         [SerializeField] private Animator _animator;
+
         [SerializeField] private IceSkatingPoint[] _pathPoints;
 
         [Header("Movement Settings")]
-        [Tooltip("Максимальная скорость движения")]
+        [Tooltip("РњР°РєСЃРёРјР°Р»СЊРЅР°СЏ СЃРєРѕСЂРѕСЃС‚СЊ РґРІРёР¶РµРЅРёСЏ")]
         [SerializeField, Min(0.1f)] private float _maxSpeed = 8f;
 
-        [Tooltip("Время поворота в сторону цели")]
+        [Tooltip("Р’СЂРµРјСЏ РїРѕРІРѕСЂРѕС‚Р° РІ СЃС‚РѕСЂРѕРЅСѓ С†РµР»Рё")]
         [SerializeField, Min(0.1f)] private float _turnDuration = 0.8f;
 
-        [Tooltip("Минимальное расстояние до точки прибытия")]
+        [Tooltip("РњРёРЅРёРјР°Р»СЊРЅРѕРµ СЂР°СЃСЃС‚РѕСЏРЅРёРµ РґРѕ С‚РѕС‡РєРё РїСЂРёР±С‹С‚РёСЏ")]
         [SerializeField, Min(0.01f)] private float _arrivalThreshold = 0.2f;
 
-        [Tooltip("Задержка при отсутствии свободных точек")]
+        [Tooltip("Р—Р°РґРµСЂР¶РєР° РїСЂРё РѕС‚СЃСѓС‚СЃС‚РІРёРё СЃРІРѕР±РѕРґРЅС‹С… С‚РѕС‡РµРє")]
         [SerializeField, Min(0.1f)] private float _retryDelay = 0.5f;
 
         [Header("Spin Settings")]
-        [Tooltip("Скорость вращения в градусах в секунду")]
+        [Tooltip("РЎРєРѕСЂРѕСЃС‚СЊ РІСЂР°С‰РµРЅРёСЏ РІ РіСЂР°РґСѓСЃР°С… РІ СЃРµРєСѓРЅРґСѓ")]
         [SerializeField, Min(1f)] private float _spinSpeed = 360f;
 
-        [Tooltip("Время подготовки к пируэту")]
+        [Tooltip("Р’СЂРµРјСЏ РїРѕРґРіРѕС‚РѕРІРєРё Рє РїРёСЂСѓСЌС‚Сѓ")]
         [SerializeField, Min(0f)] private float _spinBeginTime = 0.7f;
 
-        [Tooltip("Продолжительность пируэта")]
+        [Tooltip("РџСЂРѕРґРѕР»Р¶РёС‚РµР»СЊРЅРѕСЃС‚СЊ РїРёСЂСѓСЌС‚Р°")]
         [SerializeField, Min(0.1f)] private float _spinDuration = 3f;
 
-        [Tooltip("Пауза после пируэта")]
+        [Tooltip("РџР°СѓР·Р° РїРѕСЃР»Рµ РїРёСЂСѓСЌС‚Р°")]
         [SerializeField, Min(0f)] private float _spinStopTime = 0.5f;
 
-        [Tooltip("Вероятность выполнения пируэта")]
+        [Tooltip("Р’РµСЂРѕСЏС‚РЅРѕСЃС‚СЊ РІС‹РїРѕР»РЅРµРЅРёСЏ РїРёСЂСѓСЌС‚Р°")]
         [SerializeField, Range(0f, 1f)] private float _spinChance = 0.7f;
 
         [Header("Ease Settings")]
         [SerializeField] private Ease _moveEase = Ease.InOutQuad;
-        [SerializeField] private Ease _turnEase = Ease.OutQuad;
 
-        private const string Spin01 = "Spin01";
-        private const string Spin02 = "Spin02";
+        [SerializeField] private Ease _turnEase = Ease.OutQuad;
 
         private int _currentPointIndex;
         private IceSkatingPoint _targetPoint;
-
         private bool _isSpinTarget;
         private bool _hasReservation;
-
         private string _activeSpinParameter;
-
         private Coroutine _skateRoutine;
-
         private Tween _moveTween;
         private Tween _turnTween;
         private Tween _spinTween;
-
         private WaitForSeconds _retryDelayWait;
         private WaitForSeconds _spinBeginTimeWait;
         private WaitForSeconds _spinStopTimeWait;
@@ -86,7 +82,7 @@ namespace NPC
             if (_pathPoints == null || _pathPoints.Length < MinimumPathPointCount)
             {
                 Debug.LogError(
-                    $"[{name}] Для катания необходимо минимум две точки пути.",
+                    $"[{name}] Р”Р»СЏ РєР°С‚Р°РЅРёСЏ РЅРµРѕР±С…РѕРґРёРјРѕ РјРёРЅРёРјСѓРј РґРІРµ С‚РѕС‡РєРё РїСѓС‚Рё.",
                     this);
 
                 return;
@@ -97,7 +93,7 @@ namespace NPC
                 if (_pathPoints[i] == null)
                 {
                     Debug.LogError(
-                        $"[{name}] Точка пути с индексом {i} не назначена.",
+                        $"[{name}] РўРѕС‡РєР° РїСѓС‚Рё СЃ РёРЅРґРµРєСЃРѕРј {i} РЅРµ РЅР°Р·РЅР°С‡РµРЅР°.",
                         this);
 
                     return;

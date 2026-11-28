@@ -6,7 +6,7 @@ namespace GameResources
     [DisallowMultipleComponent]
     public class SnapToNavMesh : MonoBehaviour
     {
-        [Tooltip("Радиус поиска ближайшей точки NavMesh. Должен покрывать ошибку расстановки руками.")]
+        [Tooltip("Р Р°РґРёСѓСЃ РїРѕРёСЃРєР° Р±Р»РёР¶Р°Р№С€РµР№ С‚РѕС‡РєРё NavMesh. Р”РѕР»Р¶РµРЅ РїРѕРєСЂС‹РІР°С‚СЊ РѕС€РёР±РєСѓ СЂР°СЃСЃС‚Р°РЅРѕРІРєРё СЂСѓРєР°РјРё.")]
         [SerializeField] private float _maxSampleDistance = 5f;
 
         [SerializeField] private bool _snapOnStart = true;
@@ -29,7 +29,7 @@ namespace GameResources
                     NavMesh.AllAreas))
             {
                 Debug.LogWarning(
-                    $"{name}: NavMesh не найден в радиусе {_maxSampleDistance}м от {transform.position}",
+                    $"{name}: NavMesh РЅРµ РЅР°Р№РґРµРЅ РІ СЂР°РґРёСѓСЃРµ {_maxSampleDistance}Рј РѕС‚ {transform.position}",
                     this);
                 return;
             }

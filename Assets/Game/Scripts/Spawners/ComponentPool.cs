@@ -6,14 +6,16 @@ namespace Spawners
 {
     public abstract class ComponentPool<T> : MonoBehaviour where T : Component
     {
-        [Header("Префаб")]
+        [Header("РџСЂРµС„Р°Р±")]
         [SerializeField] private T _prefab;
 
-        [Header("Пул")]
+        [Header("РџСѓР»")]
         [SerializeField, Min(1)] private int _defaultCapacity = 20;
+
         [SerializeField, Min(1)] private int _maxSize = 100;
 
         private ObjectPool<T> _pool;
+
         private readonly List<T> _active = new();
 
         public T Prefab => _prefab;
@@ -22,7 +24,7 @@ namespace Spawners
         {
             if (_prefab == null)
             {
-                Debug.LogError($"{GetType().Name}: не назначен префаб.", this);
+                Debug.LogError($"{GetType().Name}: РЅРµ РЅР°Р·РЅР°С‡РµРЅ РїСЂРµС„Р°Р±.", this);
                 enabled = false;
                 return;
             }
@@ -35,6 +37,18 @@ namespace Spawners
                 collectionCheck: false,
                 defaultCapacity: _defaultCapacity,
                 maxSize: _maxSize);
+        }
+
+        private void OnDestroy()
+        {
+            foreach (T instance in _active)
+            {
+                if (instance != null)
+                {
+                    Destroy(instance.gameObject);
+                }
+            }
+            _active.Clear();
         }
 
         public T Get()
@@ -72,7 +86,9 @@ namespace Spawners
             return instance;
         }
 
-        protected virtual void OnCreated(T instance) { }
+        protected virtual void OnCreated(T instance)
+        {
+        }
 
         protected virtual void OnGet(T instance)
         {
@@ -91,18 +107,6 @@ namespace Spawners
             {
                 Destroy(instance.gameObject);
             }
-        }
-
-        private void OnDestroy()
-        {
-            foreach (T instance in _active)
-            {
-                if (instance != null)
-                {
-                    Destroy(instance.gameObject);
-                }
-            }
-            _active.Clear();
         }
     }
 }

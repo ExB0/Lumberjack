@@ -2,32 +2,10 @@ using UnityEngine;
 
 namespace UI.MainMenu.Buttons
 {
-    public class Upgrader : MenuButton
+    public class Upgrader : CanvasMenuButton
     {
         [SerializeField] private ShopUpgrader _shopUpgrader;
 
-        private SmoothCanvas _targetCanvas;
-
-        protected override void Awake()
-        {
-            base.Awake();
-
-            if (_shopUpgrader == null)
-            {
-                //Debug.LogError($"[{name}] LevelSelectionController не назначен!", this);
-                gameObject.SetActive(false);
-                return;
-            }
-
-            if (!_shopUpgrader.TryGetComponent(out _targetCanvas))
-            {
-                Debug.LogError($"[{name}] На LevelSelectionController нет SmoothCanvas!", this);
-            }
-        }
-
-        public override void OnClick()
-        {
-            SwitchTo(_targetCanvas);
-        }
+        protected override Component Target => _shopUpgrader;
     }
 }

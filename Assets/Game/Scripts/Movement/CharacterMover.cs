@@ -18,7 +18,7 @@ namespace Movement
         private const float ArrivalThreshold = 0.1f;
         private const float DurationAnimationMixing = 0.2f;
 
-        [Header("Настройки поворота")]
+        [Header("РќР°СЃС‚СЂРѕР№РєРё РїРѕРІРѕСЂРѕС‚Р°")]
         [SerializeField] private float _rotationDuration = 0.3f;
 
         private Animator _animator;

@@ -10,23 +10,21 @@ namespace GameResources
     public class Resource : MonoBehaviour
     {
         private const float MinimumSinkDuration = 0.01f;
-
         private const int MinimumHealth = 1;
         private const int MinimumLootAmount = 0;
 
         [SerializeField] private ResourceConfig _config;
+
         [SerializeField] private LootFactory _lootFactory;
 
         [Header("Sink After Destruction")]
         [SerializeField, Min(0.01f)] private float _sinkDuration = 0.9f;
+
         [SerializeField, Min(0f)] private float _sinkPadding = 0.15f;
 
         private Renderer[] _renderers;
         private Tween _sinkTween;
         private float _sinkSurfaceY;
-
-        public bool IsDestroyAnimationPlaying { get; private set; }
-
         private int _health;
         private bool _isDestroyed;
         private IResourceVisual _visual;
@@ -38,6 +36,8 @@ namespace GameResources
         private Vector3 _startLocalScale;
 
         public event Action<Resource> Unavailable;
+
+        public bool IsDestroyAnimationPlaying { get; private set; }
 
         public ResourceConfig Config =>
             _config;
@@ -123,22 +123,6 @@ namespace GameResources
             _lootFactory = lootFactory;
         }
 
-        internal void ResetForRespawn()
-        {
-            _sinkTween?.Kill();
-            _sinkTween = null;
-            IsDestroyAnimationPlaying = false;
-            _health = Mathf.Max(MinimumHealth, _config.MaxHealth);
-            _isDestroyed = false;
-            _reservedBy = null;
-            _lootBatch = null;
-
-            transform.SetLocalPositionAndRotation(_startLocalPosition, _startLocalRotation);
-            transform.localScale = _startLocalScale;
-
-            _visual?.ResetToStart();
-        }
-
         public bool CanReserve(MonoBehaviour owner)
         {
             return owner != null &&
@@ -201,6 +185,22 @@ namespace GameResources
         public void HideOutline()
         {
             _outline.Hide();
+        }
+
+        internal void ResetForRespawn()
+        {
+            _sinkTween?.Kill();
+            _sinkTween = null;
+            IsDestroyAnimationPlaying = false;
+            _health = Mathf.Max(MinimumHealth, _config.MaxHealth);
+            _isDestroyed = false;
+            _reservedBy = null;
+            _lootBatch = null;
+
+            transform.SetLocalPositionAndRotation(_startLocalPosition, _startLocalRotation);
+            transform.localScale = _startLocalScale;
+
+            _visual?.ResetToStart();
         }
 
         private void DestroyResource()

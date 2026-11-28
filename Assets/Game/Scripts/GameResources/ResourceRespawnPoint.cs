@@ -8,17 +8,22 @@ namespace GameResources
         private const float MinimumAnimationDuration = 0.01f;
 
         [SerializeField] private Resource _initialResource;
+
         [SerializeField, Min(0f)] private float _respawnDelay = 15f;
+
         [SerializeField, Min(0f)] private float _emergeDepth = 1.5f;
+
         [SerializeField, Min(MinimumAnimationDuration)] private float _emergeDuration = 0.8f;
+
         [SerializeField] private Ease _emergeEase = Ease.OutCubic;
+
         [SerializeField] private GameObject _respawnVisualPrefab;
 
         [SerializeField] private bool _showDepletedVisual;
 
-        internal bool ShowDepletedVisual => _showDepletedVisual;
-
         private Resource _resourcePrefab;
+
+        internal bool ShowDepletedVisual => _showDepletedVisual;
 
         internal Resource Prefab => 
             _resourcePrefab;

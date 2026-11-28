@@ -22,17 +22,17 @@ namespace Helper
         private const float MinimumRetryDelay = 0.1f;
         private const int PollingDelayMilliseconds = 100;
 
-        private static readonly int RunParameter =
+        private static readonly int s_runParameter =
             Animator.StringToHash("Run");
 
-        private static readonly int HarvestParameter =
+        private static readonly int s_harvestParameter =
             Animator.StringToHash("Harvest");
 
-        private static readonly int IsPickaxeParameter =
+        private static readonly int s_isPickaxeParameter =
             Animator.StringToHash("IsPickaxe");
 
-        private readonly HashSet<Resource> ExcludedResources = new();
-        private readonly HashSet<LootItem> AttemptedLoot = new();
+        private readonly HashSet<Resource> _excludedResources = new();
+        private readonly HashSet<LootItem> _attemptedLoot = new();
 
         [Header("Components")]
         [SerializeField] private Collector _collector;
@@ -250,7 +250,7 @@ namespace Helper
                             _lootType,
                             transform.position,
                             this,
-                            ExcludedResources,
+                            _excludedResources,
                             out _targetResource);
                     
                     if (!resourceFound)
@@ -283,7 +283,7 @@ namespace Helper
                             $"{nameof(Helper)}: resource '{_targetResource.name}' has no {nameof(ResourceExtractionPoint)}.",
                             _targetResource);
 
-                        ExcludedResources.Add(_targetResource);
+                        _excludedResources.Add(_targetResource);
                         ReleaseCurrentResource();
                         await RetryAsync(token);
                         continue;
@@ -353,14 +353,14 @@ namespace Helper
                 if (!harvested &&
                     _targetResource != null)
                 {
-                    ExcludedResources.Add(
+                    _excludedResources.Add(
                         _targetResource);
                 }
             }
             else if (_targetResource != null &&
                      _targetResource.IsAvailable)
             {
-                ExcludedResources.Add(
+                _excludedResources.Add(
                     _targetResource);
 
                 SetState(HelperState.Waiting);
@@ -439,16 +439,13 @@ namespace Helper
                 return;
             }
 
-            AttemptedLoot.Clear();
+            _attemptedLoot.Clear();
 
             BackpackStacks backpack = _collector.BackpackStacks;
 
-            while (true)
+            while (!token.IsCancellationRequested)
             {
-                token.ThrowIfCancellationRequested();
-
                 LootItem lootItem = FindNearestAvailableLoot();
-
                 if (lootItem == null)
                 {
                     return;
@@ -456,7 +453,7 @@ namespace Helper
 
                 if (lootItem.Amount > backpack.Capacity)
                 {
-                    AttemptedLoot.Add(lootItem);
+                    _attemptedLoot.Add(lootItem);
                     continue;
                 }
 
@@ -474,7 +471,7 @@ namespace Helper
                     continue;
                 }
 
-                AttemptedLoot.Add(lootItem);
+                _attemptedLoot.Add(lootItem);
 
                 SetState(HelperState.Collecting);
 
@@ -495,6 +492,8 @@ namespace Helper
 
                 await CollectLootAsync(targetLoot, token);
             }
+
+            token.ThrowIfCancellationRequested();
         }
 
         private async UniTask ReturnAndDeliverAsync(
@@ -648,7 +647,7 @@ namespace Helper
                 if (lootItem == null ||
                     !lootItem.IsAvailable ||
                     lootItem.LootType != _lootType ||
-                    AttemptedLoot.Contains(lootItem))
+                    _attemptedLoot.Contains(lootItem))
                 {
                     continue;
                 }
@@ -703,7 +702,7 @@ namespace Helper
                 return;
             }
 
-            ExcludedResources.Clear();
+            _excludedResources.Clear();
 
             _nextExcludedResetTime =
                 Time.time +
@@ -721,7 +720,7 @@ namespace Helper
             _targetExtractionPoint = null;
             _lootBatch = null;
 
-            AttemptedLoot.Clear();
+            _attemptedLoot.Clear();
         }
 
         private bool IsTargetResourceAvailable()
@@ -746,14 +745,14 @@ namespace Helper
                 state == HelperState.Collecting;
 
             _animator.SetBool(
-                RunParameter,
+                s_runParameter,
                 isMoving);
 
             bool isHarvesting = state == HelperState.Harvesting;
             _animator.SetBool(
-                IsPickaxeParameter,
+                s_isPickaxeParameter,
                 isHarvesting && _toolSelector != null && _toolSelector.IsPickaxeSelected);
-            _animator.SetBool(HarvestParameter, isHarvesting);
+            _animator.SetBool(s_harvestParameter, isHarvesting);
         }
     }
 }

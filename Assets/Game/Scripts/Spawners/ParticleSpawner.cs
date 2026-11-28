@@ -9,7 +9,7 @@ namespace Spawners
         private const float ParticleCheckInterval = 0.1f;
         private const int MinimumPoolSize = 1;
 
-        private readonly HashSet<ParticleSystem> ActiveParticles = new();
+        private readonly HashSet<ParticleSystem> _activeParticles = new();
 
         [Header("Particle")]
         [SerializeField] private ParticleSystem _prefab;
@@ -64,7 +64,7 @@ namespace Spawners
             _pool?.Clear();
             _pool = null;
 
-            ActiveParticles.Clear();
+            _activeParticles.Clear();
         }
 
         public ParticleSystem Play(Vector3 position)
@@ -134,7 +134,7 @@ namespace Spawners
                 return null;
             }
 
-            ActiveParticles.Add(particle);
+            _activeParticles.Add(particle);
 
             return particle;
         }
@@ -169,7 +169,7 @@ namespace Spawners
         {
             if (particle == null ||
                 _pool == null ||
-                !ActiveParticles.Remove(particle))
+                !_activeParticles.Remove(particle))
             {
                 return;
             }
@@ -185,11 +185,11 @@ namespace Spawners
         {
             if (_pool == null)
             {
-                ActiveParticles.Clear();
+                _activeParticles.Clear();
                 return;
             }
 
-            foreach (ParticleSystem particle in ActiveParticles)
+            foreach (ParticleSystem particle in _activeParticles)
             {
                 if (particle == null)
                 {
@@ -199,7 +199,7 @@ namespace Spawners
                 _pool.Release(particle);
             }
 
-            ActiveParticles.Clear();
+            _activeParticles.Clear();
         }
 
         private bool CanPlay()

@@ -4,7 +4,7 @@ namespace Paths
 {
     public sealed class LoadingCircleProgress : MonoBehaviour
     {
-        private static readonly int ProgressId = Shader.PropertyToID("_Progress");
+        private static readonly int s_progressId = Shader.PropertyToID("_Progress");
 
         [SerializeField] private Renderer _circleRenderer;
 
@@ -39,6 +39,14 @@ namespace Paths
             SetProgress(0f);
         }
 
+        private void OnDestroy()
+        {
+            if (_materialInstance != null)
+            {
+                Destroy(_materialInstance);
+            }
+        }
+
         public void Begin(float fillDuration)
         {
             SetProgress(fillDuration);
@@ -57,15 +65,7 @@ namespace Paths
             }
 
             _currentProgress = Mathf.Clamp01(progress);
-            _materialInstance.SetFloat(ProgressId, _currentProgress);
-        }
-
-        private void OnDestroy()
-        {
-            if (_materialInstance != null)
-            {
-                Destroy(_materialInstance);
-            }
+            _materialInstance.SetFloat(s_progressId, _currentProgress);
         }
     }
 }

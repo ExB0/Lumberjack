@@ -14,10 +14,10 @@ namespace Interactables
         private const float MinimumTransferDelay = 0.01f;
 
         [Header("Visuals")]
-        [Tooltip("Партикал, который зажжется после завершения разгрузки")]
+        [Tooltip("РџР°СЂС‚РёРєР°Р», РєРѕС‚РѕСЂС‹Р№ Р·Р°Р¶Р¶РµС‚СЃСЏ РїРѕСЃР»Рµ Р·Р°РІРµСЂС€РµРЅРёСЏ СЂР°Р·РіСЂСѓР·РєРё")]
         [SerializeField] private ParticleSystem _collectParticle;
 
-        [Tooltip("Компонент для отображения текста требований (вешаем на объект с текстом)")]
+        [Tooltip("РљРѕРјРїРѕРЅРµРЅС‚ РґР»СЏ РѕС‚РѕР±СЂР°Р¶РµРЅРёСЏ С‚РµРєСЃС‚Р° С‚СЂРµР±РѕРІР°РЅРёР№ (РІРµС€Р°РµРј РЅР° РѕР±СЉРµРєС‚ СЃ С‚РµРєСЃС‚РѕРј)")]
         [SerializeField] private UnloadRequirementView _view;
 
         private UnloadingAreaImpacter _player;
@@ -29,7 +29,14 @@ namespace Interactables
         private bool _isRunning;
 
         public event Action<CampfireResourceTaker> Fired;
+
         public bool IsLit { get; private set; }
+
+        protected override void OnDisable()
+        {
+            StopUnloading();
+            base.OnDisable();
+        }
 
         private void Awake()
         {
@@ -45,13 +52,8 @@ namespace Interactables
             _collectParticle.gameObject.SetActive(false);
         }
 
-        protected override void OnDisable()
-        {
-            StopUnloading();
-            base.OnDisable();
-        }
-
         private void OnTriggerEnter(Collider other) => TryStartUnloading(other);
+
         private void OnTriggerStay(Collider other) => TryStartUnloading(other);
 
         private void OnTriggerExit(Collider other)
@@ -181,34 +183,6 @@ namespace Interactables
             return false;
         }
 
-        protected override void OnAccepted(LootRequirementBase requirement, int amount, PlayerWallet wallet)
-        {
-            if (requirement is not UnloadRequirement unloadRequirement)
-            {
-                return;
-            }
-
-            unloadRequirement.AddUnloaded(amount);
-
-            if (_view != null)
-            {
-                _view.OnItemUnloaded(amount, Duration);
-            }
-        }
-
-        private void OnTransferCompleted(bool success)
-        {
-            if (!_isRunning)
-            {
-                return;
-            }
-
-            if (!HasActiveTransfers && _requirementIndex >= _requirements.Count)
-            {
-                FinishUnloading();
-            }
-        }
-
         private void ScheduleNextTransfer()
         {
             if (!_isRunning)
@@ -275,6 +249,34 @@ namespace Interactables
             }
 
             return false;
+        }
+
+        protected override void OnAccepted(LootRequirementBase requirement, int amount, PlayerWallet wallet)
+        {
+            if (requirement is not UnloadRequirement unloadRequirement)
+            {
+                return;
+            }
+
+            unloadRequirement.AddUnloaded(amount);
+
+            if (_view != null)
+            {
+                _view.OnItemUnloaded(amount, Duration);
+            }
+        }
+
+        private void OnTransferCompleted(bool success)
+        {
+            if (!_isRunning)
+            {
+                return;
+            }
+
+            if (!HasActiveTransfers && _requirementIndex >= _requirements.Count)
+            {
+                FinishUnloading();
+            }
         }
     }
 }

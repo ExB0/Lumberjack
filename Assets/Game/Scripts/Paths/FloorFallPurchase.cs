@@ -98,13 +98,13 @@ namespace Paths
         {
             if (Wallet == null)
             {
-                Debug.LogError($"{nameof(FloorFallPurchase)}: �� �������� PlayerWallet.", this);
+                Debug.LogError($"{nameof(FloorFallPurchase)}: Не назначен PlayerWallet.", this);
                 return false;
             }
 
             if (_fallController == null)
             {
-                Debug.LogError($"{nameof(FloorFallPurchase)}: �� �������� FloorFallController.", this);
+                Debug.LogError($"{nameof(FloorFallPurchase)}: Не назначен FloorFallController.", this);
                 return false;
             }
 

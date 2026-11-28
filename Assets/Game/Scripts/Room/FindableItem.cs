@@ -42,6 +42,18 @@ namespace Room
             _worldScale = transform.lossyScale;
         }
 
+        private void Update()
+        {
+            if (CurrentState == ItemState.Inspecting)
+            {
+                float mouseX = Input.GetAxis("Mouse X");
+                float mouseY = Input.GetAxis("Mouse Y");
+
+                transform.Rotate(_roomCamera.transform.up, -mouseX * InspectRotationSensitivity, Space.World);
+                transform.Rotate(_roomCamera.transform.right, mouseY * InspectRotationSensitivity, Space.World);
+            }
+        }
+
         public void Setup(RoomSearchManager manager, Camera roomCamera)
         {
             _manager = manager;
@@ -127,18 +139,6 @@ namespace Room
                 _manager.OnItemDestroyed(this);
                 Destroy(gameObject);
             });
-        }
-
-        private void Update()
-        {
-            if (CurrentState == ItemState.Inspecting)
-            {
-                float mouseX = Input.GetAxis("Mouse X");
-                float mouseY = Input.GetAxis("Mouse Y");
-
-                transform.Rotate(_roomCamera.transform.up, -mouseX * InspectRotationSensitivity, Space.World);
-                transform.Rotate(_roomCamera.transform.right, mouseY * InspectRotationSensitivity, Space.World);
-            }
         }
     }
 }

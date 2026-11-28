@@ -11,17 +11,14 @@ namespace GameManagers
         private const int GameplayMusicIndex = 1;
         private const string MenuSceneName = "MainMenu";
 
-        public static SoundManager Instance { get; private set; }
-
         [Header("Services")]
         [SerializeField] private AudioSettingsManager _audioSettings;
+
         [SerializeField] private MusicPlayer _musicPlayer;
+
         [SerializeField] private SoundEffects _soundEffects;
 
         private bool _initialized;
-
-        public float CurrentVolume => _audioSettings != null ? _audioSettings.CurrentVolume : 1f;
-        public bool IsSoundEnabled => _audioSettings != null ? _audioSettings.IsSoundEnabled : true;
 
         public event Action<float> VolumeChanged
         {
@@ -59,6 +56,10 @@ namespace GameManagers
             }
         }
 
+        public static SoundManager Instance { get; private set; }
+        public float CurrentVolume => _audioSettings != null ? _audioSettings.CurrentVolume : 1f;
+        public bool IsSoundEnabled => _audioSettings != null ? _audioSettings.IsSoundEnabled : true;
+
         private void Awake()
         {
             if (Instance != null && Instance != this)
@@ -95,24 +96,6 @@ namespace GameManagers
         private void OnDisable()
         {
             SceneManager.sceneLoaded -= OnSceneLoaded;
-        }
-
-        private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
-        {
-            if (_initialized && mode == LoadSceneMode.Single)
-            {
-                PlaySceneMusic(scene);
-            }
-        }
-
-        private void PlaySceneMusic(Scene scene)
-        {
-            if (_musicPlayer != null)
-            {
-                _musicPlayer.PlayMusic(scene.name == MenuSceneName
-                                ? DefaultMusicIndex
-                                : GameplayMusicIndex);
-            }
         }
 
         private void OnDestroy()
@@ -243,6 +226,16 @@ namespace GameManagers
             }
         }
 
+        private void PlaySceneMusic(Scene scene)
+        {
+            if (_musicPlayer != null)
+            {
+                _musicPlayer.PlayMusic(scene.name == MenuSceneName
+                                ? DefaultMusicIndex
+                                : GameplayMusicIndex);
+            }
+        }
+
         private void ValidateServices()
         {
             if (_audioSettings == null)
@@ -258,6 +251,14 @@ namespace GameManagers
             if (_soundEffects == null)
             {
                 Debug.LogError("SoundManager: SoundEffectsPlayer не назначен в инспекторе!");
+            }
+        }
+
+        private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            if (_initialized && mode == LoadSceneMode.Single)
+            {
+                PlaySceneMusic(scene);
             }
         }
     }
