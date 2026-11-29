@@ -33,7 +33,7 @@ namespace UI
 
         private void OnDisable()
         {
-            _requirementText.gameObject.SetActive(false);
+            TurnOffText();
         }
 
         public void SetResourceAmount(Loot.LootType type, int currentAmount, int requiredAmount)
@@ -55,9 +55,20 @@ namespace UI
             }
         }
 
+        public void ShowText()
+        {
+            if (_requirementText != null)
+            {
+                _requirementText.gameObject.SetActive(true);
+            }
+        }
+
         public void TurnOffText()
         {
-            _requirementText.gameObject.SetActive(false);
+            if (_requirementText != null)
+            {
+                _requirementText.gameObject.SetActive(false);
+            }
         }
 
         private void RefreshText()

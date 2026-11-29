@@ -76,12 +76,7 @@ namespace Interactables
                 return;
             }
 
-            if (AreRequirementsComplete())
-            {
-                return;
-            }
-
-            if (HasResourcesToUnload(player))
+            if (AreRequirementsComplete() || HasResourcesToUnload(player))
             {
                 StartUnloading(player);
             }
@@ -97,6 +92,7 @@ namespace Interactables
             {
                 _view.gameObject.SetActive(true);
                 _view.Bind();
+                _view.ShowText();
             }
 
             ProcessNextTransfer();
@@ -109,10 +105,7 @@ namespace Interactables
             _transferDelayTween = null;
             _player = null;
 
-            if (_view != null)
-            {
-                _view.gameObject.SetActive(false);
-            }
+            _view?.TurnOffText();
         }
 
         private void ProcessNextTransfer()
@@ -203,6 +196,12 @@ namespace Interactables
 
             _isRunning = false;
             _player = null;
+
+            if (!AreRequirementsComplete())
+            {
+                return;
+            }
+
             _collider.enabled = false;
 
             if (_collectParticle != null)
@@ -213,7 +212,7 @@ namespace Interactables
 
             IsLit = true;
             Fired?.Invoke(this);
-            _view.TurnOffText();
+            _view?.TurnOffText();
         }
 
         private bool AreRequirementsComplete()
