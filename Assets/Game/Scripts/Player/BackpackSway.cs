@@ -9,11 +9,8 @@ namespace Player
         private const float MinimumSwaySpeed = 0.01f;
 
         [SerializeField] private float _maxAngle = 8f;
-
         [SerializeField] private float _swaySpeed = 8f;
-
         [SerializeField] private float _returnDuration = 0.35f;
-
         [SerializeField] private Ease _returnEase = Ease.OutBack;
 
         private Vector3 _startLocalPosition;
@@ -39,6 +36,7 @@ namespace Player
             }
 
             _mover.MovingChanged += OnMovingChanged;
+
             OnMovingChanged(_mover.IsMoving);
         }
 
@@ -51,6 +49,7 @@ namespace Player
 
             StopSway();
             _returnTween?.Kill();
+
             transform.SetLocalPositionAndRotation(_startLocalPosition, _startLocalRotation);
         }
 
@@ -103,6 +102,7 @@ namespace Player
             }
 
             StopSway();
+
             _isMoving = false;
 
             if (_mover == null || !_mover.isActiveAndEnabled)

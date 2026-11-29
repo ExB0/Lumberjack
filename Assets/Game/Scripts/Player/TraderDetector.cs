@@ -23,8 +23,7 @@ namespace Player
 
         private void OnTriggerExit(Collider other)
         {
-            if (!other.TryGetComponent(out Trader trader)
-                || trader == null)
+            if (!other.TryGetComponent(out Trader trader) || trader == null)
             {
                 return;
             }
@@ -58,6 +57,7 @@ namespace Player
             }
 
             colliders.Remove(collider);
+
             if (colliders.Count == 0)
             {
                 _nearbyTraderColliders.Remove(trader);
@@ -78,12 +78,14 @@ namespace Player
             foreach (KeyValuePair<Trader, HashSet<Collider>> pair in _nearbyTraderColliders)
             {
                 Trader trader = pair.Key;
+
                 if (trader == null || pair.Value.Count == 0)
                 {
                     continue;
                 }
 
                 float distance = (trader.transform.position - position).sqrMagnitude;
+
                 if (distance >= closestDistance)
                 {
                     continue;

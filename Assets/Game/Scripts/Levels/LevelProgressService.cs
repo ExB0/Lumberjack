@@ -35,17 +35,6 @@ namespace Levels
                    IsCompleted(levelIndex - 1);
         }
 
-        public static int GetTotalScore()
-        {
-            long total = s_storage.Data.Levels
-                .Where(entry => entry.Completed)
-                .GroupBy(entry => entry.LevelIndex)
-                .Sum(group => (long)group.Max(
-                    entry => Mathf.Max(0, entry.Score)));
-
-            return (int)Math.Min(total, int.MaxValue);
-        }
-
         public static void CompleteLevel(int levelIndex, int score)
         {
             if (!IsUnlocked(levelIndex))
@@ -104,8 +93,7 @@ namespace Levels
             ProgressChanged?.Invoke();
         }
 
-        [RuntimeInitializeOnLoadMethod(
-            RuntimeInitializeLoadType.SubsystemRegistration)]
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetEvents()
         {
             ProgressChanged = null;

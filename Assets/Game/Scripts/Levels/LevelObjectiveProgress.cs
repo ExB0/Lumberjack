@@ -19,7 +19,9 @@ namespace Levels
         internal event Action AllObjectivesCompleted;
 
         internal IReadOnlyList<LevelObjectiveState> Objectives { get; }
+
         internal bool HasObjectives => _objectives.Count > 0;
+
         internal bool AreAllObjectivesCompleted => HasObjectives && _objectives.All(objective => objective.IsComplete);
 
         internal bool TryRegister(LevelObjectiveDefinition definition)
@@ -30,6 +32,7 @@ namespace Levels
             }
 
             LevelObjectiveState state = new(definition);
+
             if (definition.Type == LevelObjectiveType.ReachHelperSkillLevel ||
                 definition.Type == LevelObjectiveType.ReachAllHelperSkillsLevel)
             {
@@ -38,6 +41,7 @@ namespace Levels
 
             _objectives.Add(state);
             _objectivesById.Add(definition.Id, state);
+
             return true;
         }
 
@@ -54,13 +58,11 @@ namespace Levels
             }
 
             NotifyProgressChanged(objective);
+
             return true;
         }
 
-        internal bool AddProgress(
-            string objectiveId,
-            LevelObjectiveType expectedType,
-            int amount)
+        internal bool AddProgress(string objectiveId, LevelObjectiveType expectedType, int amount)
         {
             return TryGetObjective(objectiveId, expectedType, out LevelObjectiveState objective) &&
                    AddProgress(objective, amount);
@@ -74,6 +76,7 @@ namespace Levels
             }
 
             NotifyProgressChanged(objective);
+
             return true;
         }
 
@@ -87,13 +90,11 @@ namespace Levels
             }
 
             _completionWasReported = true;
+
             AllObjectivesCompleted?.Invoke();
         }
 
-        private bool TryGetObjective(
-            string objectiveId,
-            LevelObjectiveType expectedType,
-            out LevelObjectiveState objective)
+        private bool TryGetObjective(string objectiveId, LevelObjectiveType expectedType, out LevelObjectiveState objective)
         {
             if (!string.IsNullOrWhiteSpace(objectiveId) &&
                 _objectivesById.TryGetValue(objectiveId, out objective) &&
@@ -103,6 +104,7 @@ namespace Levels
             }
 
             objective = null;
+
             return false;
         }
     }

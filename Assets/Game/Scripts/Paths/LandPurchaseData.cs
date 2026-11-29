@@ -8,11 +8,8 @@ namespace Paths
     {
         private const float MinimumLoadingDuration = 0.01f;
 
-        [Header("Purchase")]
         [SerializeField] private PlayerWallet _wallet;
-
         [SerializeField, Min(MinimumLoadingDuration)] private float _loadingDuration = 3f;
-
         [SerializeField] private Transform _passageBlockersRoot;
 
         private Collider[] _blockerColliders;
@@ -21,13 +18,15 @@ namespace Paths
         public event Action StateChanged;
 
         public int CurrentMoney => _wallet != null ? _wallet.Money : 0;
+
         public bool IsPurchased { get; protected set; }
 
         public bool HasEnoughMoney =>
             _wallet != null &&
             _wallet.CanAfford(GetPrice());
 
-        public float LoadingDuration => Mathf.Max(MinimumLoadingDuration, _loadingDuration);
+        public float LoadingDuration =>
+            Mathf.Max(MinimumLoadingDuration, _loadingDuration);
 
         public virtual bool CanPurchase =>
             IsConfigured &&
@@ -42,17 +41,15 @@ namespace Paths
         protected bool IsConfigured { get; set; }
         protected bool IsProcessing { get; set; }
         protected BridgeActivationAreaColor ActivationAreaColor { get; set; }
-        protected PlayerWallet Wallet => _wallet;
+        protected PlayerWallet Wallet =>
+            _wallet;
 
         protected virtual void Awake()
         {
             _path = GetComponentInChildren<PathSpawner>(true);
             ActivationAreaColor = GetComponentInChildren<BridgeActivationAreaColor>(true);
 
-            IsConfigured =
-                _wallet != null &&
-                _path != null &&
-                TryCacheBlockers();
+            IsConfigured = _wallet != null && _path != null && TryCacheBlockers();
 
             if (!IsConfigured)
             {
@@ -102,6 +99,7 @@ namespace Paths
             bool pathWasEnabled = _path.enabled;
 
             int price = GetPrice();
+
             if (!_wallet.TrySpend(price))
             {
                 FinishProcessing();
@@ -147,6 +145,7 @@ namespace Paths
         private int GetPrice()
         {
             LandPurchaseView purchaseView = GetComponent<LandPurchaseView>();
+
             return purchaseView != null && purchaseView.enabled ? purchaseView.Price : int.MaxValue;
         }
 

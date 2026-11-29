@@ -18,17 +18,10 @@ namespace Levels
         private readonly HashSet<Collector> _subscribedCollectors = new();
         private readonly Dictionary<UnloadZone, Action<GameObject>> _subscribedZones = new();
 
-        [Header("Level data")]
         [SerializeField] private LevelDefinition _levelDefinition;
-
-        [Header("Player actions")]
         [SerializeField] private Collector _playerCollector;
-
         [SerializeField] private CampfireResourceTaker _campfireResourceTaker;
-
-        [Header("Level sources")]
         [SerializeField] private Trader[] _traders;
-
         [SerializeField] private UnloadZone[] _buildZones;
 
         private bool _isInitialized;
@@ -36,19 +29,30 @@ namespace Levels
 
         public event Action<LevelObjectiveState> ProgressChanged
         {
-            add => _progress.ProgressChanged += value;
-            remove => _progress.ProgressChanged -= value;
+            add => 
+                _progress.ProgressChanged += value;
+
+            remove => 
+                _progress.ProgressChanged -= value;
         }
 
         public event Action AllObjectivesCompleted
         {
-            add => _progress.AllObjectivesCompleted += value;
-            remove => _progress.AllObjectivesCompleted -= value;
+            add => 
+                _progress.AllObjectivesCompleted += value;
+
+            remove => 
+                _progress.AllObjectivesCompleted -= value;
         }
 
-        public IReadOnlyList<LevelObjectiveState> Objectives => _progress.Objectives;
-        public bool HasObjectives => _progress.HasObjectives;
-        public bool AreAllObjectivesCompleted => _progress.AreAllObjectivesCompleted;
+        public IReadOnlyList<LevelObjectiveState> Objectives => 
+            _progress.Objectives;
+
+        public bool HasObjectives => 
+            _progress.HasObjectives;
+
+        public bool AreAllObjectivesCompleted => 
+            _progress.AreAllObjectivesCompleted;
 
         private void Awake()
         {

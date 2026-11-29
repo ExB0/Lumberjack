@@ -8,17 +8,9 @@ namespace Levels
     public sealed class LevelObjectiveTarget : MonoBehaviour
     {
         [SerializeField] private LevelObjectivesTracker _tracker;
-
         [SerializeField] private string _objectiveId;
-
-        [Header("Tutorial Sequence")]
-        [Tooltip("Объект, который нужно включить после достижения этой точки")]
         [SerializeField] private GameObject _nextMarkerToEnable;
-
-        [Header("Collision Settings")]
-        [Tooltip("Слой игрока, при касании которого сработает цель")]
         [SerializeField] private LayerMask _playerLayerMask;
-
         [SerializeField] private bool _isDisable = true;
 
         private Collider _trigger;
@@ -83,6 +75,7 @@ namespace Levels
             {
                 return;
             }
+
             if (_tracker == null)
             {
                 return;

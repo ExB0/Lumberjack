@@ -8,25 +8,12 @@ namespace Movement
         private const float CameraDirectionThresholdSquared = 0.01f;
         private const float WaypointGizmoRadius = 0.5f;
 
-        [Header("Настройки маршрута")]
-        [Tooltip("Массив точек. ПОСЛЕДНЯЯ точка используется только для события с пожаром!")]
         [SerializeField] private Transform[] _waypoints;
-
-        [Tooltip("Зациклить маршрут?")]
         [SerializeField] private bool _loop = true;
-
-        [Tooltip("Задержка в секундах в каждой точке")]
         [SerializeField] private float _waitTimeAtPoint = 2f;
-
-        [Header("Взаимодействие с камерой")]
         [SerializeField] private bool _lookAtCameraOnStop = true;
-
         [SerializeField] private Transform _cameraTransform;
-
-        [Header("Анимация")]
         [SerializeField] private Animator _animator;
-
-        [Tooltip("Имя параметра (Bool) для анимации разговора")]
         [SerializeField] private string _talkAnimParam = "isPlayTalk";
 
         private CharacterMover _mover;
@@ -38,6 +25,7 @@ namespace Movement
             _waitTimeAtPointWait = new WaitForSeconds(_waitTimeAtPoint);
 
             _mover = GetComponent<CharacterMover>();
+
             if (_animator == null)
             {
                 _animator = GetComponent<Animator>();
@@ -157,6 +145,7 @@ namespace Movement
             {
                 Vector3 directionToCamera = _cameraTransform.position - transform.position;
                 directionToCamera.y = 0;
+
                 if (directionToCamera.sqrMagnitude > CameraDirectionThresholdSquared)
                 {
                     Quaternion lookRotation = Quaternion.LookRotation(directionToCamera);
@@ -190,6 +179,7 @@ namespace Movement
                 {
                     Vector3 directionToCamera = _cameraTransform.position - transform.position;
                     directionToCamera.y = 0;
+
                     if (directionToCamera.sqrMagnitude > CameraDirectionThresholdSquared)
                     {
                         Quaternion lookRotation = Quaternion.LookRotation(directionToCamera);

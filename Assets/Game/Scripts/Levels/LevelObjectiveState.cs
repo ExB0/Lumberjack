@@ -8,9 +8,14 @@ namespace Levels
         }
 
         public LevelObjectiveDefinition Definition { get; }
+
         public int CurrentAmount { get; private set; }
-        public int RequiredAmount => Definition.RequiredAmount;
-        public bool IsComplete => CurrentAmount >= RequiredAmount;
+
+        public int RequiredAmount => 
+            Definition.RequiredAmount;
+
+        public bool IsComplete => CurrentAmount >= 
+            RequiredAmount;
 
         public float Progress => RequiredAmount > 0
             ? (float)CurrentAmount / RequiredAmount
@@ -23,9 +28,7 @@ namespace Levels
                 return false;
             }
 
-            CurrentAmount = (int)System.Math.Min(
-                (long)RequiredAmount,
-                (long)CurrentAmount + amount);
+            CurrentAmount = (int)System.Math.Min(RequiredAmount,(long)CurrentAmount + amount);
 
             return true;
         }

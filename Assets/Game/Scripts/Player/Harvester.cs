@@ -13,33 +13,19 @@ namespace Player
     {
         private const float DirectionThresholdSquared = 0.0001f;
         private const float CancelDelaySeconds = 0.05f;
-        private readonly WaitForSeconds _cancelDelay = new WaitForSeconds(CancelDelaySeconds);
+        private readonly WaitForSeconds _cancelDelay = new(CancelDelaySeconds);
         private const float RayHeight = 0.5f;
 
-        private static readonly int s_harvestParameter =
-            Animator.StringToHash("Harvest");
+        private static readonly int s_harvestParameter = Animator.StringToHash("Harvest");
+        private static readonly int s_isPickaxeParameter = Animator.StringToHash("IsPickaxe");
 
-        private static readonly int s_isPickaxeParameter =
-            Animator.StringToHash("IsPickaxe");
-
-        [Header("Detection")]
         [SerializeField, Min(0.1f)] private float _detectRange = 2f;
-
         [SerializeField, Range(1f, 120f)] private float _detectHalfAngle = 60f;
-
         [SerializeField] private LayerMask _resourceLayerMask;
-
-        [Header("Harvest")]
         [SerializeField, Min(1)] private int _damagePerHit = 1;
-
         [SerializeField] private bool _logHarvestIssues = true;
-
         [SerializeField, Min(0.01f)] private float _hitWindowDuration = 0.15f;
-
-        [Header("Axe Unlock")]
-        [Tooltip("Нужно ли подобрать топор, чтобы рубить?")]
         [SerializeField] private bool _requiresAxe = true;
-
         [SerializeField] private string _axeRequiredSceneName = "Level01";
 
         private bool _hasAxe = false;
@@ -138,9 +124,7 @@ namespace Player
         {
             Gizmos.color = Color.yellow;
 
-            Gizmos.DrawRay(
-                GetRayOrigin(),
-                transform.forward * _detectRange);
+            Gizmos.DrawRay(GetRayOrigin(), transform.forward * _detectRange);
         }
 
         public void EquipAxe()
@@ -169,6 +153,7 @@ namespace Player
             }
 
             CloseHitWindow();
+
             if (_toolSelector == null || !_toolSelector.SetHitWindow(true))
             {
                 LogHarvestIssue("Could not open tool hit window: selected tool or its hitbox is missing.", this);
@@ -188,6 +173,7 @@ namespace Player
             }
 
             AnimationHit();
+
             if (_cancelAfterHitCoroutine != null)
             {
                 StopCoroutine(_cancelAfterHitCoroutine);
@@ -215,22 +201,6 @@ namespace Player
 
             _hasHitThisWindow = true;
             resource.TakeDamage(_damagePerHit);
-        }
-
-        public void CancelHarvest()
-        {
-            if (!_isHarvesting && _currentResource == null)
-            {
-                return;
-            }
-
-            StopHarvesting();
-
-            if (_animator != null)
-            {
-                _animator.SetFloat("Speed", 0f);
-                _animator.Play("Locomotion", 0, 0f);
-            }
         }
 
         private IEnumerator CancelAfterOneFrame()
@@ -320,6 +290,7 @@ namespace Player
             }
 
             CloseHitWindow();
+
             _isHarvesting = false;
 
             if (_currentResource != null)
@@ -432,6 +403,7 @@ namespace Player
 
             _hitWindowCoroutine = null;
             _isHitWindowOpen = false;
+
             if (_toolSelector != null)
             {
                 _toolSelector.SetHitWindow(false);
@@ -447,6 +419,7 @@ namespace Player
             }
 
             _isHitWindowOpen = false;
+
             if (_toolSelector != null)
             {
                 _toolSelector.SetHitWindow(false);

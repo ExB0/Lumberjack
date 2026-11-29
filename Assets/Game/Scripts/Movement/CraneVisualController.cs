@@ -9,16 +9,9 @@ namespace Movement
     public class CraneVisualController : MonoBehaviour
     {
         [SerializeField] private Cart _cart;
-
         [SerializeField] private ScaleDecreaser _stoneDecreaser;
-
-        [Header("Ссылки на рендереры")]
-        [Tooltip("Рендерер необработанного камня (для стандартного цикла)")]
         [SerializeField] private MeshRenderer _unprocessedRenderer;
-
         [SerializeField] private GameObject _unprocessed;
-
-        [Tooltip("Рендерер обработанного камня (для альтернативного цикла)")]
         [SerializeField] private MeshRenderer _processedRenderer;
 
         private CraneController _craneController;

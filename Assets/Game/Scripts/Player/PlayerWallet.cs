@@ -1,7 +1,5 @@
 using System;
-
 using UnityEngine;
-
 using TMPro;
 
 namespace Player
@@ -24,17 +22,14 @@ namespace Player
 
         private void Awake()
         {
-            _money = Mathf.Max(
-                MinimumMoney,
-                _money);
+            _money = Mathf.Max(MinimumMoney, _money);
 
             RefreshMoneyText();
         }
 
         public bool CanAfford(int amount)
         {
-            return amount >= MinimumMoney &&
-                   _money >= amount;
+            return amount >= MinimumMoney && _money >= amount;
         }
 
         public void AddMoney(int amount)
@@ -44,12 +39,9 @@ namespace Player
                 return;
             }
 
-            long newAmount =
-                (long)_money + amount;
+            long newAmount = (long)_money + amount;
 
-            _money = (int)Math.Min(
-                newAmount,
-                int.MaxValue);
+            _money = (int)Math.Min(newAmount, int.MaxValue);
 
             NotifyMoneyChanged();
         }
@@ -87,8 +79,7 @@ namespace Player
                 return;
             }
 
-            _moneyText.text =
-                _money.ToString();
+            _moneyText.text = _money.ToString();
         }
     }
 }

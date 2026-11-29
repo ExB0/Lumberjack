@@ -11,7 +11,6 @@ namespace Levels
         private readonly HashSet<Collector> _collectors = new();
 
         [SerializeField] private HelperShop _shop;
-
         [SerializeField] private LevelObjectivesTracker _objectivesTracker;
 
         private void OnEnable()
@@ -53,6 +52,7 @@ namespace Levels
             }
 
             _collectors.Add(helper.Collector);
+
             _objectivesTracker.RegisterCollector(helper.Collector);
         }
 

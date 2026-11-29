@@ -10,11 +10,14 @@ namespace Player
 
         private PlayerWallet _playerWallet;
 
-        public BackpackStacks BackpackStacks => _collector.BackpackStacks;
+        public BackpackStacks BackpackStacks =>
+            _collector.BackpackStacks;
 
-        public PlayerWallet PlayerWallet => _playerWallet;
+        public PlayerWallet PlayerWallet =>
+            _playerWallet;
 
-        public RewardPool RewardPool => _rewardPool;
+        public RewardPool RewardPool =>
+            _rewardPool;
 
         private void Awake()
         {

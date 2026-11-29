@@ -54,12 +54,14 @@ namespace Player
 
             Vector3 travel = transform.position - _lastStepPosition;
             travel.y = 0f;
+
             if (travel.sqrMagnitude < FootTravelThresholdSquared)
             {
                 return;
             }
 
             FootstepProfile profile = FindSurface();
+
             if (profile == null)
             {
                 return;
@@ -71,6 +73,7 @@ namespace Player
             }
 
             AudioClip clip = profile.ChooseClip(ref _previousClip);
+
             if (clip == null)
             {
                 return;
@@ -78,6 +81,7 @@ namespace Player
 
             _lastStepPosition = transform.position;
             _previousProfile = profile;
+
             SoundManager.Instance.PlayFootstepSound(
                 clip, profile.Volume * Random.Range(MinimumVolumeMultiplier, 1f), profile.RandomPitch);
         }
@@ -90,9 +94,11 @@ namespace Player
 
             float nearestDistance = float.MaxValue;
             Collider nearest = null;
+
             for (int i = 0; i < count; i++)
             {
                 var hit = _hits[i];
+
                 if (hit.transform.IsChildOf(transform) || hit.normal.y < MinimumGroundNormalUp ||
                     hit.distance >= nearestDistance)
                 {

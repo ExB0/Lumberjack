@@ -4,7 +4,6 @@ namespace Paths
 {
     public class FloorFallPurchase : LandPurchaseData
     {
-        [Header("Fall Controller")]
         [SerializeField] private FloorFallController _fallController;
 
         private LandPurchaseView _purchaseView;
@@ -51,6 +50,7 @@ namespace Paths
             {
                 return;
             }
+
             if (Wallet != null)
             {
                 Wallet.MoneyChanged += OnMoneyChanged;

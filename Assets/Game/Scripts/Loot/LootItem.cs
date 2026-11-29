@@ -18,12 +18,10 @@ namespace Loot
         private CollectionAnimator _collectionAnimator;
         private LevitationAnimation _levitationAnimation;
         private Rigidbody _rigidbody;
-
         private object _owner;
         private ResourceStack _stack;
         private bool _isMoving;
         private bool _initialKinematicState;
-        private bool _isReady;
 
         public float Height { get; private set; }
 
@@ -139,8 +137,7 @@ namespace Loot
 
                     onCompleted?.Invoke(success);
 
-                    if (!success ||
-                        _collectionAnimator == null)
+                    if (!success || _collectionAnimator == null)
                     {
                         return;
                     }
@@ -174,6 +171,7 @@ namespace Loot
             bool isFree = _stack == null && _owner == null && _amount > 0;
 
             SetKinematic(!isFree || _initialKinematicState);
+
             SetColliderEnabled(isFree);
         }
 

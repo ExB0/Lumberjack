@@ -5,31 +5,23 @@ namespace IK
     [RequireComponent(typeof(Animator))]
     public class ProceduralIK : MonoBehaviour
     {
-        [Header("Targets")]
         [SerializeField] private Transform _rightHandTarget;
         [SerializeField] private Transform _leftHandTarget;
-
-        [Header("Right Hand")]
         [SerializeField][Range(0f, 1f)] private float _rightPositionWeight = 1f;
         [SerializeField][Range(0f, 1f)] private float _rightRotationWeight = 0f;
-
-        [Header("Left Hand")]
         [SerializeField][Range(0f, 1f)] private float _leftPositionWeight = 1f;
         [SerializeField][Range(0f, 1f)] private float _leftRotationWeight = 0f;
-
-        [Header("Head Look-At")]
-        [Tooltip("Точка, куда смотрит голова")]
         [SerializeField] private Transform _headTarget;
         [SerializeField][Range(0f, 1f)] private float _headWeight = 1f;
         [SerializeField][Range(0f, 1f)] private float _bodyWeight = 0f;
         [SerializeField][Range(0f, 1f)] private float _headWeightBone = 1f;
         [SerializeField][Range(0f, 1f)] private float _eyesWeight = 1f;
-        [Tooltip("0 — без ограничений (можно неестественный поворот), 1 — естественные лимиты")]
         [SerializeField][Range(0f, 1f)] private float _clampWeight = 1f;
 
         private Animator _animator;
 
-        public Transform RightHandTarget => _rightHandTarget;
+        public Transform RightHandTarget => 
+            _rightHandTarget;
 
         private void Awake()
         {
@@ -57,11 +49,6 @@ namespace IK
         public void SetRightHandTarget(Transform rightHandTarget)
         {
             _rightHandTarget = rightHandTarget;
-        }
-
-        public void SetLeftHandPositionWeight(float weight)
-        {
-            _leftPositionWeight = Mathf.Clamp01(weight);
         }
 
         private void ApplyHead(Transform target)

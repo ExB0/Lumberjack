@@ -11,7 +11,6 @@ namespace Paths
         private const float SprayEndDelaySeconds = 2f;
         private readonly WaitForSeconds _sprayEndDelay = new WaitForSeconds(SprayEndDelaySeconds);
 
-        [Header("Пулы звуков")]
         [SerializeField] private AudioPool _rumblePool;
         [SerializeField] private Voiceover _burstsPool;
 

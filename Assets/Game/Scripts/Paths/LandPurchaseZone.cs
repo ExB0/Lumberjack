@@ -17,7 +17,6 @@ namespace Paths
         public event Action PresenceChanged;
 
         public bool IsPlayerInside => _isPlayerInside;
-        public bool HasEnoughMoney => _purchaseData != null && _purchaseData.HasEnoughMoney;
 
         public float Progress =>
             Mathf.Clamp01(_elapsedTime / _purchaseData.LoadingDuration);
