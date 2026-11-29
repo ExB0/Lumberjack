@@ -68,7 +68,7 @@ namespace Animations
         {
             if (frames == null || frames.Length == 0)
             {
-                Debug.LogWarning("��� ������ ��� ��������!", this);
+                Debug.LogWarning("Кадры анимации не назначены.", this);
                 return;
             }
             _currentFrameIndex = 0;
