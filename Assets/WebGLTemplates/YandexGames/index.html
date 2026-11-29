@@ -5,6 +5,7 @@
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
     <link rel="stylesheet" href="./style.css">
+    <link rel="preload" as="image" href="./loading-art.jpg">
 
     <!-- Yandex Games SDK -->
     <script src="/sdk.js"></script>
@@ -38,13 +39,18 @@
     <div id="unity-container" class="unity-desktop">
         <canvas id="unity-canvas" tabindex="-1"></canvas>
     </div>
-    <div id="loading-cover" style="display:none;">
+    <div id="loading-cover">
         <div id="unity-loading-bar">
             <div id="unity-logo"><img src="Images/logo.png"></div>
-            <div id="unity-progress-bar-empty" style="display: none;">
+            <div class="loading-status">
+                <div class="spinner" aria-hidden="true"></div>
+                <span id="loading-label">Loading…</span>
+                <span id="loading-percent" aria-hidden="true">0%</span>
+            </div>
+            <div id="unity-progress-bar-empty" role="progressbar" aria-labelledby="loading-label"
+                 aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
                 <div id="unity-progress-bar-full"></div>
             </div>
-            <div class="spinner"></div>
         </div>
     </div>
 
@@ -75,7 +81,22 @@
         const loadingCover = document.querySelector("#loading-cover");
         const progressBarEmpty = document.querySelector("#unity-progress-bar-empty");
         const progressBarFull = document.querySelector("#unity-progress-bar-full");
-        const spinner = document.querySelector('.spinner');
+        const loadingLabel = document.querySelector("#loading-label");
+        const loadingPercent = document.querySelector("#loading-percent");
+        const spinner = document.querySelector(".spinner");
+        const loadingLabels = new Map([
+            ["en", "Loading…"],
+            ["ru", "Загрузка…"],
+            ["tr", "Yükleniyor…"]
+        ]);
+
+        function setLoadingLanguage(language) {
+            const locale = language.toLowerCase().split("-")[0];
+            loadingLabel.textContent = loadingLabels.get(locale) ?? loadingLabels.get("en");
+            loadingLabel.lang = loadingLabels.has(locale) ? locale : "en";
+        }
+
+        setLoadingLanguage(navigator.language);
 
         const canFullscreen = (function () {
             for (const key of [
@@ -102,9 +123,9 @@
         var backgroundUnity = "url('" + buildUrl + "/{{{ BACKGROUND_FILENAME.replace(/'/g, '%27') }}}') center / cover";
 #endif
         loadingCover.style.background = "url('Images/background.png') center / cover";
-        loadingCover.style.display = "";
 
         let StartUnityInstance;
+        let unityLoadStarted = false;
         let ygGameInstance = null;
         let ysdk = null;
         let initYSDK = false;
@@ -216,14 +237,14 @@
             StartUnityInstance = function () {
                 createUnityInstance(canvas, config, (progress) => {
                     spinner.style.display = "none";
-                    progressBarEmpty.style.display = "";
-                    const adjustedProgress = Math.max(progress, 0.05);
-                    progressBarFull.style.width = `${100 * adjustedProgress}%`;
+                    const percent = Math.floor(progress * 100);
+                    progressBarFull.style.width = `${percent}%`;
+                    progressBarEmpty.setAttribute("aria-valuenow", percent);
+                    loadingPercent.textContent = `${percent}%`;
                 }).then((unityInstance) => {
                     ygGameInstance = unityInstance;
                     SendInitSDKComplete();
 
-                    loadingCover.style.background = "";
                     loadingCover.style.display = "none";
                     FocusGame();
                     // Fill Background [Build Modify]
@@ -240,8 +261,11 @@
         };
 
         function StartUnityInstance_IfUnloaded() {
-            if (spinner.style.display !== "none")
-                StartUnityInstance();
+            if (unityLoadStarted)
+                return;
+
+            unityLoadStarted = true;
+            StartUnityInstance();
         }
 
         function IsLocalHost() {
@@ -319,6 +343,7 @@
                 if (IsLocalHost()) return;
 
                 ysdk = await YaGames.init();
+                setLoadingLanguage(ysdk.environment?.i18n?.lang ?? navigator.language);
                 ysdk.on('game_api_pause', PauseCallback);
                 ysdk.on('game_api_resume', ResumeCallback);
 
