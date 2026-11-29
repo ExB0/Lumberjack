@@ -31,6 +31,7 @@ namespace Tutorial.TutorialUI
             }
 
             _isMonitoring = true;
+
             if (IsSatisfied)
             {
                 Complete();

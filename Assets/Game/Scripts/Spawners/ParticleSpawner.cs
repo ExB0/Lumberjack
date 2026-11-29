@@ -25,30 +25,19 @@ namespace Spawners
         {
             if (_prefab == null)
             {
-                Debug.LogError(
-                    "ParticleSpawner: Particle prefab is not assigned.",
-                    this);
+                Debug.LogError("ParticleSpawner: Particle prefab is not assigned.", this);
 
                 enabled = false;
                 return;
             }
 
-            int initialSize = Mathf.Max(
-                MinimumPoolSize,
-                _initialSize);
+            int initialSize = Mathf.Max(MinimumPoolSize, _initialSize);
 
-            int maxSize = Mathf.Max(
-                initialSize,
-                _maxSize);
+            int maxSize = Mathf.Max(initialSize, _maxSize);
 
-            _pool = new ParticlePool(
-                _prefab,
-                transform,
-                initialSize,
-                maxSize);
+            _pool = new ParticlePool(_prefab, transform, initialSize, maxSize);
 
-            _particleCheckWait =
-                new WaitForSeconds(ParticleCheckInterval);
+            _particleCheckWait = new WaitForSeconds(ParticleCheckInterval);
         }
 
         private void OnDisable()
@@ -94,9 +83,7 @@ namespace Spawners
             return particle;
         }
 
-        private ParticleSystem Play(
-            Vector3 position,
-            Quaternion rotation)
+        private ParticleSystem Play(Vector3 position, Quaternion rotation)
         {
             if (!CanPlay())
             {
@@ -111,13 +98,9 @@ namespace Spawners
                 return null;
             }
 
-            particle.transform.SetParent(
-                transform,
-                false);
+            particle.transform.SetParent(transform, false);
 
-            particle.transform.SetPositionAndRotation(
-                position,
-                rotation);
+            particle.transform.SetPositionAndRotation(position, rotation);
 
             StartParticle(particle);
 
@@ -126,8 +109,7 @@ namespace Spawners
 
         private ParticleSystem GetParticle()
         {
-            ParticleSystem particle =
-                _pool.Get();
+            ParticleSystem particle = _pool.Get();
 
             if (particle == null)
             {
@@ -139,21 +121,16 @@ namespace Spawners
             return particle;
         }
 
-        private void StartParticle(
-            ParticleSystem particle)
+        private void StartParticle(ParticleSystem particle)
         {
             particle.Play(true);
 
-            StartCoroutine(
-                ReturnWhenFinishedRoutine(particle));
+            StartCoroutine(ReturnWhenFinishedRoutine(particle));
         }
 
-        private IEnumerator ReturnWhenFinishedRoutine(
-            ParticleSystem particle)
+        private IEnumerator ReturnWhenFinishedRoutine(ParticleSystem particle)
         {
-            while (particle != null &&
-                   particle.gameObject.activeInHierarchy &&
-                   particle.IsAlive(true))
+            while (particle != null && particle.gameObject.activeInHierarchy && particle.IsAlive(true))
             {
                 yield return _particleCheckWait;
             }
@@ -164,19 +141,14 @@ namespace Spawners
             }
         }
 
-        private void ReleaseParticle(
-            ParticleSystem particle)
+        private void ReleaseParticle(ParticleSystem particle)
         {
-            if (particle == null ||
-                _pool == null ||
-                !_activeParticles.Remove(particle))
+            if (particle == null || _pool == null || !_activeParticles.Remove(particle))
             {
                 return;
             }
 
-            particle.transform.SetParent(
-                transform,
-                false);
+            particle.transform.SetParent(transform, false);
 
             _pool.Release(particle);
         }
@@ -204,8 +176,7 @@ namespace Spawners
 
         private bool CanPlay()
         {
-            return isActiveAndEnabled &&
-                   _pool != null;
+            return isActiveAndEnabled && _pool != null;
         }
     }
 }

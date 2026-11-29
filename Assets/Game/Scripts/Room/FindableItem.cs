@@ -31,6 +31,7 @@ namespace Room
         }
 
         public ItemState CurrentState { get; private set; } = ItemState.Idle;
+
         public static FindableItem CurrentInspectedItem { get; private set; }
 
         private void Awake()

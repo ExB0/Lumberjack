@@ -5,12 +5,8 @@ namespace Room
     [RequireComponent(typeof(Camera))]
     public class FixedViewCamera : MonoBehaviour
     {
-        [Header("Настройки фиксации")]
-        [Tooltip("Что фиксируем: ширину обзора (чтобы не обрезало по бокам) или высоту (чтобы не обрезало сверху/снизу)")]
         [SerializeField] private LockMode _lockMode = LockMode.LockWidth;
-
-        [Tooltip("Эталонное разрешение, при котором вы настраивали камеру (например, 1920x1080)")]
-        [SerializeField] private Vector2 _referenceResolution = new Vector2(1920f, 1080f);
+        [SerializeField] private Vector2 _referenceResolution = new(1920f, 1080f);
 
         private Camera _camera;
         private float _baseFOV;

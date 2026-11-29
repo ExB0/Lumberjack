@@ -9,14 +9,10 @@ namespace Tutorial.TutorialUI
         private const int RectCornerCount = 4;
 
         [SerializeField] private Image _top;
-
         [SerializeField] private Image _bottom;
-
         [SerializeField] private Image _left;
-
         [SerializeField] private Image _right;
-
-        [SerializeField] private Vector2 _padding = new Vector2(6f, 6f);
+        [SerializeField] private Vector2 _padding = new(6f, 6f);
 
         private readonly Vector3[] _corners = new Vector3[RectCornerCount];
 
@@ -33,7 +29,8 @@ namespace Tutorial.TutorialUI
             }
         }
 
-        private void OnDisable() => Hide();
+        private void OnDisable() =>
+            Hide();
 
         public void Show(RectTransform target)
         {
@@ -43,22 +40,26 @@ namespace Tutorial.TutorialUI
                 Hide();
                 return;
             }
+
             _rectTransform = (RectTransform)transform;
             _canvas = GetComponentInParent<Canvas>(true);
             _target = target;
             _targetCanvas = target != null ? target.GetComponentInParent<Canvas>(true) : null;
+
             Refresh();
         }
 
         public void Hide()
         {
             _target = null;
+
             SetVisible(false);
         }
 
         private void Refresh()
         {
             bool visible = _target != null && _target.gameObject.activeInHierarchy;
+
             if (!visible)
             {
                 SetVisible(false);
@@ -67,18 +68,23 @@ namespace Tutorial.TutorialUI
 
             Camera sourceCamera = CameraFor(_targetCanvas);
             Camera overlayCamera = CameraFor(_canvas);
+
             _target.GetWorldCorners(_corners);
-            Vector2 min = new Vector2(float.PositiveInfinity, float.PositiveInfinity);
-            Vector2 max = new Vector2(float.NegativeInfinity, float.NegativeInfinity);
+
+            Vector2 min = new(float.PositiveInfinity, float.PositiveInfinity);
+            Vector2 max = new(float.NegativeInfinity, float.NegativeInfinity);
+
             foreach (Vector3 corner in _corners)
             {
                 Vector2 local;
                 Vector2 screen = RectTransformUtility.WorldToScreenPoint(sourceCamera, corner);
+
                 if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(_rectTransform, screen, overlayCamera, out local))
                 {
                     SetVisible(false);
                     return;
                 }
+
                 min = Vector2.Min(min, local);
                 max = Vector2.Max(max, local);
             }
@@ -105,9 +111,12 @@ namespace Tutorial.TutorialUI
         private static void SetPanel(Image image, float x, float y, float width, float height, Rect bounds)
         {
             image.enabled = width > 0f && height > 0f;
+
             RectTransform rect = image.rectTransform;
-            Vector2 position = new Vector2(x - bounds.xMin, y - bounds.yMin);
-            Vector2 size = new Vector2(width, height);
+
+            Vector2 position = new(x - bounds.xMin, y - bounds.yMin);
+            Vector2 size = new(width, height);
+
             if (rect.anchoredPosition != position)
             {
                 rect.anchoredPosition = position;

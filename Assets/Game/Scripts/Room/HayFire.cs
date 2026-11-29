@@ -7,20 +7,10 @@ namespace Room
 {
     public class HayFire : MonoBehaviour
     {
-        [Header("References")]
-        [Tooltip("Ссылка на скрипт точки (LevelObjectiveTarget)")]
         [SerializeField] private LevelObjectiveTarget _objectiveTarget;
-
-        [Tooltip("Объект с нормальным сеном (родитель Hay)")]
         [SerializeField] private GameObject _normalHay;
-
-        [Tooltip("Объект со сгоревшим сеном (Burnt Hay)")]
         [SerializeField] private GameObject _burntHay;
-
         [SerializeField] private WaypointWalker _npcWalker;
-
-        [Header("Settings")]
-        [Tooltip("Сколько секунд горит сено перед тем, как превратиться в пепел")]
         [SerializeField] private float _burnDuration = 3f;
 
         private ParticleSystem[] _fireParticles;

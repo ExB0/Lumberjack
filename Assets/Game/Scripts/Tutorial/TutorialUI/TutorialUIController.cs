@@ -6,11 +6,8 @@ namespace Tutorial.TutorialUI
     public class TutorialUIController : MonoBehaviour
     {
         [SerializeField] private TutorialUIArrow _arrow;
-
         [SerializeField] private TutorialUIStep[] _steps;
-
         [SerializeField] private bool _startOnAwake = true;
-
         [SerializeField] private TutorialActivationCondition _activationCondition;
 
         private int _currentStepIndex = -1;
@@ -72,14 +69,6 @@ namespace Tutorial.TutorialUI
             }
 
             ShowStep(0);
-        }
-
-        public void Skip()
-        {
-            if (IsRunning)
-            {
-                Finish();
-            }
         }
 
         private void ShowStep(int index)

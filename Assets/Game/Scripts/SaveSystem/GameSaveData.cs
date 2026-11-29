@@ -14,6 +14,7 @@ namespace SaveSystem
         public void MergeCompletedLevels(GameSaveData other)
         {
             Levels ??= new List<LevelSaveEntry>();
+
             if (other?.Levels == null || ReferenceEquals(this, other))
             {
                 return;
@@ -27,6 +28,7 @@ namespace SaveSystem
                 }
 
                 LevelSaveEntry existing = Levels.Find(level => level.LevelIndex == saved.LevelIndex);
+
                 if (existing == null)
                 {
                     Levels.Add(new LevelSaveEntry

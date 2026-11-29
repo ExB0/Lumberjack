@@ -23,7 +23,8 @@ namespace Spawners
                 maxSize: maxSize);
         }
 
-        public Shard Get() => _pool.Get();
+        public Shard Get() =>
+            _pool.Get();
 
         public void Release(Shard shard)
         {
@@ -33,7 +34,8 @@ namespace Spawners
             }
         }
 
-        public void Clear() => _pool.Clear();
+        public void Clear() =>
+            _pool.Clear();
 
         private Shard CreateInstance()
         {

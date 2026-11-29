@@ -30,6 +30,7 @@ namespace Spawners.Footprints
             transform.localScale = Vector3.one * scale;
 
             Vector3 spriteCenterOffset = rotation * (sprite.bounds.center * scale);
+
             transform.SetPositionAndRotation(position - spriteCenterOffset, rotation);
             _lifetimeRoutine = StartCoroutine(FadeAndReturn(color, lifetime));
         }
@@ -48,6 +49,7 @@ namespace Spawners.Footprints
         private IEnumerator FadeAndReturn(Color initialColor, float lifetime)
         {
             float elapsed = 0f;
+
             while (elapsed < lifetime)
             {
                 elapsed += Time.deltaTime;

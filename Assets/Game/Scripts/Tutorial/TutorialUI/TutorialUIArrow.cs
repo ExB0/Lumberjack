@@ -35,6 +35,7 @@ namespace Tutorial.TutorialUI
         public void SetTarget(RectTransform target)
         {
             _target = target;
+
             Initialize();
             StopPositioning();
 
@@ -55,6 +56,7 @@ namespace Tutorial.TutorialUI
         public void Hide()
         {
             _target = null;
+
             StopPositioning();
             SetVisible(false);
         }
@@ -68,6 +70,7 @@ namespace Tutorial.TutorialUI
 
             Initialize();
             SetVisible(_target.gameObject.activeInHierarchy);
+
             _positioning = StartCoroutine(PositionAt(_target));
         }
 
@@ -79,10 +82,12 @@ namespace Tutorial.TutorialUI
             {
                 _positioning = null;
                 SetVisible(false);
+
                 yield break;
             }
 
             LayoutGroup layout = target.GetComponentInParent<LayoutGroup>();
+
             if (layout != null)
             {
                 LayoutRebuilder.ForceRebuildLayoutImmediate(layout.transform as RectTransform);
@@ -93,14 +98,18 @@ namespace Tutorial.TutorialUI
             if (target == null)
             {
                 _positioning = null;
+
                 SetVisible(false);
+
                 yield break;
             }
 
             while (target != null)
             {
                 bool visible = target.gameObject.activeInHierarchy;
+
                 SetVisible(visible);
+
                 if (!visible)
                 {
                     yield return null;
@@ -111,10 +120,12 @@ namespace Tutorial.TutorialUI
                 Vector3 destination = target.TransformPoint(target.rect.center + _targetOffset);
                 destination -= _rectTransform.TransformVector(Vector3.right * pulse);
                 _rectTransform.position += destination - _pivot.position;
+
                 yield return null;
             }
 
             SetVisible(false);
+
             _positioning = null;
         }
 
@@ -126,6 +137,7 @@ namespace Tutorial.TutorialUI
             }
 
             _rectTransform = transform as RectTransform;
+
             if (_rectTransform == null)
             {
                 return;
@@ -172,6 +184,7 @@ namespace Tutorial.TutorialUI
             }
 
             StopCoroutine(_positioning);
+
             _positioning = null;
         }
     }

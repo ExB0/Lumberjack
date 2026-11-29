@@ -8,19 +8,11 @@ namespace Spawners
 {
     public class RewardPool : MonoBehaviour
     {
-        [Header("Prefab (UI!)")]
         [SerializeField] private TraderRewardFlyer _rewardPrefab;
-
         [SerializeField] private Canvas _canvas;
-
-        [Header("Parent for spawned rewards (Canvas!)")]
         [SerializeField] private PunchScaleOnTarget _container;
-
-        [Header("Pool Settings")]
         [SerializeField] private int _defaultCapacity = 10;
-
         [SerializeField] private int _maxSize = 50;
-
         [SerializeField] private bool _collectionCheck = true;
 
         private ObjectPool<TraderRewardFlyer> _pool;
@@ -91,11 +83,6 @@ namespace Spawners
             return flyer;
         }
 
-        public void Clear()
-        {
-            _pool?.Clear();
-        }
-
         private void CreatePool()
         {
             _pool = new ObjectPool<TraderRewardFlyer>(
@@ -143,6 +130,7 @@ namespace Spawners
             localPosition = default;
 
             Vector3 screenPosition = worldCamera.WorldToScreenPoint(worldPosition);
+
             if (screenPosition.z < 0f)
             {
                 return false;

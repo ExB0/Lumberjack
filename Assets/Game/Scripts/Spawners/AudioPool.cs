@@ -8,8 +8,11 @@ namespace Spawners
         public Voiceover PlayAt(Vector3 position)
         {
             Voiceover instance = Get();
+
             instance.transform.position = position;
+
             instance.Play();
+
             return instance;
         }
     }

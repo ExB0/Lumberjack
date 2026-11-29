@@ -8,24 +8,14 @@ namespace Spawners
         private const float LaunchDirectionThresholdSquared = 0.001f;
         private const int MinimumPoolSize = 1;
 
-        [Header("Shards")]
         [SerializeField] private Shard[] _prefabs;
-
         [SerializeField, Min(1)] private int _minShardCount = 3;
-
         [SerializeField, Min(1)] private int _maxShardCount = 6;
-
         [SerializeField, Min(0f)] private float _horizontalSpeed = 3f;
-
         [SerializeField, Min(0f)] private float _upwardSpeed = 3f;
-
         [SerializeField, Min(0f)] private float _randomSpeed = 1f;
-
         [SerializeField, Min(0f)] private float _lifetime = 3f;
-
-        [Header("Pool")]
         [SerializeField, Min(MinimumPoolSize)] private int _initialSizePerPrefab = 4;
-
         [SerializeField, Min(MinimumPoolSize)] private int _maxSizePerPrefab = 16;
 
         private readonly List<ShardPool> _pools = new();
@@ -108,6 +98,7 @@ namespace Spawners
         {
             int minCount = Mathf.Max(1, _minShardCount);
             int maxCount = Mathf.Max(minCount, _maxShardCount);
+
             return Random.Range(minCount, maxCount + 1);
         }
 
@@ -122,23 +113,22 @@ namespace Spawners
             }
 
             shard.transform.SetPositionAndRotation(position, Random.rotation);
-            shard.Launch(
-                GetLaunchVelocity(),
-                _lifetime,
-                sourceColliders,
-                returnedShard => 
+
+            shard.Launch(GetLaunchVelocity(), _lifetime, sourceColliders, returnedShard =>
                 ReturnShard(pool, returnedShard));
         }
 
         private ShardPool GetRandomPool()
         {
             int index = Random.Range(0, _pools.Count);
+
             return _pools[index];
         }
 
         private Vector3 GetLaunchVelocity()
         {
             Vector2 randomDirection = Random.insideUnitCircle;
+
             if (randomDirection.sqrMagnitude < LaunchDirectionThresholdSquared)
             {
                 randomDirection = Vector2.right;

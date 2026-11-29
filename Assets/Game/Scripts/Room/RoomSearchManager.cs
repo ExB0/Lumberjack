@@ -12,30 +12,15 @@ namespace Room
         private const float SearchCompletionDelaySeconds = 0.5f;
         private readonly WaitForSeconds _searchCompletionDelay = new WaitForSeconds(SearchCompletionDelaySeconds);
 
-        [Header("Камеры")]
         [SerializeField] private Camera _mainCamera;
-
         [SerializeField] private Camera _roomCamera;
-
-        [Header("Игрок")]
         [SerializeField] private MonoBehaviour[] _playerScriptsToDisable;
-
         [SerializeField] private GameObject _playerModel;
-
         [SerializeField] private GameObject _bridge;
-
         [SerializeField] private TextMeshPro _price;
-
         [SerializeField] private LevelObjectiveTarget _target;
-
-        [Header("Награда")]
-        [Tooltip("Кошелек игрока, куда будут зачислены деньги")]
         [SerializeField] private PlayerWallet _playerWallet;
-
-        [Tooltip("Сколько денег начислить за прох    ождение комнаты")]
         [SerializeField] private int _moneyReward = 50;
-
-        [Header("Предметы для поиска")]
         [SerializeField] private FindableItem[] _itemsToFind;
 
         private List<FindableItem> _activeItems;

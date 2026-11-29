@@ -24,16 +24,27 @@ namespace Tutorial.Tutorial3D
         [SerializeField, HideInInspector] private bool _waitForInventory;
 
         public TutorialStepType Type => _type;
+
         public Player.PlayerWallet Wallet => _wallet;
+
         public int RequiredMoney => Mathf.Max(0, _requiredMoney);
+
         public LootType InventoryLootType => _inventoryLootType;
+
         public int RequiredInventoryAmount => Mathf.Max(1, _requiredInventoryAmount);
+
         public LootType CollectionLootType => _collectionLootType;
+
         public int RequiredCollectionAmount => Mathf.Max(1, _requiredCollectionAmount);
+
         public Transform Target => _target;
+
         public UnityEngine.UI.Button Button => _button;
+
         public string ObjectiveId => _objectiveId;
+
         public LootType SaleLootType => _saleLootType;
+
         public int RequiredSaleAmount => Mathf.Max(1, _requiredSaleAmount);
 
         internal T FindTargetComponent<T>() where T : Component

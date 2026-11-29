@@ -7,9 +7,7 @@ namespace Spawners.Footprints
     public sealed class FootprintPool : MonoBehaviour
     {
         [SerializeField, Min(0.01f)] private float _lifetime = 8f;
-
         [SerializeField, Min(1)] private int _initialSize = 16;
-
         [SerializeField, Min(1)] private int _maxSize = 64;
 
         private readonly HashSet<Footprint> _active = new();
@@ -66,6 +64,7 @@ namespace Spawners.Footprints
             }
 
             Footprint footprint = _pool.Get();
+
             _active.Add(footprint);
             footprint.Show(sprite, position, rotation, scale, color, _lifetime);
         }
@@ -91,10 +90,12 @@ namespace Spawners.Footprints
             var footprint = instance.AddComponent<Footprint>();
             footprint.SetPoolReturnCallback(Return);
             instance.SetActive(false);
+
             return footprint;
         }
 
-        private static void OnGet(Footprint footprint) => footprint.gameObject.SetActive(true);
+        private static void OnGet(Footprint footprint) => 
+            footprint.gameObject.SetActive(true);
 
         private static void OnRelease(Footprint footprint)
         {

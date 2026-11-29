@@ -25,9 +25,13 @@ namespace SaveSystem
             }
 
             Instance = this;
+
             DontDestroyOnLoad(gameObject);
+
             _filePath = Path.Combine(Application.persistentDataPath, "save.json");
+
             Data = ReadLocal(_filePath) ?? new GameSaveData();
+
             LevelProgressService.Initialize(this);
         }
 
@@ -39,6 +43,7 @@ namespace SaveSystem
             }
 
             YG2.onGetSDKData += OnSdkDataReceived;
+
             OnSdkDataReceived();
         }
 
@@ -58,6 +63,7 @@ namespace SaveSystem
 
             YG2.saves.LumberjackPlayerKey = _playerKey;
             YG2.saves.LumberjackProgress = Data;
+
             YG2.SaveProgress();
         }
 

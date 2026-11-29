@@ -35,7 +35,8 @@ namespace Tutorial.Tutorial3D
             AttachTrader(trader != null ? trader : _zone != null ? _zone.BuiltTrader : null);
         }
 
-        public bool IsComplete => _soldAmount >= _requiredAmount;
+        public bool IsComplete =>
+            _soldAmount >= _requiredAmount;
 
         public void Dispose()
         {
@@ -64,6 +65,7 @@ namespace Tutorial.Tutorial3D
             }
 
             _trader = trader;
+
             if (_trader != null)
             {
                 _trader.SaleCommitted += OnSaleCommitted;

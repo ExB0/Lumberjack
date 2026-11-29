@@ -66,11 +66,15 @@ namespace Spawners
             }
 
             _returnToPool = returnToPool;
+
             RestoreColliderState();
             SetCollidersEnabled(false);
             SetIgnoredColliders(collidersToIgnore, true);
+
             _rigidbody.useGravity = true;
+
             StopMotion(isKinematic: false);
+
             _rigidbody.AddForce(initialVelocity, ForceMode.VelocityChange);
             _rigidbody.AddTorque(UnityEngine.Random.insideUnitSphere * SpawnTorque, ForceMode.VelocityChange);
 
@@ -82,9 +86,13 @@ namespace Spawners
         {
             StopRoutine(ref _lifetimeRoutine);
             StopRoutine(ref _colliderEnableRoutine);
+
             _returnToPool = null;
+
             SetIgnoredColliders(_ignoredColliders, false);
+
             _ignoredColliders = null;
+
             RestoreColliderState();
             StopMotion(isKinematic: true);
             SetCollidersEnabled(false);
@@ -93,7 +101,9 @@ namespace Spawners
         private IEnumerator EnableCollidersAfterDelay()
         {
             yield return new WaitForSecondsRealtime(_colliderEnableDelay);
+
             _colliderEnableRoutine = null;
+
             SetCollidersEnabled(true);
             SetIgnoredColliders(_ignoredColliders, true);
         }

@@ -12,25 +12,14 @@ namespace Spawners.Footprints
         private const float AgentSpeedThresholdSquared = 0.001f;
         private const float FacingDirectionThresholdSquared = 0.001f;
 
-        [Header("Footprints")]
         [SerializeField] private Sprite _leftFootprint;
-
         [SerializeField] private Sprite _rightFootprint;
-
         [SerializeField] private Transform _leftFoot;
-
         [SerializeField] private Transform _rightFoot;
-
         [SerializeField] private NavMeshAgent _agent;
-
         [SerializeField, Min(0.001f)] private float _footprintScale = 0.08f;
-
         [SerializeField, Min(0.01f)] private float _groundOffset = 0.015f;
-
         [SerializeField] private Color _color = new(1f, 1f, 1f, 0.65f);
-
-        [Header("Movement Detection")]
-        [Tooltip("Минимальная скорость агента (NavMeshAgent), при которой считаем, что он движется.")]
         [SerializeField, Min(0f)] private float _minVelocity = 0.05f;
 
         private Mover _mover;

@@ -13,7 +13,9 @@ namespace Room
             if (other.TryGetComponent(out Harvester _))
             {
                 _roomManager.gameObject.SetActive(true);
+
                 _roomManager.StartSearch();
+
                 gameObject.SetActive(false);
             }
         }

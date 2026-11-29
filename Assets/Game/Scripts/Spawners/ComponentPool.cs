@@ -6,19 +6,13 @@ namespace Spawners
 {
     public abstract class ComponentPool<T> : MonoBehaviour where T : Component
     {
-        [Header("Префаб")]
         [SerializeField] private T _prefab;
-
-        [Header("Пул")]
         [SerializeField, Min(1)] private int _defaultCapacity = 20;
-
         [SerializeField, Min(1)] private int _maxSize = 100;
 
         private ObjectPool<T> _pool;
 
         private readonly List<T> _active = new();
-
-        public T Prefab => _prefab;
 
         protected virtual void Awake()
         {
@@ -26,6 +20,7 @@ namespace Spawners
             {
                 Debug.LogError($"{GetType().Name}: не назначен префаб.", this);
                 enabled = false;
+
                 return;
             }
 
@@ -48,6 +43,7 @@ namespace Spawners
                     Destroy(instance.gameObject);
                 }
             }
+
             _active.Clear();
         }
 
@@ -67,15 +63,6 @@ namespace Spawners
 
             _active.Remove(instance);
             _pool.Release(instance);
-        }
-
-        public void ReleaseAll()
-        {
-            T[] snapshot = _active.ToArray();
-            foreach (T instance in snapshot)
-            {
-                Release(instance);
-            }
         }
 
         private T CreateInstance()
