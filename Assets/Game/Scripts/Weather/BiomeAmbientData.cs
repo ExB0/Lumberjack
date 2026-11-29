@@ -5,10 +5,7 @@ namespace Weather
     [RequireComponent(typeof(Collider))]
     public class BiomeAmbientData : MonoBehaviour
     {
-        [Header("Настройки биома")]
         [SerializeField] private BiomeType _type;
-
-        [Tooltip("Высота, на которой будут спавниться частицы над игроком")]
         [SerializeField] private float _heightOffset = 12f;
         [SerializeField] private float _rate = 3.5f;
 

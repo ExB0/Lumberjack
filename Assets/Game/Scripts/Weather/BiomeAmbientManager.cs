@@ -13,15 +13,9 @@ namespace Weather
         private const float IntensityChangePerSecond = 2f;
         private const float IntensityEpsilon = 0.01f;
 
-        [Header("References")]
         [SerializeField] private Transform _target;
-
-        [Header("Settings")]
         [SerializeField] private bool _gusts = true;
-
         [SerializeField] private float _teleportThreshold = 35f;
-
-        [Tooltip("Радиус плавного затухания частиц за пределами коллайдера")]
         [SerializeField] private float _fadeDistance = 10f;
 
         private BiomeType _currentBiomeType = BiomeType.None;

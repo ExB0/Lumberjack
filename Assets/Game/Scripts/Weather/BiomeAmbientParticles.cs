@@ -12,15 +12,10 @@ namespace Weather
         private const float GustSharpness = 2f;
 
         [SerializeField] private Transform _target;
-
         [SerializeField] private Vector2 _center;
-
         [SerializeField] private Vector2 _radii = new Vector2(30f, 30f);
-
         [SerializeField, Range(0.1f, 0.5f)] private float _edgeFade = 0.3f;
-
         [SerializeField] private Layer[] _layers;
-
         [SerializeField] private bool _gusts;
 
         private Vector3 _previousPosition;

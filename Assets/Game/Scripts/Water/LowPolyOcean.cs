@@ -6,9 +6,7 @@ namespace Water
     public class LowPolyOcean : MonoBehaviour
     {
         [SerializeField] private float _waveHeight = 0.5f;
-
         [SerializeField] private float _waveFrequency = 0.5f;
-
         [SerializeField] private float _waveLength = 0.75f;
 
         private MeshFilter _meshFilter;

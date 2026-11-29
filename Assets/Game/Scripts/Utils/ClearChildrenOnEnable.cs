@@ -5,11 +5,7 @@ namespace Utils
 {
     public class ClearChildrenOnEnable : MonoBehaviour
     {
-        [Header("Действие с детьми при включении")]
         [SerializeField] private ActionType _actionOnEnable = ActionType.Destroy;
-
-        [Header("Исключения (кого НЕ трогать)")]
-        [Tooltip("Перетащите сюда дочерние объекты, которые должны остаться (например, визуал или коллайдер)")]
         [SerializeField] private List<Transform> _childrenToKeep = new List<Transform>();
 
         public enum ActionType

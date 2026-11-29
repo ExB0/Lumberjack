@@ -13,20 +13,22 @@ namespace UnloadingArea
     {
         private const float MinimumDuration = 0.01f;
 
-        [Header("Transfer Animation")]
         [SerializeField, Min(0f)] private float _jumpHeight = 2f;
-
         [SerializeField, Min(MinimumDuration)] private float _duration = 0.3f;
-
         [SerializeField, Min(MinimumDuration)] private float _betweenItemsDelay = 0.1f;
 
         private readonly List<LootItem> _activeItems = new();
 
         private int _activeTransfers;
 
-        protected float Duration => _duration;
-        protected float BetweenItemsDelay => _betweenItemsDelay;
-        protected bool HasActiveTransfers => _activeTransfers > 0;
+        protected float Duration => 
+            _duration;
+
+        protected float BetweenItemsDelay => 
+            _betweenItemsDelay;
+
+        protected bool HasActiveTransfers => 
+            _activeTransfers > 0;
 
         protected virtual void OnDisable()
         {
