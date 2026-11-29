@@ -2,7 +2,6 @@ using UnityEngine;
 
 namespace Weather
 {
-    /// <summary>Small world-space snowfall volume following the player inside one biome.</summary>
     [DisallowMultipleComponent]
     public sealed class SnowfallZone : MonoBehaviour
     {

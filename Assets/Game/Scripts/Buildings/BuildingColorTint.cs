@@ -3,11 +3,6 @@ using UnityEngine;
 
 namespace Buildings
 {
-    /// <summary>
-    /// Brightens / saturates the house materials at runtime without touching the
-    /// imported FBX materials. Runs before BuildingPartAppearance, so the split
-    /// parts receive the tinted material instances.
-    /// </summary>
     [DisallowMultipleComponent]
     [DefaultExecutionOrder(-50)]
     public sealed class BuildingColorTint : MonoBehaviour

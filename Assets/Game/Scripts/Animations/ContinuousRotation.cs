@@ -36,10 +36,7 @@ namespace Animations
             Stop();
 
             _rotationTween = transform
-                .DOLocalRotate(
-                    _rotationPerLoop,
-                    Mathf.Max(MinimumDuration, _duration),
-                    RotateMode.LocalAxisAdd)
+                .DOLocalRotate(_rotationPerLoop, Mathf.Max(MinimumDuration, _duration), RotateMode.LocalAxisAdd)
                 .SetEase(Ease.Linear)
                 .SetLoops(-1)
                 .SetRecyclable(false);
