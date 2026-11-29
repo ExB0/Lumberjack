@@ -4,8 +4,7 @@ namespace Helper
 {
     public sealed class HelperAnimationRelay : MonoBehaviour
     {
-        [SerializeField]
-        private Helper _helper;
+        [SerializeField] private Helper _helper;
 
         private void Awake()
         {

@@ -11,15 +11,10 @@ namespace Helper
         private const float MinimumInterval = 0.1f;
         private const float MinimumTimeout = 1f;
 
-        [Header("Path")]
         [SerializeField, Min(MinimumDistance)] private float _sampleRadius = 1f;
         [SerializeField, Min(MinimumDistance)] private float _arrivalTolerance = 0.1f;
-
-        [Header("Repath")]
         [SerializeField, Min(MinimumInterval)] private float _repathInterval = 0.5f;
         [SerializeField, Min(MinimumDistance)] private float _targetMoveThreshold = 0.25f;
-
-        [Header("Movement Check")]
         [SerializeField, Min(MinimumDistance)] private float _progressDistance = 0.05f;
         [SerializeField, Min(MinimumTimeout)] private float _stuckTimeout = 5f;
         [SerializeField, Min(MinimumTimeout)] private float _moveTimeout = 60f;
@@ -40,8 +35,6 @@ namespace Helper
         private float _nextRepathTime;
 
         private bool _isMoving;
-
-        public bool IsMoving => _isMoving;
 
         private bool AgentReady =>
             _agent != null &&
@@ -68,16 +61,14 @@ namespace Helper
 
             if (!AgentReady)
             {
-                CompleteMovement(
-                    HelperMoveResult.AgentUnavailable);
+                CompleteMovement(HelperMoveResult.AgentUnavailable);
 
                 return;
             }
 
             if (!IsTargetAvailable())
             {
-                CompleteMovement(
-                    HelperMoveResult.TargetUnavailable);
+                CompleteMovement(HelperMoveResult.TargetUnavailable);
 
                 return;
             }
@@ -86,8 +77,7 @@ namespace Helper
 
             if (currentTime - _startedTime >= _moveTimeout)
             {
-                CompleteMovement(
-                    HelperMoveResult.TimedOut);
+                CompleteMovement(HelperMoveResult.TimedOut);
 
                 return;
             }
@@ -109,24 +99,21 @@ namespace Helper
 
             if (_agent.pathStatus != NavMeshPathStatus.PathComplete)
             {
-                CompleteMovement(
-                    HelperMoveResult.PathUnavailable);
+                CompleteMovement(HelperMoveResult.PathUnavailable);
 
                 return;
             }
 
             if (HasReachedDestination())
             {
-                CompleteMovement(
-                    HelperMoveResult.Arrived);
+                CompleteMovement(HelperMoveResult.Arrived);
 
                 return;
             }
 
             if (!_agent.hasPath)
             {
-                CompleteMovement(
-                    HelperMoveResult.PathUnavailable);
+                CompleteMovement(HelperMoveResult.PathUnavailable);
 
                 return;
             }
@@ -142,16 +129,14 @@ namespace Helper
         {
             if (_isMoving)
             {
-                onCompleted?.Invoke(
-                    HelperMoveResult.Busy);
+                onCompleted?.Invoke(HelperMoveResult.Busy);
 
                 return;
             }
 
             if (!isActiveAndEnabled || !AgentReady)
             {
-                onCompleted?.Invoke(
-                    HelperMoveResult.AgentUnavailable);
+                onCompleted?.Invoke( HelperMoveResult.AgentUnavailable);
 
                 return;
             }
@@ -160,8 +145,7 @@ namespace Helper
                 !targetPoint.gameObject.activeInHierarchy ||
                 (canContinue != null && !canContinue()))
             {
-                onCompleted?.Invoke(
-                    HelperMoveResult.TargetUnavailable);
+                onCompleted?.Invoke(HelperMoveResult.TargetUnavailable);
 
                 return;
             }
@@ -183,8 +167,7 @@ namespace Helper
             {
                 ClearMovement();
 
-                onCompleted?.Invoke(
-                    HelperMoveResult.PathUnavailable);
+                onCompleted?.Invoke( HelperMoveResult.PathUnavailable);
 
                 return;
             }
@@ -210,8 +193,7 @@ namespace Helper
                 return;
             }
 
-            CompleteMovement(
-                HelperMoveResult.Interrupted);
+            CompleteMovement( HelperMoveResult.Interrupted);
         }
 
         private void UpdatePath(float currentTime)
@@ -233,8 +215,8 @@ namespace Helper
                 return;
             }
 
-                _targetPosition =
-                _targetPoint.position;
+            _targetPosition =
+            _targetPoint.position;
 
             if (!TrySetPath(
                     _targetPosition,
