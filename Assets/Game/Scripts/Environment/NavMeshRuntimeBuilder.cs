@@ -4,11 +4,6 @@ using UnityEngine.AI;
 
 namespace Environment
 {
-    /// <summary>
-    /// TestTerrain's NavMeshSurface has no baked NavMeshData, so agents fail with
-    /// "Failed to create agent because there is no valid NavMesh".
-    /// This component builds the surface from scene colliders once on Awake.
-    /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(NavMeshSurface))]
     public sealed class NavMeshRuntimeBuilder : MonoBehaviour

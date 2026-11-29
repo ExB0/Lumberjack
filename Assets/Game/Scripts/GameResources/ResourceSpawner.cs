@@ -162,7 +162,6 @@ namespace GameResources
 
         private void OnResourceUnavailable(Resource resource)
         {
-            // Resource.OnDisable also fires during scene teardown. Do not create respawn tweens then.
             if (_isQuitting || !Application.isPlaying || !gameObject.scene.isLoaded)
             {
                 return;
@@ -217,8 +216,7 @@ namespace GameResources
                 Debug.LogError($"ResourceSpawner: Initial resource is missing on {state.Point.name}.", state.Point);
                 return;
             }
-
-            // A short respawn delay must not interrupt falling or sinking.
+            
             if (state.Current.IsDestroyAnimationPlaying)
             {
                 state.SetDelayTween(DOVirtual.DelayedCall(RespawnRetryDelay,
@@ -262,7 +260,6 @@ namespace GameResources
             GameObject visual = Instantiate(state.Point.RespawnVisualPrefab, state.Point.transform);
             if (state.Point.ShowDepletedVisual)
             {
-                // The point keeps its solid footprint throughout the harvest cycle.
                 foreach (Collider collider in visual.GetComponentsInChildren<Collider>(true))
                 {
                     collider.enabled = false;

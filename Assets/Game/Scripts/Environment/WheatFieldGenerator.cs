@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Environment
 {
-    using UnityEngine.AI; // Обязательно добавляем это пространство имен
+    using UnityEngine.AI;
 
     public class WheatFieldGenerator : MonoBehaviour
     {

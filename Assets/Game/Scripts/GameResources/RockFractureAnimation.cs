@@ -4,7 +4,6 @@ using UnityEngine;
 
 namespace GameResources
 {
-    // Baked chunks are reused across harvest/respawn cycles; no runtime mesh cutting or physics.
     internal sealed class RockFractureAnimation
     {
         private const float MinimumFragmentSpread = 0.16f;
