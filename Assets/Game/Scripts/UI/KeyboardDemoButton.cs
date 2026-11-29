@@ -8,9 +8,14 @@ namespace UI
         [SerializeField] private MovementButtonDirection _direction;
         [SerializeField] private Image _face;
 
-        public MovementButtonDirection Direction => _direction;
-        public RectTransform RectTransform => (RectTransform)transform;
-        public Image Face => _face;
+        public MovementButtonDirection Direction =>
+            _direction;
+
+        public RectTransform RectTransform =>
+            (RectTransform)transform;
+
+        public Image Face =>
+            _face;
 
         private void Awake()
         {
@@ -23,7 +28,7 @@ namespace UI
         private void OnEnable() =>
             GetComponentInParent<KeyboardInstructionDemo>()?.Register(this);
 
-        private void OnDisable() => 
+        private void OnDisable() =>
             GetComponentInParent<KeyboardInstructionDemo>()?.Unregister(this);
     }
 }

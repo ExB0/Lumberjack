@@ -7,7 +7,6 @@ namespace UI
     public class SoundSettingsUI : MonoBehaviour
     {
         [SerializeField] private Slider _slider;
-
         [SerializeField] private Toggle _toggle;
 
         private void OnEnable()

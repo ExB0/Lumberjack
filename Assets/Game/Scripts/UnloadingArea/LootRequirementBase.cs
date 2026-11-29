@@ -8,7 +8,6 @@ namespace UnloadingArea
     public abstract class LootRequirementBase : ILootRequirement
     {
         [SerializeField] private LootType _lootType;
-
         [SerializeField] private int _pendingAmount;
 
         public abstract bool IsComplete { get; }

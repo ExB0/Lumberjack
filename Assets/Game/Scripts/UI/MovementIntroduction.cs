@@ -12,33 +12,24 @@ namespace UI
     [RequireComponent(typeof(CanvasGroup), typeof(RectTransform))]
     public sealed class MovementIntroduction : MonoBehaviour
     {
-        [Header("Card entrance")]
         private const float EntranceOffset = 22f;
         private const float EntranceScale = 0.88f;
         private const float EntranceMoveDuration = 0.65f;
         private const float EntranceFadeDuration = 0.3f;
-
-        [Header("Card exit")]
         private const float ExitOffset = 24f;
         private const float ExitScale = 0.04f;
         private const float ExitDelay = 1.15f;
         private const float ExitDuration = 0.4f;
-
-        [Header("Easing")]
         private const float OvershootStrength = 1.70158f;
         private const float OvershootShift = OvershootStrength + 1f;
 
         [SerializeField] private Mover _player;
         [SerializeField] private MenuController _menuController;
         [SerializeField] private float _travelTargetDistance = 3f;
-        [Header("Animated presentation")]
         [SerializeField] private KeyboardInstructionDemo _keyboardDemo;
         [SerializeField] private TouchInstructionDemo _touchDemo;
-
-        [Header("Success / Glint")]
         [SerializeField] private SuccessPresentation _success;
         [SerializeField] private GlintPresentation _glint;
-
         [SerializeField] private TravelTrack _progress;
 
         private ITravelTrack _travelTrack;

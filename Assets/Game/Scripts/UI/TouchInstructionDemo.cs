@@ -17,16 +17,13 @@ namespace UI
         private const float InitialRippleAlpha = .4f;
         private const float FinalRippleScale = 1.25f;
         private const float RippleDuration = 1.4f;
-        private static readonly Vector2 s_fingerRestPosition = new Vector2(22, -32);
-        private static readonly Vector2 s_knobDragPosition = new Vector2(28, 24);
-        private static readonly Vector2 s_fingerDragPosition = new Vector2(50, -8);
+        private static readonly Vector2 s_fingerRestPosition = new(22, -32);
+        private static readonly Vector2 s_knobDragPosition = new(28, 24);
+        private static readonly Vector2 s_fingerDragPosition = new(50, -8);
 
         [SerializeField] private RectTransform _knob;
-
         [SerializeField] private RectTransform _finger;
-
         [SerializeField] private RectTransform _ripple;
-
         [SerializeField] private CanvasGroup _rippleGroup;
 
         private Sequence _demoSequence;

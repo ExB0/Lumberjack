@@ -21,7 +21,8 @@ namespace Tutorial.Tutorial3D
             _campfire.Fired += OnBonfireLit;
         }
 
-        public bool IsComplete => _isComplete;
+        public bool IsComplete => 
+            _isComplete;
 
         public void Dispose()
         {

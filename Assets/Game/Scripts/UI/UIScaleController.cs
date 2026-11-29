@@ -6,13 +6,9 @@ namespace UI
 {
     public class UIScaleController : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     {
-        [Header("Scale Settings")]
         [SerializeField] private float _hoverScale = 1.1f;
-
         [SerializeField] private float _animationDuration = 0.2f;
-
         [SerializeField] private Ease _easeIn = Ease.OutBack;
-
         [SerializeField] private Ease _easeOut = Ease.OutQuad;
 
         private Vector3 _defaultScale;

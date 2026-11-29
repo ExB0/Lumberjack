@@ -13,17 +13,12 @@ namespace UI
     {
         private const float PercentPerUnit = 100f;
 
-        [Header("Sprite Scale")]
-        [Tooltip("Множитель размера иконки относительно размера шрифта. 1 = 100%")]
         [SerializeField] private float _spriteScale = 1.2f;
-
-        [Tooltip("Вертикальное смещение иконки в em. Обычно небольшое отрицательное значение.")]
         [SerializeField] private float _spriteVerticalOffset = -0.05f;
-
-        [Tooltip("Отступ между иконкой и числом в em (считается от размера спрайта).")]
         [SerializeField] private float _spriteTextGap = 0.3f;
 
         private readonly StringBuilder _stringBuilder = new();
+
         private TMP_Text _textMeshPro;
 
         private void Awake()
@@ -78,19 +73,23 @@ namespace UI
         public void SetResourceAmount(LootType type, int currentAmount, int requiredAmount)
         {
             EnsureTextComponent();
+
             if (_textMeshPro == null)
             {
                 return;
             }
 
             _stringBuilder.Clear();
+
             AppendAmount(type, currentAmount, requiredAmount);
+
             ApplyText();
         }
 
         public void SetPrice(IReadOnlyList<TraderRequirement> requirements)
         {
             EnsureTextComponent();
+
             if (_textMeshPro == null || requirements == null)
             {
                 return;
@@ -101,6 +100,7 @@ namespace UI
             for (int i = 0; i < requirements.Count; i++)
             {
                 TraderRequirement traderRequirement = requirements[i];
+
                 if (traderRequirement == null)
                 {
                     continue;

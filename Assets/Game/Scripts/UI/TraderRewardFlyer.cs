@@ -7,16 +7,10 @@ namespace UI
     [RequireComponent(typeof(RectTransform))]
     public class TraderRewardFlyer : MonoBehaviour
     {
-        [Header("Animation")]
         [SerializeField] private float _duration = 0.6f;
-
         [SerializeField] private float _arcHeight = 100f;
-
         [SerializeField] private Ease _ease = Ease.InOutQuad;
-
-        [Header("Scale")]
         [SerializeField] private float _startScale = 0.6f;
-
         [SerializeField] private float _endScale = 0.9f;
 
         private RectTransform _rectTransform;
@@ -70,8 +64,7 @@ namespace UI
         private Tween CreatePositionTween(Vector2 startPosition, Vector2 middlePosition, Vector2 targetPosition)
         {
             Tween tween = DOVirtual.Float(0f, 1f, _duration, progress =>
-                _rectTransform.anchoredPosition = EvaluateQuadraticBezier(
-                    startPosition, middlePosition, targetPosition, progress));
+                _rectTransform.anchoredPosition = EvaluateQuadraticBezier(startPosition, middlePosition, targetPosition, progress));
 
             tween.SetEase(_ease);
 

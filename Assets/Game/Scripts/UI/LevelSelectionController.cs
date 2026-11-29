@@ -6,8 +6,7 @@ namespace UI
     {
         private void OnEnable()
         {
-            foreach (LevelButtonView button in
-                     GetComponentsInChildren<LevelButtonView>(true))
+            foreach (LevelButtonView button in GetComponentsInChildren<LevelButtonView>(true))
             {
                 button.Refresh();
             }

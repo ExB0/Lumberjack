@@ -10,20 +10,12 @@ namespace UI
 {
     public sealed class LevelNotificationView : MonoBehaviour
     {
-        [Header("Event source")]
         [SerializeField] private LevelObjectiveTarget _target;
-
-        [Header("View")]
         [SerializeField] private GameObject _panel;
-
         [SerializeField] private Image _messageText;
-
-        [Header("Settings")]
         [SerializeField] private float _showDuration = 2f;
-
         [SerializeField] private bool _useUnscaledTime = true;
-
-        [SerializeField] private UnityEvent _onHidden = new UnityEvent();
+        [SerializeField] private UnityEvent _onHidden = new ();
 
         private WaitForSeconds _showDurationWait;
         private WaitForSecondsRealtime _unscaledShowDurationWait;
@@ -44,6 +36,7 @@ namespace UI
 
             int touchCount = Input.touchCount;
             bool pressed = touchCount == 0 && Input.GetMouseButtonDown(0);
+
             for (int i = 0; i < touchCount && !pressed; i++)
             {
                 pressed = Input.GetTouch(i).phase == TouchPhase.Began;
@@ -68,6 +61,7 @@ namespace UI
                 enabled = false;
                 return;
             }
+
             if (_messageText != null)
             {
                 _typewriterEffect = _messageText.GetComponent<TypewriterEffect>();
@@ -96,6 +90,7 @@ namespace UI
                 StopCoroutine(_routine);
                 _routine = null;
             }
+
             SetVisible(false);
         }
 
@@ -156,6 +151,7 @@ namespace UI
         private void SetVisible(bool visible)
         {
             IsVisible = visible;
+
             if (_panel != null)
             {
                 _panel.SetActive(visible);
@@ -170,6 +166,7 @@ namespace UI
         private void OnReached()
         {
             _openedFrame = Time.frameCount;
+
             if (_routine != null)
             {
                 StopCoroutine(_routine);

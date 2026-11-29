@@ -11,12 +11,14 @@ namespace UI
         private const float ManualReleaseDuration = .12f;
         private const int KeyPressOffset = 4;
         private const float PressedKeyScale = .95f;
-        private readonly List<KeyboardButtonAnimation> _buttons = new();
-        private static readonly Color s_idleColor = new (1, .93f, .71f);
-        private static readonly Color s_pressedColor = new (.65f, 1, .28f);
         private const float DemoPressDuration = .45f;
         private const float DemoReleaseDuration = .5f;
         private const float ButtonHoldDuration = .35f;
+
+        private static readonly Color s_idleColor = new (1, .93f, .71f);
+        private static readonly Color s_pressedColor = new (.65f, 1,  .28f);
+
+        private readonly List<KeyboardButtonAnimation> _buttons = new();
 
         private bool _isPlaying;
         private Sequence _demoSequence;
@@ -32,10 +34,12 @@ namespace UI
         private void OnEnable()
         {
             _isPlaying = true;
+
             foreach (var animation in _buttons)
             {
                 ResetButton(animation);
             }
+
             RebuildDemoSequence();
         }
 
@@ -49,6 +53,7 @@ namespace UI
                 }
 
                 bool pressed = IsPressed(animation.Button.Direction);
+
                 if (pressed == animation.WasPressed)
                 {
                     continue;
@@ -56,6 +61,7 @@ namespace UI
 
                 animation.WasPressed = pressed;
                 animation.InputTween?.Kill();
+
                 if (pressed)
                 {
                     _demoSequence?.Pause();
@@ -89,6 +95,7 @@ namespace UI
         {
             _isPlaying = false;
             _demoSequence?.Kill();
+
             for (int i = _buttons.Count - 1; i >= 0; i--)
             {
                 StopDemo(_buttons[i]);
@@ -107,7 +114,9 @@ namespace UI
                 Button = button,
                 StartPosition = button.RectTransform.anchoredPosition
             };
+
             _buttons.Add(animation);
+
             if (_isPlaying)
             {
                 RebuildDemoSequence();
@@ -117,6 +126,7 @@ namespace UI
         public void Unregister(KeyboardDemoButton button)
         {
             int index = _buttons.FindIndex(item => item.Button == button);
+
             if (index < 0)
             {
                 return;
@@ -124,6 +134,7 @@ namespace UI
 
             StopDemo(_buttons[index]);
             _buttons.RemoveAt(index);
+
             if (_isPlaying)
             {
                 RebuildDemoSequence();
@@ -165,23 +176,22 @@ namespace UI
 
         private static bool IsPressed(MovementButtonDirection direction)
         {
-            switch (direction)
+            return direction switch
             {
-                case MovementButtonDirection.Up:
-                    return Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow);
+                MovementButtonDirection.Up => 
+                Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow),
 
-                case MovementButtonDirection.Left:
-                    return Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow);
+                MovementButtonDirection.Left => 
+                Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow),
 
-                case MovementButtonDirection.Down:
-                    return Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow);
+                MovementButtonDirection.Down => 
+                Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow),
 
-                case MovementButtonDirection.Right:
-                    return Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow);
+                MovementButtonDirection.Right => 
+                Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow),
 
-                default:
-                    return false;
-            }
+                _ => false,
+            };
         }
 
         private static void ResetButton(KeyboardButtonAnimation animation)
@@ -190,12 +200,15 @@ namespace UI
             {
                 return;
             }
+
             animation.Button.RectTransform.anchoredPosition = animation.StartPosition;
             animation.Button.RectTransform.localScale = Vector3.one;
+
             if (animation.Button.Face != null)
             {
                 animation.Button.Face.color = s_idleColor;
             }
+
             animation.WasPressed = false;
         }
 

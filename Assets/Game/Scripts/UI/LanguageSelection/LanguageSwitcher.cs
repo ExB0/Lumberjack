@@ -47,8 +47,8 @@ namespace UI.LanguageSelection
             {
                 Toggle toggle = pair.Key;
 
-                UnityEngine.Events.UnityAction<bool> listener =
-                    isOn => OnToggleChanged(toggle, isOn);
+                UnityEngine.Events.UnityAction<bool> listener =isOn => 
+                OnToggleChanged(toggle, isOn);
 
                 _listeners[toggle] = listener;
                 toggle.onValueChanged.AddListener(listener);

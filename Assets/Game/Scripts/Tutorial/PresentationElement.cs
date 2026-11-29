@@ -11,6 +11,7 @@ namespace Tutorial
         private CanvasGroup _group;
 
         public bool IsActive => gameObject.activeSelf;
+
         public Vector2 AnchoredPosition => _rect.anchoredPosition;
 
         private void Awake()
@@ -51,7 +52,8 @@ namespace Tutorial
             }
         }
 
-        public void SetActive(bool active) => gameObject.SetActive(active);
+        public void SetActive(bool active) => 
+            gameObject.SetActive(active);
 
         protected static float NormalizedTime(float time, float duration)
         {

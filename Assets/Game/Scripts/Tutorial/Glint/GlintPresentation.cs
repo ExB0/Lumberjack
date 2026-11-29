@@ -14,6 +14,7 @@ namespace Tutorial.Glint
         public void Tick(float elapsed)
         {
             float shine = Mathf.Repeat(elapsed, Period);
+
             float alpha = shine < FlashDuration
                 ? Mathf.Sin(shine / FlashDuration * Mathf.PI) * FlashAlpha
                 : 0f;

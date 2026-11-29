@@ -7,8 +7,6 @@ namespace UI
     public class CollectionAnimator : MonoBehaviour
     {
         private const float MinimumDuration = 0.01f;
-        private const float DefaultJumpHeight = 2f;
-        private const float DefaultDuration = 0.6f;
         private const float DefaultPunchScale = 1.3f;
         private const float DefaultPunchDuration = 0.25f;
         private const float MinimumPunchScale = 1f;
@@ -71,26 +69,6 @@ namespace UI
                 .OnKill(() => OnMovementKill(ref movementTween, isCompleted, onCompleted));
 
             _movementTween = movementTween;
-        }
-
-        public void CollectWithAnimation(
-            Transform targetParent,
-            Vector3 finalLocalPosition,
-            float jumpHeight = DefaultJumpHeight,
-            float duration = DefaultDuration,
-            Action action = null,
-            float punchScale = DefaultPunchScale,
-            float punchDuration = DefaultPunchDuration)
-        {
-            Move(targetParent, finalLocalPosition, jumpHeight, duration, success =>
-            {
-                if (!success)
-                {
-                    return;
-                }
-
-                PlayPunchScale(punchScale, punchDuration, action);
-            });
         }
 
         private void UpdatePosition(Transform targetParent, Vector3 finalLocalPosition, Vector3 startPosition, float progress, float jumpHeight)

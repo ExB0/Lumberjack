@@ -7,7 +7,6 @@ namespace UI
     [RequireComponent(typeof(CanvasGroup))]
     public class SmoothCanvas : MonoBehaviour
     {
-        [Header("Настройки анимации")]
         [SerializeField] private float _fadeDuration = 0.3f;
         [SerializeField] private Ease _showEase = Ease.OutQuad;
         [SerializeField] private Ease _hideEase = Ease.InQuad;

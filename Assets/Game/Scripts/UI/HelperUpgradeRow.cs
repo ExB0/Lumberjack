@@ -9,21 +9,12 @@ namespace UI
     public sealed class HelperUpgradeRow : MonoBehaviour
     {
         [SerializeField] private HelperUpgrades _upgrades;
-
         [SerializeField] private HelperUpgradeType _type;
-
-        [Header("Texts")]
         [SerializeField] private TMP_Text _titleText;
-
         [SerializeField] private TMP_Text _levelText;
-
         [SerializeField] private TMP_Text _effectText;
-
         [SerializeField] private TMP_Text _priceText;
-
-        [Header("Purchase")]
         [SerializeField] private Button _buyButton;
-
         [SerializeField] private GameObject _coinIcon;
 
         private void Awake()
@@ -78,15 +69,11 @@ namespace UI
 
         private void Refresh()
         {
-            bool configured =
-                _upgrades != null && _upgrades.IsConfigured;
+            bool configured = _upgrades != null && _upgrades.IsConfigured;
 
-            int level = configured
-                ? _upgrades.GetLevel(_type)
-                : 0;
+            int level = configured ? _upgrades.GetLevel(_type) : 0;
 
-            bool maximum =
-                configured && level >= _upgrades.MaximumLevel;
+            bool maximum = configured && level >= _upgrades.MaximumLevel;
 
             if (_levelText != null)
             {
@@ -97,11 +84,7 @@ namespace UI
 
             if (_priceText != null)
             {
-                _priceText.text = !configured
-                    ? "—"
-                    : maximum
-                        ? "MAX"
-                        : _upgrades.GetPrice(_type).ToString();
+                _priceText.text = !configured ? "—" : maximum ? "MAX" : _upgrades.GetPrice(_type).ToString();
             }
 
             if (_coinIcon != null)
@@ -111,8 +94,7 @@ namespace UI
 
             if (_buyButton != null)
             {
-                _buyButton.interactable =
-                    configured && _upgrades.CanBuy(_type);
+                _buyButton.interactable = configured && _upgrades.CanBuy(_type);
             }
         }
 

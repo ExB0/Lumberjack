@@ -56,12 +56,8 @@ namespace UI
                 return;
             }
 
-            _rewardPool.Spawn(
-                _spawnPoint.transform.position,
-                _camera, () =>
-                {
-                    onComplete?.Invoke();
-                });
+            _rewardPool.Spawn(_spawnPoint.transform.position, _camera, () =>
+                onComplete?.Invoke());
         }
     }
 }

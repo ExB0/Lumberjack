@@ -7,16 +7,10 @@ namespace UI.LanguageSelection
     [RequireComponent(typeof(Toggle))]
     public class ToggleScaleEffect : MonoBehaviour
     {
-        [Header("Масштабы")]
         [SerializeField] private float _normalScale = 1f;
-
         [SerializeField] private float _selectedScale = 1.15f;
-
-        [Header("Анимация")]
         [SerializeField] private float _duration = 0.2f;
-
         [SerializeField] private Ease _selectEase = Ease.OutBack;
-
         [SerializeField] private Ease _deselectEase = Ease.OutQuad;
 
         private Toggle _toggle;

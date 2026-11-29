@@ -9,9 +9,7 @@ namespace UI
     public class UnloadRequirementView : MonoBehaviour
     {
         [SerializeField] private RequirementText _requirementText;
-
         [SerializeField] private Placeholder _placeholder;
-
         [SerializeField] private float _placeholderDuration = 0.75f;
 
         private IReadOnlyList<UnloadRequirement> _requirements;

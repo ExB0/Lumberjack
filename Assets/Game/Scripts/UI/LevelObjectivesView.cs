@@ -10,13 +10,9 @@ namespace UI
     {
         private readonly List<LevelObjectiveRowView> _rows = new();
 
-        [Header("References")]
         [SerializeField] private LevelObjectivesTracker _tracker;
-
         [SerializeField] private Transform _content;
-
         [SerializeField] private LevelObjectiveRowView _rowPrefab;
-
         [SerializeField] private TMP_Text _completionText;
 
         private bool _hasBuiltRows;
@@ -71,6 +67,7 @@ namespace UI
             }
 
             IReadOnlyList<LevelObjectiveState> objectives = _tracker.Objectives;
+
             foreach (LevelObjectiveState objective in objectives)
             {
                 LevelObjectiveRowView row = Instantiate(_rowPrefab, _content);
@@ -96,6 +93,7 @@ namespace UI
             for (int i = 0; i < objectives.Count; i++)
             {
                 LevelObjectiveState objective = objectives[i];
+
                 if (objective.IsComplete)
                 {
                     completedCount++;

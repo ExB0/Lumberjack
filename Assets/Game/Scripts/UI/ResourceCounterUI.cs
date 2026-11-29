@@ -9,9 +9,7 @@ namespace UI
     [RequireComponent(typeof(UnityEngine.UI.LayoutElement))]
     public class ResourceCounterUI : MonoBehaviour
     {
-        [Header("Resource")]
         [SerializeField] private LootType _lootType;
-
         [SerializeField] private BackpackStacks _backpack;
 
         private CanvasGroup _group;
@@ -59,10 +57,7 @@ namespace UI
 
         private void Refresh()
         {
-            UpdateAmount(
-                _backpack != null
-                    ? _backpack.GetAmount(_lootType)
-                    : 0);
+            UpdateAmount(_backpack != null ? _backpack.GetAmount(_lootType) : 0);
         }
 
         private void UpdateAmount(int amount)
@@ -71,9 +66,7 @@ namespace UI
 
             if (_amountText != null)
             {
-                _amountText.text = visible
-                                ? amount.ToString()
-                                : string.Empty;
+                _amountText.text = visible ? amount.ToString() : string.Empty;
             }
 
             if (_group != null)

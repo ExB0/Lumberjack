@@ -22,19 +22,12 @@ namespace UI
         private readonly WaitForSecondsRealtime _afterFillWait = new(DelayAfterFill);
 
         [SerializeField] private LevelObjectivesTracker _tracker;
-
         [SerializeField] private TMP_Text _heading;
-
         [SerializeField] private TMP_Text _description;
-
         [SerializeField] private UnityEngine.UI.Image _icon;
-
         [SerializeField] private UnityEngine.UI.Image _fill;
-
         [SerializeField] private GameObject _check;
-
         [SerializeField] private TMP_Text _progress;
-
         [SerializeField, Min(1)] private float _holdSeconds = 2f;
 
         private Coroutine _routine;
@@ -105,13 +98,16 @@ namespace UI
                 _description.text = _current.Definition.Description;
                 _icon.sprite = _current.Definition.Icon;
                 _icon.enabled = _icon.sprite != null;
+
                 yield return Fade(true);
+
                 for (float time = 0; time < FillAnimationDuration; time += Time.unscaledDeltaTime)
                 {
                     _fill.fillAmount = Mathf.Lerp(from, 1, Mathf.SmoothStep(0, 1, time / FillAnimationDuration));
                     UpdateProgressText();
                     yield return null;
                 }
+
                 _fill.fillAmount = 1;
                 _progress.text = $"{_current.RequiredAmount} / {_current.RequiredAmount}";
                 _check.SetActive(true);

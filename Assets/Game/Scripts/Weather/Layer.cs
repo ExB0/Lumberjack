@@ -17,7 +17,7 @@ namespace Weather
         {
             if (particle == null)
             {
-                Debug.Log("ParticleSystem == null");
+                Debug.LogWarning("ParticleSystem == null");
             }
 
             _particle = particle;

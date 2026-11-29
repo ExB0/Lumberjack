@@ -10,14 +10,10 @@ namespace UI
     {
         [SerializeField] private HelperShop _shop;
         [SerializeField] private LootType _type;
-
-        [Header("Information frame")]
         [SerializeField] private Button _buyButton;
         [SerializeField] private TMP_Text _priceText;
         [SerializeField] private GameObject _priceGroup;
         [SerializeField] private TMP_Text _lockedMessage;
-
-        [Header("Card")]
         [SerializeField] private GameObject _lockedIcon;
         [SerializeField] private GameObject _purchasedLabel;
 
@@ -29,6 +25,11 @@ namespace UI
             }
         }
 
+        private void Start()
+        {
+            Refresh();
+        }
+
         private void OnEnable()
         {
             if (_shop != null)
@@ -36,11 +37,6 @@ namespace UI
                 _shop.Changed += Refresh;
             }
 
-            Refresh();
-        }
-
-        private void Start()
-        {
             Refresh();
         }
 

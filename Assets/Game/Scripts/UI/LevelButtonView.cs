@@ -9,9 +9,7 @@ namespace UI
     public class LevelButtonView : MonoBehaviour
     {
         [SerializeField] private LevelDefinition _level;
-
         [SerializeField] private TMP_Text _numberText;
-
         [SerializeField] private GameObject _lockIcon;
 
         private Button _button;
@@ -50,8 +48,7 @@ namespace UI
                 return;
             }
 
-            bool isUnlocked = _level != null &&
-                              LevelProgressService.IsUnlocked(_level.Index);
+            bool isUnlocked = _level != null && LevelProgressService.IsUnlocked(_level.Index);
 
             _button.interactable = isUnlocked;
 
@@ -88,8 +85,7 @@ namespace UI
 
         private void OnClick()
         {
-            if (_level == null ||
-                !LevelProgressService.IsUnlocked(_level.Index))
+            if (_level == null || !LevelProgressService.IsUnlocked(_level.Index))
             {
                 return;
             }

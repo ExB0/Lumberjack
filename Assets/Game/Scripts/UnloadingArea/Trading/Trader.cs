@@ -15,14 +15,8 @@ namespace UnloadingArea.Trading
     {
         private const float MinimumTransferDelay = 0.01f;
 
-        [Header("Requirements")]
         [SerializeField] private List<TraderRequirement> _requirements = new();
-
-        [Header("Interaction")]
-
-        [Header("Helper")]
         [SerializeField] private Transform _helperSpawnPoint;
-
         [SerializeField] private Transform _helperDeliveryPoint;
 
         private TraderRequirementView _view;
@@ -32,17 +26,17 @@ namespace UnloadingArea.Trading
 
         public event Action<BackpackStacks, LootType, int, int> SaleCommitted;
 
-        public Transform HelperSpawnPoint => _helperSpawnPoint;
-        public Transform HelperDeliveryPoint => _helperDeliveryPoint;
-        private bool HasView => _view != null;
-        private float TransferDelay => Mathf.Max(MinimumTransferDelay, BetweenItemsDelay);
+        public Transform HelperSpawnPoint =>
+            _helperSpawnPoint;
 
-        protected override void OnDisable()
-        {
-            StopInteraction();
+        public Transform HelperDeliveryPoint =>
+            _helperDeliveryPoint;
 
-            base.OnDisable();
-        }
+        private bool HasView =>
+            _view != null;
+
+        private float TransferDelay =>
+            Mathf.Max(MinimumTransferDelay, BetweenItemsDelay);
 
         private void Awake()
         {
@@ -52,6 +46,13 @@ namespace UnloadingArea.Trading
             {
                 _view.Bind(_requirements);
             }
+        }
+
+        protected override void OnDisable()
+        {
+            StopInteraction();
+
+            base.OnDisable();
         }
 
         public bool Supports(LootType lootType) =>
@@ -93,29 +94,10 @@ namespace UnloadingArea.Trading
             PlayerTradeAsync(impacter, _playerOperation).Forget();
         }
 
-        public void StopInteraction() => 
+        public void StopInteraction() =>
             _playerOperation?.Cancel();
 
-        public void ResetTrader()
-        {
-            StopInteraction();
-
-            foreach (TraderRequirement requirement in _requirements)
-            {
-                if (requirement == null || requirement.PendingAmount != 0)
-                {
-                    continue;
-                }
-
-                requirement.Reset();
-            }
-        }
-
-        public async UniTask<int> SellAllAsync(
-    BackpackStacks backpack,
-    PlayerWallet wallet,
-    LootType lootType,
-    CancellationToken token)
+        public async UniTask<int> SellAllAsync(BackpackStacks backpack, PlayerWallet wallet, LootType lootType, CancellationToken token)
         {
             if (wallet == null || backpack == null)
             {
@@ -142,24 +124,21 @@ namespace UnloadingArea.Trading
                     break;
                 }
 
-                await UniTask.Delay(
-                    TimeSpan.FromSeconds(TransferDelay),
-                    cancellationToken: token);
+                await UniTask.Delay(TimeSpan.FromSeconds(TransferDelay), cancellationToken: token);
             }
 
-            await UniTask.WaitUntil(() => !HasActiveTransfers, cancellationToken: token);
+            await UniTask.WaitUntil(() =>
+            !HasActiveTransfers, cancellationToken: token);
 
             int amountAfter = backpack.GetAmount(lootType);
 
             return Mathf.Max(0, amountBefore - amountAfter);
         }
 
-        protected override bool CanCommit(PlayerWallet wallet) => 
+        protected override bool CanCommit(PlayerWallet wallet) =>
             wallet != null;
 
-        private async UniTask PlayerTradeAsync(
-            UnloadingAreaImpacter impacter,
-            CancellationTokenSource operation)
+        private async UniTask PlayerTradeAsync(UnloadingAreaImpacter impacter, CancellationTokenSource operation)
         {
             _isPlayerTrading = true;
 
@@ -233,10 +212,7 @@ namespace UnloadingArea.Trading
             return false;
         }
 
-        private bool CanSell(
-            TraderRequirement requirement,
-            BackpackStacks backpack,
-            LootType lootType)
+        private bool CanSell(TraderRequirement requirement, BackpackStacks backpack, LootType lootType)
         {
             return isActiveAndEnabled &&
                    requirement.Remaining > 0 &&
@@ -250,10 +226,7 @@ namespace UnloadingArea.Trading
             return (int)Math.Min(reward, int.MaxValue);
         }
 
-        protected override void OnAccepted(
-            LootRequirementBase requirement,
-            int amount,
-            PlayerWallet wallet)
+        protected override void OnAccepted(LootRequirementBase requirement, int amount, PlayerWallet wallet)
         {
             if (requirement is not TraderRequirement traderRequirement)
             {
@@ -270,11 +243,7 @@ namespace UnloadingArea.Trading
             }
         }
 
-        protected override void OnTransferCommitted(
-            BackpackStacks backpack,
-            LootRequirementBase requirement,
-            int amount,
-            PlayerWallet wallet)
+        protected override void OnTransferCommitted(BackpackStacks backpack, LootRequirementBase requirement, int amount, PlayerWallet wallet)
         {
             if (requirement is not TraderRequirement traderRequirement || amount <= 0)
             {

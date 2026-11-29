@@ -9,21 +9,10 @@ namespace UI
         private const float ExitMovementDurationFraction = 0.8f;
         private const float FadeDurationFraction = 0.6f;
 
-        [Header("Настройки анимации")]
-        [Tooltip("Длительность анимации в секундах")]
         [SerializeField] private float duration = 0.35f;
-
-        [Tooltip("Насколько высоко UI поднимается перед выпадением (px)")]
         [SerializeField] private float offsetY = 150f;
-
-        [Tooltip("Кривая анимации")]
         [SerializeField] private Ease easeType = Ease.OutBack;
-
-        [Tooltip("Задержка перед появлением")]
         [SerializeField] private float delay = 0f;
-
-        [Header("Автозапуск")]
-        [Tooltip("Показывать при старте?")]
         [SerializeField] private bool showOnStart = false;
 
         private CanvasGroup _canvasGroup;
@@ -72,16 +61,14 @@ namespace UI
             _canvasGroup.blocksRaycasts = true;
             _canvasGroup.interactable = true;
 
-            // Стартовая позиция — выше на offsetY
             _rectTransform.anchoredPosition = _initialPos + Vector2.up * offsetY;
             _canvasGroup.alpha = 0f;
 
-            // Падение вниз + появление
             _currentTween = DOTween.Sequence()
                 .SetDelay(delay)
                 .Append(_rectTransform.DOAnchorPos(_initialPos, duration).SetEase(easeType))
                 .Join(_canvasGroup.DOFade(1f, duration * FadeDurationFraction).SetEase(Ease.OutQuad))
-                .SetUpdate(true); // true = работает при timeScale = 0
+                .SetUpdate(true);
         }
 
         public void Hide()
@@ -90,6 +77,7 @@ namespace UI
             {
                 return;
             }
+
             _isShown = false;
 
             KillTween();
@@ -102,18 +90,6 @@ namespace UI
                     .SetEase(Ease.InBack))
                 .Join(_canvasGroup.DOFade(0f, duration * FadeDurationFraction).SetEase(Ease.InQuad))
                 .SetUpdate(true);
-        }
-
-        public void Toggle()
-        {
-            if (_isShown)
-            {
-                Hide();
-            }
-            else
-            {
-                Show();
-            }
         }
 
         private void KillTween()

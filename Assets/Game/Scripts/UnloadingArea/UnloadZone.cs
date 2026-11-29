@@ -18,16 +18,9 @@ namespace UnloadingArea
         private const float RightVectorThresholdSquared = 0.001f;
         private const float MinimumTransferDelay = 0.01f;
 
-        [Header("Build")]
         [SerializeField] private AppearEffect _appearEffect;
-
         [SerializeField] private BuildingUpgradeBoard _upgradeBoard;
-
-        [Header("Level objective")]
-        [Tooltip("ID of the BuildStructure objective credited by this zone. Leave empty to skip objective progress.")]
         [SerializeField] private string _objectiveId = "build_house";
-
-        [Header("Detection")]
         [SerializeField] private LayerMask _collectorLayer;
 
         private UnloadRequirementView _view;
@@ -45,9 +38,14 @@ namespace UnloadingArea
         public event Action<GameObject> Built;
 
         public GameObject BuiltStructure { get; private set; }
+
         public Trader BuiltTrader { get; private set; }
-        public AppearEffect Construction => _construction;
-        public string ObjectiveId => _objectiveId;
+
+        public AppearEffect Construction =>
+            _construction;
+
+        public string ObjectiveId =>
+            _objectiveId;
 
         protected override void OnDisable()
         {
@@ -135,8 +133,7 @@ namespace UnloadingArea
             StartUnloading(player);
         }
 
-        private void StartUnloading(
-            UnloadingAreaImpacter player)
+        private void StartUnloading(UnloadingAreaImpacter player)
         {
             if (player == null)
             {
@@ -209,8 +206,7 @@ namespace UnloadingArea
             return false;
         }
 
-        private bool TryGetNextRequirement(
-            out UnloadRequirement requirement)
+        private bool TryGetNextRequirement(out UnloadRequirement requirement)
         {
             while (_requirementIndex < _requirements.Count)
             {
@@ -319,8 +315,7 @@ namespace UnloadingArea
             return true;
         }
 
-        private bool HasResourcesToUnload(
-            UnloadingAreaImpacter player)
+        private bool HasResourcesToUnload(UnloadingAreaImpacter player)
         {
             if (player == null || player.BackpackStacks == null)
             {
@@ -350,10 +345,7 @@ namespace UnloadingArea
             return (_collectorLayer.value & (1 << layer)) != 0;
         }
 
-        protected override void OnAccepted(
-            LootRequirementBase requirement,
-            int amount,
-            PlayerWallet wallet)
+        protected override void OnAccepted(LootRequirementBase requirement, int amount, PlayerWallet wallet)
         {
             if (requirement is not UnloadRequirement unloadRequirement)
             {

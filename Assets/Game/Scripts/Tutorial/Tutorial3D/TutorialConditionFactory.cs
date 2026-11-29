@@ -25,6 +25,7 @@ namespace Tutorial.Tutorial3D
         }
 
         internal Loot.LootType? ResourceLootType { get; private set; }
+
         internal bool IsSaleStep { get; private set; }
 
         internal ITutorialStepCondition Create(TutorialStep step)
@@ -37,87 +38,94 @@ namespace Tutorial.Tutorial3D
                 return InvalidStep("Step is empty.");
             }
 
-            switch (step.Type)
+            return step.Type switch
             {
-                case TutorialStepType.ClickButton when step.Button != null && _hasUiArrow:
-                    return new TutorialButtonClickCondition(step.Button);
+                TutorialStepType.ClickButton when step.Button != null && _hasUiArrow =>
+                new TutorialButtonClickCondition(step.Button),
 
-                case TutorialStepType.ClickButton:
-                    return InvalidStep("Assign Button and UI Arrow.");
+                TutorialStepType.ClickButton =>
+                InvalidStep("Assign Button and UI Arrow."),
 
-                case TutorialStepType.ReachTarget when step.Target != null && _harvester != null:
-                    return new TutorialDistanceCondition(step.Target, step.completionDistance, _harvester);
+                TutorialStepType.ReachTarget when step.Target != null && _harvester != null =>
+                new TutorialDistanceCondition(step.Target, step.completionDistance, _harvester),
 
-                case TutorialStepType.ReachTarget:
-                    return InvalidStep("Assign a target Transform and Harvester.");
+                TutorialStepType.ReachTarget =>
+                InvalidStep("Assign a target Transform and Harvester."),
 
-                case TutorialStepType.CollectResource:
-                    return CreateCollectionCondition(step);
+                TutorialStepType.CollectResource =>
+                CreateCollectionCondition(step),
 
-                case TutorialStepType.HaveResource:
-                    return CreateInventoryCondition(step);
+                TutorialStepType.HaveResource =>
+                CreateInventoryCondition(step),
 
-                case TutorialStepType.BuildStructure when step.FindTargetComponent<UnloadZone>() is UnloadZone zone:
-                    return new TutorialUnloadZoneBuiltCondition(zone);
+                TutorialStepType.BuildStructure when step.FindTargetComponent<UnloadZone>() is UnloadZone zone =>
+                new TutorialUnloadZoneBuiltCondition(zone),
 
-                case TutorialStepType.BuildStructure:
-                    return InvalidStep("Target must reference the building UnloadZone.");
+                TutorialStepType.BuildStructure =>
+                InvalidStep("Target must reference the building UnloadZone."),
 
-                case TutorialStepType.SellResource:
-                    return CreateSaleCondition(step);
+                TutorialStepType.SellResource =>
+                CreateSaleCondition(step),
 
-                case TutorialStepType.ObjectiveWithBalance:
-                    return CreateBalanceCondition(step);
+                TutorialStepType.ObjectiveWithBalance =>
+                CreateBalanceCondition(step),
 
-                case TutorialStepType.CompleteObjective:
-                    return CreateObjectiveCondition(step);
+                TutorialStepType.CompleteObjective =>
+                CreateObjectiveCondition(step),
 
-                case TutorialStepType.DestroyResource when step.FindTargetComponent<Resource>() is Resource resource:
-                    return new TutorialResourceDestroyedCondition(resource);
+                TutorialStepType.DestroyResource when step.FindTargetComponent<Resource>() is Resource resource =>
+                new TutorialResourceDestroyedCondition(resource),
 
-                case TutorialStepType.DestroyResource:
-                    return InvalidStep("Target must reference a Resource.");
+                TutorialStepType.DestroyResource =>
+                InvalidStep("Target must reference a Resource."),
 
-                case TutorialStepType.ImproveBuilding:
-                    return CreateImprovementCondition(step);
+                TutorialStepType.ImproveBuilding =>
+                CreateImprovementCondition(step),
 
-                case TutorialStepType.LightBonfire:
-                    return CreateBonfireCondition(step);
+                TutorialStepType.LightBonfire =>
+                CreateBonfireCondition(step),
 
-                default:
-                    return InvalidStep("Choose a step type in the Inspector.");
-            }
+                _ =>
+                InvalidStep("Choose a step type in the Inspector."),
+            };
         }
 
         private ITutorialStepCondition CreateCollectionCondition(TutorialStep step)
         {
             Collector collector = GetCollector();
+
             if (collector == null)
             {
                 return InvalidStep("Player Collector is missing.");
             }
 
             ResourceLootType = step.CollectionLootType;
+
             return new TutorialCollectionCondition(collector, step.CollectionLootType, step.RequiredCollectionAmount);
         }
 
         private ITutorialStepCondition CreateInventoryCondition(TutorialStep step)
         {
             Collector collector = GetCollector();
+
             if (collector == null || collector.BackpackStacks == null)
             {
                 return InvalidStep("Player Backpack is missing.");
             }
 
             ResourceLootType = step.InventoryLootType;
+
             return new TutorialInventoryCondition(collector.BackpackStacks, step.InventoryLootType, step.RequiredInventoryAmount);
         }
 
         private ITutorialStepCondition CreateSaleCondition(TutorialStep step)
         {
             UnloadZone zone = step.FindTargetComponent<UnloadZone>();
+
             Trader trader = zone != null ? zone.BuiltTrader : step.FindTargetComponent<Trader>();
+
             Collector collector = GetCollector();
+
             if (zone == null && trader == null)
             {
                 return InvalidStep("Target must reference a Trader or its building UnloadZone.");
@@ -129,6 +137,7 @@ namespace Tutorial.Tutorial3D
             }
 
             IsSaleStep = true;
+
             return new TutorialSaleCondition(trader, collector.BackpackStacks, step.SaleLootType, step.RequiredSaleAmount, zone);
         }
 
@@ -150,6 +159,7 @@ namespace Tutorial.Tutorial3D
             }
 
             UpgradableBuilding building = step.FindTargetComponent<UpgradableBuilding>();
+
             if (building != null)
             {
                 return new TutorialBuildingImproved(building);
@@ -166,6 +176,7 @@ namespace Tutorial.Tutorial3D
             }
 
             CampfireResourceTaker campfire = step.FindTargetComponent<CampfireResourceTaker>();
+
             if (campfire != null)
             {
                 return new TutorialBonfireLitCondition(campfire);
@@ -179,6 +190,7 @@ namespace Tutorial.Tutorial3D
             if (_objectivesTracker != null && !string.IsNullOrWhiteSpace(step.ObjectiveId))
             {
                 _objectivesTracker.Initialize();
+
                 foreach (LevelObjectiveState objective in _objectivesTracker.Objectives)
                 {
                     if (objective.Definition.Id == step.ObjectiveId)
@@ -187,7 +199,9 @@ namespace Tutorial.Tutorial3D
                         {
                             ResourceLootType = objective.Definition.LootType;
                         }
+
                         IsSaleStep = objective.Definition.Type == LevelObjectiveType.SellResource;
+
                         return new TutorialObjectiveCondition(objective);
                     }
                 }
@@ -204,6 +218,7 @@ namespace Tutorial.Tutorial3D
         private ITutorialStepCondition InvalidStep(string message)
         {
             _reportError(message);
+
             return null;
         }
     }

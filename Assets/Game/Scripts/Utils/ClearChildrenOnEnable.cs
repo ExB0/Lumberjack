@@ -14,9 +14,9 @@ namespace Utils
 
         public enum ActionType
         {
-            Destroy,    
-            Deactivate, 
-            Detach      
+            Destroy,
+            Deactivate,
+            Detach
         }
 
         private void OnEnable()

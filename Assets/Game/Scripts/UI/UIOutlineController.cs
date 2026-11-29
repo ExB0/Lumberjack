@@ -13,9 +13,7 @@ namespace UI
         private static readonly int s_outlineIntensityId = Shader.PropertyToID("_OutlineIntensity");
 
         [SerializeField] private Color _outlineColor = new (1f, 0.84f, 0f, 1f);
-
         [SerializeField] private float _outlineWidth = 3f;
-
         [SerializeField] private float _fadeSpeed = 10f;
 
         private Image _image;

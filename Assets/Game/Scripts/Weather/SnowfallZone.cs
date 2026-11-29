@@ -22,25 +22,28 @@ namespace Weather
 
         private void Awake()
         {
-            if (_target != null && _particles != null)
+            if (_target == null && _particles == null)
             {
+                Debug.LogError("SnowfallZone requires a target and a Particle System.", this);
+                enabled = false;
+
                 return;
             }
-
-            Debug.LogError("SnowfallZone requires a target and a Particle System.", this);
-            enabled = false;
         }
 
         private void OnEnable()
         {
             _hasPreviousTarget = false;
+
             if (_particles == null)
             {
                 return;
             }
 
             var emission = _particles.emission;
+
             emission.rateOverTime = 0f;
+
             _particles.Stop(false, ParticleSystemStopBehavior.StopEmittingAndClear);
         }
 
@@ -52,24 +55,53 @@ namespace Weather
             }
 
             Vector3 position = _target.position;
-            // Teleports must not leave a distant trail, or carry snow to another island.
-            if (_hasPreviousTarget && (position - _previousTarget).sqrMagnitude > TeleportDistance * TeleportDistance)
+
+            UpdateTargetTracking(position);
+            UpdateTransform(position);
+            UpdateEmission(position);
+        }
+
+        private void UpdateTargetTracking(Vector3 position)
+        {
+            if (_hasPreviousTarget &&
+                (position - _previousTarget).sqrMagnitude > TeleportDistance * TeleportDistance)
             {
                 _particles.Clear(false);
             }
 
             _previousTarget = position;
             _hasPreviousTarget = true;
-            transform.position = position + Vector3.up * _heightAbovePlayer;
+        }
 
-            Vector2 delta = new Vector2(
-                (position.x - _biomeCenter.x) / Mathf.Max(1f, _biomeRadii.x),
-                (position.z - _biomeCenter.y) / Mathf.Max(1f, _biomeRadii.y));
-            float intensity = 1f - Mathf.SmoothStep(0f, 1f,
-                Mathf.InverseLerp(1f - _edgeFade, OuterFadeRadius, delta.magnitude));
+        private void UpdateTransform(Vector3 position)
+        {
+            transform.position = position + Vector3.up * _heightAbovePlayer;
+        }
+
+        private void UpdateEmission(Vector3 position)
+        {
+            float intensity = CalculateIntensity(position);
 
             var emission = _particles.emission;
             emission.rateOverTime = _emissionRate * intensity;
+
+            UpdateParticlePlayback(intensity);
+        }
+
+        private float CalculateIntensity(Vector3 position)
+        {
+            Vector2 delta = new Vector2(
+                (position.x - _biomeCenter.x) / Mathf.Max(1f, _biomeRadii.x),
+                (position.z - _biomeCenter.y) / Mathf.Max(1f, _biomeRadii.y));
+
+            return 1f - Mathf.SmoothStep(
+                0f,
+                1f,
+                Mathf.InverseLerp(1f - _edgeFade, OuterFadeRadius, delta.magnitude));
+        }
+
+        private void UpdateParticlePlayback(float intensity)
+        {
             if (intensity > 0f)
             {
                 if (!_particles.isPlaying)
@@ -86,6 +118,7 @@ namespace Weather
         private void OnDisable()
         {
             _hasPreviousTarget = false;
+
             if (_particles != null)
             {
                 _particles.Stop(false, ParticleSystemStopBehavior.StopEmittingAndClear);

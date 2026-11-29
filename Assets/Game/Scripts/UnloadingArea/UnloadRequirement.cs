@@ -1,4 +1,3 @@
-
 using Loot;
 using System;
 using UnityEngine;
@@ -16,9 +15,14 @@ namespace UnloadingArea
             _requiredAmount = amountToTake;
         }
 
-        public int RequiredAmount => _requiredAmount;
+        public int RequiredAmount => 
+            _requiredAmount;
+
         public int UnloadedAmount { get; private set; }
-        public override bool IsComplete => UnloadedAmount >= _requiredAmount;
+
+        public override bool IsComplete => UnloadedAmount >= 
+            _requiredAmount;
+
         public override int Remaining => CalculateRemaining();
 
         public override void Reset()

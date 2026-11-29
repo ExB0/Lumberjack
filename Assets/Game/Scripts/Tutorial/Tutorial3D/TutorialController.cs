@@ -14,26 +14,20 @@ namespace Tutorial.Tutorial3D
         private const float ResourceSearchInterval = .25f;
 
         [SerializeField] private Harvester _harvester;
-
         [SerializeField] private LevelObjectivesTracker _objectivesTracker;
-
         [SerializeField] private ArrowLine _arrow;
-
         [SerializeField] private TutorialUIArrow _uiArrow;
-
         [SerializeField] private TutorialButtonFocus _buttonFocus;
-
         [SerializeField] private TutorialStep[] _steps;
-
         [SerializeField] private bool _startOnAwake = true;
 
-        private PlayerWallet _balanceWallet;
         private int _currentStepIndex = -1;
-        private ITutorialStepCondition _currentCondition;
-        private Loot.LootType? _resourceLootType;
         private bool _isSaleStep;
-        private Resource _guidedResource;
         private float _nextResourceSearch;
+        private Loot.LootType? _resourceLootType;
+        private ITutorialStepCondition _currentCondition;
+        private Resource _guidedResource;
+        private PlayerWallet _balanceWallet;
 
         public event Action Completed;
 
@@ -50,10 +44,12 @@ namespace Tutorial.Tutorial3D
             {
                 _arrow.Hide();
             }
+
             if (_uiArrow != null)
             {
                 _uiArrow.Hide();
             }
+
             if (_buttonFocus != null)
             {
                 _buttonFocus.Hide();
@@ -156,8 +152,11 @@ namespace Tutorial.Tutorial3D
             _resourceLootType = null;
             _guidedResource = null;
             _nextResourceSearch = 0;
+
             var factory = new TutorialConditionFactory(_harvester, _objectivesTracker, _uiArrow != null, ReportInvalidStep);
+
             _currentCondition = factory.Create(step);
+
             if (_currentCondition == null)
             {
                 _currentStepIndex = -1;
@@ -167,6 +166,7 @@ namespace Tutorial.Tutorial3D
 
             _resourceLootType = factory.ResourceLootType;
             _isSaleStep = factory.IsSaleStep;
+
             if (step.Type == TutorialStepType.ObjectiveWithBalance)
             {
                 _balanceWallet = step.Wallet;
@@ -184,6 +184,7 @@ namespace Tutorial.Tutorial3D
                 {
                     _buttonFocus.Show(step.Button.transform as RectTransform);
                 }
+
                 if (_uiArrow != null)
                 {
                     _uiArrow.SetTarget(step.Button.transform as RectTransform);
@@ -210,6 +211,7 @@ namespace Tutorial.Tutorial3D
             if (_resourceLootType.HasValue && CanShowWorldArrow)
             {
                 _guidedResource = step.FindTargetComponent<Resource>();
+
                 if (_guidedResource != null && _guidedResource.IsAvailable)
                 {
                     _arrow?.SetTarget(_guidedResource.transform);
@@ -225,6 +227,7 @@ namespace Tutorial.Tutorial3D
             {
                 return;
             }
+
             TutorialStep step = _steps[_currentStepIndex];
             UnloadZone zone = step.FindTargetComponent<UnloadZone>();
             Trader trader = zone != null ? zone.BuiltTrader : step.FindTargetComponent<Trader>();
@@ -237,11 +240,13 @@ namespace Tutorial.Tutorial3D
             {
                 return;
             }
+
             if (!CanShowWorldArrow || (_currentCondition != null && _currentCondition.IsComplete))
             {
                 _arrow.Hide();
                 return;
             }
+
             if (_guidedResource != null && _guidedResource.IsAvailable)
             {
                 return;
@@ -249,13 +254,16 @@ namespace Tutorial.Tutorial3D
 
             _arrow.Hide();
             _guidedResource = null;
+
             if (Time.unscaledTime < _nextResourceSearch)
             {
                 return;
             }
+
             _nextResourceSearch = Time.unscaledTime + ResourceSearchInterval;
             Vector3 origin = _harvester != null ? _harvester.transform.position : transform.position;
             float nearest = float.PositiveInfinity;
+
             foreach (var candidate in FindObjectsOfType<Resource>())
             {
                 if (candidate.gameObject.scene != gameObject.scene || !candidate.IsAvailable ||
@@ -265,10 +273,12 @@ namespace Tutorial.Tutorial3D
                 }
 
                 float distance = (candidate.transform.position - origin).sqrMagnitude;
+
                 if (distance >= nearest)
                 {
                     continue;
                 }
+
                 nearest = distance;
                 _guidedResource = candidate;
             }
@@ -290,6 +300,7 @@ namespace Tutorial.Tutorial3D
             {
                 _arrow.gameObject.SetActive(false);
             }
+
             if (_uiArrow != null)
             {
                 _uiArrow.Hide();
@@ -306,6 +317,7 @@ namespace Tutorial.Tutorial3D
             }
 
             _balanceWallet = null;
+
             if (_buttonFocus != null)
             {
                 _buttonFocus.Hide();
