@@ -13,43 +13,18 @@ namespace NPC
         private const string Spin01 = "Spin01";
         private const string Spin02 = "Spin02";
 
-        [Header("General")]
         [SerializeField] private Animator _animator;
-
         [SerializeField] private IceSkatingPoint[] _pathPoints;
-
-        [Header("Movement Settings")]
-        [Tooltip("Максимальная скорость движения")]
         [SerializeField, Min(0.1f)] private float _maxSpeed = 8f;
-
-        [Tooltip("Время поворота в сторону цели")]
         [SerializeField, Min(0.1f)] private float _turnDuration = 0.8f;
-
-        [Tooltip("Минимальное расстояние до точки прибытия")]
         [SerializeField, Min(0.01f)] private float _arrivalThreshold = 0.2f;
-
-        [Tooltip("Задержка при отсутствии свободных точек")]
         [SerializeField, Min(0.1f)] private float _retryDelay = 0.5f;
-
-        [Header("Spin Settings")]
-        [Tooltip("Скорость вращения в градусах в секунду")]
         [SerializeField, Min(1f)] private float _spinSpeed = 360f;
-
-        [Tooltip("Время подготовки к пируэту")]
         [SerializeField, Min(0f)] private float _spinBeginTime = 0.7f;
-
-        [Tooltip("Продолжительность пируэта")]
         [SerializeField, Min(0.1f)] private float _spinDuration = 3f;
-
-        [Tooltip("Пауза после пируэта")]
         [SerializeField, Min(0f)] private float _spinStopTime = 0.5f;
-
-        [Tooltip("Вероятность выполнения пируэта")]
         [SerializeField, Range(0f, 1f)] private float _spinChance = 0.7f;
-
-        [Header("Ease Settings")]
         [SerializeField] private Ease _moveEase = Ease.InOutQuad;
-
         [SerializeField] private Ease _turnEase = Ease.OutQuad;
 
         private int _currentPointIndex;
@@ -139,9 +114,7 @@ namespace NPC
 
                 yield return MoveToTarget(targetPosition);
 
-                _currentPointIndex = System.Array.IndexOf(
-                    _pathPoints,
-                    _targetPoint);
+                _currentPointIndex = System.Array.IndexOf(_pathPoints, _targetPoint);
 
                 if (_isSpinTarget)
                 {
@@ -201,9 +174,7 @@ namespace NPC
             Vector3 direction = targetPosition - transform.position;
             direction.y = 0f;
 
-            float distance = Vector3.Distance(
-                transform.position,
-                targetPosition);
+            float distance = Vector3.Distance(transform.position, targetPosition);
 
             if (distance <= _arrivalThreshold)
             {
@@ -235,8 +206,7 @@ namespace NPC
 
         private IEnumerator PerformSpin()
         {
-            _activeSpinParameter =
-                Random.value > 0.5f ? Spin01 : Spin02;
+            _activeSpinParameter = Random.value > 0.5f ? Spin01 : Spin02;
 
             if (_animator != null)
             {
@@ -251,10 +221,7 @@ namespace NPC
             float totalAngle = -_spinSpeed * _spinDuration;
 
             _spinTween = transform
-                .DORotate(
-                    new Vector3(0f, totalAngle, 0f),
-                    _spinDuration,
-                    RotateMode.FastBeyond360)
+                .DORotate(new Vector3(0f, totalAngle, 0f), _spinDuration, RotateMode.FastBeyond360)
                 .SetRelative(true)
                 .SetEase(Ease.Linear)
                 .SetLink(gameObject);

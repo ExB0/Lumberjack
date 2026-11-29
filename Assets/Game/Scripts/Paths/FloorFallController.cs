@@ -11,43 +11,18 @@ namespace Paths
         private const float MinimumFallDistance = 0.0001f;
         private const float ImpactParticleLifetime = 0.5f;
 
-        [Header("Настройки анимации")]
         [SerializeField] private float _fallDelay = 0.1f;
-
         [SerializeField] private float _liftHeight = 2f;
-
-        [Header("Падение")]
-        [Tooltip("Ускорение падения. Больше = быстрее разгоняется. 9.81 = реальная гравитация")]
         [SerializeField] private float _gravity = 30f;
-
-        [Tooltip("Максимальная скорость падения")]
         [SerializeField] private float _maxFallSpeed = 40f;
-
-        [Header("Резкая остановка (impact)")]
-        [Tooltip("Небольшое проседание вниз при ударе")]
         [SerializeField] private float _impactSquash = 0.08f;
-
-        [Tooltip("Длительность проседания и возврата")]
         [SerializeField] private float _impactDuration = 0.12f;
-
-        [Header("Вращение при падении")]
         [SerializeField] private bool _addRotation = true;
-
         [SerializeField] private Vector3 _rotationSpeed = new(45f, 90f, 30f);
-
-        [Header("Частицы")]
         [SerializeField] private ParticleSystem _landParticlesPrefab;
-
-        [Header("Позиционирование частиц (локально к сегменту)")]
-        [Tooltip("Локальная позиция частиц относительно сегмента")]
         [SerializeField] private Vector3 _particleLocalPosition = new(-1.6f, -0.8f, -1.6f);
-
-        [Tooltip("Локальный поворот частиц относительно сегмента")]
         [SerializeField] private Vector3 _particleLocalRotation = new(0f, 90f, 0f);
-
-        [Tooltip("Локальный масштаб частиц")]
         [SerializeField] private Vector3 _particleLocalScale = Vector3.one;
-
         [SerializeField] private GameObject _navigationBlocker;
 
         private WaitForSeconds _fallDelayWait;
@@ -85,6 +60,7 @@ namespace Paths
             Gizmos.color = Color.yellow;
 
             Segment[] foundSegments = GetComponentsInChildren<Segment>(true);
+
             foreach (Segment segment in foundSegments)
             {
                 if (segment == null)
@@ -125,29 +101,8 @@ namespace Paths
             {
                 return;
             }
+
             StartCoroutine(FallSequence());
-        }
-
-        public void ResetAll()
-        {
-            StopAllCoroutines();
-            _isPlaying = false;
-            _remainingLandings = 0;
-            if (_navigationBlocker != null)
-            {
-                _navigationBlocker.SetActive(true);
-            }
-
-            foreach (Segment segment in _segments)
-            {
-                if (segment == null)
-                {
-                    continue;
-                }
-
-                segment.gameObject.SetActive(false);
-                segment.transform.SetPositionAndRotation(_startPositions[segment] + Vector3.up * _liftHeight, _startRotations[segment]);
-            }
         }
 
         private IEnumerator FallSequence()
@@ -294,6 +249,7 @@ namespace Paths
             }
 
             elapsed = 0f;
+
             while (elapsed < half)
             {
                 if (segment == null)

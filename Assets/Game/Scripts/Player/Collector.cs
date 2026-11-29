@@ -12,18 +12,11 @@ namespace Player
         private readonly Queue<LootItem> _collectionQueue = new();
         private readonly HashSet<LootItem> _activeCollections = new();
 
-        [Header("Collection")]
         [SerializeField] private LayerMask _layerMask = ~0;
-
         [SerializeField] private bool _automaticPickup = true;
-
         [SerializeField] private float _collectDelay = 0.05f;
-
         [SerializeField] private float _betweenItemsDelay = 0.1f;
-
-        [Header("Animation")]
         [SerializeField] private float _jumpHeight = 2f;
-
         [SerializeField] private float _duration = 0.6f;
 
         private Coroutine _collectCoroutine;
@@ -40,15 +33,14 @@ namespace Player
         {
             _backpackStacks = GetComponent<BackpackStacks>();
 
-            _collectDelayWait = new WaitForSeconds(
-                Mathf.Max(0f, _collectDelay));
+            _collectDelayWait = new WaitForSeconds(Mathf.Max(0f, _collectDelay));
 
-            _betweenItemsDelayWait = new WaitForSeconds(
-                Mathf.Max(0f, _betweenItemsDelay));
+            _betweenItemsDelayWait = new WaitForSeconds(Mathf.Max(0f, _betweenItemsDelay));
         }
 
         private void OnDisable()
-        {    CancelPendingCollections();
+        {
+            CancelPendingCollections();
         }
 
         private void OnTriggerEnter(Collider other)
@@ -68,10 +60,7 @@ namespace Player
 
         public void RequestCollection(LootItem item)
         {
-            if (!isActiveAndEnabled ||
-                item == null ||
-                !item.IsAvailable ||
-                _collectionQueue.Contains(item))
+            if (!isActiveAndEnabled || item == null || !item.IsAvailable || _collectionQueue.Contains(item))
             {
                 return;
             }
@@ -84,15 +73,10 @@ namespace Player
             }
         }
 
-        
-        public bool TryCollect(
-            LootItem item,
-            Action<bool> onCompleted = null)
+
+        public bool TryCollect(LootItem item, Action<bool> onCompleted = null)
         {
-            if (!isActiveAndEnabled ||
-                _isCancelling ||
-                _backpackStacks == null ||
-                item == null)
+            if (!isActiveAndEnabled || _isCancelling || _backpackStacks == null || item == null)
             {
                 onCompleted?.Invoke(false);
                 return false;
@@ -100,17 +84,13 @@ namespace Player
 
             LootType lootType = item.LootType;
 
-            if (!_backpackStacks.CanFit(
-                    lootType,
-                    item.Amount) ||
-                !item.TryClaim(this))
+            if (!_backpackStacks.CanFit(lootType, item.Amount) || !item.TryClaim(this))
             {
                 onCompleted?.Invoke(false);
                 return false;
             }
 
-            ResourceStack stack =
-                _backpackStacks.GetOrCreateStack(lootType);
+            ResourceStack stack = _backpackStacks.GetOrCreateStack(lootType);
 
             Vector3 groundPosition = item.transform.position;
 
@@ -118,6 +98,7 @@ namespace Player
                 stack.GetNextLocalPosition(item);
 
             stack.BeginCollection(item);
+
             _activeCollections.Add(item);
 
             item.StopLevitating();
@@ -139,7 +120,7 @@ namespace Player
             return true;
         }
 
-        
+
         public void CancelPendingCollections()
         {
             if (_isCancelling)
@@ -158,7 +139,7 @@ namespace Player
                 }
 
                 _collectionQueue.Clear();
-                
+
                 var items = new List<LootItem>(_activeCollections);
 
                 foreach (LootItem item in items)
@@ -176,7 +157,7 @@ namespace Player
             }
         }
 
-        
+
         private void TryQueue(Collider other)
         {
             if (!_automaticPickup || _isCancelling)
@@ -184,8 +165,7 @@ namespace Player
                 return;
             }
 
-            bool isLayerAllowed =
-                (_layerMask.value & (1 << other.gameObject.layer)) != 0;
+            bool isLayerAllowed = (_layerMask.value & (1 << other.gameObject.layer)) != 0;
 
             if (!isLayerAllowed)
             {
@@ -223,7 +203,7 @@ namespace Player
             _collectCoroutine = null;
         }
 
-        
+
         private void OnCollectionCompleted(
             LootItem item,
             ResourceStack stack,

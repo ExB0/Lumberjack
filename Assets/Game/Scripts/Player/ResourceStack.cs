@@ -13,7 +13,11 @@ namespace Player
         [SerializeField] private float _width = 0.5f;
         [SerializeField] private int _maxVisibleItems = 10;
 
-        public float Width => _width;
+        public float Width =>
+            _width;
+
+        public bool IsEmpty =>
+            Count == 0 && _incomingItems.Count == 0;
 
         public int Count
         {
@@ -23,8 +27,6 @@ namespace Player
                 return _items.Count;
             }
         }
-
-        public bool IsEmpty => Count == 0 && _incomingItems.Count == 0;
 
         public int Amount
         {
@@ -42,15 +44,15 @@ namespace Player
                 return totalAmount;
             }
         }
-        
+
         public int OccupiedAmount
         {
             get
             {
                 RemoveMissingItems();
-        
+
                 long amount = 0;
-        
+
                 foreach (LootItem item in _items)
                 {
                     amount += item.Amount;
@@ -63,15 +65,11 @@ namespace Player
                         amount += item.Amount;
                     }
                 }
-        
+
                 return (int)System.Math.Min(amount, int.MaxValue);
             }
         }
 
-        /// <summary>
-        /// Сколько из этого стека можно потратить прямо сейчас. Предметы,
-        /// которые уже забрал сборщик, не считаются.
-        /// </summary>
         public int AvailableAmount
         {
             get
@@ -110,6 +108,7 @@ namespace Player
             if (item != null)
             {
                 _incomingItems.Remove(item);
+
                 RemoveMissingItems();
             }
         }

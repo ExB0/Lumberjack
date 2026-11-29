@@ -12,13 +12,11 @@ namespace Movement
         private const float InitialNavMeshSearchRadius = 5f;
         private const float FacingDirectionThresholdSquared = 0.01f;
         private const float RecoveryNavMeshSearchRadius = 2f;
-
         private const string WalkStateName = "HumanF@Walk01_Forward";
         private const string IdleStateName = "HumanM@Idle01";
         private const float ArrivalThreshold = 0.1f;
         private const float DurationAnimationMixing = 0.2f;
 
-        [Header("Настройки поворота")]
         [SerializeField] private float _rotationDuration = 0.3f;
 
         private Animator _animator;
@@ -40,10 +38,12 @@ namespace Movement
         public void WarpToNavMesh()
         {
             _agent.enabled = false;
+
             if (NavMesh.SamplePosition(transform.position, out NavMeshHit hit, InitialNavMeshSearchRadius, NavMesh.AllAreas))
             {
                 transform.position = hit.position;
             }
+
             _agent.enabled = true;
         }
 
@@ -63,13 +63,16 @@ namespace Movement
             }
 
             BeginWalking(targetPosition);
+
             yield return _destinationReached;
+
             StopWalking();
         }
 
         public IEnumerator RotateTo(Quaternion targetRotation)
         {
-            transform.DOKill(); 
+            transform.DOKill();
+
             yield return transform.DORotateQuaternion(targetRotation, _rotationDuration)
                 .SetEase(Ease.InOutQuad)
                 .WaitForCompletion();
@@ -78,6 +81,7 @@ namespace Movement
         public void StopMovement()
         {
             transform.DOKill();
+
             if (_isWalking)
             {
                 StopWalking();

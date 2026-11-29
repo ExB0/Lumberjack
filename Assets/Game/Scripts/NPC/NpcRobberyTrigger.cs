@@ -11,15 +11,9 @@ namespace NPC
 {
     public class NpcRobberyTrigger : MonoBehaviour
     {
-        [Header("UI Elements")]
-        [Tooltip("Панель с текстом, которая будет появляться")]
         [SerializeField] private CanvasGroup _panelCanvasGroup;
         [SerializeField] private LevelObjectiveTarget _target;
-
-        [Tooltip("Белый экран на весь экран для эффекта 'просветления'")]
         [SerializeField] private Image _whiteFlashScreen;
-
-        [Header("Settings")]
         [SerializeField] private float _fadeDuration = 0.5f;
         [SerializeField] private float _flashDuration = 1f;
         [SerializeField] private float _waitBeforeAction = 1.5f;
@@ -46,14 +40,6 @@ namespace NPC
             {
                 _whiteFlashScreen.color = new Color(1, 1, 1, 0);
             }
-        }
-
-        private void OnEnable()
-        {
-            //if (YG2.saves.QuestCompleted)
-            //{
-            //    _target.gameObject.SetActive(false);
-            //}
         }
 
         private void OnTriggerEnter(Collider other)
@@ -100,6 +86,7 @@ namespace NPC
             yield return _waitBeforeActionWait;
 
             int allMoney = wallet.Money;
+
             if (allMoney > 0)
             {
                 wallet.TrySpend(allMoney);
@@ -108,6 +95,7 @@ namespace NPC
             if (_whiteFlashScreen != null)
             {
                 _whiteFlashScreen.gameObject.SetActive(true);
+
                 yield return _whiteFlashScreen.DOFade(1f, _flashDuration).WaitForCompletion();
 
                 if (_npcObject != null)
@@ -116,6 +104,7 @@ namespace NPC
                 }
 
                 yield return _whiteFlashScreen.DOFade(0f, _flashDuration).WaitForCompletion();
+
                 _whiteFlashScreen.gameObject.SetActive(false);
             }
             else

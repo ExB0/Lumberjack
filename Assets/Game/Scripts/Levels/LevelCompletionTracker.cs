@@ -31,6 +31,7 @@ namespace Levels
         private void Awake()
         {
             _unloadZones = GetComponentsInChildren<UnloadZone>(true);
+
             if (_objectivesTracker == null)
             {
                 _objectivesTracker = GetComponent<LevelObjectivesTracker>();
@@ -104,9 +105,7 @@ namespace Levels
 
             _completedCount++;
 
-            int requiredCount = Mathf.Max(
-                MinimumRequiredCount,
-                _requiredCount);
+            int requiredCount = Mathf.Max(MinimumRequiredCount, _requiredCount);
 
             if (_completedCount < requiredCount)
             {
@@ -149,6 +148,7 @@ namespace Levels
         {
             int speedBonus = Mathf.FloorToInt(
                 MaximumSpeedBonus / (1f + Time.timeSinceLevelLoad / SpeedBonusReferenceSeconds));
+
             int score = (int)Math.Min((long)level.CompletionScore + speedBonus, int.MaxValue);
 
             _isCompleted = true;

@@ -49,6 +49,7 @@ namespace Room
             {
                 return;
             }
+
             _isSearching = true;
 
             _roomCamera.gameObject.SetActive(true);
@@ -68,6 +69,7 @@ namespace Room
         private IEnumerator EndSearchRoutine()
         {
             yield return _searchCompletionDelay;
+
             EndSearch();
         }
 

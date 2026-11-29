@@ -6,13 +6,9 @@ namespace Loot
     {
         private const int DefaultAmount = 1;
 
-        [Header("Configs")]
         [SerializeField] private LootSpawnConfig[] _configs;
 
-        public LootItem Spawn(
-            LootType lootType,
-            Vector3 position,
-            int amount = DefaultAmount)
+        public LootItem Spawn(LootType lootType, Vector3 position, int amount = DefaultAmount)
         {
             if (amount <= 0)
             {
@@ -33,17 +29,6 @@ namespace Loot
             lootItem.Initialize(lootType, amount);
 
             return lootItem;
-        }
-
-        public void SpawnManyAround(
-            LootType lootType,
-            Vector3 center,
-            int count,
-            int amountPerItem,
-            float radius,
-            float height)
-        {
-            SpawnManyAround(lootType, center, count, amountPerItem, radius, height, null);
         }
 
         public void SpawnManyAround(
@@ -85,6 +70,7 @@ namespace Loot
                 {
                     continue;
                 }
+
                 if (config.LootType == lootType)
                 {
                     return config.Prefab;
@@ -94,10 +80,7 @@ namespace Loot
             return null;
         }
 
-        private Vector3 GetRandomPositionAround(
-            Vector3 center,
-            float radius,
-            float height)
+        private Vector3 GetRandomPositionAround(Vector3 center, float radius, float height)
         {
             float spawnRadius = Mathf.Max(0f, radius);
 

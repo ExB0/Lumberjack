@@ -13,11 +13,7 @@ namespace Interactables
     {
         private const float MinimumTransferDelay = 0.01f;
 
-        [Header("Visuals")]
-        [Tooltip("Партикал, который зажжется после завершения разгрузки")]
         [SerializeField] private ParticleSystem _collectParticle;
-
-        [Tooltip("Компонент для отображения текста требований (вешаем на объект с текстом)")]
         [SerializeField] private UnloadRequirementView _view;
 
         private UnloadingAreaImpacter _player;
@@ -52,9 +48,11 @@ namespace Interactables
             _collectParticle.gameObject.SetActive(false);
         }
 
-        private void OnTriggerEnter(Collider other) => TryStartUnloading(other);
+        private void OnTriggerEnter(Collider other) => 
+            TryStartUnloading(other);
 
-        private void OnTriggerStay(Collider other) => TryStartUnloading(other);
+        private void OnTriggerStay(Collider other) => 
+            TryStartUnloading(other);
 
         private void OnTriggerExit(Collider other)
         {

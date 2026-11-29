@@ -7,17 +7,9 @@ namespace Paths
         private const int RectangleSideCount = 4;
         private const int MaxRejectionAttempts = 32;
 
-        [Header("Область спавна частиц (прямоугольник)")]
-        [Tooltip("Смещение центра области относительно сегмента (локально)")]
         [SerializeField] private Vector3 _spawnOffset = Vector3.zero;
-
-        [Tooltip("Внешний размер прямоугольника: X = ширина, Y = длина (по осям X и Z)")]
         [SerializeField] private Vector2 _outerSize = new(3f, 3f);
-
-        [Tooltip("Внутренний размер прямоугольника: X = ширина, Y = длина. Ближе частицы не спавнятся")]
         [SerializeField] private Vector2 _innerSize = new(1f, 1f);
-
-        [Tooltip("Разброс по высоте (Y)")]
         [SerializeField, Min(0f)] private float _heightScatter = 0.2f;
 
         private enum RectSide
@@ -32,10 +24,7 @@ namespace Paths
         {
             Vector2 point = GetRandomPointInRectRing(_innerSize, _outerSize);
 
-            Vector3 localOffset = new(
-                point.x,
-                GetRandomHeight(),
-                point.y);
+            Vector3 localOffset = new(point.x, GetRandomHeight(), point.y);
 
             return transform.TransformPoint(_spawnOffset + localOffset);
         }
@@ -81,20 +70,19 @@ namespace Paths
             float tX = Random.Range(-halfSize.x, halfSize.x);
             float tY = Random.Range(-halfSize.y, halfSize.y);
 
-            switch (side)
+            return side switch
             {
-                case RectSide.Top:
-                    return new Vector2(tX, halfSize.y);
+                RectSide.Top =>
+                new Vector2(tX, halfSize.y),
 
-                case RectSide.Bottom:
-                    return new Vector2(tX, -halfSize.y);
+                RectSide.Bottom =>
+                new Vector2(tX, -halfSize.y),
 
-                case RectSide.Right:
-                    return new Vector2(halfSize.x, tY);
+                RectSide.Right =>
+                new Vector2(halfSize.x, tY),
 
-                default:
-                    return new Vector2(-halfSize.x, tY);
-            }
+                _ => new Vector2(-halfSize.x, tY),
+            };
         }
 
         private static RectSide GetRandomRectSide()
@@ -104,9 +92,7 @@ namespace Paths
 
         private static Vector2 ClampInnerToOuter(Vector2 inner, Vector2 outer)
         {
-            return new Vector2(
-                Mathf.Min(inner.x, outer.x),
-                Mathf.Min(inner.y, outer.y));
+            return new Vector2(Mathf.Min(inner.x, outer.x), Mathf.Min(inner.y, outer.y));
         }
     }
 }

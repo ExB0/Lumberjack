@@ -48,18 +48,19 @@ namespace Paths
             GetComponent<NavMeshModifier>().ignoreFromBuild = true;
 
             SetCollisionEnabled(false);
+
             gameObject.SetActive(false);
 
             Sequence sequence = DOTween.Sequence();
 
-            sequence.AppendCallback(() => gameObject.SetActive(true));
+            sequence.AppendCallback(() => 
+            gameObject.SetActive(true));
 
-            sequence.Append(
-                transform.DOMove(target, fallDuration)
+            sequence.Append(transform.DOMove(target, fallDuration)
                     .SetEase(softLanding ? Ease.OutCubic : Ease.InQuad));
 
-            sequence.AppendCallback(
-                () => SpawnEffect(landingEffect, target));
+            sequence.AppendCallback(() => 
+            SpawnEffect(landingEffect, target));
 
             if (softLanding)
             {
@@ -69,8 +70,7 @@ namespace Paths
 
             Vector3 bounceTarget = target + Vector3.up * _bounceHeight;
 
-            sequence.Append(
-                transform.DOMove(bounceTarget, _bounceDuration)
+            sequence.Append(transform.DOMove(bounceTarget, _bounceDuration)
                     .SetLoops(BounceLoopCount, LoopType.Yoyo));
 
             sequence.AppendCallback(OnLanded);
@@ -100,6 +100,7 @@ namespace Paths
         private void SetCollisionEnabled(bool value)
         {
             _surface.enabled = value;
+
             if (_landingColliders == null)
             {
                 return;
@@ -118,6 +119,7 @@ namespace Paths
         {
             SetCollisionEnabled(true);
             GetComponent<NavMeshModifier>().ignoreFromBuild = !_includeInNavigation;
+
             if (_landingClip != null && SoundManager.Instance != null)
             {
                 SoundManager.Instance.PlayHitSound(_landingClip);

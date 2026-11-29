@@ -11,28 +11,11 @@ namespace Paths
         private const float MaximumParticleScale = 1.2f;
         private const float ParticleCleanupPadding = 0.1f;
 
-        [Header("Пул частиц")]
-        [Tooltip("Ссылка на компонент ParticlePool (на этом же или на отдельном GameObject).")]
         [SerializeField] private Sprinkler _particlePool;
-
-        [Header("Количество за спавн")]
-        [Tooltip("Сколько ParticleSystem-инстансов спавнить за одно событие")]
         [SerializeField, Min(1)] private int _particlesPerBurst = 3;
-
-        [Tooltip("Случайное количество (от 1 до _particlesPerBurst). " +
-                 "Если выключено — всегда ровно _particlesPerBurst.")]
         [SerializeField] private bool _randomizeParticlesPerBurst = false;
-
-        [Tooltip("Задержка между спавном каждого следующего инстанса (0 = все сразу)")]
         [SerializeField, Min(0f)] private float _delayBetweenSpawns = 0.05f;
-
-        [Header("Позиционирование")]
-        [Tooltip("Случайный поворот частиц вокруг Y")]
         [SerializeField] private bool _randomYRotation = true;
-
-        [Header("Страховка")]
-        [Tooltip("Максимальное время жизни партикла, после которого он вернётся в пул " +
-                 "даже если события остановки не было (секунды)")]
         [SerializeField, Min(0.1f)] private float _maxLifetimeFallback = 5f;
 
         private FloorFallController _fallController;
@@ -125,9 +108,11 @@ namespace Paths
             {
                 var main = particleSystem.main;
                 float duration = main.duration;
+
                 float startLifetime = main.startLifetime.mode == ParticleSystemCurveMode.TwoConstants
                     ? main.startLifetime.constantMax
                     : main.startLifetime.constant;
+
                 lifetime = duration + startLifetime + ParticleCleanupPadding;
             }
 

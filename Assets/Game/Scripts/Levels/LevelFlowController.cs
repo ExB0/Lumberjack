@@ -40,6 +40,7 @@ namespace Levels
                     button.onClick.RemoveListener(RestartCurrentLevel);
                 }
             }
+
             foreach (Button button in _nextLevelButtons)
             {
                 if (button != null)
@@ -47,21 +48,24 @@ namespace Levels
                     button.onClick.RemoveListener(LoadNextLevel);
                 }
             }
+
             SceneManager.sceneLoaded -= OnSceneLoaded;
+
             _transitionPending = false;
         }
 
         public void RestartCurrentLevel()
         {
             string sceneName = SceneManager.GetActiveScene().name;
+
             RequestLevelTransition(() => SceneManager.LoadScene(sceneName));
         }
 
         public void LoadNextLevel()
         {
             int currentIndex = LevelProgressService.GetCurrentLevelIndex();
-            var next = _catalog.GetByIndex(currentIndex + 1) ??
-                       _catalog.GetByIndex(FirstPlayableLevelIndex);
+
+            var next = _catalog.GetByIndex(currentIndex + 1) ?? _catalog.GetByIndex(FirstPlayableLevelIndex);
 
             if (next != null)
             {
@@ -98,6 +102,7 @@ namespace Levels
             }
 
             _transitionPending = true;
+
             if (_adsManager != null && _adsManager.isActiveAndEnabled)
             {
                 _adsManager.RunAfterInterstitial(loadScene);
@@ -108,6 +113,7 @@ namespace Levels
             }
         }
 
-        private void OnSceneLoaded(Scene scene, LoadSceneMode mode) => _transitionPending = false;
+        private void OnSceneLoaded(Scene scene, LoadSceneMode mode) => 
+            _transitionPending = false;
     }
 }

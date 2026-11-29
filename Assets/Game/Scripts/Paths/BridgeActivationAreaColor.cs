@@ -28,14 +28,17 @@ namespace Paths
                 Debug.LogError(
                     "BridgeActivationAreaColor: не найден Renderer для смены цвета.",
                     this);
+
                 enabled = false;
                 return;
             }
 
             Material material = _targetRenderer.sharedMaterial;
+
             if (material == null)
             {
                 _spriteRenderer = _targetRenderer as SpriteRenderer;
+
                 if (_spriteRenderer == null)
                 {
                     Debug.LogError(
@@ -58,6 +61,7 @@ namespace Paths
             else
             {
                 _spriteRenderer = _targetRenderer as SpriteRenderer;
+
                 if (_spriteRenderer != null)
                 {
                     _propertyBlock = new MaterialPropertyBlock();
@@ -67,6 +71,7 @@ namespace Paths
                 Debug.LogError(
                     "BridgeActivationAreaColor: шейдер материала не содержит _BaseColor или _Color.",
                     this);
+
                 enabled = false;
                 return;
             }

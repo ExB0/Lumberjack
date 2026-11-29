@@ -6,12 +6,8 @@ namespace Player
     [RequireComponent(typeof(UnloadingAreaImpacter), typeof(TraderDetector))]
     public class TraderInteractor : MonoBehaviour
     {
-        [Header("Interaction")]
         [SerializeField] private bool _autoInteract = true;
-
         [SerializeField] private KeyCode _interactKey = KeyCode.E;
-
-        [Header("References")]
         [SerializeField] private UnloadingAreaImpacter _impacter;
 
         private TraderDetector _traderDetector;
