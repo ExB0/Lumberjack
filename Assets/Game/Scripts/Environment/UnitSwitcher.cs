@@ -5,8 +5,7 @@ namespace Environment
 {
     public class UnitSwitcher : MonoBehaviour
     {
-        [SerializeField]
-        private GameObject _unit;
+        [SerializeField] private GameObject _unit;
 
         public GameObject Create(Transform spawnPoint, Transform parent)
         {
@@ -26,7 +25,6 @@ namespace Environment
                 return Instantiate(prefab, position, rotation, parent);
             }
 
-            // Allow prefab components such as NavMeshAgent to be configured before Awake.
             GameObject staging = new GameObject("Unit Spawn");
             staging.SetActive(false);
             staging.transform.SetParent(parent, false);

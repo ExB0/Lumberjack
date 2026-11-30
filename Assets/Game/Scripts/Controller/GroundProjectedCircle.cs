@@ -28,19 +28,12 @@ namespace Controller
         private const float MaximumOuterRadius = 0.5f;
 
         [SerializeField] private LayerMask _groundLayers = 1 << GroundLayerIndex;
-
         [SerializeField] private Vector2 _circleSize = Vector2.one;
-
         [SerializeField, Min(MinimumRayStartHeight)] private float _rayStartHeight = 3f;
-
         [SerializeField, Min(MinimumRayDistance)] private float _rayDistance = 8f;
-
         [SerializeField, Min(MinimumSurfaceOffset)] private float _surfaceOffset = 0.025f;
-
         [SerializeField, Range(MinimumInspectorSegmentCount, MaximumSegmentCount)] private int _segments;
-
         [SerializeField, Range(MinimumInnerRadius, MaximumInnerRadius)] private float _innerRadius = 0.15f;
-
         [SerializeField, Range(MinimumOuterRadius, MaximumOuterRadius)] private float _outerRadius = 0.5f;
 
         private MeshFilter _meshFilter;

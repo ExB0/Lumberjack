@@ -72,7 +72,6 @@ namespace GameManagers
                 yield return null;
             }
 
-            // An SDK error can leave the flag set if the ad had already opened.
             if (_adFailed && YG2.nowInterAdv)
             {
                 YGInsides.CloseInterAdv(false);
@@ -82,7 +81,8 @@ namespace GameManagers
             continueTransition();
         }
 
-        private void OnAdClosed() => _adClosed = true;
+        private void OnAdClosed() => 
+            _adClosed = true;
 
         private void OnAdError()
         {

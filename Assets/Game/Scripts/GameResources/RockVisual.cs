@@ -10,15 +10,12 @@ namespace GameResources
         private const float MinimumShakeDuration = 0.01f;
         private const float PostFracturePause = 0.2f;
 
-        [Header("Shake")]
         [SerializeField] private float _shakeDuration = 0.1f;
         [SerializeField] private float _shakeStrength = 0.2f;
         [SerializeField] private int _shakeVibrato = 10;
-
-        [Header("Fracture")]
         [SerializeField] private GameObject _fracturedPrefab;
-        private RockFractureAnimation _fracture;
 
+        private RockFractureAnimation _fracture;
         private ParticleSpawner _hitParticlesSpawner;
         private ShardSpawner _shardSpawner;
         private Vector3 _startLocalPosition;

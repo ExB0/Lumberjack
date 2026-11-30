@@ -6,9 +6,7 @@ namespace GameResources
     [DisallowMultipleComponent]
     public class SnapToNavMesh : MonoBehaviour
     {
-        [Tooltip("Радиус поиска ближайшей точки NavMesh. Должен покрывать ошибку расстановки руками.")]
         [SerializeField] private float _maxSampleDistance = 5f;
-
         [SerializeField] private bool _snapOnStart = true;
 
         private void Start()

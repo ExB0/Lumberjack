@@ -7,7 +7,6 @@ namespace Crane
 {
     public class CartCraneManager : MonoBehaviour
     {
-        [Header("Ссылки на объекты")]
         [SerializeField] private Cart _cart;
         [SerializeField] private CartManager _cartManager;
         [SerializeField] private CraneController _crane;

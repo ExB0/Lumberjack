@@ -11,11 +11,8 @@ namespace GameManagers
         private const int GameplayMusicIndex = 1;
         private const string MenuSceneName = "MainMenu";
 
-        [Header("Services")]
         [SerializeField] private AudioSettingsManager _audioSettings;
-
         [SerializeField] private MusicPlayer _musicPlayer;
-
         [SerializeField] private SoundEffects _soundEffects;
 
         private bool _initialized;
@@ -57,8 +54,11 @@ namespace GameManagers
         }
 
         public static SoundManager Instance { get; private set; }
-        public float CurrentVolume => _audioSettings != null ? _audioSettings.CurrentVolume : 1f;
-        public bool IsSoundEnabled => _audioSettings != null ? _audioSettings.IsSoundEnabled : true;
+
+        public float CurrentVolume => 
+            _audioSettings != null ? _audioSettings.CurrentVolume : 1f;
+        public bool IsSoundEnabled => 
+            _audioSettings != null ? _audioSettings.IsSoundEnabled : true;
 
         private void Awake()
         {

@@ -20,12 +20,16 @@ namespace GameResources
 
         public Tween EmergeTween { get; private set; }
 
-        internal void SetCurrent(Resource resource) => Current = resource;
+        internal void SetCurrent(Resource resource) =>
+            Current = resource;
 
-        internal void SetVisual(GameObject visual) => Visual = visual;
+        internal void SetVisual(GameObject visual) =>
+            Visual = visual;
 
-        internal void SetDelayTween(Tween tween) => DelayTween = tween;
+        internal void SetDelayTween(Tween tween) =>
+            DelayTween = tween;
 
-        internal void SetEmergeTween(Tween tween) => EmergeTween = tween;
+        internal void SetEmergeTween(Tween tween) =>
+            EmergeTween = tween;
     }
 }

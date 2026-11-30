@@ -10,15 +10,9 @@ namespace Controller
         private const float DirectionThresholdSquared = 0.001f;
 
         [SerializeField] private Mover _targetPlayer;
-
-        [Header("Настройки камеры")]
         [SerializeField] private float _height = 20;
-
         [SerializeField] private float _distance = 20;
-
         [SerializeField] private float _smoothSpeed = 10f;
-
-        [Header("Поворот")]
         [SerializeField] private float _yaw = 0f;
 
         private Transform _targetTransform;

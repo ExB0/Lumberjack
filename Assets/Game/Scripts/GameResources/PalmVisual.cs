@@ -25,20 +25,13 @@ namespace GameResources
         private const float RadiansPerTurn = Mathf.PI * 2f;
 
         [SerializeField] private GameObject _stumpPrefab;
-
-        [SerializeField] private Vector3 _cutLocalPosition = new Vector3(0f, 0.35f, 0f);
-
-        [SerializeField] private Vector3 _hitLocalPosition = new Vector3(0f, 2f, 0f);
-
+        [SerializeField] private Vector3 _cutLocalPosition = new (0f, 0.35f, 0f);
+        [SerializeField] private Vector3 _hitLocalPosition = new (0f, 2f, 0f);
         [SerializeField, Min(0f)] private float _shakeAngle = 4f;
-
-        [SerializeField, Min(0.01f)] private float _shakeDuration = 0.18f;
-
-        [SerializeField, Min(0.01f)] private float _fallDuration = 0.85f;
-
-        [SerializeField, Range(30f, 110f)] private float _maximumFallAngle = 95f;
-
         [SerializeField, Min(0f)] private float _destroyDelay = 0.3f;
+        [SerializeField, Min(0.01f)] private float _fallDuration = 0.85f;
+        [SerializeField, Min(0.01f)] private float _shakeDuration = 0.18f;
+        [SerializeField, Range(30f, 110f)] private float _maximumFallAngle = 95f;
 
         private readonly List<Vector3> _contactSamples = new();
 
@@ -72,12 +65,14 @@ namespace GameResources
                 {
                     continue;
                 }
+
                 Vector3[] vertices = filter.sharedMesh.vertices;
                 int stride = Mathf.Max(1, vertices.Length / TargetContactSampleCount);
+
                 for (int i = 0; i < vertices.Length; i += stride)
                 {
                     Vector3 point = transform.InverseTransformPoint(filter.transform.TransformPoint(vertices[i]));
-                    // The short portion below the cut overlaps the fixed stump.
+
                     if (point.y > _cutLocalPosition.y + MinimumSampleHeightAboveCut)
                     {
                         _contactSamples.Add(point);
@@ -86,7 +81,8 @@ namespace GameResources
             }
         }
 
-        private void OnDisable() => StopTweens();
+        private void OnDisable() => 
+            StopTweens();
 
         private void OnDestroy()
         {
@@ -103,8 +99,10 @@ namespace GameResources
             {
                 return;
             }
+
             _shake?.Kill();
             transform.localRotation = _startRotation;
+
             _shake = DOVirtual.Float(0f, 1f, _shakeDuration, progress =>
             {
                 float angle = Mathf.Sin(progress * RadiansPerTurn) * _shakeAngle;
@@ -114,6 +112,7 @@ namespace GameResources
                     transform.localRotation = _startRotation;
                     _shake = null;
                 });
+
             _particles?.PlayAttached(transform, _hitLocalPosition);
         }
 
@@ -123,6 +122,7 @@ namespace GameResources
             {
                 return;
             }
+
             _destroying = true;
             _shake?.Kill();
             _shake = null;
@@ -130,7 +130,6 @@ namespace GameResources
 
             if (_stumpPrefab != null)
             {
-                // A sibling survives Resource's sinking and SetActive(false).
                 if (_stump == null)
                 {
                     _stump = Instantiate(_stumpPrefab, transform.parent);
@@ -140,6 +139,7 @@ namespace GameResources
                 _stump.transform.localScale = transform.localScale;
                 _stump.SetActive(true);
             }
+
             foreach (Collider collider in _colliders)
             {
                 if (collider != null)
@@ -155,6 +155,7 @@ namespace GameResources
             Vector3 axis = Vector3.Cross(Vector3.up, direction);
             float angle = FindContactAngle(pivot, axis, origin.y);
             _fall = DOTween.Sequence().SetRecyclable(false);
+
             _fall.Append(DOVirtual.Float(0f, angle, Mathf.Max(MinimumFallDuration, _fallDuration), value =>
             {
                 Quaternion delta = Quaternion.AngleAxis(value, axis);

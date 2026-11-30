@@ -21,6 +21,7 @@ namespace Controller
         private void Awake()
         {
             _agent = GetComponent<NavMeshAgent>();
+
             if (_visualRoot != null)
             {
                 _visualLocalPosition = _visualRoot.localPosition;
@@ -41,6 +42,7 @@ namespace Controller
 
             Vector3 position = transform.position;
             Vector3 probeOrigin = position + Vector3.up * GroundSearchHeight;
+
             if (!Physics.Raycast(probeOrigin, Vector3.down, out RaycastHit hit, GroundSearchHeight * 2f,
                     _groundLayers, QueryTriggerInteraction.Ignore))
             {
@@ -48,9 +50,10 @@ namespace Controller
                 return;
             }
 
-            // Correct only the presentation; the agent keeps ownership of movement.
             float correction = hit.point.y - position.y;
+
             _visualRoot.position = transform.TransformPoint(_visualLocalPosition) + Vector3.up * correction;
+
             if (_groundMarker != null)
             {
                 _groundMarker.position = transform.TransformPoint(_markerLocalPosition) +

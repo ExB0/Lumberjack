@@ -12,20 +12,12 @@ namespace GameResources
     {
         private const float MinimumHitTweenDuration = 0.01f;
 
-        [Header("Hit")]
-        [SerializeField]
-        private float _hitScalePunch = 0.2f;
-        [SerializeField]
-        private float _hitDuration = 0.2f;
-
-        [Header("Destroy")]
-        [SerializeField, Min(0f), FormerlySerializedAs("_fadeDuration")]
-        private float _destroyDelay = 0.15f;
-
-        [Header("Fracture")]
+        [SerializeField] private float _hitScalePunch = 0.2f;
+        [SerializeField] private float _hitDuration = 0.2f;
         [SerializeField] private GameObject _fracturedPrefab;
-        private RockFractureAnimation _fracture;
+        [SerializeField, Min(0f), FormerlySerializedAs("_fadeDuration")] private float _destroyDelay = 0.15f;
 
+        private RockFractureAnimation _fracture;
         private ParticleSpawner _hitParticlesSpawner;
         private ShardSpawner _shardSpawner;
         private Vector3 _startScale;

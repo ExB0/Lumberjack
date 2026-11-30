@@ -14,12 +14,8 @@ namespace GameResources
         private const int MinimumLootAmount = 0;
 
         [SerializeField] private ResourceConfig _config;
-
         [SerializeField] private LootFactory _lootFactory;
-
-        [Header("Sink After Destruction")]
         [SerializeField, Min(0.01f)] private float _sinkDuration = 0.9f;
-
         [SerializeField, Min(0f)] private float _sinkPadding = 0.15f;
 
         private Renderer[] _renderers;
@@ -39,13 +35,17 @@ namespace GameResources
 
         public bool IsDestroyAnimationPlaying { get; private set; }
 
-        public ResourceConfig Config => _config;
+        public ResourceConfig Config => 
+            _config;
 
-        public LootType LootType => _config != null ? _config.LootType : default;
+        public LootType LootType => 
+            _config != null ? _config.LootType : default;
 
-        public bool IsDestroyed => _isDestroyed;
+        public bool IsDestroyed => 
+            _isDestroyed;
 
-        public bool IsAvailable => isActiveAndEnabled && _config != null && !_isDestroyed;
+        public bool IsAvailable => 
+            isActiveAndEnabled && _config != null && !_isDestroyed;
 
         public ResourceLootBatch LootBatch => _lootBatch ??= new ResourceLootBatch();
 
@@ -183,7 +183,9 @@ namespace GameResources
             _sinkTween?.Kill();
             _sinkTween = null;
             IsDestroyAnimationPlaying = false;
+
             _health = Mathf.Max(MinimumHealth, _config.MaxHealth);
+
             _isDestroyed = false;
             _reservedBy = null;
             _lootBatch = null;
@@ -212,6 +214,7 @@ namespace GameResources
                     _sinkSurfaceY = Mathf.Min(_sinkSurfaceY, renderer.bounds.min.y);
                 }
             }
+
             HideOutline();
             _reservedBy = null;
 
@@ -267,6 +270,7 @@ namespace GameResources
         {
             _sinkTween = null;
             IsDestroyAnimationPlaying = false;
+
             if (GetComponentInParent<ResourceRespawnPoint>() != null)
             {
                 gameObject.SetActive(false);

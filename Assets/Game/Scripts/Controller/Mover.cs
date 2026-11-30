@@ -12,14 +12,9 @@ namespace Controller
         private const float GroundNormalThresholdSquared = 0.001f;
         private const float MovementThresholdSquared = 0.001f;
 
-        [Header("References")]
         [SerializeField] private Joystick _joystick;
-
         [SerializeField, HideInInspector] private bool _isJoystick;
-
-        [Header("Movement")]
         [SerializeField] private float _baseSpeed = 5f;
-
         [SerializeField] private float _inputThreshold = 0.1f;
 
         private MoveInputReader _inputReader;
@@ -32,8 +27,11 @@ namespace Controller
 
         public event Action<bool> MovingChanged;
 
-        public bool IsMoving => _isMoving;
-        public bool UsesJoystick => _isJoystick;
+        public bool IsMoving => 
+            _isMoving;
+
+        public bool UsesJoystick => 
+            _isJoystick;
 
         private void Awake()
         {
@@ -161,8 +159,7 @@ namespace Controller
 
         private void UpdateAnimation(Vector3 actualMovement, float expectedMovement, float deltaTime)
         {
-            float animationSpeed = expectedMovement > 0f ? Mathf.Clamp01(actualMovement.magnitude / expectedMovement)
-                : 0f;
+            float animationSpeed = expectedMovement > 0f ? Mathf.Clamp01(actualMovement.magnitude / expectedMovement): 0f;
 
             _animation.Update(_isMoving, animationSpeed, deltaTime);
         }
@@ -175,6 +172,7 @@ namespace Controller
             }
 
             _wasMoving = _isMoving;
+
             MovingChanged?.Invoke(_isMoving);
         }
     }

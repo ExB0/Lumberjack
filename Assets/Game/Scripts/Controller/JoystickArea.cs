@@ -4,10 +4,7 @@ using UnityEngine.EventSystems;
 
 namespace Controller
 {
-    public class JoystickArea : MonoBehaviour,
-        IPointerDownHandler,
-        IPointerUpHandler,
-        IDragHandler
+    public class JoystickArea : MonoBehaviour,IPointerDownHandler,IPointerUpHandler, IDragHandler
     {
         [SerializeField] private Joystick _joystick;
 
@@ -28,6 +25,7 @@ namespace Controller
         {
             var graphic = GetComponent<UnityEngine.UI.Graphic>();
             bool isTouchDevice = DeviceDetector.IsTouchDevice;
+
             if (graphic != null)
             {
                 graphic.raycastTarget = isTouchDevice;

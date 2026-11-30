@@ -10,11 +10,8 @@ namespace GameResources
         private const float MinimumHitTweenDuration = 0.01f;
 
         [SerializeField] private float _hitScalePunch = 0.12f;
-
         [SerializeField] private float _hitDuration = 0.16f;
-
         [SerializeField] private float _destroyDelay = 0.15f;
-
         [SerializeField] private GameObject _fracturedPrefab;
 
         private RockFractureAnimation _fracture;

@@ -27,6 +27,7 @@ namespace GameResources
             }
 
             ResourceRespawnPoint[] points = GetComponentsInChildren<ResourceRespawnPoint>(true);
+
             foreach (ResourceRespawnPoint point in points)
             {
                 if (!ValidatePoint(point))
@@ -141,6 +142,7 @@ namespace GameResources
             state.Current.SetRuntimeDependencies(_lootFactory);
             state.Current.Unavailable -= OnResourceUnavailable;
             state.Current.Unavailable += OnResourceUnavailable;
+
             if (register)
             {
                 _registry.Register(state.Current);
@@ -150,6 +152,7 @@ namespace GameResources
         private void ReactivateInitialResource(ResourceSpawnState state)
         {
             state.SetCurrent(state.Point.InitialResource);
+
             if (state.Current == null)
             {
                 return;
@@ -218,7 +221,7 @@ namespace GameResources
                 Debug.LogError($"ResourceSpawner: Initial resource is missing on {state.Point.name}.", state.Point);
                 return;
             }
-            
+
             if (state.Current.IsDestroyAnimationPlaying)
             {
                 state.SetDelayTween(DOVirtual.DelayedCall(RespawnRetryDelay,
@@ -259,7 +262,9 @@ namespace GameResources
             {
                 return;
             }
+
             GameObject visual = Instantiate(state.Point.RespawnVisualPrefab, state.Point.transform);
+
             if (state.Point.ShowDepletedVisual)
             {
                 foreach (Collider collider in visual.GetComponentsInChildren<Collider>(true))
@@ -267,6 +272,7 @@ namespace GameResources
                     collider.enabled = false;
                 }
             }
+
             state.SetVisual(visual);
             visual.transform.localPosition = Vector3.zero;
             visual.transform.localRotation = Quaternion.identity;

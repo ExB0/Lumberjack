@@ -14,25 +14,17 @@ namespace GameResources
         private const float MinimumDirectionSquaredMagnitude = 0.001f;
         private const float FullCircleRadians = Mathf.PI * 2f;
 
-        [Header("Hit Shake")]
         [SerializeField, Min(0f)] private float _shakeAngle = 8f;
-        [SerializeField, Min(MinimumTweenDuration)] private float _shakeDuration = 0.15f;
-
-        [Header("Fall")]
         [SerializeField, Min(0f)] private float _fallAngle = 90f;
-        [SerializeField, Min(MinimumTweenDuration)] private float _fallDuration = 0.6f;
-
-        [Header("Destroy")]
         [SerializeField, Min(0f)] private float _destroyDelay = 0.3f;
+        [SerializeField, Min(MinimumTweenDuration)] private float _shakeDuration = 0.15f;
+        [SerializeField, Min(MinimumTweenDuration)] private float _fallDuration = 0.6f;
         [SerializeField] GameObject _destroyedVisual;
-
-        [SerializeField] private Vector3 _hitLocalPosition = new Vector3(0f, 3f, 0f);
-
-        [Header("Optional Snow")]
         [SerializeField] private ParticleSpawner _snowParticles;
-        [SerializeField] private Vector3 _snowLocalPosition = new Vector3(0f, 3.7f, 0f);
-        private float _nextSnowTime;
+        [SerializeField] private Vector3 _hitLocalPosition = new(0f, 3f, 0f);
+        [SerializeField] private Vector3 _snowLocalPosition = new(0f, 3.7f, 0f);
 
+        private float _nextSnowTime;
         private Quaternion _startLocalRotation;
         private Vector3 _startLocalPosition;
         private Vector3 _startLocalScale;
@@ -77,11 +69,7 @@ namespace GameResources
             float duration = Mathf.Max(MinimumTweenDuration, _shakeDuration);
 
             _shakeTween = DOVirtual
-                .Float(
-                    0f,
-                    1f,
-                    duration,
-                    UpdateHitRotation)
+                .Float(0f, 1f, duration, UpdateHitRotation)
                 .SetEase(Ease.Linear)
                 .SetRecyclable(false)
                 .OnComplete(CompleteHitAnimation);
@@ -105,8 +93,9 @@ namespace GameResources
             {
                 return;
             }
-            
+
             _isDestroying = true;
+
             PlaySnow(true);
 
             StopShakeTween();
@@ -124,17 +113,9 @@ namespace GameResources
             _fallSequence = DOTween.Sequence();
 
             _fallSequence
-                .Append(
-                    DOVirtual
-                        .Float(
-                            0f,
-                            1f,
-                            fallDuration,
-                            progress =>
-                                UpdateFallRotation(
-                                    startRotation,
-                                    targetRotation,
-                                    progress))
+                .Append(DOVirtual
+                        .Float(0f, 1f, fallDuration, progress =>
+                                UpdateFallRotation(startRotation, targetRotation, progress))
                         .SetEase(Ease.OutBounce))
                 .AppendInterval(destroyDelay)
                 .SetRecyclable(false)
@@ -159,10 +140,11 @@ namespace GameResources
             {
                 return;
             }
-            
-            // Bound overlapping bursts; ordinary trees have no snow spawner.
+
             _nextSnowTime = Time.time + SnowEmissionInterval;
+
             ParticleSystem particles = _snowParticles.Play(transform.TransformPoint(_snowLocalPosition));
+
             if (falling && particles != null)
             {
                 particles.Emit(SnowParticlesPerHit);
