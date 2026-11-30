@@ -1,6 +1,5 @@
 using UnityEngine;
 using DG.Tweening;
-using YG;
 using Room;
 
 namespace IK
@@ -17,80 +16,94 @@ namespace IK
         private float _currentWeight;
         private Tween _weightTween;
 
+        private float PickupDuration =>
+           1f / _pickupSpeed;
+
         private void Awake()
         {
             if (_ik == null)
-            {
                 _ik = GetComponent<ProceduralIK>();
-            }
 
             _originalHandTarget = _ik.RightHandTarget;
         }
 
         private void OnTriggerEnter(Collider other)
         {
-            if (other.TryGetComponent(out Item item))
-            {
-                if (_currentItem != null)
-                {
-                    return;
-                }
+            if (!TryGetItem(other, out Item item))
+                return;
 
-                _currentItem = item.transform;
+            if (_currentItem != null)
+                return;
 
-                _ik.SetRightHandTarget(_currentItem);
+            _currentItem = item.transform;
+            _ik.SetRightHandTarget(_currentItem);
 
-                _weightTween?.Kill();
-
-                _weightTween = DOTween.To(() => _currentWeight, x =>
-                {
-                    _currentWeight = x;
-                    _ik.SetRightHandPositionWeight(_currentWeight);
-                }, 1f, 1f / _pickupSpeed).OnComplete(PickupComplete);
-            }
+            TweenWeightTo(1f, onComplete: PickupComplete);
         }
 
         private void OnTriggerExit(Collider other)
         {
-            if (other.TryGetComponent(out Item item))
-            {
-                if (_currentItem == item.transform)
-                {
-                    _currentItem = null;
-                    _ik.SetRightHandTarget(_originalHandTarget);
+            if (!TryGetItem(other, out Item item))
+                return;
 
-                    _weightTween?.Kill();
+            if (_currentItem != item.transform)
+                return;
 
-                    _weightTween = DOTween.To(() => _currentWeight, x =>
-                    {
-                        _currentWeight = x;
-                        _ik.SetRightHandPositionWeight(_currentWeight);
-                    }, 0f, 1f / _pickupSpeed);
-                }
-            }
+            _currentItem = null;
+            _ik.SetRightHandTarget(_originalHandTarget);
+
+            TweenWeightTo(0f);
         }
 
         private void OnDestroy()
         {
-            _weightTween?.Kill();
+            KillWeightTween();
         }
 
         private void PickupComplete()
         {
             if (_currentItem != null)
-            {
                 Destroy(_currentItem.gameObject);
-            }
 
             if (_targetToEnable != null)
-            {
                 _targetToEnable.SetActive(true);
-            }
 
-            _currentWeight = 0f;
-            _ik.SetRightHandPositionWeight(0f);
+            ResetHand();
+        }
+
+        private void TweenWeightTo(float target, TweenCallback onComplete = null)
+        {
+            KillWeightTween();
+
+            Tween tween = DOTween.To(() =>
+            _currentWeight, ApplyWeight, target, PickupDuration);
+
+            if (onComplete != null)
+                tween.OnComplete(onComplete);
+
+            _weightTween = tween;
+        }
+
+        private void ApplyWeight(float weight)
+        {
+            _currentWeight = weight;
+            _ik.SetRightHandPositionWeight(weight);
+        }
+
+        private void ResetHand()
+        {
+            ApplyWeight(0f);
             _ik.SetRightHandTarget(_originalHandTarget);
             _currentItem = null;
+        }
+
+        private static bool TryGetItem(Collider other, out Item item) =>
+            other.TryGetComponent(out item);
+
+        private void KillWeightTween()
+        {
+            _weightTween?.Kill();
+            _weightTween = null;
         }
     }
 }
