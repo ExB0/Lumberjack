@@ -7,17 +7,9 @@ namespace Buildings
     {
         private const float PreviewYawDegrees = 180f;
 
-        [Header("Ссылки")]
-        [Tooltip("Зона разгрузки, которая строит дом")]
         [SerializeField] private UnloadZone _unloadZone;
-
-        [Tooltip("Камера для превью (ModelCamera)")]
         [SerializeField] private Camera _modelCamera;
-
-        [Tooltip("Точка спавна. Если пусто, будет использован transform этого объекта (Image)")]
         [SerializeField] private Transform _spawnPoint;
-
-        [Tooltip("Объект-заглушка (Tent), который нужно скрыть")]
         [SerializeField] private GameObject _defaultVisual;
 
         private UpgradableBuilding _targetBuilding;
@@ -68,6 +60,7 @@ namespace Buildings
             if (_currentPreviewInstance != null)
             {
                 Destroy(_currentPreviewInstance);
+
                 _currentPreviewInstance = null;
             }
         }
@@ -97,13 +90,16 @@ namespace Buildings
                 Debug.LogError(
                     $"[BuildingPreview] Ошибка: У следующего уровня (индекс {_targetBuilding.Level}) " +
                     "не назначен Prefab в списке Stages!");
+
                 return;
             }
 
             _currentPreviewInstance = Instantiate(nextStage.Prefab, _spawnPoint);
 
-            _currentPreviewInstance.transform.SetLocalPositionAndRotation(Vector3.zero,
+            _currentPreviewInstance.transform.SetLocalPositionAndRotation(
+                Vector3.zero,
                 Quaternion.Euler(0f, PreviewYawDegrees, 0f));
+
             _currentPreviewInstance.transform.localScale = Vector3.one;
 
             foreach (var col in _currentPreviewInstance.GetComponentsInChildren<Collider>())

@@ -70,6 +70,7 @@ namespace Buildings
         private void SetPositionY()
         {
             Vector3 position = _renderCamera.transform.localPosition;
+
             position.y = _building.GetPositionY();
 
             if(position.y == 0)
@@ -103,13 +104,11 @@ namespace Buildings
         private void TurnOffRenderCamera()
         {
             _renderCamera.gameObject.SetActive(false);
-            //Debug.Log("TurnOffRenderCamera");
         }
 
         private void TurnOnRenderCamera()
         {
             _renderCamera.gameObject.SetActive(true);
-            //Debug.Log("TurnOnRenderCamera");
         }
     }
 }

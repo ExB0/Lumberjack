@@ -4,7 +4,6 @@ namespace Buildings
 {
     public sealed class BuildingUpgradeHint : MonoBehaviour
     {
-        [Tooltip("Визуал значка. Если пусто — используется этот объект (тогда скрываются только рендереры).")]
         [SerializeField] private GameObject _icon;
 
         private Renderer[] _ownRenderers;

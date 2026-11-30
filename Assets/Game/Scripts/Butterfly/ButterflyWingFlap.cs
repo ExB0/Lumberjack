@@ -5,15 +5,9 @@ namespace Butterfly
 {
     public class ButterflyWingFlap : MonoBehaviour
     {
-        [Header("Настройки махания")]
-        [Tooltip("Угол взмаха. Если крыло машет не в ту сторону, сделай значение отрицательным")]
-        public float flapAngle = 45f;
-
-        [Tooltip("Время одного взмаха (в секундах)")]
-        public float flapDuration = 0.15f;
-
-        [Tooltip("Ось, вокруг которой происходит взмах. Обычно это Z или X")]
-        public Vector3 rotationAxis = new Vector3(0, 0, 1);
+        [SerializeField] private float _flapAngle = 45f;
+        [SerializeField] private float _flapDuration = 0.15f;
+        [SerializeField] private Vector3 _rotationAxis = new(0, 0, 1);
 
         private Tween _wingTween;
 
@@ -23,9 +17,9 @@ namespace Butterfly
 
             _wingTween = DOTween.Sequence()
                 .Append(
-                    transform.DOLocalRotate(startRot + (rotationAxis * flapAngle),
-                    flapDuration / 2).SetEase(Ease.InOutSine))
-                .Append(transform.DOLocalRotate(startRot, flapDuration / 2).SetEase(Ease.InOutSine))
+                    transform.DOLocalRotate(startRot + (_rotationAxis * _flapAngle),
+                    _flapDuration / 2).SetEase(Ease.InOutSine))
+                .Append(transform.DOLocalRotate(startRot, _flapDuration / 2).SetEase(Ease.InOutSine))
                 .SetLoops(-1, LoopType.Restart);
         }
 

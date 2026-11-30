@@ -7,12 +7,7 @@ namespace Buildings
 {
     public sealed class BuildingUpgradeSelector : MonoBehaviour
     {
-        [Tooltip("Слои, по которым ищем дом.")]
-        [SerializeField] private LayerMask _raycastMask = ~0;
-
         [SerializeField, Min(1f)] private float _maxRayDistance = 200f;
-
-        [Tooltip("Насколько палец/мышь может сдвинуться, чтобы это ещё считалось тапом.")]
         [SerializeField, Min(1f)] private float _tapThreshold = 24f;
 
         private UpgradableBuilding _building;
