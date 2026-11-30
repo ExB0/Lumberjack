@@ -35,6 +35,7 @@ namespace Animations
             }
 
             Renderer[] renderers = building.GetComponentsInChildren<Renderer>();
+
             if (renderers.Length == 0)
             {
                 return FallbackWidth;

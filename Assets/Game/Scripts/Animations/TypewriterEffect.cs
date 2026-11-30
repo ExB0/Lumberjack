@@ -6,10 +6,7 @@ namespace Animations
 {
     public class TypewriterEffect : MonoBehaviour
     {
-        [Header("Настройки")]
-        [Tooltip("Компонент текста, в котором будет появляться текст")]
         [SerializeField] private TextMeshProUGUI textComponent;
-
         [SerializeField, Min(0f)] private float _typingDuration;
 
         private Tween _typingTween;
@@ -32,8 +29,10 @@ namespace Animations
         public void CompleteTyping()
         {
             _typingTween?.Kill();
+
             _typingTween = null;
             IsTyping = false;
+
             if (textComponent != null)
             {
                 textComponent.maxVisibleCharacters = int.MaxValue;
@@ -51,6 +50,7 @@ namespace Animations
 
             float duration = _typingDuration > 0f ? _typingDuration : showDuration - 1f;
             duration = Mathf.Clamp(duration, 0f, showDuration);
+
             if (duration <= 0f)
             {
                 textComponent.maxVisibleCharacters = int.MaxValue;
@@ -60,14 +60,14 @@ namespace Animations
             textComponent.maxVisibleCharacters = 0;
             textComponent.ForceMeshUpdate();
             IsTyping = true;
-            _typingTween = DOTween.To(
-                    () => textComponent.maxVisibleCharacters,
-                    visibleCharacters => textComponent.maxVisibleCharacters = visibleCharacters,
-                    textComponent.textInfo.characterCount,
-                    duration)
+
+            _typingTween = DOTween.To(() =>
+            textComponent.maxVisibleCharacters, visibleCharacters =>
+            textComponent.maxVisibleCharacters = visibleCharacters, textComponent.textInfo.characterCount, duration)
                 .SetEase(Ease.Linear)
                 .SetUpdate(useUnscaledTime)
-                .OnComplete(() => IsTyping = false);
+                .OnComplete(() =>
+                IsTyping = false);
         }
     }
 }

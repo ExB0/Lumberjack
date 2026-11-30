@@ -7,13 +7,8 @@ namespace Animations
     {
         private const float DegreesPerTurn = 360f;
 
-        [Tooltip("Локальная ось вращения. Для большинства моделей подходит Z (0, 0, 1) или X (1, 0, 0).")]
-        [SerializeField] private Vector3 _rotationAxis = new Vector3(0, 0, 1);
-
-        [Tooltip("Скорость вращения в градусах в секунду.")]
+        [SerializeField] private Vector3 _rotationAxis = new(0, 0, 1);
         [SerializeField] private float _degreesPerSecond = 90f;
-
-        [Tooltip("Вращать по часовой стрелке.")]
         [SerializeField] private bool _clockwise = true;
 
         private Tween _rotationTween;

@@ -7,7 +7,7 @@ namespace Animations
     [RequireComponent(typeof(Animator))]
     public class HammerSequence : MonoBehaviour
     {
-        private readonly WaitForSeconds _hammerReturnDelay = new WaitForSeconds(1f);
+        private readonly WaitForSeconds _hammerReturnDelay = new(1f);
 
         private const string IsHammering = nameof(IsHammering);
 
@@ -44,7 +44,7 @@ namespace Animations
         {
             _animator.SetBool(IsHammering, true);
 
-            ChangeScaleOnHit(); 
+            ChangeScaleOnHit();
         }
 
         public void ChangeScaleOnHit()

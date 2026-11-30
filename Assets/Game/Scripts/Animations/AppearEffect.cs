@@ -14,30 +14,31 @@ namespace Animations
     {
         private const float MinimumDuration = 0.01f;
 
-        [SerializeField] private ParticleSystem _particleSystem;
-        [SerializeField] private Vector3 _targetScale = Vector3.one;
         [SerializeField, Min(MinimumDuration)] private float _scaleDuration = 0.5f;
-        [SerializeField] private Ease _scaleEase = Ease.OutBack;
-        [SerializeField] private float _rotationAngle = 360f;
         [SerializeField, Min(MinimumDuration)] private float _rotationDuration = 0.5f;
-        [SerializeField] private Ease _rotationEase = Ease.OutQuad;
-        [SerializeField, Min(0f)] private float _jumpHeight = 2f;
         [SerializeField, Min(MinimumDuration)] private float _jumpDuration = 0.3f;
         [SerializeField, Min(MinimumDuration)] private float _fallDuration = 0.1f;
+        [SerializeField, Min(0f)] private float _jumpHeight = 2f;
+
+        [SerializeField] private float _rotationAngle = 360f;
+        [SerializeField] private float _verticalOffset = 1f;
         [SerializeField] private Ease _jumpEase = Ease.OutQuad;
         [SerializeField] private Ease _fallEase = Ease.InQuad;
+        [SerializeField] private Ease _scaleEase = Ease.OutBack;
+        [SerializeField] private Ease _rotationEase = Ease.OutQuad;
         [SerializeField] private Vector3 _initialScale = Vector3.zero;
         [SerializeField] private Vector3 _initialRotation = Vector3.zero;
-        [SerializeField] private float _verticalOffset = 1f;
+        [SerializeField] private Vector3 _targetScale = Vector3.one;
+        [SerializeField] private ParticleSystem _particleSystem;
 
+        private Voiceover _voiceover;
         private Sequence _currentSequence;
         private UnitSwitcher _unitSwitcher;
-        private GameObject _pendingCustomPrefab;
         private SpawnPointer _spawnPointer;
         private CameraShaker _cameraShaker;
-        private Quaternion _placementRotation = Quaternion.identity;
         private Quaternion _prefabRotation;
-        private Voiceover _voiceover;
+        private GameObject _pendingCustomPrefab;
+        private Quaternion _placementRotation = Quaternion.identity;
 
         public event Action<BackpackStacks, BuildingUpgradeBoard> Builted;
 

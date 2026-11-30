@@ -4,17 +4,9 @@ namespace Animations
 {
     public class BillboardToCamera : MonoBehaviour
     {
-        [Header("Mode")]
         [SerializeField] private BillboardMode _mode = BillboardMode.Full;
-
-        [Tooltip("Инвертировать направление взгляда (если спрайт смотрит не вперёд)")]
         [SerializeField] private bool _invertForward = false;
-
-        [Header("Smoothing")]
-        [Tooltip("0 = мгновенный поворот, больше = плавнее")]
         [SerializeField, Min(0f)] private float _smoothSpeed = 0f;
-
-        [Tooltip("Обновлять в LateUpdate (рекомендуется для камеры)")]
         [SerializeField] private bool _useLateUpdate = true;
 
         private Transform _cameraTransform;

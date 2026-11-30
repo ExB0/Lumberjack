@@ -10,13 +10,14 @@ namespace Audio
         [SerializeField, Min(0f)] private float _fadeDuration = 1.2f;
 
         private AudioSource _currentMusic;
-        private float[] _sourceVolumes;
         private Sequence _transition;
+        private float[] _sourceVolumes;
         private bool _isPaused;
 
         private void Awake()
         {
             int count = _musicSources != null ? _musicSources.Count : 0;
+
             _sourceVolumes = new float[count];
 
             for (int i = 0; i < count; i++)
@@ -57,6 +58,7 @@ namespace Audio
             }
 
             AudioSource target = _musicSources[index];
+
             if (target == null || target.clip == null)
             {
                 return;

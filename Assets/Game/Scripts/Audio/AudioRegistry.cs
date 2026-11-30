@@ -19,6 +19,7 @@ namespace Audio
             {
                 return;
             }
+
             s_all.Add(voiceover);
             Registered?.Invoke(voiceover);
         }
@@ -29,6 +30,7 @@ namespace Audio
             {
                 return;
             }
+
             Unregistered?.Invoke(voiceover);
         }
 

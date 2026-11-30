@@ -26,8 +26,10 @@ namespace Animations
             {
                 Quaternion spin = Quaternion.Euler(0f, _angle * progress, 0f);
                 Quaternion tilt = Quaternion.Slerp(_initial, Quaternion.identity, progress);
+
                 target.rotation = _placement * spin * tilt;
             });
+
             sequence.Join(rotation.SetEase(_ease));
         }
     }

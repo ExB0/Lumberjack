@@ -6,24 +6,21 @@ namespace Audio
     public class Voiceover : MonoBehaviour
     {
         [SerializeField] private AudioClip _clip;
-
         [SerializeField] private bool _playOnStart = false;
-
         [SerializeField] private bool _randomize = false;
-
         [SerializeField] private float _minPitch = 0.95f;
-
         [SerializeField] private float _maxPitch = 1.05f;
-
         [SerializeField, Range(0f, 1f)] private float _maxVolume = 1f;
 
         private AudioSource _audioSource;
         private float _currentVolume = 1f;
         private bool _playedOnRegistration;
 
-        protected virtual void OnEnable() => AudioRegistry.Register(this);
+        protected virtual void OnEnable() => 
+            AudioRegistry.Register(this);
 
-        protected virtual void OnDisable() => AudioRegistry.Unregister(this);
+        protected virtual void OnDisable() => 
+            AudioRegistry.Unregister(this);
 
         private void Awake()
         {
@@ -59,16 +56,6 @@ namespace Audio
             {
                 _audioSource.PlayOneShot(_clip, _audioSource.volume);
             }
-        }
-
-        public void Play(AudioClip clip)
-        {
-            if (clip == null || _audioSource == null)
-            {
-                return;
-            }
-
-            _audioSource.PlayOneShot(clip, _currentVolume * _maxVolume);
         }
 
         public void Stop()

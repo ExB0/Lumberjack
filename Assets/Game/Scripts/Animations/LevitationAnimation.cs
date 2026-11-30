@@ -5,29 +5,16 @@ namespace Animations
 {
     public class LevitationAnimation : MonoBehaviour
     {
-        [Header("General")]
+        [SerializeField] private float _tiltAngle = 4f;
+        [SerializeField] private float _swayHeight = 0.15f;
         [SerializeField] private bool _playOnEnable = true;
         [SerializeField] private bool _useLocalPosition = true;
-
-        [Header("Sway")]
-        [Tooltip("Амплитуда покачивания по Y")]
-        [SerializeField] private float _swayHeight = 0.15f;
-
-        [Tooltip("Длительность одного полного цикла вверх-вниз")]
-        [SerializeField, Min(0.01f)] private float _swayDuration = 1.6f;
-
-        [SerializeField] private Ease _swayUpEase = Ease.InOutSine;
-
-        [Header("Rotation")]
         [SerializeField] private bool _rotateWhileLevitating = false;
-
-        [Tooltip("Максимальный угол наклона вокруг X и Z")]
-        [SerializeField] private float _tiltAngle = 4f;
-
-        [Tooltip("Длительность одного полного цикла наклона")]
-        [SerializeField, Min(0.01f)] private float _tiltDuration = 2.2f;
-
+        [SerializeField] private Ease _swayUpEase = Ease.InOutSine;
         [SerializeField] private Ease _tiltEase = Ease.InOutSine;
+
+        [SerializeField, Min(0.01f)] private float _swayDuration = 1.6f;
+        [SerializeField, Min(0.01f)] private float _tiltDuration = 2.2f;
 
         private Vector3 _startLocalPosition;
         private Vector3 _startWorldPosition;
@@ -102,8 +89,7 @@ namespace Animations
         {
             Quaternion startRotation = GetStartRotation();
 
-            Vector3 tiltEuler = new Vector3(Random.Range(-_tiltAngle, _tiltAngle), 0f,
-                Random.Range(-_tiltAngle, _tiltAngle));
+            Vector3 tiltEuler = new(Random.Range(-_tiltAngle, _tiltAngle), 0f, Random.Range(-_tiltAngle, _tiltAngle));
 
             Quaternion tiltRotation = startRotation * Quaternion.Euler(tiltEuler);
 
@@ -133,9 +119,11 @@ namespace Animations
             return transform.DORotateQuaternion(target, duration);
         }
 
-        private Vector3 GetStartPosition() => _useLocalPosition ? _startLocalPosition : _startWorldPosition;
+        private Vector3 GetStartPosition() =>
+            _useLocalPosition ? _startLocalPosition : _startWorldPosition;
 
-        private Quaternion GetStartRotation() => _useLocalPosition ? _startLocalRotation : _startWorldRotation;
+        private Quaternion GetStartRotation() =>
+            _useLocalPosition ? _startLocalRotation : _startWorldRotation;
 
         private void CacheStartTransform()
         {

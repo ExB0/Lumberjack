@@ -7,6 +7,7 @@ namespace Audio
     {
         [SerializeField] private FootstepProfile _profile;
 
-        public FootstepProfile Profile => _profile;
+        public FootstepProfile Profile => 
+            _profile;
     }
 }

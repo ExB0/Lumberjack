@@ -5,18 +5,9 @@ namespace Animations
 {
     public class ScaleDecreaser : MonoBehaviour
     {
-        [Header("Настройки уменьшения")]
-        [Tooltip("Шаг, на который будет уменьшаться масштаб по всем осям при каждом вызове")]
         [SerializeField] private float _scaleStep = 0.05f;
-
-        [Tooltip("Минимально допустимый масштаб (защита от нулевого или отрицательного значения)")]
         [SerializeField] private float _minScale = 0.1f;
-
-        [Header("Целевой масштаб")]
-        [Tooltip("Стартовый масштаб камня")]
         [SerializeField] private float _startScale = 2.5f;
-
-        [Tooltip("Масштаб, при достижении которого сработает событие")]
         [SerializeField] private float _targetScale = 1.35f;
 
         private bool _isTargetReached = false;
@@ -41,12 +32,6 @@ namespace Animations
 
             transform.localScale = newScale;
 
-            CheckTargetScale();
-        }
-
-        public void ChangeScaleOnHit()
-        {
-            transform.localScale -= Vector3.one * _scaleStep;
             CheckTargetScale();
         }
 

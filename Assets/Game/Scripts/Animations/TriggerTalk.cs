@@ -8,13 +8,11 @@ namespace Animations
     {
         private const string IsPlayTalk = nameof(IsPlayTalk);
 
-        [Header("Настройки поворота и возврата")]
         [SerializeField] private float _rotationSpeed = 5f;
         [SerializeField] private float _returnDuration = 1.5f; 
 
         private Animator _npcAnimator;
         private Transform _playerTransform;
-
         private Vector3 _startPosition;
         private Quaternion _startRotation;
         private Tween _returnTween;
@@ -66,6 +64,7 @@ namespace Animations
                     transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation,
                         _rotationSpeed * Time.deltaTime);
                 }
+
                 yield return null; 
             }
         }

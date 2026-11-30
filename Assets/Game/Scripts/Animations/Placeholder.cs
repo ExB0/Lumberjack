@@ -11,9 +11,7 @@ namespace Animations
         private const float TintBrightness = 0.95f;
 
         [SerializeField] private float _minWidth = 0f;
-
         [SerializeField] private float _maxWidth = 1f;
-
         [SerializeField] private bool _tintZoneWithProgress;
 
         private float _currentValue = 0f;

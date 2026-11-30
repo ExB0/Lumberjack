@@ -8,34 +8,24 @@ namespace Audio
         private const float DecibelBase = 10f;
         private const float AmplitudeDecibelDivisor = 20f;
 
-        [Header("Цель (кто приближается)")]
-        [Tooltip("Назначьте объект, от которого измеряется расстояние до звука.")]
         [SerializeField] private Transform _target;
-
-        [Header("Дистанция")]
         [SerializeField] private float _minDistance = 2f;
-
         [SerializeField] private float _maxDistance = 15f;
-
-        [Header("Громкость (в децибелах)")]
         [SerializeField] private float _maxVolumeDB = 0f;
-
         [SerializeField] private float _minVolumeDB = -40f;
-
         [SerializeField] private float _silenceThresholdDB = -70f;
-
         [SerializeField] private AnimationCurve _falloff = AnimationCurve.EaseInOut(0f, 1f, 1f, 0f);
-
-        [Header("Оптимизация")]
         [SerializeField] private bool _pauseWhenSilent = true;
 
-        private readonly List<ProximityVoice> _entries = new List<ProximityVoice>();
+        private readonly List<ProximityVoice> _entries = new();
 
         private bool _initialized;
 
         private void OnEnable()
         {
-            _entries.RemoveAll(entry => entry.Voiceover == null || !entry.Voiceover.isActiveAndEnabled);
+            _entries.RemoveAll(entry => 
+            entry.Voiceover == null || !entry.Voiceover.isActiveAndEnabled);
+
             AudioRegistry.Registered += OnRegistered;
             AudioRegistry.Unregistered += OnUnregistered;
 
@@ -68,38 +58,41 @@ namespace Audio
             {
                 return;
             }
+
             Vector3 targetPos = _target.position;
 
             for (int i = 0; i < _entries.Count; i++)
             {
-                var e = _entries[i];
-                if (e.Voiceover == null)
+                var proximityVoice = _entries[i];
+
+                if (proximityVoice.Voiceover == null)
                 {
                     continue;
                 }
 
-                float distance = Vector3.Distance(e.Voiceover.transform.position, targetPos);
+                float distance = Vector3.Distance(proximityVoice.Voiceover.transform.position, targetPos);
                 float t = Mathf.InverseLerp(_minDistance, _maxDistance, distance);
                 float curveValue = _falloff.Evaluate(t);
 
                 float volumeDB = Mathf.Lerp(_minVolumeDB, _maxVolumeDB, curveValue);
+
                 if (_pauseWhenSilent && volumeDB <= _silenceThresholdDB)
                 {
-                    if (!e.Paused)
+                    if (!proximityVoice.Paused)
                     {
-                        e.Voiceover.Stop();
-                        e.Paused = true;
+                        proximityVoice.Voiceover.Stop();
+                        proximityVoice.SetPaused(true);
                     }
                 }
                 else
                 {
-                    if (e.Paused)
+                    if (proximityVoice.Paused)
                     {
-                        e.Voiceover.Play();
-                        e.Paused = false;
+                        proximityVoice.Voiceover.Play();
+                        proximityVoice.SetPaused(false);
                     }
 
-                    e.Voiceover.SetVolume(Mathf.Pow(DecibelBase, volumeDB / AmplitudeDecibelDivisor));
+                    proximityVoice.Voiceover.SetVolume(Mathf.Pow(DecibelBase, volumeDB / AmplitudeDecibelDivisor));
                 }
             }
         }
@@ -119,7 +112,8 @@ namespace Audio
                 }
             }
 
-            var entry = new ProximityVoice { Voiceover = voiceover };
+            var entry = new ProximityVoice(voiceover);
+
             _entries.Add(entry);
 
             if (_initialized)
@@ -130,7 +124,7 @@ namespace Audio
 
         private void OnUnregistered(Voiceover voiceover)
         {
-            _entries.RemoveAll(e => e.Voiceover == voiceover);
+            _entries.RemoveAll(proximityVoice => proximityVoice.Voiceover == voiceover);
         }
     }
 }

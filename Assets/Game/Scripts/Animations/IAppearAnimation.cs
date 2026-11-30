@@ -5,6 +5,6 @@ namespace Animations
 {
     internal interface IAppearAnimation
     {
-        void AddTo(Sequence sequence, Transform target);
+        public void AddTo(Sequence sequence, Transform target);
     }
 }
