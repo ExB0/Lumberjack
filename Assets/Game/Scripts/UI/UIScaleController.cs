@@ -30,13 +30,6 @@ namespace UI
             _scaleTween?.Kill();
         }
 
-        private void AnimateScale(Vector3 targetScale, Ease ease)
-        {
-            _scaleTween?.Kill();
-
-            _scaleTween = transform.DOScale(targetScale, _animationDuration).SetEase(ease).SetUpdate(true);
-        }
-
         public void OnPointerEnter(PointerEventData eventData)
         {
             AnimateScale(_defaultScale * _hoverScale, _easeIn);
@@ -45,6 +38,13 @@ namespace UI
         public void OnPointerExit(PointerEventData eventData)
         {
             AnimateScale(_defaultScale, _easeOut);
+        }
+
+        private void AnimateScale(Vector3 targetScale, Ease ease)
+        {
+            _scaleTween?.Kill();
+
+            _scaleTween = transform.DOScale(targetScale, _animationDuration).SetEase(ease).SetUpdate(true);
         }
     }
 }

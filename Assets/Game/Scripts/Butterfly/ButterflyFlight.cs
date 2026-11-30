@@ -16,23 +16,15 @@ namespace Butterfly
         private const float MinimumFacingDirectionSquared = 0.000001f;
 
         [SerializeField] private Transform _zoneCenter;
-
         [SerializeField] private float _flightRadius = 3f;
-
         [SerializeField] private float _flightSpeed = 1.5f;
-
         [SerializeField] private float _verticalLoops = 2f;
-
         [SerializeField] private float _rotationSpeed = 4f;
-
         [SerializeField] private float _floatAmplitude = 0.5f;
-
         [SerializeField] private float _trajectoryChangeSpeed = 0.2f;
-
         [SerializeField] private Vector3 _modelForwardOffset = Vector3.zero;
 
         [Range(0.1f, 0.9f)][SerializeField] private float _minRadiusMultiplier = 0.35f;
-
         [Range(0.1f, 0.9f)][SerializeField] private float _maxRadiusMultiplier = 0.7f;
 
         private float _phase;
@@ -44,14 +36,9 @@ namespace Butterfly
         private void Start()
         {
             if (_zoneCenter == null)
-            {
                 _zoneCenter = transform;
-            }
 
-            _phase = Random.Range(0f, Mathf.PI * 2f);
-            _noiseOffset = Random.Range(0f, NoiseSeedRange);
-            _verticalOffset = Random.Range(0f, Mathf.PI * 2f);
-
+            InitializeRandomState();
             _previousPosition = transform.position;
             _initialized = true;
         }
@@ -59,9 +46,7 @@ namespace Butterfly
         private void Update()
         {
             if (!_initialized)
-            {
                 return;
-            }
 
             MoveButterfly();
             RotateButterfly();
@@ -70,62 +55,114 @@ namespace Butterfly
         private void OnDrawGizmosSelected()
         {
             if (_zoneCenter == null)
-            {
                 return;
-            }
 
             Gizmos.color = Color.yellow;
             Gizmos.DrawWireSphere(_zoneCenter.position, _flightRadius);
         }
 
+        private void InitializeRandomState()
+        {
+            _phase = RandomAngle();
+            _verticalOffset = RandomAngle();
+            _noiseOffset = Random.Range(0f, NoiseSeedRange);
+        }
+
+        private static float RandomAngle()
+        {
+            return Random.Range(0f, Mathf.PI * 2f);
+        }
+
         private void MoveButterfly()
         {
-            float radius = _flightRadius * OrbitRadiusFraction;
+            AdvancePhase();
 
-            _phase += _flightSpeed / Mathf.Max(radius, MinimumOrbitRadius) * Time.deltaTime;
+            float currentRadius = CalculateCurrentRadius();
 
+            Vector3 offset = new(
+                Mathf.Cos(_phase) * currentRadius + CalculateHorizontalDriftX(),
+                CalculateHeight(),
+                Mathf.Sin(_phase) * currentRadius + CalculateHorizontalDriftZ());
+
+            transform.position = _zoneCenter.position + offset;
+        }
+
+        private void AdvancePhase()
+        {
+            float orbitRadius = _flightRadius * OrbitRadiusFraction;
+            float angularSpeed = _flightSpeed / Mathf.Max(orbitRadius, MinimumOrbitRadius);
+
+            _phase += angularSpeed * Time.deltaTime;
+        }
+
+        private float CalculateCurrentRadius()
+        {
             float noise = Mathf.PerlinNoise(_noiseOffset, Time.time * _trajectoryChangeSpeed);
 
-            float currentRadius = _flightRadius * Mathf.Lerp(_minRadiusMultiplier, _maxRadiusMultiplier, noise);
+            return _flightRadius * Mathf.Lerp(_minRadiusMultiplier, _maxRadiusMultiplier, noise);
+        }
 
-            float angle = _phase;
+        private float CalculateHorizontalDriftX()
+        {
+            return SinWave(HorizontalDriftFrequencyX, _verticalOffset, HorizontalDriftAmplitudeFraction);
+        }
 
-            float driftX = Mathf.Sin(_phase * HorizontalDriftFrequencyX + _verticalOffset
-            ) * _flightRadius * HorizontalDriftAmplitudeFraction;
+        private float CalculateHorizontalDriftZ()
+        {
+            return CosWave(HorizontalDriftFrequencyZ, _verticalOffset, HorizontalDriftAmplitudeFraction);
+        }
 
-            float driftZ = Mathf.Cos(_phase * HorizontalDriftFrequencyZ + _verticalOffset
-            ) * _flightRadius * HorizontalDriftAmplitudeFraction;
+        private float CalculateHeight()
+        {
+            return CalculateLoopHeight() + CalculateVerticalBob();
+        }
 
-            float x = Mathf.Cos(angle) * currentRadius + driftX;
-            float z = Mathf.Sin(angle) * currentRadius + driftZ;
+        private float CalculateLoopHeight()
+        {
+            float amplitude = Mathf.Min(_floatAmplitude, _flightRadius * MaximumFloatRadiusFraction);
 
-            float height = Mathf.Sin(_phase * _verticalLoops + _verticalOffset
-            ) * Mathf.Min(_floatAmplitude, _flightRadius * MaximumFloatRadiusFraction);
+            return Mathf.Sin(_phase * _verticalLoops + _verticalOffset) * amplitude;
+        }
 
-            height += Mathf.Sin(_phase * VerticalBobFrequency) * _flightRadius * VerticalBobAmplitudeFraction;
-
-            Vector3 targetPosition = _zoneCenter.position + new Vector3(x, height, z);
-
-            transform.position = targetPosition;
+        private float CalculateVerticalBob()
+        {
+            return SinWave(VerticalBobFrequency, 0f, VerticalBobAmplitudeFraction);
         }
 
         private void RotateButterfly()
         {
-            Vector3 direction = transform.position - _previousPosition;
-
+            Vector3 delta = transform.position - _previousPosition;
             _previousPosition = transform.position;
 
-            if (direction.sqrMagnitude < MinimumFacingDirectionSquared)
-            {
+            if (!TryGetFacingDirection(delta, out Vector3 facing))
                 return;
+
+            Quaternion targetRotation = Quaternion.LookRotation(facing, Vector3.up) * Quaternion.Euler(_modelForwardOffset);
+
+            float t = 1f - Mathf.Exp(-_rotationSpeed * Time.deltaTime);
+            transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, t);
+        }
+
+        private static bool TryGetFacingDirection(Vector3 delta, out Vector3 facing)
+        {
+            if (delta.sqrMagnitude < MinimumFacingDirectionSquared)
+            {
+                facing = Vector3.zero;
+                return false;
             }
 
-            Quaternion targetRotation = Quaternion.LookRotation(direction.normalized, Vector3.up) *
-                Quaternion.Euler(_modelForwardOffset);
+            facing = delta.normalized;
+            return true;
+        }
 
-            float rotationFactor = 1f - Mathf.Exp(-_rotationSpeed * Time.deltaTime);
+        private float SinWave(float frequency, float phaseOffset, float amplitudeFraction)
+        {
+            return Mathf.Sin(_phase * frequency + phaseOffset) * _flightRadius * amplitudeFraction;
+        }
 
-            transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, rotationFactor);
+        private float CosWave(float frequency, float phaseOffset, float amplitudeFraction)
+        {
+            return Mathf.Cos(_phase * frequency + phaseOffset) * _flightRadius * amplitudeFraction;
         }
     }
 }
