@@ -92,9 +92,7 @@ namespace Carts
 
         private Tween MoveCartXTo(float targetX)
         {
-            return _cart.transform
-                .DOMoveX(targetX, _travelDuration)
-                .SetEase(Ease.InOutQuad);
+            return _cart.transform.DOMoveX(targetX, _travelDuration).SetEase(Ease.InOutQuad);
         }
 
         private void OnArrivedAtUnload()

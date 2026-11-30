@@ -7,7 +7,6 @@ namespace Controller
     public sealed class GroundedPlayerVisual : MonoBehaviour
     {
         private const float GroundClearance = 0.01f;
-
         private const float GroundSearchHeight = 2f;
 
         [SerializeField] private Transform _visualRoot;

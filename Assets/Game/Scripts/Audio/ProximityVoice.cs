@@ -11,11 +11,9 @@ namespace Audio
             _voiceover = voiceover;
         }
 
-        public Voiceover Voiceover => 
-            _voiceover;
+        public Voiceover Voiceover => _voiceover;
 
-        public bool Paused => 
-            _paused;
+        public bool Paused => _paused;
 
         public void SetPaused(bool paused)
         {

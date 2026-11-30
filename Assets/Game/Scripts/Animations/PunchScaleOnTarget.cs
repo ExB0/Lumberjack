@@ -15,8 +15,7 @@ namespace Animations
         private Transform _transform;
         private Vector3 _baseScale;
 
-        private bool IsPlaying => 
-            _pulseTween != null && _pulseTween.IsActive() && _pulseTween.IsPlaying();
+        private bool IsPlaying => _pulseTween != null && _pulseTween.IsActive() && _pulseTween.IsPlaying();
 
         private void Awake()
         {
@@ -42,10 +41,8 @@ namespace Animations
 
             Vector3 peakScale = _baseScale * _scaleFactor;
 
-            _pulseTween = DOTween.Sequence()
-                .Append(_transform.DOScale(peakScale, _upDuration).SetEase(_upEase))
-                .Append(_transform.DOScale(_baseScale, _downDuration).SetEase(_downEase))
-                .SetLink(gameObject);
+            _pulseTween = DOTween.Sequence().Append(_transform.DOScale(peakScale, _upDuration).SetEase(_upEase))
+                .Append(_transform.DOScale(_baseScale, _downDuration).SetEase(_downEase)).SetLink(gameObject);
         }
 
         public void Kill()

@@ -15,7 +15,6 @@ namespace Room
 
         private Quaternion _closedRotation;
         private Quaternion _openRotation;
-
         private bool _isAnimating = false;
 
         private void Awake()
@@ -44,8 +43,7 @@ namespace Room
 
             _doorTransform.DOKill();
 
-            _doorTransform.DOLocalRotateQuaternion(targetRotation, _animationDuration)
-                .SetEase(targetEase)
+            _doorTransform.DOLocalRotateQuaternion(targetRotation, _animationDuration).SetEase(targetEase)
                 .OnComplete(() => _isAnimating = false);
         }
     }

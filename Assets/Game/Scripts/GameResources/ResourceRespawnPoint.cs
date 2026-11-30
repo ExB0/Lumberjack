@@ -17,29 +17,21 @@ namespace GameResources
 
         private Resource _resourcePrefab;
 
-        internal bool ShowDepletedVisual =>
-            _showDepletedVisual;
+        internal bool ShowDepletedVisual => _showDepletedVisual;
 
-        internal Resource Prefab =>
-            _resourcePrefab;
+        internal Resource Prefab => _resourcePrefab;
 
-        internal Resource InitialResource =>
-            _initialResource;
+        internal Resource InitialResource => _initialResource;
 
-        internal float RespawnDelay =>
-            Mathf.Max(0f, _respawnDelay);
+        internal float RespawnDelay => Mathf.Max(0f, _respawnDelay);
 
-        internal float EmergeDepth =>
-            Mathf.Max(0f, _emergeDepth);
+        internal float EmergeDepth => Mathf.Max(0f, _emergeDepth);
 
-        internal float EmergeDuration =>
-            Mathf.Max(MinimumAnimationDuration, _emergeDuration);
+        internal float EmergeDuration => Mathf.Max(MinimumAnimationDuration, _emergeDuration);
 
-        internal Ease EmergeEase =>
-            _emergeEase;
+        internal Ease EmergeEase => _emergeEase;
 
-        internal GameObject RespawnVisualPrefab =>
-            _respawnVisualPrefab;
+        internal GameObject RespawnVisualPrefab => _respawnVisualPrefab;
 
         private void Awake()
         {

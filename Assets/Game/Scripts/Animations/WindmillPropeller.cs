@@ -48,10 +48,8 @@ namespace Animations
             float direction = _clockwise ? 1f : -1f;
             Vector3 finalRotation = _rotationAxis * (DegreesPerTurn * direction);
 
-            _rotationTween = _propellerTransform
-                .DOLocalRotate(finalRotation, duration, RotateMode.LocalAxisAdd)
-                .SetEase(Ease.Linear)
-                .SetLoops(-1, LoopType.Restart);
+            _rotationTween = _propellerTransform.DOLocalRotate(finalRotation, duration, RotateMode.LocalAxisAdd)
+                .SetEase(Ease.Linear).SetLoops(-1, LoopType.Restart);
         }
     }
 }

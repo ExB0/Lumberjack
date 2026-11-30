@@ -6,7 +6,6 @@ namespace Buildings
     {
         [SerializeField] private Transform _parent;
 
-        public Transform Parent => 
-            _parent;
+        public Transform Parent => _parent;
     }
 }

@@ -65,14 +65,12 @@ namespace UI
                 if (pressed)
                 {
                     _demoSequence?.Pause();
-                    animation.InputTween = DOTween.Sequence()
-                        .Join(animation.Button.RectTransform.DOAnchorPos(
+                    animation.InputTween = DOTween.Sequence().Join(animation.Button.RectTransform.DOAnchorPos(
                             animation.StartPosition + Vector2.down * KeyPressOffset,
                             ManualPressDuration).SetEase(Ease.OutQuad))
                         .Join(animation.Button.RectTransform.DOScale(PressedKeyScale,
                             ManualPressDuration).SetEase(Ease.OutQuad))
-                        .Join(animation.Button.Face.DOColor(s_pressedColor, ManualPressDuration))
-                        .SetUpdate(true)
+                        .Join(animation.Button.Face.DOColor(s_pressedColor, ManualPressDuration)).SetUpdate(true)
                         .SetLink(gameObject);
                 }
                 else
@@ -81,10 +79,8 @@ namespace UI
                         .Join(animation.Button.RectTransform.DOAnchorPos(animation.StartPosition,
                             ManualReleaseDuration).SetEase(Ease.OutQuad))
                         .Join(animation.Button.RectTransform.DOScale(1, ManualReleaseDuration).SetEase(Ease.OutQuad))
-                        .Join(animation.Button.Face.DOColor(s_idleColor, ManualReleaseDuration))
-                        .SetUpdate(true)
-                        .SetLink(gameObject)
-                        .OnComplete(() =>
+                        .Join(animation.Button.Face.DOColor(s_idleColor, ManualReleaseDuration)).SetUpdate(true)
+                        .SetLink(gameObject).OnComplete(() =>
                         {
                             if (!_buttons.Exists(item => item.WasPressed))
                             {
@@ -162,16 +158,13 @@ namespace UI
                     continue;
                 }
 
-                _demoSequence
-                    .Append(
-                        animation.Button.RectTransform.DOAnchorPos(
+                _demoSequence.Append(animation.Button.RectTransform.DOAnchorPos(
                         animation.StartPosition + Vector2.down * KeyPressOffset,
                         DemoPressDuration).SetEase(Ease.OutQuad))
                     .Join(animation.Button.RectTransform.DOScale(PressedKeyScale,
                         DemoPressDuration).SetEase(Ease.OutQuad))
                     .Join(animation.Button.Face.DOColor(s_pressedColor, DemoPressDuration).SetEase(Ease.OutQuad))
-                    .Append(
-                        animation.Button.RectTransform.DOAnchorPos(animation.StartPosition,
+                    .Append(animation.Button.RectTransform.DOAnchorPos(animation.StartPosition,
                         DemoReleaseDuration).SetEase(Ease.OutQuad))
                     .Join(animation.Button.RectTransform.DOScale(1, DemoReleaseDuration).SetEase(Ease.OutQuad))
                     .Join(animation.Button.Face.DOColor(s_idleColor, DemoReleaseDuration).SetEase(Ease.OutQuad))

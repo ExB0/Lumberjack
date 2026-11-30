@@ -16,14 +16,11 @@ namespace Helper
     public sealed class Helper : MonoBehaviour
     {
         private const float MinimumAgentSpeed = 0.1f;
-
         private const float ExcludedResetInterval = 10f;
         private const float MinimumRetryDelay = 0.1f;
 
         private static readonly int s_runParameter = Animator.StringToHash("Run");
-
         private static readonly int s_harvestParameter = Animator.StringToHash("Harvest");
-
         private static readonly int s_isPickaxeParameter = Animator.StringToHash("IsPickaxe");
 
         [SerializeField] private Collector _collector;

@@ -27,11 +27,9 @@ namespace Controller
 
         public event Action<bool> MovingChanged;
 
-        public bool IsMoving => 
-            _isMoving;
+        public bool IsMoving => _isMoving;
 
-        public bool UsesJoystick => 
-            _isJoystick;
+        public bool UsesJoystick => _isJoystick;
 
         private void Awake()
         {
@@ -159,7 +157,8 @@ namespace Controller
 
         private void UpdateAnimation(Vector3 actualMovement, float expectedMovement, float deltaTime)
         {
-            float animationSpeed = expectedMovement > 0f ? Mathf.Clamp01(actualMovement.magnitude / expectedMovement): 0f;
+            float animationSpeed = expectedMovement > 0f ? Mathf.Clamp01(actualMovement.magnitude / expectedMovement)
+                : 0f;
 
             _animation.Update(_isMoving, animationSpeed, deltaTime);
         }

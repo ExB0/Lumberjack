@@ -35,7 +35,6 @@ namespace UI
         private ITravelTrack _travelTrack;
         private IToggleable _keyboardToggle;
         private IToggleable _touchToggle;
-
         private Vector3 _previous;
         private Vector2 _origin;
         private float _distance;

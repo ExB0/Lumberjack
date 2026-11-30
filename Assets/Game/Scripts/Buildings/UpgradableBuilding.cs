@@ -32,17 +32,13 @@ namespace Buildings
 
         public int Level { get; private set; }
 
-        public int MaxLevel => 
-            _stages != null ? _stages.Count : 0;
+        public int MaxLevel => _stages != null ? _stages.Count : 0;
 
-        public bool IsMaxLevel => 
-            Level >= MaxLevel;
+        public bool IsMaxLevel => Level >= MaxLevel;
 
-        public bool IsReady => 
-            _currentVisual != null;
+        public bool IsReady => _currentVisual != null;
 
-        public BuildingUpgradeStage NextStage =>
-            HasStageAt(Level) ? _stages[Level] : null;
+        public BuildingUpgradeStage NextStage => HasStageAt(Level) ? _stages[Level] : null;
 
         public bool CanUpgrade
         {
@@ -92,14 +88,11 @@ namespace Buildings
             UnsubscribeBackpack();
         }
 
-        public int GetFOV() => 
-            _fOV;
+        public int GetFOV() => _fOV;
 
-        public float GetPositionY() => 
-            _positionY;
+        public float GetPositionY() => _positionY;
 
-        public int GetAvailableAmount(LootType lootType) =>
-            LootSpend.GetAvailableAmount(_backpack, lootType);
+        public int GetAvailableAmount(LootType lootType) => LootSpend.GetAvailableAmount(_backpack, lootType);
 
         public bool Owns(Transform candidate)
         {
@@ -176,8 +169,7 @@ namespace Buildings
                 _backpack.ResourceChanged -= OnResourceChanged;
         }
 
-        private void OnResourceChanged(LootType lootType, int amount) =>
-            NotifyChanged();
+        private void OnResourceChanged(LootType lootType, int amount) => NotifyChanged();
 
         private void AdoptChildVisual()
         {
@@ -263,9 +255,7 @@ namespace Buildings
 
         private void CacheRenderers()
         {
-            _cachedRenderers = _currentVisual != null
-                ? _currentVisual.GetComponentsInChildren<Renderer>(true)
-                : null;
+            _cachedRenderers = _currentVisual != null ? _currentVisual.GetComponentsInChildren<Renderer>(true) : null;
         }
 
         private static void EnsureClickCollider(GameObject instance)
@@ -288,14 +278,11 @@ namespace Buildings
 
         private static Vector3 ToLocalSize(Vector3 worldSize, Vector3 lossyScale)
         {
-            return new Vector3(
-                worldSize.x / SafeScaleAxis(lossyScale.x),
-                worldSize.y / SafeScaleAxis(lossyScale.y),
+            return new Vector3(worldSize.x / SafeScaleAxis(lossyScale.x), worldSize.y / SafeScaleAxis(lossyScale.y),
                 worldSize.z / SafeScaleAxis(lossyScale.z));
         }
 
-        private static float SafeScaleAxis(float axisScale) =>
-            Mathf.Max(MinimumScaleDivisor, Mathf.Abs(axisScale));
+        private static float SafeScaleAxis(float axisScale) => Mathf.Max(MinimumScaleDivisor, Mathf.Abs(axisScale));
 
         private static bool TryCalculateBounds(Renderer[] renderers, bool activeOnly, out Bounds bounds)
         {
@@ -355,7 +342,6 @@ namespace Buildings
             return hintPos;
         }
 
-        private bool HasStageAt(int index) =>
-            _stages != null && index >= 0 && index < _stages.Count;
+        private bool HasStageAt(int index) => _stages != null && index >= 0 && index < _stages.Count;
     }
 }

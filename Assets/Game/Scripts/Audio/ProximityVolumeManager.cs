@@ -23,8 +23,7 @@ namespace Audio
 
         private void OnEnable()
         {
-            _entries.RemoveAll(entry => 
-            entry.Voiceover == null || !entry.Voiceover.isActiveAndEnabled);
+            _entries.RemoveAll(entry => entry.Voiceover == null || !entry.Voiceover.isActiveAndEnabled);
 
             AudioRegistry.Registered += OnRegistered;
             AudioRegistry.Unregistered += OnUnregistered;

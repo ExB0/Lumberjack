@@ -64,11 +64,9 @@ namespace UI
             _rectTransform.anchoredPosition = _initialPos + Vector2.up * offsetY;
             _canvasGroup.alpha = 0f;
 
-            _currentTween = DOTween.Sequence()
-                .SetDelay(delay)
+            _currentTween = DOTween.Sequence().SetDelay(delay)
                 .Append(_rectTransform.DOAnchorPos(_initialPos, duration).SetEase(easeType))
-                .Join(_canvasGroup.DOFade(1f, duration * FadeDurationFraction).SetEase(Ease.OutQuad))
-                .SetUpdate(true);
+                .Join(_canvasGroup.DOFade(1f, duration * FadeDurationFraction).SetEase(Ease.OutQuad)).SetUpdate(true);
         }
 
         public void Hide()
@@ -85,13 +83,9 @@ namespace UI
             _canvasGroup.blocksRaycasts = false;
             _canvasGroup.interactable = false;
 
-            _currentTween = DOTween.Sequence()
-                .Append(
-                    _rectTransform.DOAnchorPos(_initialPos + Vector2.up * offsetY,
-                    duration * ExitMovementDurationFraction)
-                    .SetEase(Ease.InBack))
-                .Join(_canvasGroup.DOFade(0f, duration * FadeDurationFraction).SetEase(Ease.InQuad))
-                .SetUpdate(true);
+            _currentTween = DOTween.Sequence().Append(_rectTransform.DOAnchorPos(_initialPos + Vector2.up * offsetY,
+                    duration * ExitMovementDurationFraction).SetEase(Ease.InBack))
+                .Join(_canvasGroup.DOFade(0f, duration * FadeDurationFraction).SetEase(Ease.InQuad)).SetUpdate(true);
         }
 
         private void KillTween()

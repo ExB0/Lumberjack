@@ -9,7 +9,6 @@ namespace GameResources
     {
         private const float SnowEmissionInterval = 0.25f;
         private const int SnowParticlesPerHit = 10;
-
         private const float MinimumTweenDuration = 0.01f;
         private const float MinimumDirectionSquaredMagnitude = 0.001f;
         private const float FullCircleRadians = Mathf.PI * 2f;
@@ -68,10 +67,7 @@ namespace GameResources
 
             float duration = Mathf.Max(MinimumTweenDuration, _shakeDuration);
 
-            _shakeTween = DOVirtual
-                .Float(0f, 1f, duration, UpdateHitRotation)
-                .SetEase(Ease.Linear)
-                .SetRecyclable(false)
+            _shakeTween = DOVirtual.Float(0f, 1f, duration, UpdateHitRotation).SetEase(Ease.Linear).SetRecyclable(false)
                 .OnComplete(CompleteHitAnimation);
 
             Vector3 localPosition = _hitLocalPosition;
@@ -112,14 +108,9 @@ namespace GameResources
             _destroyedVisual.SetActive(false);
             _fallSequence = DOTween.Sequence();
 
-            _fallSequence
-                .Append(DOVirtual
-                        .Float(0f, 1f, fallDuration, progress =>
-                                UpdateFallRotation(startRotation, targetRotation, progress))
-                        .SetEase(Ease.OutBounce))
-                .AppendInterval(destroyDelay)
-                .SetRecyclable(false)
-                .OnComplete(() =>
+            _fallSequence.Append(DOVirtual.Float(0f, 1f, fallDuration, progress =>
+                                UpdateFallRotation(startRotation, targetRotation, progress)).SetEase(Ease.OutBounce))
+                .AppendInterval(destroyDelay).SetRecyclable(false).OnComplete(() =>
                     CompleteDestroyAnimation(onComplete));
         }
 

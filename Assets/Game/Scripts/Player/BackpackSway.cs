@@ -72,8 +72,7 @@ namespace Player
             Quaternion targetRotation = _startLocalRotation * Quaternion.Euler(_maxAngle, 0f, 0f);
             float duration = 1f / Mathf.Max(MinimumSwaySpeed, _swaySpeed);
 
-            _swayTween = transform.DOLocalRotateQuaternion(targetRotation, duration)
-                .SetEase(Ease.OutSine)
+            _swayTween = transform.DOLocalRotateQuaternion(targetRotation, duration).SetEase(Ease.OutSine)
                 .SetLink(gameObject);
         }
 

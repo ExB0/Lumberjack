@@ -81,8 +81,7 @@ namespace GameManagers
             continueTransition();
         }
 
-        private void OnAdClosed() => 
-            _adClosed = true;
+        private void OnAdClosed() => _adClosed = true;
 
         private void OnAdError()
         {

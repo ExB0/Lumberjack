@@ -55,10 +55,8 @@ namespace GameManagers
 
         public static SoundManager Instance { get; private set; }
 
-        public float CurrentVolume => 
-            _audioSettings != null ? _audioSettings.CurrentVolume : 1f;
-        public bool IsSoundEnabled => 
-            _audioSettings != null ? _audioSettings.IsSoundEnabled : true;
+        public float CurrentVolume => _audioSettings != null ? _audioSettings.CurrentVolume : 1f;
+        public bool IsSoundEnabled => _audioSettings != null ? _audioSettings.IsSoundEnabled : true;
 
         private void Awake()
         {

@@ -19,7 +19,6 @@ namespace Animations
         private Vector3 _startWorldPosition;
         private Quaternion _startLocalRotation;
         private Quaternion _startWorldRotation;
-
         private Tween _swayTween;
         private Tween _tiltTween;
 
@@ -78,10 +77,8 @@ namespace Animations
         {
             Vector3 peak = GetStartPosition() + Vector3.up * _swayHeight;
 
-            _swayTween = CreatePositionTween(peak, _swayDuration * 0.5f)
-                .SetEase(_swayUpEase)
-                .SetLoops(-1, LoopType.Yoyo)
-                .SetLink(gameObject);
+            _swayTween = CreatePositionTween(peak, _swayDuration * 0.5f).SetEase(_swayUpEase)
+                .SetLoops(-1, LoopType.Yoyo).SetLink(gameObject);
         }
 
         private void PlayTilt()
@@ -92,10 +89,8 @@ namespace Animations
 
             Quaternion tiltRotation = startRotation * Quaternion.Euler(tiltEuler);
 
-            _tiltTween = CreateRotationTween(tiltRotation, _tiltDuration * 0.5f)
-                .SetEase(_tiltEase)
-                .SetLoops(-1, LoopType.Yoyo)
-                .SetLink(gameObject);
+            _tiltTween = CreateRotationTween(tiltRotation, _tiltDuration * 0.5f).SetEase(_tiltEase)
+                .SetLoops(-1, LoopType.Yoyo).SetLink(gameObject);
         }
 
         private Tween CreatePositionTween(Vector3 target, float duration)
@@ -118,11 +113,9 @@ namespace Animations
             return transform.DORotateQuaternion(target, duration);
         }
 
-        private Vector3 GetStartPosition() =>
-            _useLocalPosition ? _startLocalPosition : _startWorldPosition;
+        private Vector3 GetStartPosition() => _useLocalPosition ? _startLocalPosition : _startWorldPosition;
 
-        private Quaternion GetStartRotation() =>
-            _useLocalPosition ? _startLocalRotation : _startWorldRotation;
+        private Quaternion GetStartRotation() => _useLocalPosition ? _startLocalRotation : _startWorldRotation;
 
         private void CacheStartTransform()
         {

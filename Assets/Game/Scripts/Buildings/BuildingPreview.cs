@@ -87,8 +87,7 @@ namespace Buildings
 
             if (nextStage == null || nextStage.Prefab == null)
             {
-                Debug.LogError(
-                    $"[BuildingPreview] Ошибка: У следующего уровня (индекс {_targetBuilding.Level}) " +
+                Debug.LogError($"[BuildingPreview] Ошибка: У следующего уровня (индекс {_targetBuilding.Level}) " +
                     "не назначен Prefab в списке Stages!");
 
                 return;
@@ -96,8 +95,7 @@ namespace Buildings
 
             _currentPreviewInstance = Instantiate(nextStage.Prefab, _spawnPoint);
 
-            _currentPreviewInstance.transform.SetLocalPositionAndRotation(
-                Vector3.zero,
+            _currentPreviewInstance.transform.SetLocalPositionAndRotation(Vector3.zero,
                 Quaternion.Euler(0f, PreviewYawDegrees, 0f));
 
             _currentPreviewInstance.transform.localScale = Vector3.one;

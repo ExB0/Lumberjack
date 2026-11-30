@@ -12,7 +12,6 @@ namespace Paths
     {
         private const float MinimumColliderWidth = 0.01f;
         private const float ColliderCenterTolerance = 0.001f;
-
         private const int BounceLoopCount = 2;
 
         [SerializeField] private Collider _surface;

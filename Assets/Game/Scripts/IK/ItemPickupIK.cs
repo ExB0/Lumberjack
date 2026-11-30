@@ -16,8 +16,7 @@ namespace IK
         private float _currentWeight;
         private Tween _weightTween;
 
-        private float PickupDuration =>
-           1f / _pickupSpeed;
+        private float PickupDuration => 1f / _pickupSpeed;
 
         private void Awake()
         {
@@ -75,8 +74,7 @@ namespace IK
         {
             KillWeightTween();
 
-            Tween tween = DOTween.To(() =>
-            _currentWeight, ApplyWeight, target, PickupDuration);
+            Tween tween = DOTween.To(() => _currentWeight, ApplyWeight, target, PickupDuration);
 
             if (onComplete != null)
                 tween.OnComplete(onComplete);
@@ -97,8 +95,7 @@ namespace IK
             _currentItem = null;
         }
 
-        private static bool TryGetItem(Collider other, out Item item) =>
-            other.TryGetComponent(out item);
+        private static bool TryGetItem(Collider other, out Item item) => other.TryGetComponent(out item);
 
         private void KillWeightTween()
         {

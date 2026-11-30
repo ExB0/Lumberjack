@@ -61,13 +61,9 @@ namespace Animations
             textComponent.ForceMeshUpdate();
             IsTyping = true;
 
-            _typingTween = DOTween.To(() =>
-            textComponent.maxVisibleCharacters, visibleCharacters =>
+            _typingTween = DOTween.To(() => textComponent.maxVisibleCharacters, visibleCharacters =>
             textComponent.maxVisibleCharacters = visibleCharacters, textComponent.textInfo.characterCount, duration)
-                .SetEase(Ease.Linear)
-                .SetUpdate(useUnscaledTime)
-                .OnComplete(() =>
-                IsTyping = false);
+                .SetEase(Ease.Linear).SetUpdate(useUnscaledTime).OnComplete(() => IsTyping = false);
         }
     }
 }

@@ -48,10 +48,7 @@ namespace UI
             IsVisible = true;
 
             SetInteraction(true);
-            _fadeTween = _canvasGroup
-                .DOFade(1f, duration)
-                .SetEase(_showEase)
-                .SetUpdate(_useUnscaledTime)
+            _fadeTween = _canvasGroup.DOFade(1f, duration).SetEase(_showEase).SetUpdate(_useUnscaledTime)
                 .OnComplete(() =>
                 {
                     SetInteraction(true);
@@ -71,10 +68,7 @@ namespace UI
                 TurnOn();
             }
 
-            _fadeTween = _canvasGroup
-                .DOFade(0f, duration)
-                .SetEase(_hideEase)
-                .SetUpdate(_useUnscaledTime)
+            _fadeTween = _canvasGroup.DOFade(0f, duration).SetEase(_hideEase).SetUpdate(_useUnscaledTime)
                 .OnComplete(() =>
                 {
                     DisableIfNeeded();

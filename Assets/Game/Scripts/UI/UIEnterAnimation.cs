@@ -56,9 +56,7 @@ namespace UI
 
             _rectTransform.DOKill();
 
-            _rectTransform.DOAnchorPos(_originalPosition, _duration)
-                .SetDelay(_delay)
-                .SetEase(_easeType)
+            _rectTransform.DOAnchorPos(_originalPosition, _duration).SetDelay(_delay).SetEase(_easeType)
                 .SetUpdate(true);
         }
 

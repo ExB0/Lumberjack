@@ -15,7 +15,6 @@ namespace Paths
         [SerializeField] private Voiceover _burstsPool;
 
         private FloorFallController _floorFallController;
-
         private bool _isPlaying = false;
         private Coroutine _stopSoundCoroutine;
 

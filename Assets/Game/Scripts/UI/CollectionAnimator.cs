@@ -53,16 +53,12 @@ namespace UI
 
             Tween movementTween = null;
 
-            movementTween = DOTween
-                .To(() => progress, value => progress = value, 1f, movementDuration)
-                .SetEase(Ease.InOutQuad)
-                .OnUpdate(
+            movementTween = DOTween.To(() => progress, value => progress = value, 1f, movementDuration)
+                .SetEase(Ease.InOutQuad).OnUpdate(
                     () => OnMovementUpdate(ref movementTween, targetParent, finalLocalPosition, startPosition, progress,
-                    jumpHeight))
-                .OnComplete(
+                    jumpHeight)).OnComplete(
                     () => OnMovementComplete(ref movementTween, targetParent, finalLocalPosition, ref isCompleted,
-                    onCompleted))
-                .OnKill(() => OnMovementKill(ref movementTween, isCompleted, onCompleted));
+                    onCompleted)).OnKill(() => OnMovementKill(ref movementTween, isCompleted, onCompleted));
 
             _movementTween = movementTween;
         }
@@ -103,12 +99,9 @@ namespace UI
 
             Tween scaleTween = null;
 
-            scaleTween = transform
-                .DOPunchScale(punchStrength, scaleDuration, PunchVibrato, PunchElasticity)
-                .OnComplete(() =>
-                OnPunchScaleComplete(ref scaleTween, startScale, ref isCompleted, onCompleted))
-                .OnKill(() =>
-                OnPunchScaleKill(ref scaleTween, startScale, isCompleted));
+            scaleTween = transform.DOPunchScale(punchStrength, scaleDuration, PunchVibrato, PunchElasticity)
+                .OnComplete(() => OnPunchScaleComplete(ref scaleTween, startScale, ref isCompleted, onCompleted))
+                .OnKill(() => OnPunchScaleKill(ref scaleTween, startScale, isCompleted));
 
             _scaleTween = scaleTween;
         }

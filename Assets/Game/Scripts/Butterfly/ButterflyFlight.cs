@@ -79,9 +79,7 @@ namespace Butterfly
 
             float currentRadius = CalculateCurrentRadius();
 
-            Vector3 offset = new(
-                Mathf.Cos(_phase) * currentRadius + CalculateHorizontalDriftX(),
-                CalculateHeight(),
+            Vector3 offset = new(Mathf.Cos(_phase) * currentRadius + CalculateHorizontalDriftX(), CalculateHeight(),
                 Mathf.Sin(_phase) * currentRadius + CalculateHorizontalDriftZ());
 
             transform.position = _zoneCenter.position + offset;
@@ -137,7 +135,8 @@ namespace Butterfly
             if (!TryGetFacingDirection(delta, out Vector3 facing))
                 return;
 
-            Quaternion targetRotation = Quaternion.LookRotation(facing, Vector3.up) * Quaternion.Euler(_modelForwardOffset);
+            Quaternion targetRotation = Quaternion.LookRotation(facing, Vector3.up)
+                * Quaternion.Euler(_modelForwardOffset);
 
             float t = 1f - Mathf.Exp(-_rotationSpeed * Time.deltaTime);
             transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, t);

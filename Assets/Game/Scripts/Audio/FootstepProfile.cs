@@ -9,11 +9,9 @@ namespace Audio
         [SerializeField, Range(0f, 1f)] private float _volume = 0.65f;
         [SerializeField] private Vector2 _pitchRange = new (0.96f, 1.04f);
 
-        public float Volume => 
-            _volume;
+        public float Volume => _volume;
 
-        public float RandomPitch => 
-            Random.Range(_pitchRange.x, _pitchRange.y);
+        public float RandomPitch => Random.Range(_pitchRange.x, _pitchRange.y);
 
         public AudioClip ChooseClip(ref int previousIndex)
         {

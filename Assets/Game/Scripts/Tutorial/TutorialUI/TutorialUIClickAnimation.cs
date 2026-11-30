@@ -31,12 +31,9 @@ namespace Tutorial.TutorialUI
         {
             Stop();
 
-            _clickSequence = DOTween.Sequence()
-                .Append(transform.DOScale(_initialScale * _pressedScale, _pressDuration))
-                .Append(transform.DOScale(_initialScale, _pressDuration))
-                .AppendInterval(_interval)
-                .SetLoops(-1, LoopType.Restart)
-                .SetLink(gameObject);
+            _clickSequence = DOTween.Sequence().Append(transform.DOScale(_initialScale * _pressedScale, _pressDuration))
+                .Append(transform.DOScale(_initialScale, _pressDuration)).AppendInterval(_interval)
+                .SetLoops(-1, LoopType.Restart).SetLink(gameObject);
         }
 
         public void Stop()

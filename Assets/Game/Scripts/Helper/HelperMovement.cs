@@ -23,19 +23,15 @@ namespace Helper
 
         private NavMeshAgent _agent;
         private NavMeshPath _path;
-
         private Transform _targetPoint;
         private Func<bool> _canContinue;
         private Action<HelperMoveResult> _onCompleted;
-
         private Vector3 _destination;
         private Vector3 _targetPosition;
         private Vector3 _lastProgressPosition;
-
         private float _startedTime;
         private float _lastProgressTime;
         private float _nextRepathTime;
-
         private bool _isMoving;
 
         private bool AgentReady => _agent != null && _agent.isActiveAndEnabled && _agent.isOnNavMesh;
@@ -267,8 +263,7 @@ namespace Helper
                 return false;
             }
 
-            NavMeshQueryFilter filter =
-                new NavMeshQueryFilter
+            NavMeshQueryFilter filter = new NavMeshQueryFilter
                 {
                     agentTypeID = _agent.agentTypeID,
                     areaMask = _agent.areaMask

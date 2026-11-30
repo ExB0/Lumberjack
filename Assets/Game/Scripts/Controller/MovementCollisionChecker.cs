@@ -9,7 +9,6 @@ namespace Controller
         private const float MinimumCapsuleRadius = 0.01f;
         private const float GroundNormalMinimumUp = 0.5f;
         private const float OpposingNormalTolerance = -0.001f;
-
         private const float Clearance = 0.025f;
         private const float MinMovement = 0.001f;
 

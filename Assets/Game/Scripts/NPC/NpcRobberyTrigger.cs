@@ -21,7 +21,6 @@ namespace NPC
         private bool _isNpcReady = false;
         private GameObject _npcObject;
         private bool _hasTriggered = false;
-
         private WaitForSeconds _waitBeforeActionWait;
 
         private void Awake()

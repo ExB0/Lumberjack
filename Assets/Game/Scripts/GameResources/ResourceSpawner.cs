@@ -192,8 +192,7 @@ namespace GameResources
                 return;
             }
 
-            if (state.Visual == null
-                && (state.Point.ShowDepletedVisual || resource.LootType == LootType.Bamboo
+            if (state.Visual == null && (state.Point.ShowDepletedVisual || resource.LootType == LootType.Bamboo
                 || resource.LootType == LootType.Palm))
             {
                 CreateVisual(state);
@@ -242,9 +241,7 @@ namespace GameResources
             }
 
             state.SetEmergeTween(state.Current.transform.DOMove(target, state.Point.EmergeDuration)
-                .SetEase(state.Point.EmergeEase)
-                .SetRecyclable(false)
-                .OnComplete(() => CompleteRespawn(state)));
+                .SetEase(state.Point.EmergeEase).SetRecyclable(false).OnComplete(() => CompleteRespawn(state)));
         }
 
         private void CompleteRespawn(ResourceSpawnState state)

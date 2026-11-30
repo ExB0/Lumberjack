@@ -14,17 +14,13 @@ namespace Buildings
         [SerializeField] private int _fOV;
         [SerializeField] private float _positionY;
 
-        public IReadOnlyList<UnloadRequirement> Costs => 
-            _costs;
+        public IReadOnlyList<UnloadRequirement> Costs => _costs;
 
-        public GameObject Prefab => 
-            _prefab;
+        public GameObject Prefab => _prefab;
 
-        public int FOV => 
-            _fOV;
+        public int FOV => _fOV;
 
-        public float PositionY => 
-            _positionY;
+        public float PositionY => _positionY;
 
         public bool CanDeposit(BackpackStacks backpack)
         {
@@ -61,11 +57,9 @@ namespace Buildings
             return isFullyPaid;
         }
 
-        private bool HasValidContext(BackpackStacks backpack) =>
-            _costs != null && backpack != null;
+        private bool HasValidContext(BackpackStacks backpack) => _costs != null && backpack != null;
 
-        private static bool IsPending(UnloadRequirement cost) =>
-            cost != null && !cost.IsComplete;
+        private static bool IsPending(UnloadRequirement cost) => cost != null && !cost.IsComplete;
 
         private static int GetAvailableFor(BackpackStacks backpack, UnloadRequirement cost) =>
             LootSpend.GetAvailableAmount(backpack, cost.LootType);

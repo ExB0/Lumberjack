@@ -74,9 +74,7 @@ namespace Animations
             _animTargetFill = _maxValue > 0f ? targetValue / _maxValue : 0f;
             _animTargetValue = targetValue;
 
-            _currentTween = DOTween.To(() => 
-            _animStartFill, fill => 
-            UpdateBar(fill), _animTargetFill, duration)
+            _currentTween = DOTween.To(() => _animStartFill, fill => UpdateBar(fill), _animTargetFill, duration)
                 .OnComplete(OnTweenComplete);
         }
 

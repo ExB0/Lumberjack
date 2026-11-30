@@ -91,12 +91,7 @@ namespace CameraOcclusion
 
             float targetAlpha = faded ? _fadeAlpha : 1f;
 
-            _fadeTween = DOTween.To(() =>
-            _currentAlpha,
-            SetAlpha,
-            targetAlpha,
-            _fadeDuration)
-                .SetEase(Ease.OutQuad)
+            _fadeTween = DOTween.To(() => _currentAlpha, SetAlpha, targetAlpha, _fadeDuration).SetEase(Ease.OutQuad)
                 .OnComplete(OnFadeComplete);
         }
 

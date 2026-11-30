@@ -68,9 +68,7 @@ namespace Levels
 
         public static int GetTotalScore()
         {
-            long total = s_storage.Data.Levels
-                .Where(entry => entry.Completed)
-                .GroupBy(entry => entry.LevelIndex)
+            long total = s_storage.Data.Levels.Where(entry => entry.Completed).GroupBy(entry => entry.LevelIndex)
                 .Sum(group => (long)group.Max(entry => Mathf.Max(0, entry.Score)));
 
             return (int)Math.Min(total, int.MaxValue);

@@ -34,9 +34,7 @@ namespace Animations
 
             _rotationTween = transform
                 .DOLocalRotate(_rotationPerLoop, Mathf.Max(MinimumDuration, _duration), RotateMode.LocalAxisAdd)
-                .SetEase(Ease.Linear)
-                .SetLoops(-1)
-                .SetRecyclable(false);
+                .SetEase(Ease.Linear).SetLoops(-1).SetRecyclable(false);
         }
 
         public void TurnOff()

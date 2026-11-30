@@ -13,7 +13,6 @@ namespace Player.Toolkit
         public float flyDuration = 0.8f;
         public float spinSpeed = 720f;
         public Ease flyEase = Ease.InQuad;
-
         [Header("Эффекты")]
         public GameObject hitParticles;
 
@@ -34,8 +33,7 @@ namespace Player.Toolkit
 
             float timeForOneSpin = 1f / (spinSpeed / DegreesPerTurn);
             transform.DORotate(new Vector3(0, 0, DegreesPerTurn), timeForOneSpin, RotateMode.FastBeyond360)
-                .SetLoops(-1, LoopType.Restart)
-                .SetEase(Ease.Linear);
+                .SetLoops(-1, LoopType.Restart).SetEase(Ease.Linear);
 
             StartCoroutine(FlyToTargetRoutine());
         }

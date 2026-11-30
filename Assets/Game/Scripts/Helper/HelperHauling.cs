@@ -4,7 +4,6 @@ using System.Threading;
 using Cysharp.Threading.Tasks;
 using Loot;
 using Player;
-using UnityEngine;
 using UnloadingArea.Trading;
 
 namespace Helper

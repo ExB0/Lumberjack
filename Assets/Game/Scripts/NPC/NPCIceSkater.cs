@@ -181,9 +181,7 @@ namespace NPC
             {
                 Quaternion targetRotation = Quaternion.LookRotation(direction);
 
-                _turnTween = transform
-                    .DORotateQuaternion(targetRotation, _turnDuration)
-                    .SetEase(_turnEase)
+                _turnTween = transform.DORotateQuaternion(targetRotation, _turnDuration).SetEase(_turnEase)
                     .SetLink(gameObject);
             }
 
@@ -211,11 +209,8 @@ namespace NPC
 
             float totalAngle = -_spinSpeed * _spinDuration;
 
-            _spinTween = transform
-                .DORotate(new Vector3(0f, totalAngle, 0f), _spinDuration, RotateMode.FastBeyond360)
-                .SetRelative(true)
-                .SetEase(Ease.Linear)
-                .SetLink(gameObject);
+            _spinTween = transform.DORotate(new Vector3(0f, totalAngle, 0f), _spinDuration, RotateMode.FastBeyond360)
+                .SetRelative(true).SetEase(Ease.Linear).SetLink(gameObject);
 
             yield return _spinTween.WaitForCompletion();
 

@@ -34,7 +34,8 @@ namespace Crane
                 return;
             }
 
-            Vector3 targetWorldPos = _winchTarget.parent.TransformPoint(new Vector3(_winchTarget.localPosition.x, targetY, _winchTarget.localPosition.z));
+            Vector3 targetWorldPos = _winchTarget.parent.TransformPoint(
+                new Vector3(_winchTarget.localPosition.x, targetY, _winchTarget.localPosition.z));
 
             float targetDistance = Vector3.Distance(transform.position, targetWorldPos);
 

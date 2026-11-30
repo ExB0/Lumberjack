@@ -73,8 +73,7 @@ namespace Movement
         {
             transform.DOKill();
 
-            yield return transform.DORotateQuaternion(targetRotation, _rotationDuration)
-                .SetEase(Ease.InOutQuad)
+            yield return transform.DORotateQuaternion(targetRotation, _rotationDuration).SetEase(Ease.InOutQuad)
                 .WaitForCompletion();
         }
 

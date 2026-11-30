@@ -35,17 +35,13 @@ namespace GameResources
 
         public bool IsDestroyAnimationPlaying { get; private set; }
 
-        public ResourceConfig Config => 
-            _config;
+        public ResourceConfig Config => _config;
 
-        public LootType LootType => 
-            _config != null ? _config.LootType : default;
+        public LootType LootType => _config != null ? _config.LootType : default;
 
-        public bool IsDestroyed => 
-            _isDestroyed;
+        public bool IsDestroyed => _isDestroyed;
 
-        public bool IsAvailable => 
-            isActiveAndEnabled && _config != null && !_isDestroyed;
+        public bool IsAvailable => isActiveAndEnabled && _config != null && !_isDestroyed;
 
         public ResourceLootBatch LootBatch => _lootBatch ??= new ResourceLootBatch();
 
@@ -261,9 +257,7 @@ namespace GameResources
             float depth = Mathf.Max(0f, highestPoint - _sinkSurfaceY) + Mathf.Max(0f, _sinkPadding);
 
             _sinkTween = transform.DOMoveY(transform.position.y - depth, Mathf.Max(MinimumSinkDuration, _sinkDuration))
-                .SetEase(Ease.InOutSine)
-                .SetRecyclable(false)
-                .OnComplete(DestroyObject);
+                .SetEase(Ease.InOutSine).SetRecyclable(false).OnComplete(DestroyObject);
         }
 
         private void DestroyObject()

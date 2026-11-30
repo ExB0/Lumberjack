@@ -45,10 +45,7 @@ namespace UI
                 .AppendInterval(HoldDuration)
                 .Append(_knob.DOAnchorPos(Vector2.zero, ReturnDuration).SetEase(Ease.OutSine))
                 .Join(_finger.DOAnchorPos(s_fingerRestPosition, ReturnDuration).SetEase(Ease.OutSine))
-                .AppendInterval(RepeatDelay)
-                .SetLoops(-1, LoopType.Restart)
-                .SetUpdate(true)
-                .SetLink(gameObject);
+                .AppendInterval(RepeatDelay).SetLoops(-1, LoopType.Restart).SetUpdate(true).SetLink(gameObject);
 
             _ripple.localScale = Vector3.one * InitialRippleScale;
             _rippleGroup.alpha = InitialRippleAlpha;

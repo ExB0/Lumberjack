@@ -259,14 +259,12 @@ namespace Helper
         {
             if (_wallet != null)
             {
-                _wallet.MoneyChanged +=
-                    OnMoneyChanged;
+                _wallet.MoneyChanged += OnMoneyChanged;
             }
 
             if (_levelTracker != null)
             {
-                _levelTracker.Completed +=
-                    OnLevelCompleted;
+                _levelTracker.Completed += OnLevelCompleted;
             }
         }
 
@@ -274,14 +272,12 @@ namespace Helper
         {
             if (_wallet != null)
             {
-                _wallet.MoneyChanged -=
-                    OnMoneyChanged;
+                _wallet.MoneyChanged -= OnMoneyChanged;
             }
 
             if (_levelTracker != null)
             {
-                _levelTracker.Completed -=
-                    OnLevelCompleted;
+                _levelTracker.Completed -= OnLevelCompleted;
             }
         }
 
@@ -292,8 +288,7 @@ namespace Helper
             {
                 if (offer.BuildingZone != null)
                 {
-                    offer.BuildingZone.Loaded +=
-                        offer.BuiltHandler;
+                    offer.BuildingZone.Loaded += offer.BuiltHandler;
 
                     if (offer.BuildingZone.BuiltTrader != null)
                     {
@@ -318,8 +313,7 @@ namespace Helper
                     continue;
                 }
 
-                offer.BuildingZone.Loaded -=
-                    offer.BuiltHandler;
+                offer.BuildingZone.Loaded -= offer.BuiltHandler;
             }
         }
 

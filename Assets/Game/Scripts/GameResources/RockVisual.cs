@@ -55,10 +55,8 @@ namespace GameResources
             _hitTween?.Kill();
             transform.localPosition = _startLocalPosition;
 
-            _hitTween = transform
-                            .DOShakePosition(Mathf.Max(MinimumShakeDuration, _shakeDuration), _shakeStrength,
-                                             Mathf.Max(1, _shakeVibrato))
-                            .SetRecyclable(false);
+            _hitTween = transform.DOShakePosition(Mathf.Max(MinimumShakeDuration, _shakeDuration), _shakeStrength,
+                                             Mathf.Max(1, _shakeVibrato)).SetRecyclable(false);
 
             if (_hitParticlesSpawner != null)
             {

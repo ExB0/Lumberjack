@@ -81,8 +81,7 @@ namespace GameResources
             }
         }
 
-        private void OnDisable() => 
-            StopTweens();
+        private void OnDisable() => StopTweens();
 
         private void OnDestroy()
         {
