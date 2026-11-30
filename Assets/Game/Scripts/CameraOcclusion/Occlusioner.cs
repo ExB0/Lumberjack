@@ -8,12 +8,8 @@ namespace CameraOcclusion
     {
         private const float MinimumOcclusionRayDistance = 0.01f;
 
-        [Header("Target")]
         [SerializeField] private Transform _target;
-
         [SerializeField] private Vector3 _targetOffset = new(0f, 1f, 0f);
-
-        [Header("Detection")]
         [SerializeField, Min(0.02f)] private float _checkInterval = 0.05f;
 
         private readonly HashSet<OcclusionTarget> _currentTargets = new();

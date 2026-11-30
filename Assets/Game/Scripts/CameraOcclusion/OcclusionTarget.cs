@@ -23,11 +23,8 @@ namespace CameraOcclusion
         private static readonly int s_fadeAlphaId = Shader.PropertyToID("_OcclusionAlpha");
         private static readonly int s_alphaClipId = Shader.PropertyToID("_UseAlphaClip");
 
-        [Header("Fade")]
         [SerializeField, Range(0.05f, 0.9f)] private float _fadeAlpha = 0.2f;
-
         [SerializeField, Min(0f)] private float _fadeDuration = 0.2f;
-
         [SerializeField] private Shader _fadeShader;
 
         private readonly List<OcclusionRenderer> _renderers = new();
@@ -140,12 +137,7 @@ namespace CameraOcclusion
                 return;
             }
 
-            _renderers.Add(new OcclusionRenderer
-            {
-                Renderer = renderer,
-                OriginalMaterials = originalMaterials,
-                FadeMaterials = fadeMaterials
-            });
+            _renderers.Add(new OcclusionRenderer(renderer, originalMaterials, fadeMaterials));
         }
 
         private Material[] CreateFadeMaterials(Material[] originals)
