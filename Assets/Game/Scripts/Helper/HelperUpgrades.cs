@@ -15,22 +15,18 @@ namespace Helper
         [Header("Scene")]
         [SerializeField] private PlayerWallet _wallet;
         [SerializeField] private LevelCompletionTracker _levelTracker;
-
         [Header("Initial stats")]
         [SerializeField, Min(0.1f)] private float _baseSpeed = 3.5f;
         [SerializeField, Min(1)] private int _baseCapacity = 10;
         [SerializeField, Min(1)] private int _baseDamage = 1;
-
         [Header("Increase per level")]
         [SerializeField, Min(0.01f)] private float _speedPerLevel = 0.5f;
         [SerializeField, Min(1)] private int _capacityPerLevel = 1;
         [SerializeField, Min(1)] private int _damagePerLevel = 1;
-
         [Header("First upgrade price")]
         [SerializeField, Min(1)] private int _speedPrice = 50;
         [SerializeField, Min(1)] private int _backpackPrice = 75;
         [SerializeField, Min(1)] private int _damagePrice = 100;
-
         [SerializeField, Min(1)] private int _maximumLevel = 10;
 
         private readonly int[] _levels = new int[UpgradeCategoryCount];

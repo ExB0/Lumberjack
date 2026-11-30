@@ -30,7 +30,6 @@ namespace UI
             _scaleTween = null;
         }
 
-        
         public void PlayCollectionPulse()
         {
             PlayPunchScale(DefaultPunchScale, DefaultPunchDuration, null);
@@ -160,7 +159,6 @@ namespace UI
             }
         }
 
-        
         private void OnPunchScaleComplete(ref Tween scaleTween, Vector3 startScale, ref bool isCompleted,
             Action onCompleted)
         {

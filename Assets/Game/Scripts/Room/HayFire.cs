@@ -143,7 +143,6 @@ namespace Room
 
         private void OnTargetReached()
         {
-
             _burnCoroutine = StartCoroutine(BurnRoutine());
         }
     }

@@ -12,7 +12,6 @@ namespace Animations
         [SerializeField] private bool _rotateWhileLevitating = false;
         [SerializeField] private Ease _swayUpEase = Ease.InOutSine;
         [SerializeField] private Ease _tiltEase = Ease.InOutSine;
-
         [SerializeField, Min(0.01f)] private float _swayDuration = 1.6f;
         [SerializeField, Min(0.01f)] private float _tiltDuration = 2.2f;
 

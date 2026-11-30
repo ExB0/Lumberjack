@@ -18,21 +18,13 @@ namespace Helper
         private readonly List<Helper> _helpers = new();
 
         [SerializeField] private HelperUpgrades _upgrades;
-
         [SerializeField] private PlayerWallet _wallet;
-
         [SerializeField] private ResourceRegistry _registry;
-
         [SerializeField] private LevelCompletionTracker _levelTracker;
-
         [SerializeField] private RewardPool _rewardPool;
-
         [SerializeField] private Transform _helpersRoot;
-
         [SerializeField] private NavMeshSurface _navigationSurface;
-
         [SerializeField] private List<HelperOffer> _offers = new();
-
         [SerializeField, Min(MinimumSpawnSampleRadius)] private float _spawnSampleRadius = 0.5f;
 
         private bool _isPurchasing;

@@ -62,11 +62,6 @@ namespace UI
                 .SetUpdate(true);
         }
 
-        public void SetDirection(EnterSide newSide)
-        {
-            _enterFrom = newSide;
-        }
-
         private Vector2 CalculateOffscreenPosition()
         {
             Rect canvasRect = _canvas.GetComponent<RectTransform>().rect;

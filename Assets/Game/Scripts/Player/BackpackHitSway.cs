@@ -9,22 +9,17 @@ namespace Player
         private const float RotationTolerance = 0.1f;
 
         [SerializeField] private Transform _transform;
-
         [Header("Rotation (вокруг X)")]
         [Tooltip("Максимальный угол наклона в градусах")]
         [SerializeField] private float _maxAngle = 12f;
-
         [Header("Position (по X)")]
         [Tooltip("Максимальное смещение по X")]
         [SerializeField] private float _maxOffset = 0.04f;
-
         [Header("Timing")]
         [Tooltip("Длительность наклона назад (сек)")]
         [SerializeField] private float _tiltBackDuration = 0.15f;
-
         [Tooltip("Длительность наклона вперёд (сек)")]
         [SerializeField] private float _tiltForwardDuration = 0.2f;
-
         [Tooltip("Скорость плавного возврата в стартовую позу")]
         [SerializeField] private float _returnSpeed = 8f;
 

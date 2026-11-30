@@ -1,5 +1,3 @@
-using Helper;
-using Loot;
 using Player;
 using Spawners;
 using UnityEngine;
@@ -49,11 +47,6 @@ namespace Environment
             }
 
             return _traderInstance;
-        }
-
-        public Helper.Helper CreateHelper(HelperSpawnContext context, LootType type)
-        {
-            return context.Create(_helperPrefab, Trader, type);
         }
     }
 }

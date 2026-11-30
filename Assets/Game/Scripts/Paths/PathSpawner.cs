@@ -274,6 +274,5 @@ namespace Paths
                 _navigationSurface.BuildNavMesh();
             }
         }
-
     }
 }

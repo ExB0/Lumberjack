@@ -4,7 +4,6 @@ using UnityEngine;
 
 namespace Paths
 {
-
     [RequireComponent(typeof(LandPurchaseData))]
     public class LandPurchaseZone : MonoBehaviour
     {

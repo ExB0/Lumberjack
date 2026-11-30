@@ -19,7 +19,6 @@ namespace Animations
         [SerializeField, Min(MinimumDuration)] private float _jumpDuration = 0.3f;
         [SerializeField, Min(MinimumDuration)] private float _fallDuration = 0.1f;
         [SerializeField, Min(0f)] private float _jumpHeight = 2f;
-
         [SerializeField] private float _rotationAngle = 360f;
         [SerializeField] private float _verticalOffset = 1f;
         [SerializeField] private Ease _jumpEase = Ease.OutQuad;

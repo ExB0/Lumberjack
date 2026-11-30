@@ -24,7 +24,6 @@ namespace Butterfly
         [SerializeField] private float _floatAmplitude = 0.5f;
         [SerializeField] private float _trajectoryChangeSpeed = 0.2f;
         [SerializeField] private Vector3 _modelForwardOffset = Vector3.zero;
-
         [Range(0.1f, 0.9f)][SerializeField] private float _minRadiusMultiplier = 0.35f;
         [Range(0.1f, 0.9f)][SerializeField] private float _maxRadiusMultiplier = 0.7f;
 

@@ -7,9 +7,7 @@ namespace UI.MainMenu.Buttons
     public class ButtonBuildingImprover : CanvasMenuButton
     {
         [SerializeField] private BuildingUpgradeBoard _buildingUpgradeBoard;
-
         [SerializeField] private TextMeshProUGUI _textUpgrade;
-
         [SerializeField] private TextMeshProUGUI _textMaximum;
 
         protected override Component Target => _buildingUpgradeBoard;

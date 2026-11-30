@@ -23,7 +23,6 @@ namespace Weather
         private Vector3 _previousPosition;
         private float[] _currentIntensities;
         private bool _hasPreviousPosition;
-        private bool _isForced;
 
         public event Action<BiomeType> BiomeChanged;
 
@@ -73,18 +72,9 @@ namespace Weather
 
             float gust = CalculateGust();
 
-            if (!_isForced)
-            {
-                SetBiome(FindDominantBiome(position));
-            }
+            SetBiome(FindDominantBiome(position));
 
             UpdateBiomes(position, gust);
-        }
-
-        public void ForceBiome(BiomeType type)
-        {
-            _isForced = true;
-            SetBiome(type);
         }
 
         private void SetBiome(BiomeType newType)
@@ -103,7 +93,6 @@ namespace Weather
         {
             _hasPreviousPosition = false;
             _currentBiomeType = BiomeType.None;
-            _isForced = false;
 
             ResetIntensities();
 
@@ -179,8 +168,7 @@ namespace Weather
             {
                 var biome = _biomes[i];
 
-                float targetIntensity = (_isForced && biome.Type != _currentBiomeType) ? 0f
-                    : CalculateIntensity(position, biome.ZoneCollider);
+                float targetIntensity = CalculateIntensity(position, biome.ZoneCollider);
 
                 _currentIntensities[i] = Mathf.MoveTowards(_currentIntensities[i], targetIntensity,
                     Time.deltaTime * IntensityChangePerSecond);

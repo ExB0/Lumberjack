@@ -64,7 +64,6 @@ namespace Player
             _stacksRoot = transform;
         }
 
-
         public bool CanFit(int amount)
         {
             return amount > 0 && amount <= FreeCapacity;

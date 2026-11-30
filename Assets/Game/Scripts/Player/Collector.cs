@@ -73,7 +73,6 @@ namespace Player
             }
         }
 
-
         public bool TryCollect(LootItem item, Action<bool> onCompleted = null)
         {
             if (!isActiveAndEnabled || _isCancelling || _backpackStacks == null || item == null)
@@ -107,7 +106,6 @@ namespace Player
 
             return true;
         }
-
 
         public void CancelPendingCollections()
         {
@@ -144,7 +142,6 @@ namespace Player
                 _isCancelling = false;
             }
         }
-
 
         private void TryQueue(Collider other)
         {
@@ -183,14 +180,12 @@ namespace Player
 
                 if (collectionStarted)
                 {
-
                     yield return _betweenItemsDelayWait;
                 }
             }
 
             _collectCoroutine = null;
         }
-
 
         private void OnCollectionCompleted(LootItem item, ResourceStack stack, LootType lootType,
             Vector3 groundPosition, bool success, Action<bool> onCompleted)

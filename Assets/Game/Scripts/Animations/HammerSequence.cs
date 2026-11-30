@@ -33,7 +33,6 @@ namespace Animations
 
         private void OnDisable()
         {
-
             if (_scaleDecreaser != null)
             {
                 _scaleDecreaser.TargetScaleReached -= StopHammerRoutine;

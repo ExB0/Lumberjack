@@ -36,11 +36,6 @@ namespace Controller
                 _joystick.ResetInput();
             }
         }
-        public void Init(Joystick joystick)
-        {
-            _joystick = joystick;
-        }
-
         public void OnPointerDown(PointerEventData eventData)
         {
             if (_joystick == null || !DeviceDetector.IsTouchDevice)

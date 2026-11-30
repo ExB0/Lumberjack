@@ -19,7 +19,6 @@ namespace Carts
 
         public event Action BecameReady;
 
-
         private void Awake()
         {
             CaptureInitialCartPosition();

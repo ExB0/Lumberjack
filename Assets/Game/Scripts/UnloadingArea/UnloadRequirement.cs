@@ -29,12 +29,6 @@ namespace UnloadingArea
             UnloadedAmount = 0;
         }
 
-        public void ConfirmUnloaded(int amount)
-        {
-            base.ConfirmPending(amount);
-            AddUnloaded(amount);
-        }
-
         public void AddUnloaded(int amount)
         {
             UnloadedAmount = Mathf.Min(UnloadedAmount + amount, _requiredAmount);

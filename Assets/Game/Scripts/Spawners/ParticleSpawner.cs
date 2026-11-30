@@ -13,7 +13,6 @@ namespace Spawners
 
         [Header("Particle")]
         [SerializeField] private ParticleSystem _prefab;
-
         [Header("Pool")]
         [SerializeField, Min(MinimumPoolSize)] private int _initialSize = 8;
         [SerializeField, Min(MinimumPoolSize)] private int _maxSize = 32;

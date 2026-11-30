@@ -7,9 +7,7 @@ namespace Player.Toolkit
     {
         [Header("Tools under this holder")]
         [SerializeField] private Transform _woodTool;
-
         [SerializeField] private Transform _stoneTool;
-
         [SerializeField] private Transform _crystalTool;
 
         private Transform _selectedTool;

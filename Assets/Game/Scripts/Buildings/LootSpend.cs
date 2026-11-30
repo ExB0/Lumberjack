@@ -16,16 +16,6 @@ namespace Buildings
             return stack.AvailableAmount;
         }
 
-        public static bool CanAfford(BackpackStacks backpack, LootType lootType, int amount)
-        {
-            if (amount <= 0)
-            {
-                return true;
-            }
-
-            return GetAvailableAmount(backpack, lootType) >= amount;
-        }
-
         public static bool TrySpend(BackpackStacks backpack, LootType lootType, int amount)
         {
             if (amount <= 0)

@@ -133,14 +133,6 @@ namespace Tutorial.Tutorial3D
             }
         }
 
-        public void Skip()
-        {
-            if (IsRunning)
-            {
-                Finish();
-            }
-        }
-
         private void ShowStep(int index)
         {
             DisposeCurrentCondition();

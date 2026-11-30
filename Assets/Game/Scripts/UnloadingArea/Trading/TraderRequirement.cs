@@ -7,9 +7,7 @@ namespace UnloadingArea.Trading
     public class TraderRequirement : LootRequirementBase
     {
         [SerializeField] private int _pricePerUnit = 1;
-
         [SerializeField] private int _maxAmount = -1;
-
         [SerializeField] private bool _isComplete;
 
         private int _soldAmount;
