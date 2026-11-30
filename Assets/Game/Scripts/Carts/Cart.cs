@@ -8,14 +8,8 @@ namespace Carts
 {
     public class Cart : MonoBehaviour
     {
-        [Header("Настройки в инспекторе")]
-        [Tooltip("Блоки, которые изначально лежат в тележке")]
         [SerializeField] private Block[] _initialBlocks;
-
-        [Tooltip("Точка, в которой кран забирает блок")]
         [SerializeField] private Transform _targetPosition;
-
-        [Tooltip("Время сдвига тележки")]
         [SerializeField] private float _moveDuration = 0.5f;
 
         private Queue<Block> _blocksQueue;

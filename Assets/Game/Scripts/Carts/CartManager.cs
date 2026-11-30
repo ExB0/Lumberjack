@@ -7,14 +7,9 @@ namespace Carts
 {
     public class CartManager : MonoBehaviour
     {
-        [Header("Ссылки")]
         [SerializeField] private Cart _cart;
-
-        [Tooltip("Точка разгрузки тележки")]
         [SerializeField] private Transform _unloadPoint;
         [SerializeField] private Voiceover _voiceover;
-
-        [Header("Настройки движения")]
         [SerializeField] private float _travelDuration = 3f;
         [SerializeField] private float _waitTimeAtUnload = 2f;
 
@@ -24,20 +19,10 @@ namespace Carts
 
         public event Action BecameReady;
 
+
         private void Awake()
         {
-            if (_cart != null)
-            {
-                _initialCartX = _cart.transform.position.x;
-            }
-        }
-
-        private void OnEnable()
-        {
-            if (_cart != null)
-            {
-                _cart.Emptied += OnCartEmptied;
-            }
+            CaptureInitialCartPosition();
         }
 
         private void Start()
@@ -51,22 +36,30 @@ namespace Carts
             BecameReady?.Invoke();
         }
 
+        private void OnEnable()
+        {
+            if (_cart != null)
+                _cart.Emptied += OnCartEmptied;
+        }
+
         private void OnDisable()
         {
             if (_cart != null)
-            {
                 _cart.Emptied -= OnCartEmptied;
-            }
 
-            _cartSequence?.Kill();
+            KillSequence();
+        }
+
+        private void CaptureInitialCartPosition()
+        {
+            if (_cart != null)
+                _initialCartX = _cart.transform.position.x;
         }
 
         private void OnCartEmptied()
         {
             if (_isProcessing)
-            {
                 return;
-            }
 
             if (_cart == null || _unloadPoint == null)
             {
@@ -76,48 +69,63 @@ namespace Carts
 
             _isProcessing = true;
 
+            KillSequence();
+            _cartSequence = BuildSequence();
+        }
+
+        private Sequence BuildSequence()
+        {
+            Sequence sequence = DOTween.Sequence();
+
+            PlayVoiceover();
+            sequence.Append(MoveCartXTo(_unloadPoint.position.x));
+
+            sequence.AppendInterval(_waitTimeAtUnload);
+            sequence.AppendCallback(OnArrivedAtUnload);
+
+            PlayVoiceover();
+            sequence.Append(MoveCartXTo(_initialCartX));
+
+            sequence.OnComplete(OnReturnedHome);
+
+            return sequence;
+        }
+
+        private Tween MoveCartXTo(float targetX)
+        {
+            return _cart.transform
+                .DOMoveX(targetX, _travelDuration)
+                .SetEase(Ease.InOutQuad);
+        }
+
+        private void OnArrivedAtUnload()
+        {
+            _cart.ResetCart();
+            StopVoiceover();
+        }
+
+        private void OnReturnedHome()
+        {
+            _isProcessing = false;
+            BecameReady?.Invoke();
+            StopVoiceover();
+        }
+
+        private void PlayVoiceover()
+        {
+            if (_voiceover != null)
+                _voiceover.Play();
+        }
+
+        private void StopVoiceover()
+        {
+            if (_voiceover != null)
+                _voiceover.Stop();
+        }
+
+        private void KillSequence()
+        {
             _cartSequence?.Kill();
-
-            _cartSequence = DOTween.Sequence();
-
-            if (_voiceover != null)
-            {
-                _voiceover.Play();
-            }
-
-            _cartSequence.Append(_cart.transform.DOMoveX(_unloadPoint.position.x, _travelDuration
-                ).SetEase(Ease.InOutQuad));
-
-            _cartSequence.AppendInterval(_waitTimeAtUnload);
-
-            _cartSequence.AppendCallback(() =>
-            {
-                _cart.ResetCart();
-
-                if (_voiceover != null)
-                {
-                    _voiceover.Stop();
-                }
-            });
-
-            if (_voiceover != null)
-            {
-                _voiceover.Play();
-            }
-
-            _cartSequence.Append(_cart.transform.DOMoveX(_initialCartX, _travelDuration).SetEase(Ease.InOutQuad));
-
-            _cartSequence.OnComplete(() =>
-            {
-                _isProcessing = false;
-
-                BecameReady?.Invoke();
-
-                if (_voiceover != null)
-                {
-                    _voiceover.Stop();
-                }
-            });
         }
     }
 }
