@@ -15,10 +15,10 @@ async function InitPlayer() {
 
         const authJson = {
             playerAuth: "resolved",
-            playerName: player.getName(),
+            playerName: player.getName?.() ?? '',
             playerId: player.getUniqueID(),
-            playerPhoto: player.getPhoto('___photoSize___'),
-            payingStatus: player.getPayingStatus()
+            playerPhoto: player.getPhoto?.('___photoSize___') ?? '',
+            payingStatus: player.getPayingStatus?.() ?? 'unknown'
         };
 
         return Final(JSON.stringify(authJson));

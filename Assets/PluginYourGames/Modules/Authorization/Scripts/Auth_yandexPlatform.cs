@@ -81,24 +81,11 @@ namespace YG.Insides
 
             jsonAuth = JsonUtility.FromJson<PlatformYG2.JsonAuth>(data);
 
-            YG2.player.auth = jsonAuth.playerAuth.ToString() switch
-            {
-                "resolved" => true,
-                "rejected" => false,
-                _ => false
-            };
-
-            YG2.player.name = string.IsNullOrEmpty(YG2.player.name)
-                ? InfoYG.ANONYMOUS
-                : jsonAuth.playerName.ToString();
-
-            YG2.player.photo = YG2.player.photo == InfoYG.NO_DATA
-                ? null
-                : jsonAuth.playerPhoto.ToString();
-
-            YG2.player.id = jsonAuth.playerId.ToString();
-
-            YG2.player.payingStatus = jsonAuth.payingStatus.ToString() switch
+            YG2.player.id = jsonAuth.playerId;
+            YG2.player.auth = jsonAuth.playerAuth == "resolved" && !string.IsNullOrEmpty(jsonAuth.playerId);
+            YG2.player.name = string.IsNullOrEmpty(jsonAuth.playerName) ? InfoYG.ANONYMOUS : jsonAuth.playerName;
+            YG2.player.photo = jsonAuth.playerPhoto == InfoYG.NO_DATA ? null : jsonAuth.playerPhoto;
+            YG2.player.payingStatus = jsonAuth.payingStatus switch
             {
                 "paying" => YG2.PayingStatus.Paying,
                 "partially_paying" => YG2.PayingStatus.PartiallyPaying,
