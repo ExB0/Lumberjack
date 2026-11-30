@@ -4,6 +4,7 @@ namespace Butterfly
 {
     public class ButterflyFlight : MonoBehaviour
     {
+        private const float Max = 2;
         private const float NoiseSeedRange = 1000f;
         private const float OrbitRadiusFraction = 0.55f;
         private const float MinimumOrbitRadius = 0.1f;
@@ -70,7 +71,7 @@ namespace Butterfly
 
         private static float RandomAngle()
         {
-            return Random.Range(0f, Mathf.PI * 2f);
+            return Random.Range(0f, Mathf.PI * Max);
         }
 
         private void MoveButterfly()
