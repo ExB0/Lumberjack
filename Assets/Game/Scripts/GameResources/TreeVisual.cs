@@ -48,8 +48,7 @@ namespace GameResources
             _startLocalPosition = transform.localPosition;
             _startLocalScale = transform.localScale;
 
-            _hitParticleSpawner =
-                GetComponentInChildren<ParticleSpawner>();
+            _hitParticleSpawner = GetComponentInChildren<ParticleSpawner>();
             _shardSpawner = GetComponentInChildren<ShardSpawner>();
         }
 
@@ -75,9 +74,7 @@ namespace GameResources
 
             transform.localRotation = _startLocalRotation;
 
-            float duration = Mathf.Max(
-                MinimumTweenDuration,
-                _shakeDuration);
+            float duration = Mathf.Max(MinimumTweenDuration, _shakeDuration);
 
             _shakeTween = DOVirtual
                 .Float(
@@ -114,24 +111,15 @@ namespace GameResources
 
             StopShakeTween();
 
-            Quaternion startRotation =
-                transform.localRotation;
+            Quaternion startRotation = transform.localRotation;
 
-            Vector3 fallAxis =
-                GetRandomFallAxis();
+            Vector3 fallAxis = GetRandomFallAxis();
 
-            Quaternion targetRotation =
-                startRotation *
-                Quaternion.AngleAxis(
-                    _fallAngle,
-                    fallAxis);
+            Quaternion targetRotation = startRotation * Quaternion.AngleAxis(_fallAngle, fallAxis);
 
-            float fallDuration = Mathf.Max(
-                MinimumTweenDuration,
-                _fallDuration);
+            float fallDuration = Mathf.Max(MinimumTweenDuration, _fallDuration);
 
-            float destroyDelay =
-                Mathf.Max(0f, _destroyDelay);
+            float destroyDelay = Mathf.Max(0f, _destroyDelay);
             _destroyedVisual.SetActive(false);
             _fallSequence = DOTween.Sequence();
 
@@ -174,8 +162,7 @@ namespace GameResources
             
             // Bound overlapping bursts; ordinary trees have no snow spawner.
             _nextSnowTime = Time.time + SnowEmissionInterval;
-            ParticleSystem particles = _snowParticles.Play(
-                transform.TransformPoint(_snowLocalPosition));
+            ParticleSystem particles = _snowParticles.Play(transform.TransformPoint(_snowLocalPosition));
             if (falling && particles != null)
             {
                 particles.Emit(SnowParticlesPerHit);
@@ -184,41 +171,24 @@ namespace GameResources
 
         private void UpdateHitRotation(float progress)
         {
-            float angle =
-                Mathf.Sin(
-                    progress * FullCircleRadians) *
-                _shakeAngle;
+            float angle = Mathf.Sin(progress * FullCircleRadians) * _shakeAngle;
 
-            transform.localRotation =
-                _startLocalRotation *
-                Quaternion.Euler(
-                    0f,
-                    0f,
-                    angle);
+            transform.localRotation = _startLocalRotation * Quaternion.Euler(0f, 0f, angle);
         }
 
-        private void UpdateFallRotation(
-            Quaternion startRotation,
-            Quaternion targetRotation,
-            float progress)
+        private void UpdateFallRotation(Quaternion startRotation, Quaternion targetRotation, float progress)
         {
-            transform.localRotation =
-                Quaternion.Slerp(
-                    startRotation,
-                    targetRotation,
-                    progress);
+            transform.localRotation = Quaternion.Slerp(startRotation, targetRotation, progress);
         }
 
         private void CompleteHitAnimation()
         {
             _shakeTween = null;
 
-            transform.localRotation =
-                _startLocalRotation;
+            transform.localRotation = _startLocalRotation;
         }
 
-        private void CompleteDestroyAnimation(
-            Action onComplete)
+        private void CompleteDestroyAnimation(Action onComplete)
         {
             _fallSequence = null;
 
@@ -227,23 +197,16 @@ namespace GameResources
 
         private Vector3 GetRandomFallAxis()
         {
-            Vector2 randomCircle =
-                UnityEngine.Random.insideUnitCircle;
+            Vector2 randomCircle = UnityEngine.Random.insideUnitCircle;
 
-            Vector3 direction = new Vector3(
-                randomCircle.x,
-                0f,
-                randomCircle.y);
+            Vector3 direction = new Vector3(randomCircle.x, 0f, randomCircle.y);
 
-            if (direction.sqrMagnitude <
-                MinimumDirectionSquaredMagnitude)
+            if (direction.sqrMagnitude < MinimumDirectionSquaredMagnitude)
             {
                 direction = Vector3.forward;
             }
 
-            return Vector3.Cross(
-                Vector3.up,
-                direction.normalized);
+            return Vector3.Cross(Vector3.up, direction.normalized);
         }
 
         private void StopShakeTween()

@@ -20,7 +20,6 @@ namespace Tutorial.Tutorial3D
             }
         }
 
-        private void OnClicked() => 
-            IsComplete = true;
+        private void OnClicked() => IsComplete = true;
     }
 }

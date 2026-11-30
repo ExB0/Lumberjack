@@ -17,11 +17,9 @@ namespace Player
 
         public event Action<LootType, int> ResourceChanged;
 
-        public int Capacity =>
-            _runtimeCapacity > 0 ? _runtimeCapacity : Mathf.Max(1, _capacity);
+        public int Capacity => _runtimeCapacity > 0 ? _runtimeCapacity : Mathf.Max(1, _capacity);
 
-        public int MaxResourceTypes =>
-            Mathf.Max(1, _maxResourceTypes);
+        public int MaxResourceTypes => Mathf.Max(1, _maxResourceTypes);
 
         public int ResourceTypeCount
         {
@@ -54,9 +52,7 @@ namespace Player
                         continue;
                     }
 
-                    remaining = Mathf.Max(
-                        0,
-                        remaining - stack.OccupiedAmount);
+                    remaining = Mathf.Max(0, remaining - stack.OccupiedAmount);
                 }
 
                 return remaining;
@@ -81,10 +77,7 @@ namespace Player
                 return false;
             }
 
-            if (_stacks.TryGetValue(
-                    lootType,
-                    out ResourceStack existingStack) &&
-                existingStack != null &&
+            if (_stacks.TryGetValue(lootType, out ResourceStack existingStack) && existingStack != null &&
                 !existingStack.IsEmpty)
             {
                 return true;

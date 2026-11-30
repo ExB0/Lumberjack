@@ -230,9 +230,7 @@ namespace GameManagers
         {
             if (_musicPlayer != null)
             {
-                _musicPlayer.PlayMusic(scene.name == MenuSceneName
-                                ? DefaultMusicIndex
-                                : GameplayMusicIndex);
+                _musicPlayer.PlayMusic(scene.name == MenuSceneName ? DefaultMusicIndex : GameplayMusicIndex);
             }
         }
 

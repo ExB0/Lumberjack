@@ -86,7 +86,9 @@ namespace UI
             _canvasGroup.interactable = false;
 
             _currentTween = DOTween.Sequence()
-                .Append(_rectTransform.DOAnchorPos(_initialPos + Vector2.up * offsetY, duration * ExitMovementDurationFraction)
+                .Append(
+                    _rectTransform.DOAnchorPos(_initialPos + Vector2.up * offsetY,
+                    duration * ExitMovementDurationFraction)
                     .SetEase(Ease.InBack))
                 .Join(_canvasGroup.DOFade(0f, duration * FadeDurationFraction).SetEase(Ease.InQuad))
                 .SetUpdate(true);

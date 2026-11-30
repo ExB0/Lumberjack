@@ -21,28 +21,17 @@ namespace Paths
 
         public bool IsPurchased { get; protected set; }
 
-        public bool HasEnoughMoney =>
-            _wallet != null &&
-            _wallet.CanAfford(GetPrice());
+        public bool HasEnoughMoney => _wallet != null && _wallet.CanAfford(GetPrice());
 
-        public float LoadingDuration =>
-            Mathf.Max(MinimumLoadingDuration, _loadingDuration);
+        public float LoadingDuration => Mathf.Max(MinimumLoadingDuration, _loadingDuration);
 
-        public virtual bool CanPurchase =>
-            IsConfigured &&
-            isActiveAndEnabled &&
-            !IsProcessing &&
-            !IsPurchased &&
-            HasEnoughMoney &&
-            _path != null &&
-            !_path.IsBuilding &&
-            !_path.IsBuilt;
+        public virtual bool CanPurchase => IsConfigured && isActiveAndEnabled && !IsProcessing && !IsPurchased &&
+            HasEnoughMoney && _path != null && !_path.IsBuilding && !_path.IsBuilt;
 
         protected bool IsConfigured { get; set; }
         protected bool IsProcessing { get; set; }
         protected BridgeActivationAreaColor ActivationAreaColor { get; set; }
-        protected PlayerWallet Wallet =>
-            _wallet;
+        protected PlayerWallet Wallet => _wallet;
 
         protected virtual void Awake()
         {
@@ -53,10 +42,8 @@ namespace Paths
 
             if (!IsConfigured)
             {
-                Debug.LogError(
-                    "LandPurchaseData: проверь Wallet, PathSpawner и PassageBlockers. " +
-                    "PassageBlockers должен содержать хотя бы один обычный Collider.",
-                    this);
+                Debug.LogError("LandPurchaseData: проверь Wallet, PathSpawner и PassageBlockers. " +
+                    "PassageBlockers должен содержать хотя бы один обычный Collider.", this);
 
                 enabled = false;
                 return;

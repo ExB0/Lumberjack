@@ -22,7 +22,9 @@ namespace Butterfly
             Vector3 startRot = transform.localEulerAngles;
 
             _wingTween = DOTween.Sequence()
-                .Append(transform.DOLocalRotate(startRot + (rotationAxis * flapAngle), flapDuration / 2).SetEase(Ease.InOutSine))
+                .Append(
+                    transform.DOLocalRotate(startRot + (rotationAxis * flapAngle),
+                    flapDuration / 2).SetEase(Ease.InOutSine))
                 .Append(transform.DOLocalRotate(startRot, flapDuration / 2).SetEase(Ease.InOutSine))
                 .SetLoops(-1, LoopType.Restart);
         }

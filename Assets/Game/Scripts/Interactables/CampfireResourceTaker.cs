@@ -48,11 +48,9 @@ namespace Interactables
             _collectParticle.gameObject.SetActive(false);
         }
 
-        private void OnTriggerEnter(Collider other) => 
-            TryStartUnloading(other);
+        private void OnTriggerEnter(Collider other) => TryStartUnloading(other);
 
-        private void OnTriggerStay(Collider other) => 
-            TryStartUnloading(other);
+        private void OnTriggerStay(Collider other) => TryStartUnloading(other);
 
         private void OnTriggerExit(Collider other)
         {
@@ -128,11 +126,7 @@ namespace Interactables
         {
             while (TryGetNextRequirement(out UnloadRequirement requirement))
             {
-                bool started = TryTransferOne(
-                    _player.BackpackStacks,
-                    requirement,
-                    null,
-                    OnTransferCompleted);
+                bool started = TryTransferOne(_player.BackpackStacks, requirement, null, OnTransferCompleted);
 
                 if (!started)
                 {

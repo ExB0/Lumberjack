@@ -41,11 +41,9 @@ namespace UnloadingArea
 
         public Trader BuiltTrader { get; private set; }
 
-        public AppearEffect Construction =>
-            _construction;
+        public AppearEffect Construction => _construction;
 
-        public string ObjectiveId =>
-            _objectiveId;
+        public string ObjectiveId => _objectiveId;
 
         protected override void OnDisable()
         {
@@ -74,8 +72,7 @@ namespace UnloadingArea
 
         private void OnTriggerExit(Collider other)
         {
-            if (!other.TryGetComponent(
-                    out UnloadingAreaImpacter player))
+            if (!other.TryGetComponent(out UnloadingAreaImpacter player))
             {
                 return;
             }
@@ -113,8 +110,7 @@ namespace UnloadingArea
                 return;
             }
 
-            if (!other.TryGetComponent(
-                    out UnloadingAreaImpacter player))
+            if (!other.TryGetComponent(out UnloadingAreaImpacter player))
             {
                 return;
             }
@@ -178,20 +174,14 @@ namespace UnloadingArea
 
         private bool CanProcessTransfers()
         {
-            return _isRunning &&
-                   _player != null &&
-                   _player.BackpackStacks != null;
+            return _isRunning && _player != null && _player.BackpackStacks != null;
         }
 
         private bool TryStartNextTransfer()
         {
             while (TryGetNextRequirement(out UnloadRequirement requirement))
             {
-                bool started = TryTransferOne(
-                    _player.BackpackStacks,
-                    requirement,
-                    null,
-                    OnTransferCompleted);
+                bool started = TryTransferOne(_player.BackpackStacks, requirement, null, OnTransferCompleted);
 
                 if (!started)
                 {
@@ -210,19 +200,15 @@ namespace UnloadingArea
         {
             while (_requirementIndex < _requirements.Count)
             {
-                requirement =
-                    _requirements[_requirementIndex];
+                requirement = _requirements[_requirementIndex];
 
-                if (requirement == null ||
-                    requirement.IsComplete)
+                if (requirement == null || requirement.IsComplete)
                 {
                     _requirementIndex++;
                     continue;
                 }
 
-                int availableAmount =
-                    _player.BackpackStacks.GetAmount(
-                        requirement.LootType);
+                int availableAmount = _player.BackpackStacks.GetAmount(requirement.LootType);
 
                 if (availableAmount <= 0)
                 {
@@ -246,9 +232,7 @@ namespace UnloadingArea
 
             float delay = Mathf.Max(MinimumTransferDelay, BetweenItemsDelay);
 
-            _transferDelayTween = DOVirtual
-                .DelayedCall(delay, ProcessNextTransfer)
-                .SetRecyclable(false);
+            _transferDelayTween = DOVirtual.DelayedCall(delay, ProcessNextTransfer).SetRecyclable(false);
         }
 
         private void FinishUnloading()
@@ -367,8 +351,7 @@ namespace UnloadingArea
                 return;
             }
 
-            if (!HasActiveTransfers &&
-                _requirementIndex >= _requirements.Count)
+            if (!HasActiveTransfers && _requirementIndex >= _requirements.Count)
             {
                 FinishUnloading();
             }

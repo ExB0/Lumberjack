@@ -52,9 +52,7 @@ namespace Paths
 
         public void SpawnBurst(Segment segment)
         {
-            int count = _randomizeParticlesPerBurst
-                ? Random.Range(1, _particlesPerBurst + 1)
-                : _particlesPerBurst;
+            int count = _randomizeParticlesPerBurst ? Random.Range(1, _particlesPerBurst + 1) : _particlesPerBurst;
 
             if (_delayBetweenSpawns <= 0f)
             {
@@ -110,8 +108,7 @@ namespace Paths
                 float duration = main.duration;
 
                 float startLifetime = main.startLifetime.mode == ParticleSystemCurveMode.TwoConstants
-                    ? main.startLifetime.constantMax
-                    : main.startLifetime.constant;
+                    ? main.startLifetime.constantMax : main.startLifetime.constant;
 
                 lifetime = duration + startLifetime + ParticleCleanupPadding;
             }

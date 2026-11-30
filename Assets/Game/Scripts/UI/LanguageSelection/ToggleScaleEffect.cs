@@ -45,10 +45,7 @@ namespace UI.LanguageSelection
         {
             _scaleTween?.Kill();
 
-            _scaleTween = transform
-                .DOScale(GetTargetScale(isOn), _duration)
-                .SetEase(GetEase(isOn))
-                .SetUpdate(true);
+            _scaleTween = transform.DOScale(GetTargetScale(isOn), _duration).SetEase(GetEase(isOn)).SetUpdate(true);
         }
     }
 }

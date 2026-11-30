@@ -198,7 +198,8 @@ namespace Paths
                 if (_addRotation)
                 {
                     Quaternion spinRot = startRot * Quaternion.Euler(_rotationSpeed * elapsed * progress);
-                    segment.transform.rotation = Quaternion.Slerp(spinRot, _startRotations[segment], progress * progress);
+                    segment.transform.rotation = Quaternion.Slerp(spinRot, _startRotations[segment],
+                        progress * progress);
                 }
 
                 yield return null;
@@ -278,7 +279,8 @@ namespace Paths
 
             ParticleSystem particles = Instantiate(_landParticlesPrefab, segment.transform);
 
-            particles.transform.SetLocalPositionAndRotation(_particleLocalPosition, Quaternion.Euler(_particleLocalRotation));
+            particles.transform.SetLocalPositionAndRotation(_particleLocalPosition,
+                Quaternion.Euler(_particleLocalRotation));
             particles.transform.localScale = _particleLocalScale;
 
             particles.transform.SetParent(null, true);

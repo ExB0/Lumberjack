@@ -94,8 +94,7 @@ namespace Player
 
             Vector3 groundPosition = item.transform.position;
 
-            Vector3 targetLocalPosition =
-                stack.GetNextLocalPosition(item);
+            Vector3 targetLocalPosition = stack.GetNextLocalPosition(item);
 
             stack.BeginCollection(item);
 
@@ -103,19 +102,8 @@ namespace Player
 
             item.StopLevitating();
 
-            item.Move(
-                this,
-                stack.transform,
-                targetLocalPosition,
-                _jumpHeight,
-                _duration,
-                success => OnCollectionCompleted(
-                    item,
-                    stack,
-                    lootType,
-                    groundPosition,
-                    success,
-                    onCompleted));
+            item.Move(this, stack.transform, targetLocalPosition, _jumpHeight, _duration,
+                success => OnCollectionCompleted(item, stack, lootType, groundPosition, success, onCompleted));
 
             return true;
         }
@@ -204,13 +192,8 @@ namespace Player
         }
 
 
-        private void OnCollectionCompleted(
-            LootItem item,
-            ResourceStack stack,
-            LootType lootType,
-            Vector3 groundPosition,
-            bool success,
-            Action<bool> onCompleted)
+        private void OnCollectionCompleted(LootItem item, ResourceStack stack, LootType lootType,
+            Vector3 groundPosition, bool success, Action<bool> onCompleted)
         {
             _activeCollections.Remove(item);
 
@@ -219,14 +202,8 @@ namespace Player
                 stack.EndCollection(item);
             }
 
-            bool isStored =
-                success &&
-                !_isCancelling &&
-                isActiveAndEnabled &&
-                _backpackStacks != null &&
-                stack != null &&
-                item != null &&
-                item.isActiveAndEnabled;
+            bool isStored = success && !_isCancelling && isActiveAndEnabled && _backpackStacks != null &&
+                stack != null && item != null && item.isActiveAndEnabled;
 
             if (item != null)
             {

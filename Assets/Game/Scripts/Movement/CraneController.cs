@@ -379,24 +379,21 @@ namespace Movement
         {
             float finalAngle = targetAngle + _rotationOffset;
 
-            return transform.DORotate(new Vector3(0, finalAngle, 0), _rotationDuration)
-                .SetEase(Ease.InOutQuad);
+            return transform.DORotate(new Vector3(0, finalAngle, 0), _rotationDuration).SetEase(Ease.InOutQuad);
         }
 
         private Tween CreateLowerTween(float targetY)
         {
             WinchMoving?.Invoke(targetY, _winchDuration);
 
-            return _winchTarget.DOLocalMoveY(targetY, _winchDuration)
-                .SetEase(Ease.InOutQuad);
+            return _winchTarget.DOLocalMoveY(targetY, _winchDuration).SetEase(Ease.InOutQuad);
         }
 
         private Tween CreateRaiseTween()
         {
             WinchMoving?.Invoke(_initialWinchPosition.y, _winchDuration);
 
-            return _winchTarget.DOLocalMoveY(_initialWinchPosition.y, _winchDuration)
-                .SetEase(Ease.InOutQuad);
+            return _winchTarget.DOLocalMoveY(_initialWinchPosition.y, _winchDuration).SetEase(Ease.InOutQuad);
         }
     }
 }

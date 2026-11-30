@@ -31,8 +31,7 @@ namespace UI.MainMenu.Buttons
             }
         }
 
-        public void SetOwnCanvas(SmoothCanvas smoothCanvas) =>
-            _smoothCanvas = smoothCanvas;
+        public void SetOwnCanvas(SmoothCanvas smoothCanvas) => _smoothCanvas = smoothCanvas;
 
         protected void SwitchTo(SmoothCanvas target)
         {

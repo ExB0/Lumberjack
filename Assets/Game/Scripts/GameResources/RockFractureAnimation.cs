@@ -107,7 +107,8 @@ namespace GameResources
                 }
                 Vector3 end = start + direction * spread - Vector3.up * FragmentSinkOffset;
                 Quaternion startRotation = _rotations[i];
-                Quaternion rotation = startRotation * Quaternion.Euler(direction.z * FragmentTiltDegrees, (i - 1) * FragmentYawStep, -direction.x * FragmentTiltDegrees);
+                Quaternion rotation = startRotation * Quaternion.Euler(direction.z * FragmentTiltDegrees,
+                    (i - 1) * FragmentYawStep, -direction.x * FragmentTiltDegrees);
                 sequence.Join(DOVirtual.Float(0f, 1f, FragmentAnimationDuration, progress =>
                 {
                     chunk.localPosition = Vector3.Lerp(start, end, progress) +

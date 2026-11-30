@@ -42,12 +42,8 @@ namespace GameResources
             _resources.Remove(resource);
         }
 
-        public bool TryReserveNearest(
-            LootType lootType,
-            Vector3 origin,
-            MonoBehaviour owner,
-            ISet<Resource> excludedResources,
-            out Resource result)
+        public bool TryReserveNearest(LootType lootType, Vector3 origin, MonoBehaviour owner,
+            ISet<Resource> excludedResources, out Resource result)
         {
             result = null;
 
@@ -56,8 +52,7 @@ namespace GameResources
                 return false;
             }
 
-            float nearestSquaredDistance =
-                float.PositiveInfinity;
+            float nearestSquaredDistance = float.PositiveInfinity;
 
             for (int i = _resources.Count - 1; i >= 0; i--)
             {
@@ -79,17 +74,14 @@ namespace GameResources
                     continue;
                 }
 
-                if (excludedResources != null &&
-                    excludedResources.Contains(candidate))
+                if (excludedResources != null && excludedResources.Contains(candidate))
                 {
                     continue;
                 }
 
-                Vector3 difference =
-                    candidate.transform.position - origin;
+                Vector3 difference = candidate.transform.position - origin;
 
-                float squaredDistance =
-                    difference.sqrMagnitude;
+                float squaredDistance = difference.sqrMagnitude;
 
                 if (squaredDistance >= nearestSquaredDistance)
                 {

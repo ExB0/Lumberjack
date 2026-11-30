@@ -236,15 +236,12 @@ namespace CameraOcclusion
 
         private bool HasProperty(Material source, Material target, int propertyId)
         {
-            return source.HasProperty(propertyId) &&
-                   target.HasProperty(propertyId);
+            return source.HasProperty(propertyId) && target.HasProperty(propertyId);
         }
 
         private void SetupAlphaClipping(Material source, Material target)
         {
-            bool useAlphaClip =
-                source.IsKeywordEnabled("_ALPHATEST_ON") ||
-                (source.HasProperty("_Mode") &&
+            bool useAlphaClip = source.IsKeywordEnabled("_ALPHATEST_ON") || (source.HasProperty("_Mode") &&
                  Mathf.RoundToInt(source.GetFloat("_Mode")) == 1);
 
             target.SetFloat(s_alphaClipId, useAlphaClip ? 1f : 0f);
@@ -285,8 +282,7 @@ namespace CameraOcclusion
                     continue;
                 }
 
-                data.Renderer.sharedMaterials =
-                    faded ? data.FadeMaterials : data.OriginalMaterials;
+                data.Renderer.sharedMaterials = faded ? data.FadeMaterials : data.OriginalMaterials;
             }
         }
 

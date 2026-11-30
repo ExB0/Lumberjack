@@ -29,30 +29,23 @@ namespace Levels
 
         public event Action<LevelObjectiveState> ProgressChanged
         {
-            add => 
-                _progress.ProgressChanged += value;
+            add => _progress.ProgressChanged += value;
 
-            remove => 
-                _progress.ProgressChanged -= value;
+            remove => _progress.ProgressChanged -= value;
         }
 
         public event Action AllObjectivesCompleted
         {
-            add => 
-                _progress.AllObjectivesCompleted += value;
+            add => _progress.AllObjectivesCompleted += value;
 
-            remove => 
-                _progress.AllObjectivesCompleted -= value;
+            remove => _progress.AllObjectivesCompleted -= value;
         }
 
-        public IReadOnlyList<LevelObjectiveState> Objectives => 
-            _progress.Objectives;
+        public IReadOnlyList<LevelObjectiveState> Objectives => _progress.Objectives;
 
-        public bool HasObjectives => 
-            _progress.HasObjectives;
+        public bool HasObjectives => _progress.HasObjectives;
 
-        public bool AreAllObjectivesCompleted => 
-            _progress.AreAllObjectivesCompleted;
+        public bool AreAllObjectivesCompleted => _progress.AreAllObjectivesCompleted;
 
         private void Awake()
         {
@@ -308,14 +301,9 @@ namespace Levels
             }
         }
 
-        private void OnSaleCommitted(
-            BackpackStacks sourceBackpack,
-            Loot.LootType lootType,
-            int amount,
-            int earnings)
+        private void OnSaleCommitted(BackpackStacks sourceBackpack, Loot.LootType lootType, int amount, int earnings)
         {
-            if (sourceBackpack == null ||
-                !_registeredCollectors.Any(collector =>
+            if (sourceBackpack == null || !_registeredCollectors.Any(collector =>
                     collector != null && collector.BackpackStacks == sourceBackpack))
             {
                 return;
@@ -325,8 +313,7 @@ namespace Levels
             {
                 LevelObjectiveDefinition definition = objective.Definition;
 
-                if (definition.Type == LevelObjectiveType.SellResource &&
-                    definition.LootType == lootType)
+                if (definition.Type == LevelObjectiveType.SellResource && definition.LootType == lootType)
                 {
                     _progress.AddProgress(objective, amount);
                 }

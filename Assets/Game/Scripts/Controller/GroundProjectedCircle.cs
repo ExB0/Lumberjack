@@ -98,8 +98,7 @@ namespace Controller
                 return true;
             }
 
-            Debug.LogError(
-                $"{nameof(GroundProjectedCircle)} requires assigned MeshFilter, MeshRenderer, and material.",
+            Debug.LogError($"{nameof(GroundProjectedCircle)} requires assigned MeshFilter, MeshRenderer, and material.",
                 this);
             return false;
         }

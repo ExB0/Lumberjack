@@ -18,8 +18,7 @@ namespace Paths
 
         public bool IsPlayerInside => _isPlayerInside;
 
-        public float Progress =>
-            Mathf.Clamp01(_elapsedTime / _purchaseData.LoadingDuration);
+        public float Progress => Mathf.Clamp01(_elapsedTime / _purchaseData.LoadingDuration);
 
         private void Awake()
         {

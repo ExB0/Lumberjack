@@ -10,10 +10,8 @@ namespace Tutorial.TutorialUI
         [SerializeField] private RectTransform _target;
         [SerializeField] private Button _button;
 
-        public RectTransform Target =>
-            _target;
+        public RectTransform Target => _target;
 
-        public Button Button =>
-            _button;
+        public Button Button => _button;
     }
 }

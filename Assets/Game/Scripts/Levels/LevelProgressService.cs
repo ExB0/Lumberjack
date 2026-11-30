@@ -18,9 +18,7 @@ namespace Levels
 
         public static bool IsCompleted(int levelIndex)
         {
-            return s_storage.Data.Levels.Any(entry =>
-                entry.LevelIndex == levelIndex &&
-                entry.Completed);
+            return s_storage.Data.Levels.Any(entry => entry.LevelIndex == levelIndex && entry.Completed);
         }
 
         public static bool IsUnlocked(int levelIndex)
@@ -30,9 +28,7 @@ namespace Levels
                 return false;
             }
 
-            return levelIndex == 1 ||
-                   IsCompleted(levelIndex) ||
-                   IsCompleted(levelIndex - 1);
+            return levelIndex == 1 || IsCompleted(levelIndex) || IsCompleted(levelIndex - 1);
         }
 
         public static void CompleteLevel(int levelIndex, int score)
@@ -45,14 +41,12 @@ namespace Levels
             score = Mathf.Max(0, score);
             var levels = s_storage.Data.Levels;
 
-            if (levels.Any(entry => entry.LevelIndex == levelIndex &&
-                                   entry.Completed && entry.Score >= score))
+            if (levels.Any(entry => entry.LevelIndex == levelIndex && entry.Completed && entry.Score >= score))
             {
                 return;
             }
 
-            LevelSaveEntry entry = levels.FirstOrDefault(
-                item => item.LevelIndex == levelIndex);
+            LevelSaveEntry entry = levels.FirstOrDefault(item => item.LevelIndex == levelIndex);
 
             if (entry == null)
             {

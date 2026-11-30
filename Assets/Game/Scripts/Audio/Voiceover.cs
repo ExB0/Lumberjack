@@ -21,11 +21,9 @@ namespace Audio
         private float _currentVolume = 1f;
         private bool _playedOnRegistration;
 
-        protected virtual void OnEnable() =>
-            AudioRegistry.Register(this);
+        protected virtual void OnEnable() => AudioRegistry.Register(this);
 
-        protected virtual void OnDisable() =>
-            AudioRegistry.Unregister(this);
+        protected virtual void OnDisable() => AudioRegistry.Unregister(this);
 
         private void Awake()
         {

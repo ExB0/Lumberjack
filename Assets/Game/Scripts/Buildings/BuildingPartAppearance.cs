@@ -99,9 +99,7 @@ namespace Buildings
                 target.localScale = Vector3.one * _startScale;
 
                 Transform parent = target.parent;
-                Vector3 up = parent != null
-                    ? parent.InverseTransformDirection(Vector3.up)
-                    : Vector3.up;
+                Vector3 up = parent != null ? parent.InverseTransformDirection(Vector3.up) : Vector3.up;
 
                 // Use the local scale chain up to this component's root, not
                 // lossyScale: an AppearEffect may currently have the root at scale 0.
@@ -113,8 +111,7 @@ namespace Buildings
 
                 parentScale = Mathf.Max(MinimumScaleDivisor, Mathf.Abs(parentScale));
 
-                target.localPosition =
-                    part.BasePosition + up * (_startHeight / parentScale);
+                target.localPosition = part.BasePosition + up * (_startHeight / parentScale);
 
                 MeshRenderer renderer = part.Renderer;
                 if (renderer != null)
@@ -129,10 +126,8 @@ namespace Buildings
                         renderer.enabled = true;
                     }
                 });
-                _sequence.Insert(part.Delay,
-                    target.DOScale(part.BaseScale, _duration).SetEase(_ease));
-                _sequence.Insert(part.Delay,
-                    target.DOLocalMove(part.BasePosition, _duration).SetEase(_ease));
+                _sequence.Insert(part.Delay, target.DOScale(part.BaseScale, _duration).SetEase(_ease));
+                _sequence.Insert(part.Delay, target.DOLocalMove(part.BasePosition, _duration).SetEase(_ease));
             }
 
             _sequence.OnComplete(() =>
@@ -246,11 +241,9 @@ namespace Buildings
 
                 if (!mesh.isReadable)
                 {
-                    Debug.LogWarning(
-                        "BuildingPartAppearance: '" + mesh.name +
+                    Debug.LogWarning("BuildingPartAppearance: '" + mesh.name +
                         "' has Read/Write disabled; part appearance is skipped and " +
-                        "the whole mesh is shown. Enable Read/Write in the FBX import settings.",
-                        mesh);
+                        "the whole mesh is shown. Enable Read/Write in the FBX import settings.", mesh);
                     continue;
                 }
 
@@ -262,9 +255,7 @@ namespace Buildings
 
                 for (int submesh = 0; submesh < mesh.subMeshCount; submesh++)
                 {
-                    Material material = submesh < materials.Length
-                        ? materials[submesh]
-                        : materials[0];
+                    Material material = submesh < materials.Length ? materials[submesh] : materials[0];
 
                     if (material == null)
                     {
@@ -279,8 +270,7 @@ namespace Buildings
 
                     string groupName = ResolveGroup(material, out int groupIndex);
 
-                    GameObject part = new GameObject(
-                        groupName + "_" + material.name);
+                    GameObject part = new GameObject(groupName + "_" + material.name);
                     part.transform.SetParent(partsRoot.transform, false);
                     part.transform.localPosition = center;
                     part.transform.localRotation = Quaternion.identity;
@@ -295,10 +285,8 @@ namespace Buildings
                     partRenderer.receiveShadows = source.receiveShadows;
                     partRenderer.lightProbeUsage = source.lightProbeUsage;
                     partRenderer.reflectionProbeUsage = source.reflectionProbeUsage;
-                    partRenderer.motionVectorGenerationMode =
-                        source.motionVectorGenerationMode;
-                    partRenderer.allowOcclusionWhenDynamic =
-                        source.allowOcclusionWhenDynamic;
+                    partRenderer.motionVectorGenerationMode = source.motionVectorGenerationMode;
+                    partRenderer.allowOcclusionWhenDynamic = source.allowOcclusionWhenDynamic;
                     partRenderer.enabled = false;
 
                     _parts.Add(new BuildingPart

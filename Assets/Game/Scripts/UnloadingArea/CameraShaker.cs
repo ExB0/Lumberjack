@@ -14,10 +14,7 @@ namespace UnloadingArea
             _thirdPerson = _camera.GetComponent<ThirdPerson>();
         }
 
-        public void Shake(float duration,
-                          float positionStrength = 0.3f,
-                          float rotationStrength = 5f,
-                          int vibrato = 20)
+        public void Shake(float duration, float positionStrength = 0.3f, float rotationStrength = 5f, int vibrato = 20)
         {
             if (_thirdPerson == null)
             {

@@ -85,10 +85,7 @@ namespace Carts
                 _voiceover.Play();
             }
 
-            _cartSequence.Append(
-                _cart.transform.DOMoveX(
-                    _unloadPoint.position.x,
-                    _travelDuration
+            _cartSequence.Append(_cart.transform.DOMoveX(_unloadPoint.position.x, _travelDuration
                 ).SetEase(Ease.InOutQuad));
 
             _cartSequence.AppendInterval(_waitTimeAtUnload);
@@ -108,11 +105,7 @@ namespace Carts
                 _voiceover.Play();
             }
 
-            _cartSequence.Append(
-                _cart.transform.DOMoveX(
-                    _initialCartX,
-                    _travelDuration
-                ).SetEase(Ease.InOutQuad));
+            _cartSequence.Append(_cart.transform.DOMoveX(_initialCartX, _travelDuration).SetEase(Ease.InOutQuad));
 
             _cartSequence.OnComplete(() =>
             {

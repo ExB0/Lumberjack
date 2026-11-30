@@ -24,13 +24,8 @@ namespace Spawners
                 return;
             }
 
-            _pool = new ObjectPool<T>(
-                createFunc: CreateInstance,
-                actionOnGet: OnGet,
-                actionOnRelease: OnRelease,
-                actionOnDestroy: OnDestroyInstance,
-                collectionCheck: false,
-                defaultCapacity: _defaultCapacity,
+            _pool = new ObjectPool<T>(createFunc: CreateInstance, actionOnGet: OnGet, actionOnRelease: OnRelease,
+                actionOnDestroy: OnDestroyInstance, collectionCheck: false, defaultCapacity: _defaultCapacity,
                 maxSize: _maxSize);
         }
 

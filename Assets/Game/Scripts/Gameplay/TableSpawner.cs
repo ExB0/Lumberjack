@@ -71,8 +71,7 @@ namespace Gameplay
                 return;
             }
 
-            seq.Play().OnComplete(() =>
-            levitationAnimation.ResumeLevitation());
+            seq.Play().OnComplete(() => levitationAnimation.ResumeLevitation());
         }
     }
 }

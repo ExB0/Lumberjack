@@ -19,8 +19,7 @@ namespace Tutorial.Tutorial3D
             _collector.ItemCollected += OnCollected;
         }
 
-        public bool IsComplete => 
-            _collectedAmount >= _requiredAmount;
+        public bool IsComplete => _collectedAmount >= _requiredAmount;
 
         public void Dispose()
         {

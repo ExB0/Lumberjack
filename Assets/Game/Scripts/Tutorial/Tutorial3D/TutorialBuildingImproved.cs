@@ -18,8 +18,7 @@ namespace Tutorial.Tutorial3D
             }
         }
 
-        public bool IsComplete => 
-            _isComplete;
+        public bool IsComplete => _isComplete;
 
         public void Dispose()
         {

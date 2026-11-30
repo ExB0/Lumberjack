@@ -102,18 +102,12 @@ namespace Helper
 
         public int GetPrice(LootType type)
         {
-            return _offersByType.TryGetValue(
-                type,
-                out HelperOffer offer)
-                ? offer.Price
-                : 0;
+            return _offersByType.TryGetValue(type, out HelperOffer offer) ? offer.Price : 0;
         }
 
         public HelperPurchaseState GetState(LootType type)
         {
-            if (!_offersByType.TryGetValue(
-                    type,
-                    out HelperOffer offer))
+            if (!_offersByType.TryGetValue(type, out HelperOffer offer))
             {
                 return HelperPurchaseState.Locked;
             }
@@ -123,32 +117,24 @@ namespace Helper
                 return HelperPurchaseState.Purchased;
             }
 
-            return IsTraderOpen(offer)
-                ? HelperPurchaseState.Available
-                : HelperPurchaseState.Locked;
+            return IsTraderOpen(offer) ? HelperPurchaseState.Available : HelperPurchaseState.Locked;
         }
 
         public bool CanPurchase(LootType type)
         {
-            if (!_isValid ||
-                !isActiveAndEnabled ||
-                _isPurchasing ||
-                Time.timeScale <= 0f ||
-                _levelTracker.IsCompleted)
+            if (!_isValid || !isActiveAndEnabled || _isPurchasing || Time.timeScale <= 0f || _levelTracker.IsCompleted)
             {
                 return false;
             }
 
-            if (GetState(type) !=
-                HelperPurchaseState.Available)
+            if (GetState(type) != HelperPurchaseState.Available)
             {
                 return false;
             }
 
             HelperOffer offer = _offersByType[type];
 
-            if (offer.Trader == null ||
-                !offer.Trader.isActiveAndEnabled)
+            if (offer.Trader == null || !offer.Trader.isActiveAndEnabled)
             {
                 return false;
             }
@@ -160,14 +146,12 @@ namespace Helper
                 return false;
             }
 
-            if (offer.Trader.HelperSpawnPoint == null ||
-                offer.Trader.HelperDeliveryPoint == null)
+            if (offer.Trader.HelperSpawnPoint == null || offer.Trader.HelperDeliveryPoint == null)
             {
                 return false;
             }
 
-            return _wallet.CanAfford(
-                offer.Price);
+            return _wallet.CanAfford(offer.Price);
         }
 
         public bool TryPurchase(LootType type)
@@ -177,8 +161,7 @@ namespace Helper
                 return false;
             }
 
-            HelperOffer offer =
-                _offersByType[type];
+            HelperOffer offer = _offersByType[type];
 
             _isPurchasing = true;
 
@@ -188,17 +171,14 @@ namespace Helper
 
             try
             {
-                helper = CreateHelper(
-                    offer,
-                    type);
+                helper = CreateHelper(offer, type);
 
                 if (helper == null)
                 {
                     return false;
                 }
 
-                if (!_wallet.TrySpend(
-                        offer.Price))
+                if (!_wallet.TrySpend(offer.Price))
                 {
                     return false;
                 }
@@ -213,9 +193,7 @@ namespace Helper
             }
             catch (Exception exception)
             {
-                Debug.LogException(
-                    exception,
-                    this);
+                Debug.LogException(exception, this);
 
                 return false;
             }
@@ -223,10 +201,7 @@ namespace Helper
             {
                 if (!isSuccessful)
                 {
-                    RollbackPurchase(
-                        offer,
-                        helper,
-                        isPaid);
+                    RollbackPurchase(offer, helper, isPaid);
                 }
 
                 _isPurchasing = false;
@@ -240,20 +215,14 @@ namespace Helper
             }
         }
 
-        private static bool IsTraderOpen(
-            HelperOffer offer)
+        private static bool IsTraderOpen(HelperOffer offer)
         {
-            return offer.Trader != null &&
-                   offer.Trader.isActiveAndEnabled &&
-                   offer.Trader.Supports(offer.Type);
+            return offer.Trader != null && offer.Trader.isActiveAndEnabled && offer.Trader.Supports(offer.Type);
         }
 
         private bool ValidateDependencies()
         {
-            return _wallet != null &&
-                   _registry != null &&
-                   _levelTracker != null &&
-                   _upgrades != null &&
+            return _wallet != null && _registry != null && _levelTracker != null && _upgrades != null &&
                    _upgrades.IsConfigured;
         }
 
@@ -272,24 +241,18 @@ namespace Helper
                     continue;
                 }
 
-                if (_offersByType.ContainsKey(
-                        offer.Type))
+                if (_offersByType.ContainsKey(offer.Type))
                 {
-                    Debug.LogError(
-                        $"HelperShop: duplicate offer type {offer.Type}.",
-                        this);
+                    Debug.LogError($"HelperShop: duplicate offer type {offer.Type}.", this);
 
                     isValid = false;
 
                     continue;
                 }
 
-                _offersByType.Add(
-                    offer.Type,
-                    offer);
+                _offersByType.Add(offer.Type, offer);
 
-                offer.BuiltHandler =
-                    trader =>
+                offer.BuiltHandler = trader =>
                     {
                         offer.Trader = trader;
 
@@ -342,15 +305,13 @@ namespace Helper
 
                     if (offer.BuildingZone.BuiltTrader != null)
                     {
-                        offer.Trader =
-                            offer.BuildingZone.BuiltTrader;
+                        offer.Trader = offer.BuildingZone.BuiltTrader;
                     }
                 }
 
                 if (offer.AlreadyBuiltTrader != null)
                 {
-                    offer.Trader =
-                        offer.AlreadyBuiltTrader;
+                    offer.Trader = offer.AlreadyBuiltTrader;
                 }
             }
         }
@@ -390,10 +351,7 @@ namespace Helper
             helper.StartWork();
         }
 
-        private void RollbackPurchase(
-            HelperOffer offer,
-            Helper helper,
-            bool isPaid)
+        private void RollbackPurchase(HelperOffer offer, Helper helper, bool isPaid)
         {
             if (helper != null)
             {
@@ -404,16 +362,14 @@ namespace Helper
 
                 _helpers.Remove(helper);
 
-                Destroy(
-                    helper.gameObject);
+                Destroy(helper.gameObject);
             }
 
             offer.Purchased = false;
 
             if (isPaid)
             {
-                _wallet.AddMoney(
-                    offer.Price);
+                _wallet.AddMoney(offer.Price);
             }
         }
 

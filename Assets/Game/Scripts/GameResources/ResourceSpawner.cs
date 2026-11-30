@@ -189,7 +189,9 @@ namespace GameResources
                 return;
             }
 
-            if (state.Visual == null && (state.Point.ShowDepletedVisual || resource.LootType == LootType.Bamboo || resource.LootType == LootType.Palm))
+            if (state.Visual == null
+                && (state.Point.ShowDepletedVisual || resource.LootType == LootType.Bamboo
+                || resource.LootType == LootType.Palm))
             {
                 CreateVisual(state);
             }

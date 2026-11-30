@@ -22,14 +22,9 @@ namespace GameResources
         [ContextMenu("Snap Now")]
         public void Snap()
         {
-            if (!NavMesh.SamplePosition(
-                    transform.position,
-                    out NavMeshHit hit,
-                    _maxSampleDistance,
-                    NavMesh.AllAreas))
+            if (!NavMesh.SamplePosition(transform.position, out NavMeshHit hit, _maxSampleDistance, NavMesh.AllAreas))
             {
-                Debug.LogWarning(
-                    $"{name}: NavMesh не найден в радиусе {_maxSampleDistance}м от {transform.position}",
+                Debug.LogWarning($"{name}: NavMesh не найден в радиусе {_maxSampleDistance}м от {transform.position}",
                     this);
                 return;
             }

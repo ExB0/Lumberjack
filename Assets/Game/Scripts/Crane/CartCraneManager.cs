@@ -16,9 +16,7 @@ namespace Crane
         {
             if (_cart == null || _cartManager == null || _crane == null)
             {
-                Debug.LogError(
-                    "[CartCraneManager] Не назначены ссылки!",
-                    this);
+                Debug.LogError("[CartCraneManager] Не назначены ссылки!", this);
 
                 return;
             }

@@ -186,9 +186,7 @@ namespace Levels
                 return;
             }
 
-            Debug.LogError(
-                "LevelCompletionTracker: WinWindowController is missing.",
-                this);
+            Debug.LogError("LevelCompletionTracker: WinWindowController is missing.", this);
         }
     }
 }

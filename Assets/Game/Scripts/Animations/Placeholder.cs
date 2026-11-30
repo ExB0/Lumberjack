@@ -61,9 +61,7 @@ namespace Animations
                 return;
             }
 
-            float baseValue = (_currentTween != null && _currentTween.IsActive())
-                ? _animTargetValue
-                : _currentValue;
+            float baseValue = (_currentTween != null && _currentTween.IsActive()) ? _animTargetValue : _currentValue;
 
             float targetValue = Mathf.Clamp(baseValue + amount, 0f, _maxValue);
 

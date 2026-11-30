@@ -23,10 +23,7 @@ namespace Animations
         private Transform _transform;
         private Vector3 _baseScale;
 
-        private bool IsPlaying =>
-            _pulseTween != null &&
-            _pulseTween.IsActive() &&
-            _pulseTween.IsPlaying();
+        private bool IsPlaying => _pulseTween != null && _pulseTween.IsActive() && _pulseTween.IsPlaying();
 
         private void Awake()
         {

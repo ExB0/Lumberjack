@@ -41,11 +41,8 @@ namespace Helper
 
             _cloak.GetPropertyBlock(_properties);
 
-            _properties.SetVector(s_textureTransform, new Vector4(
-                PrintScale,
-                PrintScale,
-                (tile % AtlasColumns) * TileSize + TileInset,
-                (tile / AtlasColumns) * TileSize + TileInset));
+            _properties.SetVector(s_textureTransform, new Vector4(PrintScale, PrintScale,
+                (tile % AtlasColumns) * TileSize + TileInset, (tile / AtlasColumns) * TileSize + TileInset));
             _cloak.SetPropertyBlock(_properties);
         }
     }

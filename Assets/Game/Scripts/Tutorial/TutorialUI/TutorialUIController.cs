@@ -15,9 +15,7 @@ namespace Tutorial.TutorialUI
 
         public event Action Completed;
 
-        public bool IsRunning => _steps != null &&
-                                 _currentStepIndex >= 0 &&
-                                 _currentStepIndex < _steps.Length;
+        public bool IsRunning => _steps != null && _currentStepIndex >= 0 && _currentStepIndex < _steps.Length;
 
         private void Awake()
         {

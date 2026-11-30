@@ -25,20 +25,15 @@ namespace Loot
 
         public float Height { get; private set; }
 
-        public LootType LootType =>
-            _lootType;
+        public LootType LootType => _lootType;
 
-        public int Amount =>
-            _amount;
+        public int Amount => _amount;
 
-        public bool IsCollecting =>
-            _owner != null || _isMoving;
+        public bool IsCollecting => _owner != null || _isMoving;
 
-        public bool IsAvailable =>
-            IsReady() && _stack == null;
+        public bool IsAvailable => IsReady() && _stack == null;
 
-        public bool CanTransfer =>
-            IsReady() && _stack != null;
+        public bool CanTransfer => IsReady() && _stack != null;
 
         private void Awake()
         {
@@ -115,12 +110,7 @@ namespace Loot
             _amount = Mathf.Max(0, _amount - Mathf.Max(0, amount));
         }
 
-        public void Move(
-            object owner,
-            Transform target,
-            Vector3 localPosition,
-            float height,
-            float duration,
+        public void Move(object owner, Transform target, Vector3 localPosition, float height, float duration,
             Action<bool> onCompleted = null)
         {
             if (!ReferenceEquals(_owner, owner) || _isMoving || _collectionAnimator == null)

@@ -85,14 +85,8 @@ namespace Spawners
 
         private void CreatePool()
         {
-            _pool = new ObjectPool<TraderRewardFlyer>(
-                CreatePooledItem,
-                OnTakeFromPool,
-                OnReturnedToPool,
-                OnDestroyPoolObject,
-                _collectionCheck,
-                _defaultCapacity,
-                _maxSize);
+            _pool = new ObjectPool<TraderRewardFlyer>(CreatePooledItem, OnTakeFromPool, OnReturnedToPool,
+                OnDestroyPoolObject, _collectionCheck, _defaultCapacity, _maxSize);
         }
 
         private TraderRewardFlyer CreatePooledItem()
@@ -136,7 +130,8 @@ namespace Spawners
                 return false;
             }
 
-            return RectTransformUtility.ScreenPointToLocalPointInRectangle(_containerRect, screenPosition, _uiCamera, out localPosition);
+            return RectTransformUtility.ScreenPointToLocalPointInRectangle(_containerRect, screenPosition, _uiCamera,
+                out localPosition);
         }
 
         private Vector2 GetTargetPosition(RectTransform target)
@@ -149,10 +144,7 @@ namespace Spawners
             Vector3 targetWorldPosition = target.TransformPoint(target.rect.center);
             Vector2 targetScreenPosition = RectTransformUtility.WorldToScreenPoint(_uiCamera, targetWorldPosition);
 
-            RectTransformUtility.ScreenPointToLocalPointInRectangle(
-                _containerRect,
-                targetScreenPosition,
-                _uiCamera,
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(_containerRect, targetScreenPosition, _uiCamera,
                 out Vector2 targetPosition);
 
             return targetPosition;

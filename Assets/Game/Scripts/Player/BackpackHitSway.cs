@@ -102,8 +102,7 @@ namespace Player
                 float progress = Mathf.Clamp01(elapsed / duration);
                 float easedProgress = 1f - (1f - progress) * (1f - progress);
 
-                _transform.SetLocalPositionAndRotation(
-                    Vector3.Lerp(startPosition, _startLocalPosition, easedProgress),
+                _transform.SetLocalPositionAndRotation(Vector3.Lerp(startPosition, _startLocalPosition, easedProgress),
                     Quaternion.Slerp(startRotation, targetRotation, easedProgress));
 
                 yield return null;

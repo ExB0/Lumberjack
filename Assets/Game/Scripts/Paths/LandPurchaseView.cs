@@ -22,16 +22,11 @@ namespace Paths
                     return _necessarySupplies.GetRequiredAmount(Loot.LootType.Coins);
                 }
 
-                UnloadRequirementView view = _unloadRequirementView != null
-                    ? _unloadRequirementView
+                UnloadRequirementView view = _unloadRequirementView != null ? _unloadRequirementView
                     : GetComponentInChildren<UnloadRequirementView>(true);
-                ListNecessarySupplies supplies = view != null
-                    ? view.GetComponent<ListNecessarySupplies>()
-                    : null;
+                ListNecessarySupplies supplies = view != null ? view.GetComponent<ListNecessarySupplies>() : null;
 
-                return supplies != null
-                    ? supplies.GetRequiredAmount(Loot.LootType.Coins)
-                    : int.MaxValue;
+                return supplies != null ? supplies.GetRequiredAmount(Loot.LootType.Coins) : int.MaxValue;
             }
         }
 
@@ -50,13 +45,18 @@ namespace Paths
 
             if (_unloadRequirementView.TryGetComponent(out ListNecessarySupplies listNecessarySupplies) == false)
             {
-                Debug.LogError($"[{name}] Отсутствует компонент ListNecessarySupplies на {nameof(UnloadRequirementView)}. Без него не будет отображаться цена.", this);
+                Debug.LogError(
+                    $"[{name}] Отсутствует компонент ListNecessarySupplies на {nameof(UnloadRequirementView)}. " +
+                    "Без него не будет отображаться цена.", this);
                 return;
             }
 
-            if (_unloadRequirementView.TryGetComponent(out BridgeActivationAreaColor bridgeActivationAreaColor) == false)
+            if (_unloadRequirementView.TryGetComponent(out BridgeActivationAreaColor bridgeActivationAreaColor)
+                == false)
             {
-                Debug.LogError($"[{name}] Отсутствует компонент ListNecessarySupplies на {nameof(BridgeActivationAreaColor)}. Без него не будет отображаться цена.", this);
+                Debug.LogError(
+                    $"[{name}] Отсутствует компонент ListNecessarySupplies на {nameof(BridgeActivationAreaColor)}. " +
+                    "Без него не будет отображаться цена.", this);
                 return;
             }
 
@@ -101,9 +101,12 @@ namespace Paths
         {
             bool isValid = true;
 
-            isValid &= RequireComponent(_purchaseData, typeof(LandPurchaseData), "без него нечего покупать", ref isValid);
-            isValid &= RequireComponent(_zone, typeof(LandPurchaseZone), "без неё не отслеживается присутствие игрока", ref isValid);
-            isValid &= RequireComponent(_unloadRequirementView, typeof(UnloadRequirementView), "без него нет цены", ref isValid);
+            isValid &= RequireComponent(_purchaseData, typeof(LandPurchaseData), "без него нечего покупать",
+                ref isValid);
+            isValid &= RequireComponent(_zone, typeof(LandPurchaseZone), "без неё не отслеживается присутствие игрока",
+                ref isValid);
+            isValid &= RequireComponent(_unloadRequirementView, typeof(UnloadRequirementView), "без него нет цены",
+                ref isValid);
 
             if (_purchaseData != null && _purchaseData.LoadingDuration <= 0f)
             {
@@ -137,10 +140,7 @@ namespace Paths
 
             if (_unloadRequirementView != null)
             {
-                _unloadRequirementView.SetResourceAmount(
-                    Loot.LootType.Coins,
-                    currentCoins,
-                    Price);
+                _unloadRequirementView.SetResourceAmount(Loot.LootType.Coins, currentCoins, Price);
             }
 
             if (_activationAreaColor == null)

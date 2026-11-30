@@ -28,23 +28,17 @@ namespace UI
             }
         }
 
-        private void OnDisable() =>
-            KillTween();
+        private void OnDisable() => KillTween();
 
-        private void OnDestroy() =>
-            KillTween();
+        private void OnDestroy() => KillTween();
 
-        public void Show() => 
-            Show(_fadeDuration, null);
+        public void Show() => Show(_fadeDuration, null);
 
-        public void Hide() => 
-            Hide(_fadeDuration, null);
+        public void Hide() => Hide(_fadeDuration, null);
 
-        public void Hide(Action onComplete) => 
-            Hide(_fadeDuration, onComplete);
+        public void Hide(Action onComplete) => Hide(_fadeDuration, onComplete);
 
-        public void ShowImmediate() => 
-            SetImmediate(visible: true);
+        public void ShowImmediate() => SetImmediate(visible: true);
 
         private void Show(float duration, Action onComplete)
         {
@@ -127,10 +121,8 @@ namespace UI
             }
         }
 
-        private void TurnOn() =>
-            gameObject.SetActive(true);
+        private void TurnOn() => gameObject.SetActive(true);
 
-        private void TurnOff() =>
-            gameObject.SetActive(false);
+        private void TurnOff() => gameObject.SetActive(false);
     }
 }

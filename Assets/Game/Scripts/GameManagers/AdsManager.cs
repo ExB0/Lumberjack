@@ -67,8 +67,7 @@ namespace GameManagers
             YG2.SetModalPause(this, true);
             YG2.InterstitialAdvShow();
 
-            while (!_adClosed && ((YG2.nowInterAdv && !_adFailed) ||
-                   Time.realtimeSinceStartup < _adCallbackDeadline))
+            while (!_adClosed && ((YG2.nowInterAdv && !_adFailed) || Time.realtimeSinceStartup < _adCallbackDeadline))
             {
                 yield return null;
             }

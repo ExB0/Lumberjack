@@ -9,8 +9,7 @@ namespace Tutorial.TravelTrack
         [SerializeField] private Image _progress;
         [SerializeField] private float _smoothingSpeed = 3f;
 
-        public float Current =>
-            _progress != null ? _progress.fillAmount : 0f;
+        public float Current => _progress != null ? _progress.fillAmount : 0f;
 
         private void Awake()
         {

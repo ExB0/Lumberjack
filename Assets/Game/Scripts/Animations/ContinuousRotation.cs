@@ -7,8 +7,7 @@ namespace Animations
     {
         private const float MinimumDuration = 0.01f;
 
-        [SerializeField] private Vector3 _rotationPerLoop =
-            new(0f, 0f, 360f);
+        [SerializeField] private Vector3 _rotationPerLoop = new(0f, 0f, 360f);
 
         [SerializeField, Min(MinimumDuration)]
         private float _duration = 4f;

@@ -6,11 +6,9 @@ namespace Tutorial.Tutorial3D
     {
         private readonly LevelObjectiveState _objective;
 
-        public TutorialObjectiveCondition(LevelObjectiveState objective) => 
-            _objective = objective;
+        public TutorialObjectiveCondition(LevelObjectiveState objective) => _objective = objective;
 
-        public bool IsComplete => 
-            _objective.IsComplete;
+        public bool IsComplete => _objective.IsComplete;
 
         public void Dispose()
         {

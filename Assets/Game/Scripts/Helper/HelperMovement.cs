@@ -1,4 +1,6 @@
 using System;
+using System.Threading;
+using Cysharp.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -36,10 +38,7 @@ namespace Helper
 
         private bool _isMoving;
 
-        private bool AgentReady =>
-            _agent != null &&
-            _agent.isActiveAndEnabled &&
-            _agent.isOnNavMesh;
+        private bool AgentReady => _agent != null && _agent.isActiveAndEnabled && _agent.isOnNavMesh;
 
         private void Awake()
         {
@@ -121,10 +120,22 @@ namespace Helper
             CheckMovementProgress(currentTime);
         }
 
-        public void MoveTo(
-            Transform targetPoint,
-            float stoppingDistance,
-            Func<bool> canContinue,
+        internal async UniTask<HelperMoveResult> MoveToAsync(
+            Transform target, float stoppingDistance, CancellationToken token, Func<bool> canContinue)
+        {
+            token.ThrowIfCancellationRequested();
+            UniTaskCompletionSource<HelperMoveResult> completion = new();
+            using var registration = token.Register(() =>
+            {
+                completion.TrySetCanceled(token);
+                Stop();
+            });
+
+            MoveTo(target, stoppingDistance, canContinue, result => completion.TrySetResult(result));
+            return await completion.Task;
+        }
+
+        public void MoveTo(Transform targetPoint, float stoppingDistance, Func<bool> canContinue,
             Action<HelperMoveResult> onCompleted)
         {
             if (_isMoving)
@@ -136,14 +147,13 @@ namespace Helper
 
             if (!isActiveAndEnabled || !AgentReady)
             {
-                onCompleted?.Invoke( HelperMoveResult.AgentUnavailable);
+                onCompleted?.Invoke(HelperMoveResult.AgentUnavailable);
 
                 return;
             }
 
             if (targetPoint == null ||
-                !targetPoint.gameObject.activeInHierarchy ||
-                (canContinue != null && !canContinue()))
+                !targetPoint.gameObject.activeInHierarchy || (canContinue != null && !canContinue()))
             {
                 onCompleted?.Invoke(HelperMoveResult.TargetUnavailable);
 
@@ -154,20 +164,17 @@ namespace Helper
             _canContinue = canContinue;
             _onCompleted = onCompleted;
 
-            _agent.stoppingDistance =
-                Mathf.Max(0f, stoppingDistance);
+            _agent.stoppingDistance = Mathf.Max(0f, stoppingDistance);
 
             _agent.autoBraking = true;
 
             _targetPosition = targetPoint.position;
 
-            if (!TrySetPath(
-                    _targetPosition,
-                    out _destination))
+            if (!TrySetPath(_targetPosition, out _destination))
             {
                 ClearMovement();
 
-                onCompleted?.Invoke( HelperMoveResult.PathUnavailable);
+                onCompleted?.Invoke(HelperMoveResult.PathUnavailable);
 
                 return;
             }
@@ -176,11 +183,9 @@ namespace Helper
 
             _startedTime = currentTime;
             _lastProgressTime = currentTime;
-            _nextRepathTime =
-                currentTime + _repathInterval;
+            _nextRepathTime = currentTime + _repathInterval;
 
-            _lastProgressPosition =
-                transform.position;
+            _lastProgressPosition = transform.position;
 
             _isMoving = true;
         }
@@ -193,97 +198,67 @@ namespace Helper
                 return;
             }
 
-            CompleteMovement( HelperMoveResult.Interrupted);
+            CompleteMovement(HelperMoveResult.Interrupted);
         }
 
         private void UpdatePath(float currentTime)
         {
-            _nextRepathTime =
-                currentTime + _repathInterval;
+            _nextRepathTime = currentTime + _repathInterval;
 
-            float thresholdSquared =
-                _targetMoveThreshold *
-                _targetMoveThreshold;
+            float thresholdSquared = _targetMoveThreshold * _targetMoveThreshold;
 
-            bool targetMoved =
-                (_targetPoint.position -
-                 _targetPosition).sqrMagnitude >
-                thresholdSquared;
+            bool targetMoved = (_targetPoint.position - _targetPosition).sqrMagnitude > thresholdSquared;
 
             if (!_agent.isPathStale && !targetMoved)
             {
                 return;
             }
 
-            _targetPosition =
-            _targetPoint.position;
+            _targetPosition = _targetPoint.position;
 
-            if (!TrySetPath(
-                    _targetPosition,
-                    out _destination))
+            if (!TrySetPath(_targetPosition, out _destination))
             {
-                CompleteMovement(
-                    HelperMoveResult.PathUnavailable);
+                CompleteMovement(HelperMoveResult.PathUnavailable);
             }
         }
 
-        private void CheckMovementProgress(
-            float currentTime)
+        private void CheckMovementProgress(float currentTime)
         {
-            float progressDistanceSquared =
-                _progressDistance *
-                _progressDistance;
+            float progressDistanceSquared = _progressDistance * _progressDistance;
 
-            float movedDistanceSquared =
-                (transform.position -
-                 _lastProgressPosition).sqrMagnitude;
+            float movedDistanceSquared = (transform.position - _lastProgressPosition).sqrMagnitude;
 
-            if (movedDistanceSquared >=
-                progressDistanceSquared)
+            if (movedDistanceSquared >= progressDistanceSquared)
             {
-                _lastProgressPosition =
-                    transform.position;
+                _lastProgressPosition = transform.position;
 
-                _lastProgressTime =
-                    currentTime;
+                _lastProgressTime = currentTime;
 
                 return;
             }
 
-            if (currentTime - _lastProgressTime <
-                _stuckTimeout)
+            if (currentTime - _lastProgressTime < _stuckTimeout)
             {
                 return;
             }
 
-            CompleteMovement(
-                HelperMoveResult.Stuck);
+            CompleteMovement(HelperMoveResult.Stuck);
         }
 
         private bool HasReachedDestination()
         {
-            float arrivalDistance =
-                _agent.stoppingDistance +
-                _arrivalTolerance;
+            float arrivalDistance = _agent.stoppingDistance + _arrivalTolerance;
 
-            Vector3 offset =
-                transform.position -
-                _destination;
+            Vector3 offset = transform.position - _destination;
 
             offset.y = 0f;
 
-            bool isNearDestination =
-                offset.sqrMagnitude <=
-                arrivalDistance * arrivalDistance;
+            bool isNearDestination = offset.sqrMagnitude <= arrivalDistance * arrivalDistance;
 
-            return isNearDestination &&
-                   _agent.remainingDistance <=
-                   arrivalDistance;
+            return isNearDestination && _agent.remainingDistance <= arrivalDistance;
         }
 
-        private bool TrySetPath(
-            Vector3 targetPosition,
-            out Vector3 destination)
+        private bool TrySetPath(Vector3 targetPosition, out Vector3 destination)
         {
             destination = default;
 
@@ -299,26 +274,16 @@ namespace Helper
                     areaMask = _agent.areaMask
                 };
 
-            bool positionFound =
-                NavMesh.SamplePosition(
-                    targetPosition,
-                    out NavMeshHit hit,
-                    _sampleRadius,
-                    filter);
+            bool positionFound = NavMesh.SamplePosition(targetPosition, out NavMeshHit hit, _sampleRadius, filter);
 
             if (!positionFound)
             {
                 return false;
             }
 
-            bool pathCalculated =
-                _agent.CalculatePath(
-                    hit.position,
-                    _path);
+            bool pathCalculated = _agent.CalculatePath(hit.position, _path);
 
-            if (!pathCalculated ||
-                _path.status !=
-                NavMeshPathStatus.PathComplete)
+            if (!pathCalculated || _path.status != NavMeshPathStatus.PathComplete)
             {
                 return false;
             }
@@ -337,21 +302,17 @@ namespace Helper
 
         private bool IsTargetAvailable()
         {
-            if (_targetPoint == null ||
-                !_targetPoint.gameObject.activeInHierarchy)
+            if (_targetPoint == null || !_targetPoint.gameObject.activeInHierarchy)
             {
                 return false;
             }
 
-            return _canContinue == null ||
-                   _canContinue();
+            return _canContinue == null || _canContinue();
         }
 
-        private void CompleteMovement(
-            HelperMoveResult result)
+        private void CompleteMovement(HelperMoveResult result)
         {
-            Action<HelperMoveResult> onCompleted =
-                _onCompleted;
+            Action<HelperMoveResult> onCompleted = _onCompleted;
 
             StopAgent();
             ClearMovement();

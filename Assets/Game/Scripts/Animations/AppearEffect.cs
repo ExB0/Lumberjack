@@ -12,30 +12,20 @@ namespace Animations
     [RequireComponent(typeof(CameraShaker), typeof(UnitSwitcher))]
     public class AppearEffect : MonoBehaviour
     {
-        private const float EmissionPerUnitWidth = 10f;
-
         private const float MinimumDuration = 0.01f;
 
         [SerializeField] private ParticleSystem _particleSystem;
-
-        [Header("Scale Animation")]
         [SerializeField] private Vector3 _targetScale = Vector3.one;
         [SerializeField, Min(MinimumDuration)] private float _scaleDuration = 0.5f;
         [SerializeField] private Ease _scaleEase = Ease.OutBack;
-
-        [Header("Rotation Animation")]
         [SerializeField] private float _rotationAngle = 360f;
         [SerializeField, Min(MinimumDuration)] private float _rotationDuration = 0.5f;
         [SerializeField] private Ease _rotationEase = Ease.OutQuad;
-
-        [Header("Jump Animation")]
         [SerializeField, Min(0f)] private float _jumpHeight = 2f;
         [SerializeField, Min(MinimumDuration)] private float _jumpDuration = 0.3f;
         [SerializeField, Min(MinimumDuration)] private float _fallDuration = 0.1f;
         [SerializeField] private Ease _jumpEase = Ease.OutQuad;
         [SerializeField] private Ease _fallEase = Ease.InQuad;
-
-        [Header("Initial State")]
         [SerializeField] private Vector3 _initialScale = Vector3.zero;
         [SerializeField] private Vector3 _initialRotation = Vector3.zero;
         [SerializeField] private float _verticalOffset = 1f;
@@ -45,7 +35,6 @@ namespace Animations
         private GameObject _pendingCustomPrefab;
         private SpawnPointer _spawnPointer;
         private CameraShaker _cameraShaker;
-        private float _startPositionY;
         private Quaternion _placementRotation = Quaternion.identity;
         private Quaternion _prefabRotation;
         private Voiceover _voiceover;
@@ -106,20 +95,14 @@ namespace Animations
 
             transform.position = startPosition;
 
-            _startPositionY = startPosition.y;
-
             _currentSequence = DOTween.Sequence();
 
-            float jumpUpTargetY = _startPositionY + _jumpHeight;
-            float jumpDownTargetY = _startPositionY;
+            foreach (IAppearAnimation animation in CreateAnimations())
+            {
+                animation.AddTo(_currentSequence, transform);
+            }
 
-            _currentSequence
-                .Join(CreateScaleTween())
-                .Join(CreateRotationTween())
-                .Join(CreateMoveYTween(jumpUpTargetY, _jumpDuration, _jumpEase))
-                .Append(CreateMoveYTween(jumpDownTargetY, _fallDuration, _fallEase))
-                .SetRecyclable(false)
-                .OnComplete(() =>
+            _currentSequence.SetRecyclable(false).OnComplete(() =>
                 {
                     CompleteAnimation(onCreated);
 
@@ -130,7 +113,8 @@ namespace Animations
                 });
         }
 
-        public void PlayWithPrefab(GameObject prefab, Vector3 position, Quaternion rotation, Action<GameObject> onCreated = null)
+        public void PlayWithPrefab(GameObject prefab, Vector3 position, Quaternion rotation,
+            Action<GameObject> onCreated = null)
         {
             if (!ValidateDependencies())
             {
@@ -154,7 +138,6 @@ namespace Animations
         public void ResetToInitialState()
         {
             transform.localScale = _initialScale;
-
             transform.localRotation = Quaternion.Euler(_initialRotation);
         }
 
@@ -169,37 +152,16 @@ namespace Animations
             _currentSequence = null;
         }
 
-        private Tween CreateMoveYTween(float targetPositionY, float duration, Ease ease)
+        private IAppearAnimation[] CreateAnimations()
         {
-            float safeDuration = Mathf.Max(MinimumDuration, duration);
-
-            return transform
-                .DOMoveY(targetPositionY, safeDuration)
-                .SetEase(ease);
-        }
-
-        private Tween CreateScaleTween()
-        {
-            float duration = Mathf.Max(MinimumDuration, _scaleDuration);
-
-            return transform
-                .DOScale(_targetScale, duration)
-                .SetEase(_scaleEase);
-        }
-
-        private Tween CreateRotationTween()
-        {
-            float duration = Mathf.Max(
-                MinimumDuration,
-                _rotationDuration);
-
-            return DOVirtual.Float(0f, 1f, duration, t =>
+            return new IAppearAnimation[]
             {
-                Quaternion spin = Quaternion.Euler(0f, _rotationAngle * t, 0f);
-                Quaternion initial = Quaternion.Slerp(Quaternion.Euler(_initialRotation), Quaternion.identity, t);
-                transform.rotation = _placementRotation * spin * initial;
-            })
-                .SetEase(_rotationEase);
+                new ScaleAppearAnimation(_targetScale, Mathf.Max(MinimumDuration, _scaleDuration), _scaleEase),
+                new RotationAppearAnimation(_placementRotation, Quaternion.Euler(_initialRotation), _rotationAngle,
+                    Mathf.Max(MinimumDuration, _rotationDuration), _rotationEase),
+                new JumpAppearAnimation(_jumpHeight, Mathf.Max(MinimumDuration, _jumpDuration), _jumpEase,
+                    Mathf.Max(MinimumDuration, _fallDuration), _fallEase)
+            };
         }
 
         private void CompleteAnimation(Action<GameObject> onCreated)
@@ -211,8 +173,7 @@ namespace Animations
 
             if (createdObject == null)
             {
-                createdObject = TryGetComponent(out TradingTable table)
-                    ? table.CreateTrader(_spawnPointer.transform)
+                createdObject = TryGetComponent(out TradingTable table) ? table.CreateTrader(_spawnPointer.transform)
                     : _unitSwitcher.Create(_spawnPointer.transform, transform);
             }
             else
@@ -220,7 +181,7 @@ namespace Animations
                 _pendingCustomPrefab = null;
             }
 
-            CreateParticleSystem(createdObject);
+            AppearParticles.Play(_particleSystem, transform, createdObject);
 
             if (_cameraShaker != null)
             {
@@ -230,96 +191,20 @@ namespace Animations
             onCreated?.Invoke(createdObject);
         }
 
-        private void CreateParticleSystem(GameObject createdObject)
-        {
-            if (_particleSystem != null)
-            {
-                Vector3 spawnPosition = transform.position;
-
-                ParticleSystem rootPs = Instantiate(_particleSystem, spawnPosition, Quaternion.identity, transform);
-
-                float buildingWidth = GetObjectWidth(createdObject);
-                float targetRadius = buildingWidth;
-
-                ParticleSystem[] allSystems = rootPs.GetComponentsInChildren<ParticleSystem>();
-
-                foreach (ParticleSystem ps in allSystems)
-                {
-                    var shape = ps.shape;
-                    shape.radius = targetRadius;
-
-                    var emission = ps.emission;
-
-                    emission.rateOverTime = new ParticleSystem.MinMaxCurve(buildingWidth * EmissionPerUnitWidth);
-
-                    ps.Play();
-                }
-            }
-        }
-
-        private float GetObjectWidth(GameObject obj)
-        {
-            const float FallbackWidth = 4f;
-
-            if (obj == null)
-            {
-                return FallbackWidth;
-            }
-
-            Renderer[] renderers = obj.GetComponentsInChildren<Renderer>();
-
-            if (renderers == null || renderers.Length == 0)
-            {
-                return FallbackWidth;
-            }
-
-            Bounds bounds = default;
-            bool hasBounds = false;
-
-            foreach (Renderer renderer in renderers)
-            {
-                if (renderer == null)
-                {
-                    continue;
-                }
-
-                if (!hasBounds)
-                {
-                    bounds = renderer.bounds;
-                    hasBounds = true;
-                }
-                else
-                {
-                    bounds.Encapsulate(renderer.bounds);
-                }
-            }
-
-            if (!hasBounds)
-            {
-                return FallbackWidth;
-            }
-
-            return Mathf.Max(bounds.size.x, bounds.size.z);
-        }
-
         private bool ValidateDependencies()
         {
             bool isValid = true;
 
             if (_unitSwitcher == null)
             {
-                Debug.LogError(
-                    $"AppearEffect {name}: UnitSwitcher is missing.",
-                    this);
+                Debug.LogError($"AppearEffect {name}: UnitSwitcher is missing.", this);
 
                 isValid = false;
             }
 
             if (_spawnPointer == null)
             {
-                Debug.LogError(
-                    $"AppearEffect {name}: SpawnPointer is missing.",
-                    this);
+                Debug.LogError($"AppearEffect {name}: SpawnPointer is missing.", this);
 
                 isValid = false;
             }

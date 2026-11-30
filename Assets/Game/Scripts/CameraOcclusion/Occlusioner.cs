@@ -62,11 +62,7 @@ namespace CameraOcclusion
                 return;
             }
 
-            RaycastHit[] hits = Physics.RaycastAll(
-                origin,
-                direction.normalized,
-                distance,
-                Physics.AllLayers,
+            RaycastHit[] hits = Physics.RaycastAll(origin, direction.normalized, distance, Physics.AllLayers,
                 QueryTriggerInteraction.Ignore);
 
             foreach (var hit in hits)
@@ -78,14 +74,12 @@ namespace CameraOcclusion
 
                 Transform hitTransform = hit.collider.transform;
 
-                if (hitTransform == _target ||
-                    hitTransform.IsChildOf(_target))
+                if (hitTransform == _target || hitTransform.IsChildOf(_target))
                 {
                     continue;
                 }
 
-                var obstacle =
-                    hit.collider.GetComponentInParent<OcclusionTarget>();
+                var obstacle = hit.collider.GetComponentInParent<OcclusionTarget>();
 
                 if (obstacle == null || !obstacle.isActiveAndEnabled)
                 {

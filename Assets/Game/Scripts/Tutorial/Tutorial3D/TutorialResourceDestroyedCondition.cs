@@ -21,8 +21,7 @@ namespace Tutorial.Tutorial3D
             _resource.Unavailable += OnResourceUnavailable;
         }
 
-        public bool IsComplete => 
-            _isComplete;
+        public bool IsComplete => _isComplete;
 
         public void Dispose()
         {

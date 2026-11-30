@@ -20,8 +20,7 @@ namespace IK
 
         private Animator _animator;
 
-        public Transform RightHandTarget => 
-            _rightHandTarget;
+        public Transform RightHandTarget => _rightHandTarget;
 
         private void Awake()
         {

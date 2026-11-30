@@ -18,8 +18,7 @@ namespace Environment
             return Create(_unit.transform, spawnPoint.position, spawnPoint.rotation, parent).gameObject;
         }
 
-        public static T Create<T>(
-            T prefab, Vector3 position, Quaternion rotation, Transform parent,
+        public static T Create<T>(T prefab, Vector3 position, Quaternion rotation, Transform parent,
             Action<T> beforeActivation = null) where T : Component
         {
             if (beforeActivation == null)

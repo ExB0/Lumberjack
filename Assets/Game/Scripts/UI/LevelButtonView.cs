@@ -54,9 +54,7 @@ namespace UI
 
             if (_numberText != null)
             {
-                _numberText.text = _level != null
-                    ? _level.Index.ToString()
-                    : string.Empty;
+                _numberText.text = _level != null ? _level.Index.ToString() : string.Empty;
 
                 _numberText.gameObject.SetActive(isUnlocked);
             }

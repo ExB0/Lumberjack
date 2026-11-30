@@ -54,14 +54,11 @@ namespace Spawners.Footprints
             }
         }
 
-        private void Start() =>
-            _pool = GetComponent<FootprintPool>();
+        private void Start() => _pool = GetComponent<FootprintPool>();
 
-        public void SpawnLeftFootprint() =>
-            Spawn(_leftFoot, _leftFootprint);
+        public void SpawnLeftFootprint() => Spawn(_leftFoot, _leftFootprint);
 
-        public void SpawnRightFootprint() =>
-            Spawn(_rightFoot, _rightFootprint);
+        public void SpawnRightFootprint() => Spawn(_rightFoot, _rightFootprint);
 
         private void Spawn(Transform foot, Sprite sprite)
         {

@@ -26,21 +26,16 @@ namespace Buildings
             Vector4[] sourceTangents = source.tangents;
             Color[] sourceColors = source.colors;
 
-            bool hasNormals = sourceNormals != null &&
-                              sourceNormals.Length == sourceVertices.Length;
+            bool hasNormals = sourceNormals != null && sourceNormals.Length == sourceVertices.Length;
             bool hasUv = sourceUv != null && sourceUv.Length == sourceVertices.Length;
-            bool hasTangents = sourceTangents != null &&
-                               sourceTangents.Length == sourceVertices.Length;
-            bool hasColors = sourceColors != null &&
-                             sourceColors.Length == sourceVertices.Length;
+            bool hasTangents = sourceTangents != null && sourceTangents.Length == sourceVertices.Length;
+            bool hasColors = sourceColors != null && sourceColors.Length == sourceVertices.Length;
 
             Dictionary<int, int> map = new Dictionary<int, int>(triangles.Length);
             List<Vector3> vertices = new List<Vector3>(triangles.Length);
             List<Vector3> normals = hasNormals ? new List<Vector3>(triangles.Length) : null;
             List<Vector2> uvs = hasUv ? new List<Vector2>(triangles.Length) : null;
-            List<Vector4> tangents = hasTangents
-                ? new List<Vector4>(triangles.Length)
-                : null;
+            List<Vector4> tangents = hasTangents ? new List<Vector4>(triangles.Length) : null;
             List<Color> colors = hasColors ? new List<Color>(triangles.Length) : null;
             int[] newTriangles = new int[triangles.Length];
 

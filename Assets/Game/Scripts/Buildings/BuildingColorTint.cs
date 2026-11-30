@@ -83,8 +83,7 @@ namespace Buildings
                         continue;
                     }
 
-                    string property = source.HasProperty("_BaseColor")
-                        ? "_BaseColor"
+                    string property = source.HasProperty("_BaseColor") ? "_BaseColor"
                         : source.HasProperty("_Color") ? "_Color" : null;
 
                     if (property == null)
@@ -134,7 +133,8 @@ namespace Buildings
 
         private Color Tint(Color color)
         {
-            float luminance = RedLuminanceWeight * color.r + GreenLuminanceWeight * color.g + BlueLuminanceWeight * color.b;
+            float luminance =
+                RedLuminanceWeight * color.r + GreenLuminanceWeight * color.g + BlueLuminanceWeight * color.b;
 
             color.r = Mathf.Lerp(luminance, color.r, _saturation);
             color.g = Mathf.Lerp(luminance, color.g, _saturation);

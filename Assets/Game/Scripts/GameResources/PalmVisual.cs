@@ -109,8 +109,7 @@ namespace GameResources
             {
                 float angle = Mathf.Sin(progress * RadiansPerTurn) * _shakeAngle;
                 transform.localRotation = _startRotation * Quaternion.Euler(0f, 0f, angle);
-            }).SetEase(Ease.Linear).SetRecyclable(false)
-                .OnComplete(() =>
+            }).SetEase(Ease.Linear).SetRecyclable(false).OnComplete(() =>
                 {
                     transform.localRotation = _startRotation;
                     _shake = null;
@@ -217,7 +216,8 @@ namespace GameResources
                 // Bent trunks must fall with their existing centre of mass.
                 if (lean.magnitude > height * MinimumLeanToHeightRatio)
                 {
-                    return Quaternion.AngleAxis(UnityEngine.Random.Range(MinimumLeanYawDegrees, MaximumLeanYawDegrees), Vector3.up) * lean.normalized;
+                    return Quaternion.AngleAxis(UnityEngine.Random.Range(MinimumLeanYawDegrees, MaximumLeanYawDegrees),
+                        Vector3.up) * lean.normalized;
                 }
             }
             return Quaternion.Euler(0f, UnityEngine.Random.Range(0f, DegreesPerTurn), 0f) * Vector3.forward;
@@ -237,7 +237,8 @@ namespace GameResources
             }
 
             float previous = 0f;
-            for (float angle = FallAngleSearchStep; angle <= _maximumFallAngle + FallAngleSearchStep; angle += FallAngleSearchStep)
+            for (float angle = FallAngleSearchStep; angle <= _maximumFallAngle + FallAngleSearchStep;
+                angle += FallAngleSearchStep)
             {
                 float current = Mathf.Min(angle, _maximumFallAngle);
                 if (TouchesGround(current, pivot, axis, offsets, groundY))

@@ -54,10 +54,7 @@ namespace Spawners
             }
         }
 
-        public void Launch(
-            Vector3 initialVelocity,
-            float lifetime,
-            Collider[] collidersToIgnore,
+        public void Launch(Vector3 initialVelocity, float lifetime, Collider[] collidersToIgnore,
             Action<Shard> returnToPool)
         {
             if (_rigidbody == null)

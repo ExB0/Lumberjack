@@ -84,38 +84,27 @@ namespace Butterfly
 
             _phase += _flightSpeed / Mathf.Max(radius, MinimumOrbitRadius) * Time.deltaTime;
 
-            float noise = Mathf.PerlinNoise(
-                _noiseOffset,
-                Time.time * _trajectoryChangeSpeed);
+            float noise = Mathf.PerlinNoise(_noiseOffset, Time.time * _trajectoryChangeSpeed);
 
-            float currentRadius = _flightRadius * Mathf.Lerp(
-                _minRadiusMultiplier,
-                _maxRadiusMultiplier,
-                noise);
+            float currentRadius = _flightRadius * Mathf.Lerp(_minRadiusMultiplier, _maxRadiusMultiplier, noise);
 
             float angle = _phase;
 
-            float driftX = Mathf.Sin(
-                _phase * HorizontalDriftFrequencyX + _verticalOffset
+            float driftX = Mathf.Sin(_phase * HorizontalDriftFrequencyX + _verticalOffset
             ) * _flightRadius * HorizontalDriftAmplitudeFraction;
 
-            float driftZ = Mathf.Cos(
-                _phase * HorizontalDriftFrequencyZ + _verticalOffset
+            float driftZ = Mathf.Cos(_phase * HorizontalDriftFrequencyZ + _verticalOffset
             ) * _flightRadius * HorizontalDriftAmplitudeFraction;
 
             float x = Mathf.Cos(angle) * currentRadius + driftX;
             float z = Mathf.Sin(angle) * currentRadius + driftZ;
 
-            float height = Mathf.Sin(
-                _phase * _verticalLoops + _verticalOffset
+            float height = Mathf.Sin(_phase * _verticalLoops + _verticalOffset
             ) * Mathf.Min(_floatAmplitude, _flightRadius * MaximumFloatRadiusFraction);
 
             height += Mathf.Sin(_phase * VerticalBobFrequency) * _flightRadius * VerticalBobAmplitudeFraction;
 
-            Vector3 targetPosition = _zoneCenter.position + new Vector3(
-                x,
-                height,
-                z);
+            Vector3 targetPosition = _zoneCenter.position + new Vector3(x, height, z);
 
             transform.position = targetPosition;
         }
@@ -131,17 +120,12 @@ namespace Butterfly
                 return;
             }
 
-            Quaternion targetRotation =
-                Quaternion.LookRotation(direction.normalized, Vector3.up) *
+            Quaternion targetRotation = Quaternion.LookRotation(direction.normalized, Vector3.up) *
                 Quaternion.Euler(_modelForwardOffset);
 
-            float rotationFactor = 1f - Mathf.Exp(
-                -_rotationSpeed * Time.deltaTime);
+            float rotationFactor = 1f - Mathf.Exp(-_rotationSpeed * Time.deltaTime);
 
-            transform.rotation = Quaternion.Slerp(
-                transform.rotation,
-                targetRotation,
-                rotationFactor);
+            transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, rotationFactor);
         }
     }
 }

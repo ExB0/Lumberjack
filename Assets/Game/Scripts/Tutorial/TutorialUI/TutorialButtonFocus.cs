@@ -29,8 +29,7 @@ namespace Tutorial.TutorialUI
             }
         }
 
-        private void OnDisable() =>
-            Hide();
+        private void OnDisable() => Hide();
 
         public void Show(RectTransform target)
         {
@@ -79,7 +78,8 @@ namespace Tutorial.TutorialUI
                 Vector2 local;
                 Vector2 screen = RectTransformUtility.WorldToScreenPoint(sourceCamera, corner);
 
-                if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(_rectTransform, screen, overlayCamera, out local))
+                if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(_rectTransform, screen, overlayCamera,
+                    out local))
                 {
                     SetVisible(false);
                     return;

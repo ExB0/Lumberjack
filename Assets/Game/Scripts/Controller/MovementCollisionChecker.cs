@@ -24,8 +24,7 @@ namespace Controller
             _agent = agent;
             _moverTransform = moverTransform;
 
-            _obstacleMask = Physics.DefaultRaycastLayers &
-                ~LayerMask.GetMask("Ground");
+            _obstacleMask = Physics.DefaultRaycastLayers & ~LayerMask.GetMask("Ground");
         }
 
         public Vector3 ClipMovement(Vector3 movement, out Vector3 obstacleNormal)
@@ -45,25 +44,15 @@ namespace Controller
 
             float radius = Mathf.Max(MinimumCapsuleRadius, _agent.radius - Clearance);
 
-            float halfSegment = Mathf.Max(
-                0f,
-                _agent.height * 0.5f - radius);
+            float halfSegment = Mathf.Max(0f, _agent.height * 0.5f - radius);
 
-            Vector3 center = _moverTransform.position +
-                Vector3.up * (_agent.baseOffset + _agent.height * 0.5f);
+            Vector3 center = _moverTransform.position + Vector3.up * (_agent.baseOffset + _agent.height * 0.5f);
 
             Vector3 point1 = center + Vector3.up * halfSegment;
             Vector3 point2 = center - Vector3.up * halfSegment;
 
-            int hitCount = Physics.CapsuleCastNonAlloc(
-                point1,
-                point2,
-                radius,
-                direction,
-                _hits,
-                distance + Clearance,
-                _obstacleMask,
-                QueryTriggerInteraction.Ignore);
+            int hitCount = Physics.CapsuleCastNonAlloc(point1, point2, radius, direction, _hits, distance + Clearance,
+                _obstacleMask, QueryTriggerInteraction.Ignore);
 
             float nearestDistance = distance + Clearance;
 
@@ -78,15 +67,12 @@ namespace Controller
 
                 Transform obstacle = hit.collider.transform;
 
-                if (obstacle == _moverTransform ||
-                    obstacle.IsChildOf(_moverTransform))
+                if (obstacle == _moverTransform || obstacle.IsChildOf(_moverTransform))
                 {
                     continue;
                 }
 
-                if (Physics.GetIgnoreLayerCollision(
-                    _moverTransform.gameObject.layer,
-                    obstacle.gameObject.layer))
+                if (Physics.GetIgnoreLayerCollision(_moverTransform.gameObject.layer, obstacle.gameObject.layer))
                 {
                     continue;
                 }
@@ -115,9 +101,7 @@ namespace Controller
                 return movement;
             }
 
-            float safeDistance = Mathf.Max(
-                0f,
-                nearestDistance - Clearance);
+            float safeDistance = Mathf.Max(0f, nearestDistance - Clearance);
 
             return direction * Mathf.Min(distance, safeDistance);
         }

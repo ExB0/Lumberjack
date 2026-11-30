@@ -48,8 +48,7 @@ namespace Buildings
 
             if (_renderCamera.TryGetComponent(out ParentInstaller parentInstaller))
             {
-                if (parentInstaller.Parent != null &&
-                    _building.transform.parent != parentInstaller.Parent)
+                if (parentInstaller.Parent != null && _building.transform.parent != parentInstaller.Parent)
                 {
                     _building.transform.SetParent(parentInstaller.Parent);
                 }

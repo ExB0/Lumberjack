@@ -101,8 +101,7 @@ namespace SaveSystem
             }
 
             string key = YG2.player.auth && !string.IsNullOrEmpty(YG2.player.id)
-                ? "player-" + Uri.EscapeDataString(YG2.player.id)
-                : "guest";
+                ? "player-" + Uri.EscapeDataString(YG2.player.id) : "guest";
             string legacyPath = Path.Combine(Application.persistentDataPath, "save.json");
             bool migrate = _playerKey == null && File.Exists(legacyPath);
             _filePath = Path.Combine(Application.persistentDataPath, "progress-" + key + ".json");

@@ -23,13 +23,9 @@ namespace Paths
         [SerializeField, Min(0f)] private float _bounceHeight = 0.15f;
         [SerializeField, Min(0.01f)] private float _bounceDuration = 0.1f;
 
-        public bool HasSurface =>
-            _surface != null &&
-            _surface.enabled &&
-            !_surface.isTrigger;
+        public bool HasSurface => _surface != null && _surface.enabled && !_surface.isTrigger;
 
-        public bool HasCenteredBoxSurface =>
-            _surface is BoxCollider box && box.transform == transform &&
+        public bool HasCenteredBoxSurface => _surface is BoxCollider box && box.transform == transform &&
             box.size.x > MinimumColliderWidth && box.size.y > 0f && box.size.z > 0f &&
             Mathf.Abs(box.center.x) < ColliderCenterTolerance && Mathf.Abs(box.center.z) < ColliderCenterTolerance &&
             Mathf.Abs(box.center.y + box.size.y * 0.5f) < ColliderCenterTolerance;
@@ -39,10 +35,7 @@ namespace Paths
             _surface = GetComponent<Collider>();
         }
 
-        public Sequence CreateAnimation(
-            Vector3 target,
-            float fallDuration,
-            ParticleSpawner landingEffect,
+        public Sequence CreateAnimation(Vector3 target, float fallDuration, ParticleSpawner landingEffect,
             bool softLanding = false)
         {
             GetComponent<NavMeshModifier>().ignoreFromBuild = true;
@@ -53,14 +46,11 @@ namespace Paths
 
             Sequence sequence = DOTween.Sequence();
 
-            sequence.AppendCallback(() => 
-            gameObject.SetActive(true));
+            sequence.AppendCallback(() => gameObject.SetActive(true));
 
-            sequence.Append(transform.DOMove(target, fallDuration)
-                    .SetEase(softLanding ? Ease.OutCubic : Ease.InQuad));
+            sequence.Append(transform.DOMove(target, fallDuration).SetEase(softLanding ? Ease.OutCubic : Ease.InQuad));
 
-            sequence.AppendCallback(() => 
-            SpawnEffect(landingEffect, target));
+            sequence.AppendCallback(() => SpawnEffect(landingEffect, target));
 
             if (softLanding)
             {
@@ -70,8 +60,7 @@ namespace Paths
 
             Vector3 bounceTarget = target + Vector3.up * _bounceHeight;
 
-            sequence.Append(transform.DOMove(bounceTarget, _bounceDuration)
-                    .SetLoops(BounceLoopCount, LoopType.Yoyo));
+            sequence.Append(transform.DOMove(bounceTarget, _bounceDuration).SetLoops(BounceLoopCount, LoopType.Yoyo));
 
             sequence.AppendCallback(OnLanded);
 

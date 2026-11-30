@@ -13,11 +13,9 @@ namespace Player
         [SerializeField] private float _width = 0.5f;
         [SerializeField] private int _maxVisibleItems = 10;
 
-        public float Width =>
-            _width;
+        public float Width => _width;
 
-        public bool IsEmpty =>
-            Count == 0 && _incomingItems.Count == 0;
+        public bool IsEmpty => Count == 0 && _incomingItems.Count == 0;
 
         public int Count
         {
@@ -127,9 +125,7 @@ namespace Player
                 height += _items[i].Height + _itemSpacing;
             }
 
-            int incomingToCount = Mathf.Min(
-                _incomingItems.Count,
-                Mathf.Max(0, visibleItemsCount - 1 - addedCount));
+            int incomingToCount = Mathf.Min(_incomingItems.Count, Mathf.Max(0, visibleItemsCount - 1 - addedCount));
 
             for (int i = 0; i < incomingToCount; i++)
             {

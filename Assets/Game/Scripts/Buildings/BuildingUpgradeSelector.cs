@@ -33,8 +33,7 @@ namespace Buildings
 
         private void Update()
         {
-            if (_board == null ||
-                _camera == null)
+            if (_board == null || _camera == null)
             {
                 return;
             }
@@ -66,8 +65,7 @@ namespace Buildings
                 _pointerStart = Input.mousePosition;
             }
 
-            if (!Input.GetMouseButtonUp(0) ||
-                !_pointerDown)
+            if (!Input.GetMouseButtonUp(0) || !_pointerDown)
             {
                 return;
             }
@@ -76,8 +74,7 @@ namespace Buildings
 
             Vector2 position = Input.mousePosition;
 
-            if (IsTap(position) &&
-                !IsPointerOverUi(-1))
+            if (IsTap(position) && !IsPointerOverUi(-1))
             {
                 TrySelect(position);
             }
@@ -149,8 +146,7 @@ namespace Buildings
 
         private static bool IsPointerOverUi(int pointerId)
         {
-            return EventSystem.current != null &&
-                   EventSystem.current.IsPointerOverGameObject(pointerId);
+            return EventSystem.current != null && EventSystem.current.IsPointerOverGameObject(pointerId);
         }
 
         private void TrySelect(Vector2 screenPosition)

@@ -52,8 +52,7 @@ namespace Tutorial
             }
         }
 
-        public void SetActive(bool active) => 
-            gameObject.SetActive(active);
+        public void SetActive(bool active) => gameObject.SetActive(active);
 
         protected static float NormalizedTime(float time, float duration)
         {

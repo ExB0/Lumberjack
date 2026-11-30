@@ -83,9 +83,11 @@ namespace Room
 
             if (_lockMode == LockMode.LockWidth)
             {
-                float baseHorizontalFOV = 2f * Mathf.Atan(Mathf.Tan(_baseFOV * 0.5f * Mathf.Deg2Rad) * _referenceAspect) * Mathf.Rad2Deg;
+                float baseHorizontalFOV = 2f * Mathf.Atan(
+                    Mathf.Tan(_baseFOV * 0.5f * Mathf.Deg2Rad) * _referenceAspect) * Mathf.Rad2Deg;
 
-                newFOV = 2f * Mathf.Atan(Mathf.Tan(baseHorizontalFOV * 0.5f * Mathf.Deg2Rad) / currentAspect) * Mathf.Rad2Deg;
+                newFOV = 2f * Mathf.Atan(
+                    Mathf.Tan(baseHorizontalFOV * 0.5f * Mathf.Deg2Rad) / currentAspect) * Mathf.Rad2Deg;
             }
             else if (_lockMode == LockMode.LockHeight)
             {

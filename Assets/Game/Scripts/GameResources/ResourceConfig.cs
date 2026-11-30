@@ -5,8 +5,7 @@ using Loot;
 
 namespace GameResources
 {
-    [CreateAssetMenu(
-        fileName = "ResourceConfig",
+    [CreateAssetMenu(fileName = "ResourceConfig",
         menuName = "Resources/Resource Config")]
     [MovedFrom("Trees")]
     public class ResourceConfig : ScriptableObject

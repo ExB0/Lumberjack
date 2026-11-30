@@ -54,9 +54,7 @@ namespace Buildings
         public bool IsReady => _currentVisual != null;
         public BackpackStacks Backpack => _backpack;
 
-        public BuildingUpgradeStage NextStage =>
-            _stages != null && Level >= 0 && Level < _stages.Count
-                ? _stages[Level]
+        public BuildingUpgradeStage NextStage => _stages != null && Level >= 0 && Level < _stages.Count ? _stages[Level]
                 : null;
 
         public bool CanUpgrade
@@ -205,8 +203,7 @@ namespace Buildings
 
             foreach (Renderer renderer in renderers)
             {
-                if (renderer == null || !renderer.enabled ||
-                    !renderer.gameObject.activeInHierarchy)
+                if (renderer == null || !renderer.enabled || !renderer.gameObject.activeInHierarchy)
                 {
                     continue;
                 }
@@ -251,19 +248,14 @@ namespace Buildings
                 {
                     for (int z = -1; z <= 1; z += 2)
                     {
-                        corners[index++] = center + Vector3.Scale(
-                            extents,
-                            new Vector3(x, y, z));
+                        corners[index++] = center + Vector3.Scale(extents, new Vector3(x, y, z));
                     }
                 }
             }
 
             bool Fits(float cameraZ)
             {
-                Vector3 cameraPosition = new Vector3(
-                    originalPosition.x,
-                    originalPosition.y,
-                    cameraZ);
+                Vector3 cameraPosition = new Vector3(originalPosition.x, originalPosition.y, cameraZ);
 
                 foreach (Vector3 corner in corners)
                 {
@@ -278,8 +270,7 @@ namespace Buildings
                         return false;
                     }
 
-                    if (horizontal > depth * tanHorizontal ||
-                        vertical > depth * tanVertical)
+                    if (horizontal > depth * tanHorizontal || vertical > depth * tanVertical)
                     {
                         return false;
                     }
@@ -363,9 +354,7 @@ namespace Buildings
                     }
                 }
 
-                camTransform.position = new Vector3(
-                    originalPosition.x,
-                    originalPosition.y,
+                camTransform.position = new Vector3(originalPosition.x, originalPosition.y,
                     direction < 0f ? minZ : maxZ);
             }
 
@@ -426,8 +415,10 @@ namespace Buildings
 
             Transform parent = _visualRoot != null ? _visualRoot : transform;
 
-            Vector3 position = _previewPoint != null ? _previewPoint.position : (previous != null ? previous.transform.position : parent.position);
-            Quaternion rotation = _previewPoint != null ? _previewPoint.rotation : (previous != null ? previous.transform.rotation : parent.rotation);
+            Vector3 position = _previewPoint != null ? _previewPoint.position : (previous != null
+                ? previous.transform.position : parent.position);
+            Quaternion rotation = _previewPoint != null ? _previewPoint.rotation : (previous != null
+                ? previous.transform.rotation : parent.rotation);
             Transform targetParent = _previewPoint != null ? _previewPoint : parent;
 
             if (previous != null)
@@ -517,8 +508,7 @@ namespace Buildings
             BoxCollider box = instance.AddComponent<BoxCollider>();
 
             box.center = target.InverseTransformPoint(bounds.center);
-            box.size = new Vector3(
-                bounds.size.x / Mathf.Max(MinimumScaleDivisor, Mathf.Abs(scale.x)),
+            box.size = new Vector3(bounds.size.x / Mathf.Max(MinimumScaleDivisor, Mathf.Abs(scale.x)),
                 bounds.size.y / Mathf.Max(MinimumScaleDivisor, Mathf.Abs(scale.y)),
                 bounds.size.z / Mathf.Max(MinimumScaleDivisor, Mathf.Abs(scale.z)));
         }

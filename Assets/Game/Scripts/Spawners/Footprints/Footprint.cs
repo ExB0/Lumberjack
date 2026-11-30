@@ -11,11 +11,9 @@ namespace Spawners.Footprints
         private Action<Footprint> _returnToPool;
         private Coroutine _lifetimeRoutine;
 
-        private void Awake() =>
-            _renderer = GetComponent<SpriteRenderer>();
+        private void Awake() => _renderer = GetComponent<SpriteRenderer>();
 
-        public void SetPoolReturnCallback(Action<Footprint> callback) =>
-            _returnToPool = callback;
+        public void SetPoolReturnCallback(Action<Footprint> callback) => _returnToPool = callback;
 
         public void Show(Sprite sprite, Vector3 position, Quaternion rotation, float scale, Color color, float lifetime)
         {

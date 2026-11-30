@@ -40,11 +40,7 @@ namespace Paths
 
         public bool IsBuilt { get; private set; }
 
-        public bool CanBuild =>
-            _isConfigured &&
-            isActiveAndEnabled &&
-            !IsBuilding &&
-            !IsBuilt;
+        public bool CanBuild => _isConfigured && isActiveAndEnabled && !IsBuilding && !IsBuilt;
 
         private void Awake()
         {
@@ -52,9 +48,7 @@ namespace Paths
 
             if (!_isConfigured)
             {
-                Debug.LogError(
-                    "PathSpawner: назначь точки и префабы с PathSegment.",
-                    this);
+                Debug.LogError("PathSpawner: назначь точки и префабы с PathSegment.", this);
             }
         }
 
@@ -170,11 +164,9 @@ namespace Paths
             AddSegment(prefab, target, rotation, scale, index);
         }
 
-        private void AddSegment(GameObject prefab, Vector3 target, Quaternion rotation,
-            Vector3 scale, int index)
+        private void AddSegment(GameObject prefab, Vector3 target, Quaternion rotation, Vector3 scale, int index)
         {
-            GameObject instance = Instantiate(prefab, target + Vector3.up * _spawnHeight,
-                rotation, transform);
+            GameObject instance = Instantiate(prefab, target + Vector3.up * _spawnHeight, rotation, transform);
 
             instance.name = prefab.name + " " + (index + 1);
             instance.transform.localScale = scale;
@@ -216,25 +208,21 @@ namespace Paths
 
         private bool ValidateConfiguration()
         {
-            if (_startPoint == null || _endPoint == null ||
-                _segmentPrefab == null ||
-                (!_fitToSpan && _segmentCount < 1) || _fallDuration <= 0f || _spawnHeight < 0f ||
-                _spawnInterval < 0f ||
+            if (_startPoint == null || _endPoint == null || _segmentPrefab == null ||
+                (!_fitToSpan && _segmentCount < 1) || _fallDuration <= 0f || _spawnHeight < 0f || _spawnInterval < 0f ||
                 _startPoint.position == _endPoint.position)
             {
                 return false;
             }
 
-            if (!_segmentPrefab.TryGetComponent(out PathSegment segment) ||
-                !segment.HasSurface)
+            if (!_segmentPrefab.TryGetComponent(out PathSegment segment) || !segment.HasSurface)
             {
                 return false;
             }
 
             if (_fitToSpan)
             {
-                if (!IsFittedPrefab(_segmentPrefab) ||
-                    (_endCapPrefab != null && !IsFittedPrefab(_endCapPrefab)) ||
+                if (!IsFittedPrefab(_segmentPrefab) || (_endCapPrefab != null && !IsFittedPrefab(_endCapPrefab)) ||
                     (transform.lossyScale - Vector3.one).sqrMagnitude > ScaleDeviationThresholdSquared)
                 {
                     return false;
@@ -247,7 +235,8 @@ namespace Paths
                 }
 
                 float capLength = _endCapPrefab != null ? GetLength(_endCapPrefab) : 0f;
-                if (Vector3.Distance(_startPoint.position, _endPoint.position) <= 2f * capLength + MinimumBridgeSpanPadding)
+                if (Vector3.Distance(_startPoint.position,
+                    _endPoint.position) <= 2f * capLength + MinimumBridgeSpanPadding)
                 {
                     return false;
                 }

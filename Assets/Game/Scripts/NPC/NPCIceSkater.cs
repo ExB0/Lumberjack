@@ -56,9 +56,7 @@ namespace NPC
         {
             if (_pathPoints == null || _pathPoints.Length < MinimumPathPointCount)
             {
-                Debug.LogError(
-                    $"[{name}] Для катания необходимо минимум две точки пути.",
-                    this);
+                Debug.LogError($"[{name}] Для катания необходимо минимум две точки пути.", this);
 
                 return;
             }
@@ -67,9 +65,7 @@ namespace NPC
             {
                 if (_pathPoints[i] == null)
                 {
-                    Debug.LogError(
-                        $"[{name}] Точка пути с индексом {i} не назначена.",
-                        this);
+                    Debug.LogError($"[{name}] Точка пути с индексом {i} не назначена.", this);
 
                     return;
                 }
@@ -147,8 +143,7 @@ namespace NPC
         {
             for (int i = 1; i < _pathPoints.Length; i++)
             {
-                int checkIndex =
-                    (_currentPointIndex + i) % _pathPoints.Length;
+                int checkIndex = (_currentPointIndex + i) % _pathPoints.Length;
 
                 IceSkatingPoint point = _pathPoints[checkIndex];
 
@@ -193,10 +188,7 @@ namespace NPC
                     .SetLink(gameObject);
             }
 
-            _moveTween = transform
-                .DOMove(targetPosition, duration)
-                .SetEase(_moveEase)
-                .SetLink(gameObject);
+            _moveTween = transform.DOMove(targetPosition, duration).SetEase(_moveEase).SetLink(gameObject);
 
             yield return _moveTween.WaitForCompletion();
 

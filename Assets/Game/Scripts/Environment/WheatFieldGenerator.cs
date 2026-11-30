@@ -168,7 +168,8 @@ namespace Environment
             for (int i = 0; i < polygon.Length; i++)
             {
                 if (((polygon[i].z > point.z) != (polygon[j].z > point.z)) &&
-                    (point.x < (polygon[j].x - polygon[i].x) * (point.z - polygon[i].z) / (polygon[j].z - polygon[i].z) + polygon[i].x))
+                    (point.x < (polygon[j].x - polygon[i].x) * (point.z - polygon[i].z) / (polygon[j].z - polygon[i].z)
+                        + polygon[i].x))
                 {
                     inside = !inside;
                 }

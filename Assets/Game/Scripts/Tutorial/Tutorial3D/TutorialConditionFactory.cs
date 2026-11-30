@@ -16,7 +16,8 @@ namespace Tutorial.Tutorial3D
         private readonly bool _hasUiArrow;
         private readonly Action<string> _reportError;
 
-        internal TutorialConditionFactory(Harvester harvester, LevelObjectivesTracker objectivesTracker, bool hasUiArrow, Action<string> reportError)
+        internal TutorialConditionFactory(Harvester harvester, LevelObjectivesTracker objectivesTracker,
+            bool hasUiArrow, Action<string> reportError)
         {
             _harvester = harvester;
             _objectivesTracker = objectivesTracker;
@@ -43,50 +44,38 @@ namespace Tutorial.Tutorial3D
                 TutorialStepType.ClickButton when step.Button != null && _hasUiArrow =>
                 new TutorialButtonClickCondition(step.Button),
 
-                TutorialStepType.ClickButton =>
-                InvalidStep("Assign Button and UI Arrow."),
+                TutorialStepType.ClickButton => InvalidStep("Assign Button and UI Arrow."),
 
                 TutorialStepType.ReachTarget when step.Target != null && _harvester != null =>
                 new TutorialDistanceCondition(step.Target, step.completionDistance, _harvester),
 
-                TutorialStepType.ReachTarget =>
-                InvalidStep("Assign a target Transform and Harvester."),
+                TutorialStepType.ReachTarget => InvalidStep("Assign a target Transform and Harvester."),
 
-                TutorialStepType.CollectResource =>
-                CreateCollectionCondition(step),
+                TutorialStepType.CollectResource => CreateCollectionCondition(step),
 
-                TutorialStepType.HaveResource =>
-                CreateInventoryCondition(step),
+                TutorialStepType.HaveResource => CreateInventoryCondition(step),
 
                 TutorialStepType.BuildStructure when step.FindTargetComponent<UnloadZone>() is UnloadZone zone =>
                 new TutorialUnloadZoneBuiltCondition(zone),
 
-                TutorialStepType.BuildStructure =>
-                InvalidStep("Target must reference the building UnloadZone."),
+                TutorialStepType.BuildStructure => InvalidStep("Target must reference the building UnloadZone."),
 
-                TutorialStepType.SellResource =>
-                CreateSaleCondition(step),
+                TutorialStepType.SellResource => CreateSaleCondition(step),
 
-                TutorialStepType.ObjectiveWithBalance =>
-                CreateBalanceCondition(step),
+                TutorialStepType.ObjectiveWithBalance => CreateBalanceCondition(step),
 
-                TutorialStepType.CompleteObjective =>
-                CreateObjectiveCondition(step),
+                TutorialStepType.CompleteObjective => CreateObjectiveCondition(step),
 
                 TutorialStepType.DestroyResource when step.FindTargetComponent<Resource>() is Resource resource =>
                 new TutorialResourceDestroyedCondition(resource),
 
-                TutorialStepType.DestroyResource =>
-                InvalidStep("Target must reference a Resource."),
+                TutorialStepType.DestroyResource => InvalidStep("Target must reference a Resource."),
 
-                TutorialStepType.ImproveBuilding =>
-                CreateImprovementCondition(step),
+                TutorialStepType.ImproveBuilding => CreateImprovementCondition(step),
 
-                TutorialStepType.LightBonfire =>
-                CreateBonfireCondition(step),
+                TutorialStepType.LightBonfire => CreateBonfireCondition(step),
 
-                _ =>
-                InvalidStep("Choose a step type in the Inspector."),
+                _ => InvalidStep("Choose a step type in the Inspector."),
             };
         }
 
@@ -115,7 +104,8 @@ namespace Tutorial.Tutorial3D
 
             ResourceLootType = step.InventoryLootType;
 
-            return new TutorialInventoryCondition(collector.BackpackStacks, step.InventoryLootType, step.RequiredInventoryAmount);
+            return new TutorialInventoryCondition(collector.BackpackStacks, step.InventoryLootType,
+                step.RequiredInventoryAmount);
         }
 
         private ITutorialStepCondition CreateSaleCondition(TutorialStep step)
@@ -138,7 +128,8 @@ namespace Tutorial.Tutorial3D
 
             IsSaleStep = true;
 
-            return new TutorialSaleCondition(trader, collector.BackpackStacks, step.SaleLootType, step.RequiredSaleAmount, zone);
+            return new TutorialSaleCondition(trader, collector.BackpackStacks, step.SaleLootType,
+                step.RequiredSaleAmount, zone);
         }
 
         private ITutorialStepCondition CreateBalanceCondition(TutorialStep step)

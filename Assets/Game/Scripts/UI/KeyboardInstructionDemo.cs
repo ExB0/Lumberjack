@@ -66,8 +66,11 @@ namespace UI
                 {
                     _demoSequence?.Pause();
                     animation.InputTween = DOTween.Sequence()
-                        .Join(animation.Button.RectTransform.DOAnchorPos(animation.StartPosition + Vector2.down * KeyPressOffset, ManualPressDuration).SetEase(Ease.OutQuad))
-                        .Join(animation.Button.RectTransform.DOScale(PressedKeyScale, ManualPressDuration).SetEase(Ease.OutQuad))
+                        .Join(animation.Button.RectTransform.DOAnchorPos(
+                            animation.StartPosition + Vector2.down * KeyPressOffset,
+                            ManualPressDuration).SetEase(Ease.OutQuad))
+                        .Join(animation.Button.RectTransform.DOScale(PressedKeyScale,
+                            ManualPressDuration).SetEase(Ease.OutQuad))
                         .Join(animation.Button.Face.DOColor(s_pressedColor, ManualPressDuration))
                         .SetUpdate(true)
                         .SetLink(gameObject);
@@ -75,7 +78,8 @@ namespace UI
                 else
                 {
                     animation.InputTween = DOTween.Sequence()
-                        .Join(animation.Button.RectTransform.DOAnchorPos(animation.StartPosition, ManualReleaseDuration).SetEase(Ease.OutQuad))
+                        .Join(animation.Button.RectTransform.DOAnchorPos(animation.StartPosition,
+                            ManualReleaseDuration).SetEase(Ease.OutQuad))
                         .Join(animation.Button.RectTransform.DOScale(1, ManualReleaseDuration).SetEase(Ease.OutQuad))
                         .Join(animation.Button.Face.DOColor(s_idleColor, ManualReleaseDuration))
                         .SetUpdate(true)
@@ -159,10 +163,16 @@ namespace UI
                 }
 
                 _demoSequence
-                    .Append(animation.Button.RectTransform.DOAnchorPos(animation.StartPosition + Vector2.down * KeyPressOffset, DemoPressDuration).SetEase(Ease.OutQuad))
-                    .Join(animation.Button.RectTransform.DOScale(PressedKeyScale, DemoPressDuration).SetEase(Ease.OutQuad))
+                    .Append(
+                        animation.Button.RectTransform.DOAnchorPos(
+                        animation.StartPosition + Vector2.down * KeyPressOffset,
+                        DemoPressDuration).SetEase(Ease.OutQuad))
+                    .Join(animation.Button.RectTransform.DOScale(PressedKeyScale,
+                        DemoPressDuration).SetEase(Ease.OutQuad))
                     .Join(animation.Button.Face.DOColor(s_pressedColor, DemoPressDuration).SetEase(Ease.OutQuad))
-                    .Append(animation.Button.RectTransform.DOAnchorPos(animation.StartPosition, DemoReleaseDuration).SetEase(Ease.OutQuad))
+                    .Append(
+                        animation.Button.RectTransform.DOAnchorPos(animation.StartPosition,
+                        DemoReleaseDuration).SetEase(Ease.OutQuad))
                     .Join(animation.Button.RectTransform.DOScale(1, DemoReleaseDuration).SetEase(Ease.OutQuad))
                     .Join(animation.Button.Face.DOColor(s_idleColor, DemoReleaseDuration).SetEase(Ease.OutQuad))
                     .AppendInterval(ButtonHoldDuration);
@@ -178,17 +188,13 @@ namespace UI
         {
             return direction switch
             {
-                MovementButtonDirection.Up => 
-                Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow),
+                MovementButtonDirection.Up => Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow),
 
-                MovementButtonDirection.Left => 
-                Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow),
+                MovementButtonDirection.Left => Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow),
 
-                MovementButtonDirection.Down => 
-                Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow),
+                MovementButtonDirection.Down => Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow),
 
-                MovementButtonDirection.Right => 
-                Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow),
+                MovementButtonDirection.Right => Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow),
 
                 _ => false,
             };

@@ -15,12 +15,8 @@ namespace Tutorial.Tutorial3D
         private Trader _trader;
         private int _soldAmount;
 
-        public TutorialSaleCondition(
-            Trader trader,
-            BackpackStacks playerBackpack,
-            LootType lootType,
-            int requiredAmount,
-            UnloadZone zone = null)
+        public TutorialSaleCondition(Trader trader, BackpackStacks playerBackpack, LootType lootType,
+            int requiredAmount, UnloadZone zone = null)
         {
             _zone = zone;
             _playerBackpack = playerBackpack;
@@ -35,8 +31,7 @@ namespace Tutorial.Tutorial3D
             AttachTrader(trader != null ? trader : _zone != null ? _zone.BuiltTrader : null);
         }
 
-        public bool IsComplete =>
-            _soldAmount >= _requiredAmount;
+        public bool IsComplete => _soldAmount >= _requiredAmount;
 
         public void Dispose()
         {
@@ -72,11 +67,7 @@ namespace Tutorial.Tutorial3D
             }
         }
 
-        private void OnSaleCommitted(
-            BackpackStacks sourceBackpack,
-            LootType lootType,
-            int amount,
-            int _)
+        private void OnSaleCommitted(BackpackStacks sourceBackpack, LootType lootType, int amount, int _)
         {
             if (_playerBackpack == null || sourceBackpack != _playerBackpack || lootType != _lootType || amount <= 0)
             {

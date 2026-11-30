@@ -9,15 +9,8 @@ namespace Paths
         private LandPurchaseView _purchaseView;
         private int _price;
 
-        public override bool CanPurchase =>
-            IsConfigured &&
-            isActiveAndEnabled &&
-            !IsProcessing &&
-            !IsPurchased &&
-            Wallet != null &&
-            _purchaseView != null &&
-            _purchaseView.enabled &&
-            Wallet.CanAfford(_price) &&
+        public override bool CanPurchase => IsConfigured && isActiveAndEnabled && !IsProcessing && !IsPurchased &&
+            Wallet != null && _purchaseView != null && _purchaseView.enabled && Wallet.CanAfford(_price) &&
             _fallController != null;
 
         protected override void Awake()

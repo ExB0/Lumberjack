@@ -17,14 +17,8 @@ namespace Spawners.Footprints
         private void Awake()
         {
             int capacity = Mathf.Max(1, _initialSize);
-            _pool = new ObjectPool<Footprint>(
-                CreateFootprint,
-                OnGet,
-                OnRelease,
-                OnDestroyFootprint,
-                collectionCheck: true,
-                defaultCapacity: capacity,
-                maxSize: Mathf.Max(capacity, _maxSize));
+            _pool = new ObjectPool<Footprint>(CreateFootprint, OnGet, OnRelease, OnDestroyFootprint,
+                collectionCheck: true, defaultCapacity: capacity, maxSize: Mathf.Max(capacity, _maxSize));
         }
 
         private void OnDisable()
@@ -94,8 +88,7 @@ namespace Spawners.Footprints
             return footprint;
         }
 
-        private static void OnGet(Footprint footprint) => 
-            footprint.gameObject.SetActive(true);
+        private static void OnGet(Footprint footprint) => footprint.gameObject.SetActive(true);
 
         private static void OnRelease(Footprint footprint)
         {

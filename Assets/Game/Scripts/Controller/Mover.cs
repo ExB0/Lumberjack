@@ -161,8 +161,7 @@ namespace Controller
 
         private void UpdateAnimation(Vector3 actualMovement, float expectedMovement, float deltaTime)
         {
-            float animationSpeed = expectedMovement > 0f
-                ? Mathf.Clamp01(actualMovement.magnitude / expectedMovement)
+            float animationSpeed = expectedMovement > 0f ? Mathf.Clamp01(actualMovement.magnitude / expectedMovement)
                 : 0f;
 
             _animation.Update(_isMoving, animationSpeed, deltaTime);

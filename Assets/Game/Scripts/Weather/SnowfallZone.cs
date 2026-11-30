@@ -62,8 +62,7 @@ namespace Weather
 
         private void UpdateTargetTracking(Vector3 position)
         {
-            if (_hasPreviousTarget &&
-                (position - _previousTarget).sqrMagnitude > TeleportDistance * TeleportDistance)
+            if (_hasPreviousTarget && (position - _previousTarget).sqrMagnitude > TeleportDistance * TeleportDistance)
             {
                 _particles.Clear(false);
             }
@@ -89,14 +88,10 @@ namespace Weather
 
         private float CalculateIntensity(Vector3 position)
         {
-            Vector2 delta = new Vector2(
-                (position.x - _biomeCenter.x) / Mathf.Max(1f, _biomeRadii.x),
+            Vector2 delta = new Vector2((position.x - _biomeCenter.x) / Mathf.Max(1f, _biomeRadii.x),
                 (position.z - _biomeCenter.y) / Mathf.Max(1f, _biomeRadii.y));
 
-            return 1f - Mathf.SmoothStep(
-                0f,
-                1f,
-                Mathf.InverseLerp(1f - _edgeFade, OuterFadeRadius, delta.magnitude));
+            return 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(1f - _edgeFade, OuterFadeRadius, delta.magnitude));
         }
 
         private void UpdateParticlePlayback(float intensity)

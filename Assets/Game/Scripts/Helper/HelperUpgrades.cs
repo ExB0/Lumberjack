@@ -40,25 +40,16 @@ namespace Helper
 
         public event Action Changed;
 
-        public bool IsConfigured =>
-            _wallet != null && _levelTracker != null;
+        public bool IsConfigured => _wallet != null && _levelTracker != null;
 
         public int MaximumLevel => Mathf.Max(1, _maximumLevel);
 
-        public float Speed =>
-            Mathf.Max(MinimumBaseSpeed, _baseSpeed) +
-            GetLevel(HelperUpgradeType.Speed) *
+        public float Speed => Mathf.Max(MinimumBaseSpeed, _baseSpeed) + GetLevel(HelperUpgradeType.Speed) *
             Mathf.Max(MinimumSpeedPerLevel, _speedPerLevel);
 
-        public int Capacity => CalculateIntStat(
-            _baseCapacity,
-            _capacityPerLevel,
-            GetLevel(HelperUpgradeType.Backpack));
+        public int Capacity => CalculateIntStat(_baseCapacity, _capacityPerLevel, GetLevel(HelperUpgradeType.Backpack));
 
-        public int Damage => CalculateIntStat(
-            _baseDamage,
-            _damagePerLevel,
-            GetLevel(HelperUpgradeType.Damage));
+        public int Damage => CalculateIntStat(_baseDamage, _damagePerLevel, GetLevel(HelperUpgradeType.Damage));
 
         private void OnEnable()
         {
@@ -77,9 +68,7 @@ namespace Helper
         {
             if (!IsConfigured)
             {
-                Debug.LogError(
-                    "HelperUpgrades: assign Wallet and Level Tracker.",
-                    this);
+                Debug.LogError("HelperUpgrades: assign Wallet and Level Tracker.", this);
             }
 
             Changed?.Invoke();
@@ -121,37 +110,27 @@ namespace Helper
         {
             int index = (int)type;
 
-            return index >= 0 && index < _levels.Length
-                ? _levels[index]
-                : 0;
+            return index >= 0 && index < _levels.Length ? _levels[index] : 0;
         }
 
         public int GetPrice(HelperUpgradeType type)
         {
-            if (!IsValidType(type) ||
-                GetLevel(type) >= MaximumLevel)
+            if (!IsValidType(type) || GetLevel(type) >= MaximumLevel)
             {
                 return 0;
             }
 
             int firstPrice = GetInitialPrice(type);
 
-            long price =
-                Mathf.Max(1, firstPrice) *
-                (GetLevel(type) + 1L);
+            long price = Mathf.Max(1, firstPrice) * (GetLevel(type) + 1L);
 
             return (int)Math.Min(price, int.MaxValue);
         }
 
         public bool CanBuy(HelperUpgradeType type)
         {
-            return IsValidType(type) &&
-                   IsConfigured &&
-                   isActiveAndEnabled &&
-                   !_isBuying &&
-                   !_levelTracker.IsCompleted &&
-                   HasActiveHelper() &&
-                   GetLevel(type) < MaximumLevel &&
+            return IsValidType(type) && IsConfigured && isActiveAndEnabled && !_isBuying &&
+                   !_levelTracker.IsCompleted && HasActiveHelper() && GetLevel(type) < MaximumLevel &&
                    _wallet.CanAfford(GetPrice(type));
         }
 
@@ -180,8 +159,7 @@ namespace Helper
                     ApplyTo(helper);
                 }
 
-                int lowestSkillLevel = Mathf.Min(
-                    GetLevel(HelperUpgradeType.Speed),
+                int lowestSkillLevel = Mathf.Min(GetLevel(HelperUpgradeType.Speed),
                     Mathf.Min(GetLevel(HelperUpgradeType.Backpack), GetLevel(HelperUpgradeType.Damage))) + 1;
                 _levelTracker.NotifyHelperUpgraded(GetLevel(type) + 1, lowestSkillLevel);
                 return true;
@@ -213,18 +191,12 @@ namespace Helper
 
         private static bool IsValidType(HelperUpgradeType type)
         {
-            return type >= HelperUpgradeType.Speed &&
-                   type <= HelperUpgradeType.Damage;
+            return type >= HelperUpgradeType.Speed && type <= HelperUpgradeType.Damage;
         }
 
-        private static int CalculateIntStat(
-            int initial,
-            int increase,
-            int level)
+        private static int CalculateIntStat(int initial, int increase, int level)
         {
-            long result =
-                (long)Mathf.Max(1, initial) +
-                (long)Mathf.Max(1, increase) * level;
+            long result = (long)Mathf.Max(1, initial) + (long)Mathf.Max(1, increase) * level;
 
             return (int)Math.Min(result, int.MaxValue);
         }

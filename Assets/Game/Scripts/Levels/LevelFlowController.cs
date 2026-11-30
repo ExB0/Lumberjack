@@ -113,7 +113,6 @@ namespace Levels
             }
         }
 
-        private void OnSceneLoaded(Scene scene, LoadSceneMode mode) => 
-            _transitionPending = false;
+        private void OnSceneLoaded(Scene scene, LoadSceneMode mode) => _transitionPending = false;
     }
 }

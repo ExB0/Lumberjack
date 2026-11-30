@@ -94,10 +94,10 @@ namespace Levels
             AllObjectivesCompleted?.Invoke();
         }
 
-        private bool TryGetObjective(string objectiveId, LevelObjectiveType expectedType, out LevelObjectiveState objective)
+        private bool TryGetObjective(string objectiveId, LevelObjectiveType expectedType,
+            out LevelObjectiveState objective)
         {
-            if (!string.IsNullOrWhiteSpace(objectiveId) &&
-                _objectivesById.TryGetValue(objectiveId, out objective) &&
+            if (!string.IsNullOrWhiteSpace(objectiveId) && _objectivesById.TryGetValue(objectiveId, out objective) &&
                 objective.Definition.Type == expectedType)
             {
                 return true;

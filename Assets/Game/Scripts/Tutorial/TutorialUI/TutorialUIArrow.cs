@@ -116,7 +116,8 @@ namespace Tutorial.TutorialUI
                     continue;
                 }
 
-                float pulse = _pulseDistance * (0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * _pulseSpeed * Mathf.PI * 2f));
+                float pulse = _pulseDistance * (
+                    0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * _pulseSpeed * Mathf.PI * 2f));
                 Vector3 destination = target.TransformPoint(target.rect.center + _targetOffset);
                 destination -= _rectTransform.TransformVector(Vector3.right * pulse);
                 _rectTransform.position += destination - _pivot.position;
@@ -143,9 +144,7 @@ namespace Tutorial.TutorialUI
                 return;
             }
 
-            _pivot = _rectTransform.childCount > 0
-                ? _rectTransform.GetChild(0) as RectTransform
-                : _rectTransform;
+            _pivot = _rectTransform.childCount > 0 ? _rectTransform.GetChild(0) as RectTransform : _rectTransform;
 
             if (_pivot == null)
             {

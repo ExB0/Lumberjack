@@ -29,27 +29,19 @@ namespace Levels
             }
         }
 
-        public string Id =>
-            _id;
+        public string Id => _id;
 
-        public Sprite Icon =>
-            _icon;
+        public Sprite Icon => _icon;
 
-        public LevelObjectiveType Type =>
-            _type;
+        public LevelObjectiveType Type => _type;
 
-        public LootType LootType =>
-            _lootType;
+        public LootType LootType => _lootType;
 
-        public bool AnyLootType =>
-            _anyLootType;
+        public bool AnyLootType => _anyLootType;
 
-        public int RequiredAmount =>
-            _type == LevelObjectiveType.ReachTarget ? 1 : Mathf.Max(1, _requiredAmount);
+        public int RequiredAmount => _type == LevelObjectiveType.ReachTarget ? 1 : Mathf.Max(1, _requiredAmount);
 
-        public bool IsValid =>
-            !string.IsNullOrWhiteSpace(_id) &&
-            !string.IsNullOrWhiteSpace(_description);
+        public bool IsValid => !string.IsNullOrWhiteSpace(_id) && !string.IsNullOrWhiteSpace(_description);
 
         public void Translate()
         {
@@ -65,14 +57,11 @@ namespace Levels
         {
             return language switch
             {
-                "ru" => 
-                _descriptionRu,
+                "ru" => _descriptionRu,
 
-                "en" => 
-                _descriptionEn,
+                "en" => _descriptionEn,
 
-                "tr" => 
-                _descriptionTr,
+                "tr" => _descriptionTr,
 
                 _ => null,
             };

@@ -52,8 +52,10 @@ namespace UI
 
             _ripple.localScale = Vector3.one * InitialRippleScale;
             _rippleGroup.alpha = InitialRippleAlpha;
-            _ripple.DOScale(FinalRippleScale, RippleDuration).SetEase(Ease.Linear).SetLoops(-1, LoopType.Restart).SetUpdate(true).SetLink(gameObject);
-            _rippleGroup.DOFade(0, RippleDuration).SetEase(Ease.Linear).SetLoops(-1, LoopType.Restart).SetUpdate(true).SetLink(gameObject);
+            _ripple.DOScale(FinalRippleScale, RippleDuration).SetEase(Ease.Linear).SetLoops(-1,
+                LoopType.Restart).SetUpdate(true).SetLink(gameObject);
+            _rippleGroup.DOFade(0, RippleDuration).SetEase(Ease.Linear).SetLoops(-1,
+                LoopType.Restart).SetUpdate(true).SetLink(gameObject);
         }
 
         private void OnDisable()

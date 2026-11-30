@@ -88,7 +88,8 @@ namespace Room
                 return;
             }
 
-            Vector3 centerScreenPos = _roomCamera.ViewportToWorldPoint(new Vector3(0.5f, 0.5f, InspectionCameraDistance));
+            Vector3 centerScreenPos = _roomCamera.ViewportToWorldPoint(
+                new Vector3(0.5f, 0.5f, InspectionCameraDistance));
 
             Quaternion lookAtCamera = Quaternion.LookRotation(centerScreenPos - _roomCamera.transform.position);
 

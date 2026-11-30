@@ -34,10 +34,7 @@ namespace UI
         {
             _scaleTween?.Kill();
 
-            _scaleTween = transform
-                .DOScale(targetScale, _animationDuration)
-                .SetEase(ease)
-                .SetUpdate(true);
+            _scaleTween = transform.DOScale(targetScale, _animationDuration).SetEase(ease).SetUpdate(true);
         }
 
         public void OnPointerEnter(PointerEventData eventData)

@@ -43,8 +43,7 @@ namespace UI
 
             _sequence.Join(CreateScaleTween());
 
-            _sequence.OnComplete(() =>
-                onComplete?.Invoke());
+            _sequence.OnComplete(() => onComplete?.Invoke());
         }
 
         private void PrepareStartState(Vector2 startPosition)
@@ -64,7 +63,8 @@ namespace UI
         private Tween CreatePositionTween(Vector2 startPosition, Vector2 middlePosition, Vector2 targetPosition)
         {
             Tween tween = DOVirtual.Float(0f, 1f, _duration, progress =>
-                _rectTransform.anchoredPosition = EvaluateQuadraticBezier(startPosition, middlePosition, targetPosition, progress));
+                _rectTransform.anchoredPosition = EvaluateQuadraticBezier(startPosition, middlePosition, targetPosition,
+                    progress));
 
             tween.SetEase(_ease);
 
@@ -83,10 +83,10 @@ namespace UI
             return new Vector2(-direction.y, direction.x).normalized;
         }
 
-        private Vector2 EvaluateQuadraticBezier(Vector2 startPosition, Vector2 middlePosition, Vector2 targetPosition, float progress)
+        private Vector2 EvaluateQuadraticBezier(Vector2 startPosition, Vector2 middlePosition, Vector2 targetPosition,
+            float progress)
         {
-            Vector2 position =
-                QuadraticBezierWeightStart(progress) * startPosition +
+            Vector2 position = QuadraticBezierWeightStart(progress) * startPosition +
                 QuadraticBezierWeightMiddle(progress) * middlePosition +
                 QuadraticBezierWeightTarget(progress) * targetPosition;
 

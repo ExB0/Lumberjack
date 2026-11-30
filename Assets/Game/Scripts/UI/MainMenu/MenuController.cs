@@ -42,11 +42,9 @@ namespace UI.MainMenu
             }
         }
 
-        public void Show() =>
-           _canvas.ShowImmediate();
+        public void Show() => _canvas.ShowImmediate();
 
-        public void Hide() =>
-           _canvas.Hide();
+        public void Hide() => _canvas.Hide();
 
         public void PlayButtonClick()
         {

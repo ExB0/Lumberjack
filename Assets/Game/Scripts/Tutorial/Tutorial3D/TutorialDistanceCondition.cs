@@ -20,8 +20,7 @@ namespace Tutorial.Tutorial3D
         {
             get
             {
-                return _harvester != null &&
-                       _target != null &&
+                return _harvester != null && _target != null &&
                        (_harvester.transform.position - _target.position).sqrMagnitude <= _distanceSquared;
             }
         }

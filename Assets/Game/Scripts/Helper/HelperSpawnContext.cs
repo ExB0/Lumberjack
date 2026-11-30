@@ -16,11 +16,7 @@ namespace Helper
         private readonly int? _agentType;
         private readonly float _sampleRadius;
 
-        public HelperSpawnContext(
-            ResourceRegistry registry,
-            PlayerWallet wallet,
-            Transform parent,
-            int? agentType,
+        public HelperSpawnContext(ResourceRegistry registry, PlayerWallet wallet, Transform parent, int? agentType,
             float sampleRadius)
         {
             _registry = registry;
@@ -32,8 +28,7 @@ namespace Helper
 
         public Helper Create(Helper prefab, Trader trader, LootType type)
         {
-            if (prefab == null || trader == null || !trader.Supports(type) ||
-                trader.HelperSpawnPoint == null)
+            if (prefab == null || trader == null || !trader.Supports(type) || trader.HelperSpawnPoint == null)
             {
                 return null;
             }
@@ -65,8 +60,7 @@ namespace Helper
                     instance => instance.GetComponent<NavMeshAgent>().agentTypeID = agentType);
 
             helper.name = prefab.name;
-            if (helper.GetComponent<NavMeshAgent>().isOnNavMesh &&
-                helper.Initialize(_registry, trader, _wallet, type))
+            if (helper.GetComponent<NavMeshAgent>().isOnNavMesh && helper.Initialize(_registry, trader, _wallet, type))
             {
                 return helper;
             }

@@ -54,9 +54,7 @@ namespace Paths
 
         private static Vector2 GetRandomPointInRect(Vector2 halfSize)
         {
-            return new Vector2(
-                Random.Range(-halfSize.x, halfSize.x),
-                Random.Range(-halfSize.y, halfSize.y));
+            return new Vector2(Random.Range(-halfSize.x, halfSize.x), Random.Range(-halfSize.y, halfSize.y));
         }
 
         private static bool IsOutsideInnerRect(Vector2 point, Vector2 innerHalf)
@@ -72,14 +70,11 @@ namespace Paths
 
             return side switch
             {
-                RectSide.Top =>
-                new Vector2(tX, halfSize.y),
+                RectSide.Top => new Vector2(tX, halfSize.y),
 
-                RectSide.Bottom =>
-                new Vector2(tX, -halfSize.y),
+                RectSide.Bottom => new Vector2(tX, -halfSize.y),
 
-                RectSide.Right =>
-                new Vector2(halfSize.x, tY),
+                RectSide.Right => new Vector2(halfSize.x, tY),
 
                 _ => new Vector2(-halfSize.x, tY),
             };

@@ -29,8 +29,7 @@ namespace Paths
 
             if (_materialInstance == null || !_materialInstance.HasProperty("_Progress"))
             {
-                Debug.LogError(
-                    "LoadingCircleProgress: материал не содержит _Progress. " +
+                Debug.LogError("LoadingCircleProgress: материал не содержит _Progress. " +
                     "Проверь, что используется шейдер Custom/LoadingCircle.", this);
                 enabled = false;
                 return;

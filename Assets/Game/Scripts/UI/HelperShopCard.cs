@@ -58,9 +58,7 @@ namespace UI
 
         public void Refresh()
         {
-            HelperPurchaseState state = _shop != null
-                ? _shop.GetState(_type)
-                : HelperPurchaseState.Locked;
+            HelperPurchaseState state = _shop != null ? _shop.GetState(_type) : HelperPurchaseState.Locked;
 
             bool locked = state == HelperPurchaseState.Locked;
             bool available = state == HelperPurchaseState.Available;
@@ -83,9 +81,7 @@ namespace UI
 
             if (_priceText != null)
             {
-                _priceText.text = _shop != null
-                    ? _shop.GetPrice(_type).ToString()
-                    : string.Empty;
+                _priceText.text = _shop != null ? _shop.GetPrice(_type).ToString() : string.Empty;
             }
 
             if (_purchasedLabel != null)
@@ -95,10 +91,7 @@ namespace UI
 
             if (_buyButton != null)
             {
-                _buyButton.interactable =
-                    available &&
-                    _shop != null &&
-                    _shop.CanPurchase(_type);
+                _buyButton.interactable = available && _shop != null && _shop.CanPurchase(_type);
             }
         }
 

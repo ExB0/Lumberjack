@@ -31,9 +31,7 @@ namespace Tutorial.Tutorial3D
 
         public event Action Completed;
 
-        public bool IsRunning => _steps != null &&
-                                 _currentStepIndex >= 0 &&
-                                 _currentStepIndex < _steps.Length;
+        public bool IsRunning => _steps != null && _currentStepIndex >= 0 && _currentStepIndex < _steps.Length;
 
         private bool CanShowWorldArrow => _balanceWallet == null ||
             _balanceWallet.Money >= _steps[_currentStepIndex].RequiredMoney;
@@ -153,7 +151,8 @@ namespace Tutorial.Tutorial3D
             _guidedResource = null;
             _nextResourceSearch = 0;
 
-            var factory = new TutorialConditionFactory(_harvester, _objectivesTracker, _uiArrow != null, ReportInvalidStep);
+            var factory = new TutorialConditionFactory(_harvester, _objectivesTracker, _uiArrow != null,
+                ReportInvalidStep);
 
             _currentCondition = factory.Create(step);
 

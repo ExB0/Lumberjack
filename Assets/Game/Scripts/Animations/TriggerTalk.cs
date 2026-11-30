@@ -63,7 +63,8 @@ namespace Animations
                 if (direction != Vector3.zero)
                 {
                     Quaternion targetRotation = Quaternion.LookRotation(direction);
-                    transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, _rotationSpeed * Time.deltaTime);
+                    transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation,
+                        _rotationSpeed * Time.deltaTime);
                 }
                 yield return null; 
             }

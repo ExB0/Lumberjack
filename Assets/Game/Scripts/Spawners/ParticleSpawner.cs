@@ -90,8 +90,7 @@ namespace Spawners
                 return null;
             }
 
-            ParticleSystem particle =
-                GetParticle();
+            ParticleSystem particle = GetParticle();
 
             if (particle == null)
             {

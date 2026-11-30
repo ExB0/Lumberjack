@@ -128,7 +128,8 @@ namespace Tutorial.Tutorial3D
             {
                 Vector3 origin = new(point.x, castTop, point.z);
 
-                if (Physics.Raycast(origin, Vector3.down, out RaycastHit hit, castDistance, surfaceMask, QueryTriggerInteraction.Ignore))
+                if (Physics.Raycast(origin, Vector3.down, out RaycastHit hit, castDistance, surfaceMask,
+                    QueryTriggerInteraction.Ignore))
                 {
                     point.y = hit.point.y;
                 }
@@ -142,13 +143,11 @@ namespace Tutorial.Tutorial3D
         {
             var gradient = new Gradient();
 
-            gradient.SetKeys(
-                new[]
+            gradient.SetKeys(new[]
                 {
                     new GradientColorKey(Color.white, 0f),
                     new GradientColorKey(Color.white, 1f)
-                },
-                new[]
+                }, new[]
                 {
                     new GradientAlphaKey(0f, 0f),
                     new GradientAlphaKey(1f, GradientMidpoint),

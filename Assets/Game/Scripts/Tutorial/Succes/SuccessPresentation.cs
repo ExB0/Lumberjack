@@ -28,9 +28,7 @@ namespace Tutorial.Succes
         {
             float offset = t - 1f;
 
-            return 1f
-                 + OvershootShift * offset * offset * offset
-                 + OvershootStrength * offset * offset;
+            return 1f + OvershootShift * offset * offset * offset + OvershootStrength * offset * offset;
         }
     }
 }

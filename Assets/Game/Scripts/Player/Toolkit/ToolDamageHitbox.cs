@@ -45,12 +45,8 @@ namespace Player.Toolkit
 
             Bounds bounds = _hitCollider.bounds;
 
-            Collider[] overlaps = Physics.OverlapBox(
-                bounds.center,
-                bounds.extents,
-                Quaternion.identity,
-                Physics.DefaultRaycastLayers,
-                QueryTriggerInteraction.Ignore);
+            Collider[] overlaps = Physics.OverlapBox(bounds.center, bounds.extents, Quaternion.identity,
+                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
 
             foreach (Collider overlap in overlaps)
             {
@@ -81,14 +77,8 @@ namespace Player.Toolkit
                 return;
             }
 
-            if (verifyOverlap && !Physics.ComputePenetration(
-                    _hitCollider,
-                    _hitCollider.transform.position,
-                    _hitCollider.transform.rotation,
-                    other,
-                    other.transform.position,
-                    other.transform.rotation,
-                    out _,
+            if (verifyOverlap && !Physics.ComputePenetration(_hitCollider, _hitCollider.transform.position,
+                    _hitCollider.transform.rotation, other, other.transform.position, other.transform.rotation, out _,
                     out _))
             {
                 return;

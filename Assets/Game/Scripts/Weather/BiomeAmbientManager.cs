@@ -50,11 +50,9 @@ namespace Weather
             ClearAll();
         }
 
-        private void OnEnable() =>
-            ClearAll();
+        private void OnEnable() => ClearAll();
 
-        private void OnDisable() =>
-            ClearAll();
+        private void OnDisable() => ClearAll();
 
         private void LateUpdate()
         {
@@ -133,7 +131,8 @@ namespace Weather
 
         private bool IsTeleport(Vector3 position)
         {
-            return _hasPreviousPosition && (position - _previousPosition).sqrMagnitude > _teleportThreshold * _teleportThreshold;
+            return _hasPreviousPosition && (
+                position - _previousPosition).sqrMagnitude > _teleportThreshold * _teleportThreshold;
         }
 
         private float CalculateGust()
@@ -180,11 +179,11 @@ namespace Weather
             {
                 var biome = _biomes[i];
 
-                float targetIntensity = (_isForced && biome.Type != _currentBiomeType)
-                    ? 0f
+                float targetIntensity = (_isForced && biome.Type != _currentBiomeType) ? 0f
                     : CalculateIntensity(position, biome.ZoneCollider);
 
-                _currentIntensities[i] = Mathf.MoveTowards(_currentIntensities[i], targetIntensity, Time.deltaTime * IntensityChangePerSecond);
+                _currentIntensities[i] = Mathf.MoveTowards(_currentIntensities[i], targetIntensity,
+                    Time.deltaTime * IntensityChangePerSecond);
 
                 ApplyToBiome(biome, _currentIntensities[i], gust, position);
             }

@@ -33,17 +33,10 @@ namespace UI
         
         public void PlayCollectionPulse()
         {
-            PlayPunchScale(
-                DefaultPunchScale,
-                DefaultPunchDuration,
-                null);
+            PlayPunchScale(DefaultPunchScale, DefaultPunchDuration, null);
         }
 
-        public void Move(
-            Transform targetParent,
-            Vector3 finalLocalPosition,
-            float jumpHeight,
-            float duration,
+        public void Move(Transform targetParent, Vector3 finalLocalPosition, float jumpHeight, float duration,
             Action<bool> onCompleted = null)
         {
             Cancel();
@@ -64,21 +57,27 @@ namespace UI
             movementTween = DOTween
                 .To(() => progress, value => progress = value, 1f, movementDuration)
                 .SetEase(Ease.InOutQuad)
-                .OnUpdate(() => OnMovementUpdate(ref movementTween, targetParent, finalLocalPosition, startPosition, progress, jumpHeight))
-                .OnComplete(() => OnMovementComplete(ref movementTween, targetParent, finalLocalPosition, ref isCompleted, onCompleted))
+                .OnUpdate(
+                    () => OnMovementUpdate(ref movementTween, targetParent, finalLocalPosition, startPosition, progress,
+                    jumpHeight))
+                .OnComplete(
+                    () => OnMovementComplete(ref movementTween, targetParent, finalLocalPosition, ref isCompleted,
+                    onCompleted))
                 .OnKill(() => OnMovementKill(ref movementTween, isCompleted, onCompleted));
 
             _movementTween = movementTween;
         }
 
-        private void UpdatePosition(Transform targetParent, Vector3 finalLocalPosition, Vector3 startPosition, float progress, float jumpHeight)
+        private void UpdatePosition(Transform targetParent, Vector3 finalLocalPosition, Vector3 startPosition,
+            float progress, float jumpHeight)
         {
             Vector3 targetPosition = targetParent.TransformPoint(finalLocalPosition);
 
             transform.position = CalculateArcPosition(startPosition, targetPosition, progress, jumpHeight);
         }
 
-        private Vector3 CalculateArcPosition(Vector3 startPosition, Vector3 targetPosition, float progress, float height)
+        private Vector3 CalculateArcPosition(Vector3 startPosition, Vector3 targetPosition, float progress,
+            float height)
         {
             Vector3 position = Vector3.Lerp(startPosition, targetPosition, progress);
 
@@ -115,13 +114,8 @@ namespace UI
             _scaleTween = scaleTween;
         }
 
-        private void OnMovementUpdate(
-            ref Tween movementTween,
-            Transform targetParent,
-            Vector3 finalLocalPosition,
-            Vector3 startPosition,
-            float progress,
-            float jumpHeight)
+        private void OnMovementUpdate(ref Tween movementTween, Transform targetParent, Vector3 finalLocalPosition,
+            Vector3 startPosition, float progress, float jumpHeight)
         {
             if (targetParent == null || !targetParent.gameObject.activeInHierarchy)
             {
@@ -132,7 +126,8 @@ namespace UI
             UpdatePosition(targetParent, finalLocalPosition, startPosition, progress, jumpHeight);
         }
 
-        private void OnMovementComplete(ref Tween movementTween, Transform targetParent, Vector3 finalLocalPosition, ref bool isCompleted, Action<bool> onCompleted)
+        private void OnMovementComplete(ref Tween movementTween, Transform targetParent, Vector3 finalLocalPosition,
+            ref bool isCompleted, Action<bool> onCompleted)
         {
             if (targetParent == null || !targetParent.gameObject.activeInHierarchy)
             {
@@ -166,7 +161,8 @@ namespace UI
         }
 
         
-        private void OnPunchScaleComplete(ref Tween scaleTween, Vector3 startScale, ref bool isCompleted, Action onCompleted)
+        private void OnPunchScaleComplete(ref Tween scaleTween, Vector3 startScale, ref bool isCompleted,
+            Action onCompleted)
         {
             isCompleted = true;
 
@@ -192,8 +188,7 @@ namespace UI
                 _scaleTween = null;
             }
 
-            if (isCompleted ||
-                this == null)
+            if (isCompleted || this == null)
             {
                 return;
             }

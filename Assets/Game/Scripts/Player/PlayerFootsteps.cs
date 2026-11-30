@@ -88,8 +88,7 @@ namespace Player
 
         private FootstepProfile FindSurface()
         {
-            int count = Physics.RaycastNonAlloc(
-                transform.position + Vector3.up * _rayHeight, Vector3.down,
+            int count = Physics.RaycastNonAlloc(transform.position + Vector3.up * _rayHeight, Vector3.down,
                 _hits, _rayDistance, _groundLayers, QueryTriggerInteraction.Ignore);
 
             float nearestDistance = float.MaxValue;

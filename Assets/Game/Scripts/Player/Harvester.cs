@@ -48,9 +48,7 @@ namespace Player
             _animator = GetComponentInChildren<Animator>();
             _toolSelector = GetComponentInChildren<ResourceToolSelector>(true);
 
-            bool axeRequiredHere =
-                _requiresAxe &&
-                SceneManager.GetActiveScene().name == _axeRequiredSceneName;
+            bool axeRequiredHere = _requiresAxe && SceneManager.GetActiveScene().name == _axeRequiredSceneName;
 
             if (!axeRequiredHere)
             {
@@ -184,17 +182,9 @@ namespace Player
 
         public void TryApplyToolDamage(ToolDamageHitbox hitbox, Resource resource)
         {
-            if (!_isHarvesting ||
-                !_isHitWindowOpen ||
-                _hasHitThisWindow ||
-                _mover == null ||
-                _mover.IsMoving ||
-                hitbox == null ||
-                _toolSelector == null ||
-                !_toolSelector.IsSelected(hitbox) ||
-                resource == null ||
-                resource != _currentResource ||
-                !resource.IsAvailable)
+            if (!_isHarvesting || !_isHitWindowOpen || _hasHitThisWindow || _mover == null || _mover.IsMoving ||
+                hitbox == null || _toolSelector == null || !_toolSelector.IsSelected(hitbox) || resource == null ||
+                resource != _currentResource || !resource.IsAvailable)
             {
                 return;
             }
@@ -233,15 +223,19 @@ namespace Player
 
             if (_toolSelector != null && !_toolSelector.ShowFor(resource.LootType))
             {
-                LogHarvestIssue($"No tool configured for {resource.LootType}; harvesting will continue without showing a tool.", resource);
+                LogHarvestIssue(
+                    $"No tool configured for {resource.LootType}; harvesting will continue without showing a tool.",
+                    resource);
             }
 
-            if (resource.LootType is LootType.Wood or LootType.Bamboo or LootType.Birch or LootType.Palm or LootType.Spruce)
+            if (resource.LootType is LootType.Wood or LootType.Bamboo or LootType.Birch or LootType.Palm
+                or LootType.Spruce)
             {
                 _animator.SetBool(s_harvestParameter, true);
             }
 
-            if (resource.LootType is LootType.Stone or LootType.Iron or LootType.Amber or LootType.Crystal or LootType.Gold)
+            if (resource.LootType is LootType.Stone or LootType.Iron or LootType.Amber or LootType.Crystal
+                or LootType.Gold)
             {
                 _animator.SetBool(s_isPickaxeParameter, true);
             }
@@ -346,10 +340,7 @@ namespace Player
             float bestDot = minDot;
             Resource best = null;
 
-            Collider[] hits = Physics.OverlapSphere(
-                origin,
-                _detectRange,
-                _resourceLayerMask,
+            Collider[] hits = Physics.OverlapSphere(origin, _detectRange, _resourceLayerMask,
                 QueryTriggerInteraction.Collide);
 
             foreach (Collider hit in hits)

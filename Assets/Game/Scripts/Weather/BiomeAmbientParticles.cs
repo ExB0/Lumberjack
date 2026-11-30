@@ -47,7 +47,8 @@ namespace Weather
                 return;
             }
             Vector3 position = _target.position;
-            if (_hasPreviousPosition && (position - _previousPosition).sqrMagnitude > TeleportDistance * TeleportDistance)
+            if (_hasPreviousPosition
+                && (position - _previousPosition).sqrMagnitude > TeleportDistance * TeleportDistance)
             {
                 Clear();
             }
@@ -57,10 +58,10 @@ namespace Weather
 
             Vector2 delta = new Vector2((position.x - _center.x) / Mathf.Max(1f, _radii.x),
                 (position.z - _center.y) / Mathf.Max(1f, _radii.y));
-            float intensity = 1f - Mathf.SmoothStep(0f, 1f,
-                Mathf.InverseLerp(1f - _edgeFade, 1f, delta.magnitude));
+            float intensity = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(1f - _edgeFade, 1f, delta.magnitude));
             // Slow emission pulses; particles already in flight keep moving naturally.
-            float gust = _gusts ? Mathf.Lerp(MinimumGustMultiplier, 1f, Mathf.Pow(0.5f + 0.5f * Mathf.Sin(Time.time * GustAngularSpeed), GustSharpness)) : 1f;
+            float gust = _gusts ? Mathf.Lerp(MinimumGustMultiplier, 1f,
+                Mathf.Pow(0.5f + 0.5f * Mathf.Sin(Time.time * GustAngularSpeed), GustSharpness)) : 1f;
             foreach (var layer in _layers)
             {
                 if (!layer.particles)

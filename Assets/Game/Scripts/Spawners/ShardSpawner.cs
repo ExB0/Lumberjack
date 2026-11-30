@@ -137,9 +137,7 @@ namespace Spawners
             Vector3 direction = new Vector3(randomDirection.x, 0f, randomDirection.y).normalized;
             Vector3 velocity = direction * _horizontalSpeed + Vector3.up * _upwardSpeed;
 
-            velocity += new Vector3(
-                Random.Range(-_randomSpeed, _randomSpeed),
-                Random.Range(0f, _randomSpeed),
+            velocity += new Vector3(Random.Range(-_randomSpeed, _randomSpeed), Random.Range(0f, _randomSpeed),
                 Random.Range(-_randomSpeed, _randomSpeed));
 
             return velocity;

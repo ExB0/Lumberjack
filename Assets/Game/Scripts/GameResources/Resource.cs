@@ -39,20 +39,15 @@ namespace GameResources
 
         public bool IsDestroyAnimationPlaying { get; private set; }
 
-        public ResourceConfig Config =>
-            _config;
+        public ResourceConfig Config => _config;
 
-        public LootType LootType =>
-            _config != null ? _config.LootType : default;
+        public LootType LootType => _config != null ? _config.LootType : default;
 
-        public bool IsDestroyed =>
-            _isDestroyed;
+        public bool IsDestroyed => _isDestroyed;
 
-        public bool IsAvailable =>
-            isActiveAndEnabled && _config != null && !_isDestroyed;
+        public bool IsAvailable => isActiveAndEnabled && _config != null && !_isDestroyed;
 
-        public ResourceLootBatch LootBatch =>
-            _lootBatch ??= new ResourceLootBatch();
+        public ResourceLootBatch LootBatch => _lootBatch ??= new ResourceLootBatch();
 
         public Transform ExtractionPoint
         {
@@ -60,9 +55,7 @@ namespace GameResources
             {
                 ResourceRespawnPoint respawnPoint = GetComponentInParent<ResourceRespawnPoint>();
 
-                return respawnPoint != null
-                    ? respawnPoint.GetExtractionPoint()
-                    : null;
+                return respawnPoint != null ? respawnPoint.GetExtractionPoint() : null;
             }
         }
 
@@ -78,7 +71,8 @@ namespace GameResources
 
             if (_outline == null)
             {
-                Debug.LogWarning($"Resource {name}: Outline component is missing; resource highlighting is disabled.", this);
+                Debug.LogWarning($"Resource {name}: Outline component is missing; resource highlighting is disabled.",
+                    this);
             }
 
             if (_visual == null)
@@ -117,17 +111,14 @@ namespace GameResources
             }
         }
 
-        public void SetRuntimeDependencies(
-            LootFactory lootFactory)
+        public void SetRuntimeDependencies(LootFactory lootFactory)
         {
             _lootFactory = lootFactory;
         }
 
         public bool CanReserve(MonoBehaviour owner)
         {
-            return owner != null &&
-                   owner.isActiveAndEnabled &&
-                   IsAvailable &&
+            return owner != null && owner.isActiveAndEnabled && IsAvailable &&
                    (_reservedBy == null || _reservedBy == owner);
         }
 
@@ -301,14 +292,8 @@ namespace GameResources
                 return;
             }
 
-            _lootFactory.SpawnManyAround(
-                _config.LootType,
-                transform.position,
-                count,
-                _config.AmountPerLoot,
-                _config.DropRadius,
-                _config.DropHeight,
-                LootBatch);
+            _lootFactory.SpawnManyAround(_config.LootType, transform.position, count, _config.AmountPerLoot,
+                _config.DropRadius, _config.DropHeight, LootBatch);
         }
 
         private void PlayHitSound()
@@ -318,8 +303,7 @@ namespace GameResources
                 return;
             }
 
-            SoundManager.Instance.PlayHitSound(
-                _config.HitSound);
+            SoundManager.Instance.PlayHitSound(_config.HitSound);
         }
     }
 }

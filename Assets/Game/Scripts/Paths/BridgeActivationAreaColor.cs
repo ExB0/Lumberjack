@@ -25,9 +25,7 @@ namespace Paths
 
             if (_targetRenderer == null)
             {
-                Debug.LogError(
-                    "BridgeActivationAreaColor: не найден Renderer для смены цвета.",
-                    this);
+                Debug.LogError("BridgeActivationAreaColor: не найден Renderer для смены цвета.", this);
 
                 enabled = false;
                 return;
@@ -41,9 +39,7 @@ namespace Paths
 
                 if (_spriteRenderer == null)
                 {
-                    Debug.LogError(
-                        "BridgeActivationAreaColor: у Renderer не назначен материал.",
-                        this);
+                    Debug.LogError("BridgeActivationAreaColor: у Renderer не назначен материал.", this);
                     enabled = false;
                     return;
                 }
@@ -68,9 +64,7 @@ namespace Paths
                     return;
                 }
 
-                Debug.LogError(
-                    "BridgeActivationAreaColor: шейдер материала не содержит _BaseColor или _Color.",
-                    this);
+                Debug.LogError("BridgeActivationAreaColor: шейдер материала не содержит _BaseColor или _Color.", this);
 
                 enabled = false;
                 return;

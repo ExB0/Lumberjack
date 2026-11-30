@@ -47,8 +47,7 @@ namespace Animations
             }
         }
 
-        private void OnDisable() => 
-            Stop();
+        private void OnDisable() => Stop();
 
         public void Play()
         {
@@ -103,9 +102,7 @@ namespace Animations
         {
             Quaternion startRotation = GetStartRotation();
 
-            Vector3 tiltEuler = new Vector3(
-                Random.Range(-_tiltAngle, _tiltAngle),
-                0f,
+            Vector3 tiltEuler = new Vector3(Random.Range(-_tiltAngle, _tiltAngle), 0f,
                 Random.Range(-_tiltAngle, _tiltAngle));
 
             Quaternion tiltRotation = startRotation * Quaternion.Euler(tiltEuler);
@@ -136,11 +133,9 @@ namespace Animations
             return transform.DORotateQuaternion(target, duration);
         }
 
-        private Vector3 GetStartPosition() =>
-            _useLocalPosition ? _startLocalPosition : _startWorldPosition;
+        private Vector3 GetStartPosition() => _useLocalPosition ? _startLocalPosition : _startWorldPosition;
 
-        private Quaternion GetStartRotation() =>
-            _useLocalPosition ? _startLocalRotation : _startWorldRotation;
+        private Quaternion GetStartRotation() => _useLocalPosition ? _startLocalRotation : _startWorldRotation;
 
         private void CacheStartTransform()
         {

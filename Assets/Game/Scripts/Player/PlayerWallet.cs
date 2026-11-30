@@ -15,10 +15,7 @@ namespace Player
 
         public int Money => _money;
 
-        public RectTransform RectTransform =>
-            _moneyText != null
-                ? _moneyText.rectTransform
-                : null;
+        public RectTransform RectTransform => _moneyText != null ? _moneyText.rectTransform : null;
 
         private void Awake()
         {

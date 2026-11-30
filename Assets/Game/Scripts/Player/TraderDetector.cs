@@ -98,8 +98,7 @@ namespace Player
 
         private bool HasCurrentTraderInRange()
         {
-            return CurrentTrader != null
-                && TryGetNearbyColliders(CurrentTrader, out HashSet<Collider> colliders)
+            return CurrentTrader != null && TryGetNearbyColliders(CurrentTrader, out HashSet<Collider> colliders)
                 && colliders.Count > 0;
         }
 

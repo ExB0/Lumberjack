@@ -6,13 +6,9 @@ namespace Buildings
 {
     public static class LootSpend
     {
-        public static int GetAvailableAmount(
-            BackpackStacks backpack,
-            LootType lootType)
+        public static int GetAvailableAmount(BackpackStacks backpack, LootType lootType)
         {
-            if (backpack == null ||
-                !backpack.TryGetStack(lootType, out ResourceStack stack) ||
-                stack == null)
+            if (backpack == null || !backpack.TryGetStack(lootType, out ResourceStack stack) || stack == null)
             {
                 return 0;
             }
@@ -20,10 +16,7 @@ namespace Buildings
             return stack.AvailableAmount;
         }
 
-        public static bool CanAfford(
-            BackpackStacks backpack,
-            LootType lootType,
-            int amount)
+        public static bool CanAfford(BackpackStacks backpack, LootType lootType, int amount)
         {
             if (amount <= 0)
             {
@@ -33,19 +26,14 @@ namespace Buildings
             return GetAvailableAmount(backpack, lootType) >= amount;
         }
 
-        public static bool TrySpend(
-            BackpackStacks backpack,
-            LootType lootType,
-            int amount)
+        public static bool TrySpend(BackpackStacks backpack, LootType lootType, int amount)
         {
             if (amount <= 0)
             {
                 return true;
             }
 
-            if (backpack == null ||
-                !backpack.TryGetStack(lootType, out ResourceStack stack) ||
-                stack == null ||
+            if (backpack == null || !backpack.TryGetStack(lootType, out ResourceStack stack) || stack == null ||
                 stack.AvailableAmount < amount)
             {
                 return false;

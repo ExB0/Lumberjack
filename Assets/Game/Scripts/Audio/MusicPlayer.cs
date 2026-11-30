@@ -86,8 +86,7 @@ namespace Audio
                 }
 
                 AudioSource outgoing = music;
-                _transition.Join(outgoing.DOFade(0f, _fadeDuration)
-                    .OnComplete(() => outgoing.Stop()));
+                _transition.Join(outgoing.DOFade(0f, _fadeDuration).OnComplete(() => outgoing.Stop()));
             }
 
             _transition.Join(target.DOFade(_sourceVolumes[index], _fadeDuration));
