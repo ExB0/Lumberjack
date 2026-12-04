@@ -11,6 +11,11 @@ namespace Player.Toolkit
         private Harvester _harvester;
         private bool _isHitWindowOpen;
 
+        public void SetHitWindow(bool isOpen)
+        {
+            _isHitWindowOpen = isOpen;
+        }
+
         private void Awake()
         {
             if (_hitCollider == null)
@@ -45,18 +50,17 @@ namespace Player.Toolkit
 
             Bounds bounds = _hitCollider.bounds;
 
-            Collider[] overlaps = Physics.OverlapBox(bounds.center, bounds.extents, Quaternion.identity,
-                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            Collider[] overlaps = Physics.OverlapBox(
+                bounds.center,
+                bounds.extents,
+                Quaternion.identity,
+                Physics.DefaultRaycastLayers,
+                QueryTriggerInteraction.Ignore);
 
             foreach (Collider overlap in overlaps)
             {
                 TryReportResourceContact(overlap, true);
             }
-        }
-
-        public void SetHitWindow(bool isOpen)
-        {
-            _isHitWindowOpen = isOpen;
         }
 
         private void TryReportResourceContact(Collider other)
@@ -77,9 +81,15 @@ namespace Player.Toolkit
                 return;
             }
 
-            if (verifyOverlap && !Physics.ComputePenetration(_hitCollider, _hitCollider.transform.position,
-                    _hitCollider.transform.rotation, other, other.transform.position, other.transform.rotation, out _,
-                    out _))
+            if (verifyOverlap && !Physics.ComputePenetration(
+                _hitCollider,
+                _hitCollider.transform.position,
+                _hitCollider.transform.rotation,
+                other,
+                other.transform.position,
+                other.transform.rotation,
+                out _,
+                out _))
             {
                 return;
             }

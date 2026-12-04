@@ -17,6 +17,19 @@ namespace Tutorial.TutorialUI
 
         public bool IsRunning => _steps != null && _currentStepIndex >= 0 && _currentStepIndex < _steps.Length;
 
+        public void Begin()
+        {
+            StopWaitingForActivation();
+
+            if (_steps == null || _steps.Length == 0)
+            {
+                Finish();
+                return;
+            }
+
+            ShowStep(0);
+        }
+
         private void Awake()
         {
             if (_arrow == null)
@@ -54,19 +67,6 @@ namespace Tutorial.TutorialUI
             }
 
             UpdateArrowForStep(_steps[_currentStepIndex], false);
-        }
-
-        public void Begin()
-        {
-            StopWaitingForActivation();
-
-            if (_steps == null || _steps.Length == 0)
-            {
-                Finish();
-                return;
-            }
-
-            ShowStep(0);
         }
 
         private void ShowStep(int index)

@@ -1,9 +1,9 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using UnityEngine;
 using GameManagers;
 using Loot;
+using UnityEngine;
 
 namespace Player
 {
@@ -28,30 +28,6 @@ namespace Player
         public event Action<LootType, int> ItemCollected;
 
         public BackpackStacks BackpackStacks => _backpackStacks;
-
-        private void Awake()
-        {
-            _backpackStacks = GetComponent<BackpackStacks>();
-
-            _collectDelayWait = new WaitForSeconds(Mathf.Max(0f, _collectDelay));
-
-            _betweenItemsDelayWait = new WaitForSeconds(Mathf.Max(0f, _betweenItemsDelay));
-        }
-
-        private void OnDisable()
-        {
-            CancelPendingCollections();
-        }
-
-        private void OnTriggerEnter(Collider other)
-        {
-            TryQueue(other);
-        }
-
-        private void OnTriggerStay(Collider other)
-        {
-            TryQueue(other);
-        }
 
         public void SetAutomaticPickup(bool enabled)
         {
@@ -101,7 +77,12 @@ namespace Player
 
             item.StopLevitating();
 
-            item.Move(this, stack.transform, targetLocalPosition, _jumpHeight, _duration,
+            item.Move(
+                this,
+                stack.transform,
+                targetLocalPosition,
+                _jumpHeight,
+                _duration,
                 success => OnCollectionCompleted(item, stack, lootType, groundPosition, success, onCompleted));
 
             return true;
@@ -141,6 +122,30 @@ namespace Player
                 _activeCollections.Clear();
                 _isCancelling = false;
             }
+        }
+
+        private void Awake()
+        {
+            _backpackStacks = GetComponent<BackpackStacks>();
+
+            _collectDelayWait = new WaitForSeconds(Mathf.Max(0f, _collectDelay));
+
+            _betweenItemsDelayWait = new WaitForSeconds(Mathf.Max(0f, _betweenItemsDelay));
+        }
+
+        private void OnDisable()
+        {
+            CancelPendingCollections();
+        }
+
+        private void OnTriggerEnter(Collider other)
+        {
+            TryQueue(other);
+        }
+
+        private void OnTriggerStay(Collider other)
+        {
+            TryQueue(other);
         }
 
         private void TryQueue(Collider other)
@@ -187,8 +192,13 @@ namespace Player
             _collectCoroutine = null;
         }
 
-        private void OnCollectionCompleted(LootItem item, ResourceStack stack, LootType lootType,
-            Vector3 groundPosition, bool success, Action<bool> onCompleted)
+        private void OnCollectionCompleted(
+            LootItem item,
+            ResourceStack stack,
+            LootType lootType,
+            Vector3 groundPosition,
+            bool success,
+            Action<bool> onCompleted)
         {
             _activeCollections.Remove(item);
 

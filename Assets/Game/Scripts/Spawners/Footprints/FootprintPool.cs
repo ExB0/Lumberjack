@@ -6,19 +6,62 @@ namespace Spawners.Footprints
 {
     public sealed class FootprintPool : MonoBehaviour
     {
-        [SerializeField, Min(0.01f)] private float _lifetime = 8f;
-        [SerializeField, Min(1)] private int _initialSize = 16;
-        [SerializeField, Min(1)] private int _maxSize = 64;
-
         private readonly HashSet<Footprint> _active = new();
 
+        [SerializeField]
+        [Min(0.01f)]
+        private float _lifetime = 8f;
+        [SerializeField]
+        [Min(1)]
+        private int _initialSize = 16;
+        [SerializeField]
+        [Min(1)]
+        private int _maxSize = 64;
+
         private ObjectPool<Footprint> _pool;
+
+        public void Spawn(Sprite sprite, Vector3 position, Quaternion rotation, float scale, Color color)
+        {
+            if (!isActiveAndEnabled || _pool == null || sprite == null)
+            {
+                return;
+            }
+
+            Footprint footprint = _pool.Get();
+
+            _active.Add(footprint);
+            footprint.Show(sprite, position, rotation, scale, color, _lifetime);
+        }
+
+        private static void OnGet(Footprint footprint) => footprint.gameObject.SetActive(true);
+
+        private static void OnRelease(Footprint footprint)
+        {
+            if (footprint != null)
+            {
+                footprint.ResetForPool();
+            }
+        }
+
+        private static void OnDestroyFootprint(Footprint footprint)
+        {
+            if (footprint != null)
+            {
+                Destroy(footprint.gameObject);
+            }
+        }
 
         private void Awake()
         {
             int capacity = Mathf.Max(1, _initialSize);
-            _pool = new ObjectPool<Footprint>(CreateFootprint, OnGet, OnRelease, OnDestroyFootprint,
-                collectionCheck: true, defaultCapacity: capacity, maxSize: Mathf.Max(capacity, _maxSize));
+            _pool = new ObjectPool<Footprint>(
+                CreateFootprint,
+                OnGet,
+                OnRelease,
+                OnDestroyFootprint,
+                collectionCheck: true,
+                defaultCapacity: capacity,
+                maxSize: Mathf.Max(capacity, _maxSize));
         }
 
         private void OnDisable()
@@ -50,19 +93,6 @@ namespace Spawners.Footprints
             _pool = null;
         }
 
-        public void Spawn(Sprite sprite, Vector3 position, Quaternion rotation, float scale, Color color)
-        {
-            if (!isActiveAndEnabled || _pool == null || sprite == null)
-            {
-                return;
-            }
-
-            Footprint footprint = _pool.Get();
-
-            _active.Add(footprint);
-            footprint.Show(sprite, position, rotation, scale, color, _lifetime);
-        }
-
         private void Return(Footprint footprint)
         {
             if (footprint == null || !_active.Remove(footprint) || _pool == null)
@@ -86,24 +116,6 @@ namespace Spawners.Footprints
             instance.SetActive(false);
 
             return footprint;
-        }
-
-        private static void OnGet(Footprint footprint) => footprint.gameObject.SetActive(true);
-
-        private static void OnRelease(Footprint footprint)
-        {
-            if (footprint != null)
-            {
-                footprint.ResetForPool();
-            }
-        }
-
-        private static void OnDestroyFootprint(Footprint footprint)
-        {
-            if (footprint != null)
-            {
-                Destroy(footprint.gameObject);
-            }
         }
     }
 }

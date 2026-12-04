@@ -14,6 +14,30 @@ namespace UI
 
         private Button _button;
 
+        public void Refresh()
+        {
+            if (!EnsureButton())
+            {
+                return;
+            }
+
+            bool isUnlocked = _level != null && LevelProgressService.IsUnlocked(_level.Index);
+
+            _button.interactable = isUnlocked;
+
+            if (_numberText != null)
+            {
+                _numberText.text = _level != null ? _level.Index.ToString() : string.Empty;
+
+                _numberText.gameObject.SetActive(isUnlocked);
+            }
+
+            if (_lockIcon != null)
+            {
+                _lockIcon.SetActive(!isUnlocked);
+            }
+        }
+
         private void Awake()
         {
             if (EnsureButton())
@@ -38,30 +62,6 @@ namespace UI
             if (_button != null)
             {
                 _button.onClick.RemoveListener(OnClick);
-            }
-        }
-
-        public void Refresh()
-        {
-            if (!EnsureButton())
-            {
-                return;
-            }
-
-            bool isUnlocked = _level != null && LevelProgressService.IsUnlocked(_level.Index);
-
-            _button.interactable = isUnlocked;
-
-            if (_numberText != null)
-            {
-                _numberText.text = _level != null ? _level.Index.ToString() : string.Empty;
-
-                _numberText.gameObject.SetActive(isUnlocked);
-            }
-
-            if (_lockIcon != null)
-            {
-                _lockIcon.SetActive(!isUnlocked);
             }
         }
 

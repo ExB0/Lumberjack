@@ -1,6 +1,6 @@
-using UnityEngine;
 using Loot;
 using Player;
+using UnityEngine;
 
 namespace Buildings
 {

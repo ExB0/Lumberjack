@@ -1,5 +1,5 @@
-﻿using DG.Tweening;
-using System;
+﻿using System;
+using DG.Tweening;
 using UnityEngine;
 
 namespace UI
@@ -18,17 +18,6 @@ namespace UI
 
         public RectTransform RectTransform => _rectTransform;
 
-        private void Awake()
-        {
-            _rectTransform = GetComponent<RectTransform>();
-        }
-
-        private void OnDisable()
-        {
-            _sequence?.Kill();
-            _sequence = null;
-        }
-
         public void Play(Vector2 startPosition, Vector2 targetPosition, Action onComplete)
         {
             _sequence?.Kill();
@@ -44,53 +33,6 @@ namespace UI
             _sequence.Join(CreateScaleTween());
 
             _sequence.OnComplete(() => onComplete?.Invoke());
-        }
-
-        private void PrepareStartState(Vector2 startPosition)
-        {
-            _rectTransform.anchoredPosition = startPosition;
-            _rectTransform.localScale = Vector3.one * _startScale;
-        }
-
-        private Tween CreateScaleTween()
-        {
-            Tween tween = _rectTransform.DOScale(Vector3.one * _endScale, _duration);
-            tween.SetEase(_ease);
-
-            return tween;
-        }
-
-        private Tween CreatePositionTween(Vector2 startPosition, Vector2 middlePosition, Vector2 targetPosition)
-        {
-            Tween tween = DOVirtual.Float(0f, 1f, _duration, progress =>
-                _rectTransform.anchoredPosition = EvaluateQuadraticBezier(startPosition, middlePosition, targetPosition,
-                    progress));
-
-            tween.SetEase(_ease);
-
-            return tween;
-        }
-
-        private Vector2 GetMiddlePosition(Vector2 startPosition, Vector2 targetPosition)
-        {
-            Vector2 direction = targetPosition - startPosition;
-
-            return Vector2.Lerp(startPosition, targetPosition, 0.5f) + GetPerpendicular(direction) * _arcHeight;
-        }
-
-        private Vector2 GetPerpendicular(Vector2 direction)
-        {
-            return new Vector2(-direction.y, direction.x).normalized;
-        }
-
-        private Vector2 EvaluateQuadraticBezier(Vector2 startPosition, Vector2 middlePosition, Vector2 targetPosition,
-            float progress)
-        {
-            Vector2 position = QuadraticBezierWeightStart(progress) * startPosition +
-                QuadraticBezierWeightMiddle(progress) * middlePosition +
-                QuadraticBezierWeightTarget(progress) * targetPosition;
-
-            return position;
         }
 
         private static float QuadraticBezierWeightStart(float progress)
@@ -110,6 +52,74 @@ namespace UI
         private static float QuadraticBezierWeightTarget(float progress)
         {
             return progress * progress;
+        }
+
+        private void Awake()
+        {
+            _rectTransform = GetComponent<RectTransform>();
+        }
+
+        private void OnDisable()
+        {
+            _sequence?.Kill();
+            _sequence = null;
+        }
+
+        private void PrepareStartState(Vector2 startPosition)
+        {
+            _rectTransform.anchoredPosition = startPosition;
+            _rectTransform.localScale = Vector3.one * _startScale;
+        }
+
+        private Tween CreateScaleTween()
+        {
+            Tween tween = _rectTransform.DOScale(Vector3.one * _endScale, _duration);
+            tween.SetEase(_ease);
+
+            return tween;
+        }
+
+        private Tween CreatePositionTween(Vector2 startPosition, Vector2 middlePosition, Vector2 targetPosition)
+        {
+            Tween tween = DOVirtual.Float(
+                0f,
+                1f,
+                _duration,
+                progress =>
+                _rectTransform.anchoredPosition = EvaluateQuadraticBezier(
+                    startPosition,
+                    middlePosition,
+                    targetPosition,
+                    progress));
+
+            tween.SetEase(_ease);
+
+            return tween;
+        }
+
+        private Vector2 GetMiddlePosition(Vector2 startPosition, Vector2 targetPosition)
+        {
+            Vector2 direction = targetPosition - startPosition;
+
+            return Vector2.Lerp(startPosition, targetPosition, 0.5f) + (GetPerpendicular(direction) * _arcHeight);
+        }
+
+        private Vector2 GetPerpendicular(Vector2 direction)
+        {
+            return new Vector2(-direction.y, direction.x).normalized;
+        }
+
+        private Vector2 EvaluateQuadraticBezier(
+            Vector2 startPosition,
+            Vector2 middlePosition,
+            Vector2 targetPosition,
+            float progress)
+        {
+            Vector2 position = (QuadraticBezierWeightStart(progress) * startPosition) +
+                (QuadraticBezierWeightMiddle(progress) * middlePosition) +
+                (QuadraticBezierWeightTarget(progress) * targetPosition);
+
+            return position;
         }
     }
 }

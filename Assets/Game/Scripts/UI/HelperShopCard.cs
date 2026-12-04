@@ -1,8 +1,8 @@
-using UnityEngine;
-using UnityEngine.UI;
-using TMPro;
 using Helper;
 using Loot;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
 
 namespace UI
 {
@@ -16,45 +16,6 @@ namespace UI
         [SerializeField] private TMP_Text _lockedMessage;
         [SerializeField] private GameObject _lockedIcon;
         [SerializeField] private GameObject _purchasedLabel;
-
-        private void Awake()
-        {
-            if (_buyButton != null)
-            {
-                _buyButton.onClick.AddListener(OnBuyButtonClicked);
-            }
-        }
-
-        private void Start()
-        {
-            Refresh();
-        }
-
-        private void OnEnable()
-        {
-            if (_shop != null)
-            {
-                _shop.Changed += Refresh;
-            }
-
-            Refresh();
-        }
-
-        private void OnDisable()
-        {
-            if (_shop != null)
-            {
-                _shop.Changed -= Refresh;
-            }
-        }
-
-        private void OnDestroy()
-        {
-            if (_buyButton != null)
-            {
-                _buyButton.onClick.RemoveListener(OnBuyButtonClicked);
-            }
-        }
 
         public void Refresh()
         {
@@ -92,6 +53,45 @@ namespace UI
             if (_buyButton != null)
             {
                 _buyButton.interactable = available && _shop != null && _shop.CanPurchase(_type);
+            }
+        }
+
+        private void Awake()
+        {
+            if (_buyButton != null)
+            {
+                _buyButton.onClick.AddListener(OnBuyButtonClicked);
+            }
+        }
+
+        private void Start()
+        {
+            Refresh();
+        }
+
+        private void OnEnable()
+        {
+            if (_shop != null)
+            {
+                _shop.Changed += Refresh;
+            }
+
+            Refresh();
+        }
+
+        private void OnDisable()
+        {
+            if (_shop != null)
+            {
+                _shop.Changed -= Refresh;
+            }
+        }
+
+        private void OnDestroy()
+        {
+            if (_buyButton != null)
+            {
+                _buyButton.onClick.RemoveListener(OnBuyButtonClicked);
             }
         }
 

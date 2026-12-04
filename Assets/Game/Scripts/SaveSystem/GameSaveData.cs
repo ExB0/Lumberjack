@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using UnityEngine;
 
 namespace SaveSystem
 {
@@ -8,8 +9,22 @@ namespace SaveSystem
     {
         private const int FirstLevelIndex = 1;
 
-        public List<LevelSaveEntry> Levels = new();
-        public int CurrentLevelIndex = FirstLevelIndex;
+#if NJSON_STORAGE_YG2
+        [Newtonsoft.Json.JsonProperty]
+#endif
+        [SerializeField] private List<LevelSaveEntry> Levels = new();
+#if NJSON_STORAGE_YG2
+        [Newtonsoft.Json.JsonProperty]
+#endif
+        [SerializeField] private int CurrentLevelIndex = FirstLevelIndex;
+
+        internal List<LevelSaveEntry> LevelEntries => Levels;
+
+        internal int ActiveLevelIndex
+        {
+            get => CurrentLevelIndex;
+            set => CurrentLevelIndex = value;
+        }
 
         public void MergeCompletedLevels(GameSaveData other)
         {
@@ -22,26 +37,26 @@ namespace SaveSystem
 
             foreach (LevelSaveEntry saved in other.Levels)
             {
-                if (saved == null || !saved.Completed)
+                if (saved == null || !saved.IsCompleted)
                 {
                     continue;
                 }
 
-                LevelSaveEntry existing = Levels.Find(level => level.LevelIndex == saved.LevelIndex);
+                LevelSaveEntry existing = Levels.Find(level => level.Index == saved.Index);
 
                 if (existing == null)
                 {
                     Levels.Add(new LevelSaveEntry
                     {
-                        LevelIndex = saved.LevelIndex,
-                        Completed = true,
-                        Score = saved.Score
+                        Index = saved.Index,
+                        IsCompleted = true,
+                        BestScore = saved.BestScore,
                     });
                 }
                 else
                 {
-                    existing.Completed = true;
-                    existing.Score = Math.Max(existing.Score, saved.Score);
+                    existing.IsCompleted = true;
+                    existing.BestScore = Math.Max(existing.BestScore, saved.BestScore);
                 }
             }
         }

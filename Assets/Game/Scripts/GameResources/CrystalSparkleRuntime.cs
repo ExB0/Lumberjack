@@ -5,7 +5,7 @@ namespace GameResources
 {
     public sealed class CrystalSparkleRuntime : MonoBehaviour
     {
-        private static readonly int s_sparkleTimeId = Shader.PropertyToID("_SparkleTime");
+        private static readonly int SparkleTimeId = Shader.PropertyToID("_SparkleTime");
 
         private Renderer[] _crystalRenderers;
         private MaterialPropertyBlock _propertyBlock;
@@ -18,7 +18,7 @@ namespace GameResources
             foreach (var renderer in renderers)
             {
                 var material = renderer.sharedMaterial;
-                if (material != null && material.HasProperty(s_sparkleTimeId))
+                if (material != null && material.HasProperty(SparkleTimeId))
                 {
                     crystals.Add(renderer);
                 }
@@ -39,7 +39,7 @@ namespace GameResources
             foreach (var renderer in _crystalRenderers)
             {
                 renderer.GetPropertyBlock(_propertyBlock);
-                _propertyBlock.SetFloat(s_sparkleTimeId, sparkleTime);
+                _propertyBlock.SetFloat(SparkleTimeId, sparkleTime);
                 renderer.SetPropertyBlock(_propertyBlock);
             }
         }

@@ -19,8 +19,14 @@ namespace Helper
         private readonly Action<HelperState> _setState;
         private readonly Func<CancellationToken, UniTask> _retry;
 
-        public HelperHauling(HelperMovement movement, Collector collector, Trader trader, PlayerWallet wallet,
-            LootType lootType, float approachDistance, Action<HelperState> setState,
+        public HelperHauling(
+            HelperMovement movement,
+            Collector collector,
+            Trader trader,
+            PlayerWallet wallet,
+            LootType lootType,
+            float approachDistance,
+            Action<HelperState> setState,
             Func<CancellationToken, UniTask> retry)
         {
             _movement = movement;
@@ -78,7 +84,10 @@ namespace Helper
                 _setState(HelperState.Collecting);
 
                 HelperMoveResult moveResult = await _movement.MoveToAsync(
-                    lootItem.transform, _approachDistance, token, () => lootItem != null && lootItem.IsAvailable);
+                    lootItem.transform,
+                    _approachDistance,
+                    token,
+                    () => lootItem != null && lootItem.IsAvailable);
 
                 if (moveResult != HelperMoveResult.Arrived)
                 {
@@ -118,7 +127,10 @@ namespace Helper
                 _setState(HelperState.Returning);
 
                 HelperMoveResult moveResult = await _movement.MoveToAsync(
-                    _trader.HelperDeliveryPoint, _approachDistance, token, IsTraderAvailable);
+                    _trader.HelperDeliveryPoint,
+                    _approachDistance,
+                    token,
+                    IsTraderAvailable);
 
                 if (moveResult != HelperMoveResult.Arrived)
                 {

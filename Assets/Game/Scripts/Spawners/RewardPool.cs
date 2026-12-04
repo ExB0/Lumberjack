@@ -1,8 +1,8 @@
-﻿using Animations;
-using System;
+﻿using System;
+using Animations;
+using UI;
 using UnityEngine;
 using UnityEngine.Pool;
-using UI;
 
 namespace Spawners
 {
@@ -18,41 +18,6 @@ namespace Spawners
         private ObjectPool<TraderRewardFlyer> _pool;
         private RectTransform _containerRect;
         private Camera _uiCamera;
-
-        private void Awake()
-        {
-            if (_rewardPrefab == null)
-            {
-                Debug.LogError("[RewardPool] _rewardPrefab не задан.");
-                return;
-            }
-
-            if (_canvas == null)
-            {
-                Debug.LogError("[RewardPool] _canvas не задан.");
-                return;
-            }
-
-            if (_container == null)
-            {
-                Debug.LogError("[RewardPool] _container не задан.");
-                return;
-            }
-            if (_container.TryGetComponent(out RectTransform rectTransform))
-            {
-                _containerRect = rectTransform;
-            }
-            
-            _uiCamera = _canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : _canvas.worldCamera;
-
-            CreatePool();
-        }
-
-        private void OnDestroy()
-        {
-            _pool?.Dispose();
-            _pool = null;
-        }
 
         public TraderRewardFlyer Spawn(Vector3 startWorld, Camera worldCamera, Action onComplete)
         {
@@ -73,7 +38,10 @@ namespace Spawners
 
             flyerRect.SetParent(_containerRect, false);
 
-            flyer.Play(startPosition, targetPosition, () =>
+            flyer.Play(
+                startPosition,
+                targetPosition,
+                () =>
             {
                 onComplete.Invoke();
                 _pool.Release(flyer);
@@ -83,10 +51,52 @@ namespace Spawners
             return flyer;
         }
 
+        private void Awake()
+        {
+            if (_rewardPrefab == null)
+            {
+                Debug.LogError("[RewardPool] _rewardPrefab не задан.");
+                return;
+            }
+
+            if (_canvas == null)
+            {
+                Debug.LogError("[RewardPool] _canvas не задан.");
+                return;
+            }
+
+            if (_container == null)
+            {
+                Debug.LogError("[RewardPool] _container не задан.");
+                return;
+            }
+
+            if (_container.TryGetComponent(out RectTransform rectTransform))
+            {
+                _containerRect = rectTransform;
+            }
+
+            _uiCamera = _canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : _canvas.worldCamera;
+
+            CreatePool();
+        }
+
+        private void OnDestroy()
+        {
+            _pool?.Dispose();
+            _pool = null;
+        }
+
         private void CreatePool()
         {
-            _pool = new ObjectPool<TraderRewardFlyer>(CreatePooledItem, OnTakeFromPool, OnReturnedToPool,
-                OnDestroyPoolObject, _collectionCheck, _defaultCapacity, _maxSize);
+            _pool = new ObjectPool<TraderRewardFlyer>(
+                CreatePooledItem,
+                OnTakeFromPool,
+                OnReturnedToPool,
+                OnDestroyPoolObject,
+                _collectionCheck,
+                _defaultCapacity,
+                _maxSize);
         }
 
         private TraderRewardFlyer CreatePooledItem()
@@ -130,7 +140,10 @@ namespace Spawners
                 return false;
             }
 
-            return RectTransformUtility.ScreenPointToLocalPointInRectangle(_containerRect, screenPosition, _uiCamera,
+            return RectTransformUtility.ScreenPointToLocalPointInRectangle(
+                _containerRect,
+                screenPosition,
+                _uiCamera,
                 out localPosition);
         }
 
@@ -144,7 +157,10 @@ namespace Spawners
             Vector3 targetWorldPosition = target.TransformPoint(target.rect.center);
             Vector2 targetScreenPosition = RectTransformUtility.WorldToScreenPoint(_uiCamera, targetWorldPosition);
 
-            RectTransformUtility.ScreenPointToLocalPointInRectangle(_containerRect, targetScreenPosition, _uiCamera,
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(
+                _containerRect,
+                targetScreenPosition,
+                _uiCamera,
                 out Vector2 targetPosition);
 
             return targetPosition;

@@ -7,30 +7,18 @@ namespace Tutorial.TutorialUI
     public class TutorialUIArrow : MonoBehaviour
     {
         [SerializeField] private Vector2 _targetOffset;
-        [SerializeField, Min(0f)] private float _pulseDistance;
-        [SerializeField, Min(0.01f)] private float _pulseSpeed = 2f;
+        [SerializeField]
+        [Min(0f)]
+        private float _pulseDistance;
+        [SerializeField]
+        [Min(0.01f)]
+        private float _pulseSpeed = 2f;
 
         private RectTransform _rectTransform;
         private RectTransform _pivot;
         private Graphic[] _graphics;
         private Coroutine _positioning;
         private RectTransform _target;
-
-        private void Awake()
-        {
-            Initialize();
-        }
-
-        private void OnEnable()
-        {
-            ResumePositioning();
-        }
-
-        private void OnDisable()
-        {
-            StopPositioning();
-            SetVisible(false);
-        }
 
         public void SetTarget(RectTransform target)
         {
@@ -57,6 +45,22 @@ namespace Tutorial.TutorialUI
         {
             _target = null;
 
+            StopPositioning();
+            SetVisible(false);
+        }
+
+        private void Awake()
+        {
+            Initialize();
+        }
+
+        private void OnEnable()
+        {
+            ResumePositioning();
+        }
+
+        private void OnDisable()
+        {
             StopPositioning();
             SetVisible(false);
         }
@@ -117,7 +121,7 @@ namespace Tutorial.TutorialUI
                 }
 
                 float pulse = _pulseDistance * (
-                    0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * _pulseSpeed * Mathf.PI * 2f));
+                    0.5f + (0.5f * Mathf.Sin(Time.unscaledTime * _pulseSpeed * Mathf.PI * 2f)));
                 Vector3 destination = target.TransformPoint(target.rect.center + _targetOffset);
                 destination -= _rectTransform.TransformVector(Vector3.right * pulse);
                 _rectTransform.position += destination - _pivot.position;

@@ -1,8 +1,8 @@
+using Helper;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-using TMPro;
 using YG;
-using Helper;
 
 namespace UI
 {
@@ -16,6 +16,21 @@ namespace UI
         [SerializeField] private TMP_Text _priceText;
         [SerializeField] private Button _buyButton;
         [SerializeField] private GameObject _coinIcon;
+
+        private static string GetLevelLabel(string language)
+        {
+            switch (language)
+            {
+                case "ru":
+                    return "Уровень";
+
+                case "tr":
+                    return "Seviye";
+
+                default:
+                    return "Level";
+            }
+        }
 
         private void Awake()
         {
@@ -101,21 +116,6 @@ namespace UI
         private void OnLanguageChanged(string language)
         {
             Refresh();
-        }
-
-        private static string GetLevelLabel(string language)
-        {
-            switch (language)
-            {
-                case "ru":
-                    return "Уровень";
-
-                case "tr":
-                    return "Seviye";
-
-                default:
-                    return "Level";
-            }
         }
     }
 }

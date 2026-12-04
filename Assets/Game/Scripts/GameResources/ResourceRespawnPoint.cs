@@ -1,5 +1,5 @@
-using UnityEngine;
 using DG.Tweening;
+using UnityEngine;
 
 namespace GameResources
 {
@@ -8,9 +8,15 @@ namespace GameResources
         private const float MinimumAnimationDuration = 0.01f;
 
         [SerializeField] private Resource _initialResource;
-        [SerializeField, Min(0f)] private float _respawnDelay = 15f;
-        [SerializeField, Min(0f)] private float _emergeDepth = 1.5f;
-        [SerializeField, Min(MinimumAnimationDuration)] private float _emergeDuration = 0.8f;
+        [SerializeField]
+        [Min(0f)]
+        private float _respawnDelay = 15f;
+        [SerializeField]
+        [Min(0f)]
+        private float _emergeDepth = 1.5f;
+        [SerializeField]
+        [Min(MinimumAnimationDuration)]
+        private float _emergeDuration = 0.8f;
         [SerializeField] private Ease _emergeEase = Ease.OutCubic;
         [SerializeField] private GameObject _respawnVisualPrefab;
         [SerializeField] private bool _showDepletedVisual;
@@ -33,15 +39,15 @@ namespace GameResources
 
         internal GameObject RespawnVisualPrefab => _respawnVisualPrefab;
 
-        private void Awake()
-        {
-            _resourcePrefab = GetComponentInChildren<Resource>();
-        }
-
         public Transform GetExtractionPoint()
         {
             ResourceExtractionPoint point = GetComponentInChildren<ResourceExtractionPoint>(true);
             return point != null ? point.transform : null;
+        }
+
+        private void Awake()
+        {
+            _resourcePrefab = GetComponentInChildren<Resource>();
         }
     }
 }

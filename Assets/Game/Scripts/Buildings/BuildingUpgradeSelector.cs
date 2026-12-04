@@ -7,8 +7,12 @@ namespace Buildings
 {
     public sealed class BuildingUpgradeSelector : MonoBehaviour
     {
-        [SerializeField, Min(1f)] private float _maxRayDistance = 200f;
-        [SerializeField, Min(1f)] private float _tapThreshold = 24f;
+        [SerializeField]
+        [Min(1f)]
+        private float _maxRayDistance = 200f;
+        [SerializeField]
+        [Min(1f)]
+        private float _tapThreshold = 24f;
 
         private UpgradableBuilding _building;
         private BuildingUpgradeBoard _board;
@@ -17,6 +21,16 @@ namespace Buildings
         private bool _pointerDown;
         private Vector2 _pointerStart;
         private int _pointerId = -1;
+
+        public void SetComponents(BackpackStacks backpackStacks, BuildingUpgradeBoard buildingUpgradeBoard)
+        {
+            _board = buildingUpgradeBoard;
+        }
+
+        private static bool IsPointerOverUi(int pointerId)
+        {
+            return EventSystem.current != null && EventSystem.current.IsPointerOverGameObject(pointerId);
+        }
 
         private void Awake()
         {
@@ -45,11 +59,6 @@ namespace Buildings
         private void OnDisable()
         {
             _appearEffect.Builted -= SetComponents;
-        }
-
-        public void SetComponents(BackpackStacks _, BuildingUpgradeBoard buildingUpgradeBoard)
-        {
-            _board = buildingUpgradeBoard;
         }
 
         private void HandleMouse()
@@ -137,11 +146,6 @@ namespace Buildings
         private bool IsTap(Vector2 position)
         {
             return Vector2.Distance(position, _pointerStart) <= _tapThreshold;
-        }
-
-        private static bool IsPointerOverUi(int pointerId)
-        {
-            return EventSystem.current != null && EventSystem.current.IsPointerOverGameObject(pointerId);
         }
 
         private void TrySelect(Vector2 screenPosition)

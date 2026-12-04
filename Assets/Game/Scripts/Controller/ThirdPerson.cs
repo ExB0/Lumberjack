@@ -1,5 +1,5 @@
-﻿using UnityEngine;
-using DG.Tweening;
+﻿using DG.Tweening;
+using UnityEngine;
 
 namespace Controller
 {
@@ -20,6 +20,34 @@ namespace Controller
         private Vector3 _shakeOffset;
         private float _shakeRoll;
         private Tween _shakeTween;
+
+        public void Shake(float duration, float positionStrength = 0.3f, float rotationStrength = 5f, int vibrato = 20)
+        {
+            _shakeTween?.Kill();
+
+            float elapsed = 0f;
+
+            _shakeTween = DOTween.To(() => elapsed, x => elapsed = x, duration, duration).OnUpdate(
+                () =>
+                {
+                    float fade = 1f - Mathf.Clamp01(elapsed / duration);
+                    float seed = Time.time * vibrato;
+
+                    _shakeOffset = new Vector3(
+                        (Mathf.PerlinNoise(seed, 0f) * 2f) - 1f,
+                        (Mathf.PerlinNoise(0f, seed) * 2f) - 1f,
+                        0f) * (positionStrength * fade);
+
+                    _shakeRoll = ((Mathf.PerlinNoise(seed * RollNoiseFrequencyMultiplier, RollNoiseCoordinate) * 2f) - 1f)
+                                 * (rotationStrength * fade);
+                }).OnComplete(
+                    () =>
+                {
+                    _shakeOffset = Vector3.zero;
+                    _shakeRoll = 0f;
+                    _shakeTween = null;
+                }).SetTarget(this);
+        }
 
         private void Awake()
         {
@@ -47,7 +75,9 @@ namespace Controller
                 return;
             }
 
-            Vector3 basePosition = Vector3.Lerp(_cameraTransform.position - _shakeOffset, GetTargetPosition(),
+            Vector3 basePosition = Vector3.Lerp(
+                _cameraTransform.position - _shakeOffset,
+                GetTargetPosition(),
                 _smoothSpeed * Time.deltaTime);
 
             _cameraTransform.position = basePosition + _shakeOffset;
@@ -60,30 +90,6 @@ namespace Controller
         private void OnDestroy()
         {
             _shakeTween?.Kill();
-        }
-
-        public void Shake(float duration, float positionStrength = 0.3f, float rotationStrength = 5f, int vibrato = 20)
-        {
-            _shakeTween?.Kill();
-
-            float elapsed = 0f;
-
-            _shakeTween = DOTween.To(() => elapsed, x => elapsed = x, duration, duration).OnUpdate(() =>
-                {
-                    float fade = 1f - Mathf.Clamp01(elapsed / duration);
-                    float seed = Time.time * vibrato;
-
-                    _shakeOffset = new Vector3((Mathf.PerlinNoise(seed, 0f) * 2f - 1f),
-                        (Mathf.PerlinNoise(0f, seed) * 2f - 1f), 0f) * (positionStrength * fade);
-
-                    _shakeRoll = (Mathf.PerlinNoise(seed * RollNoiseFrequencyMultiplier, RollNoiseCoordinate) * 2f - 1f)
-                                 * (rotationStrength * fade);
-                }).OnComplete(() =>
-                {
-                    _shakeOffset = Vector3.zero;
-                    _shakeRoll = 0f;
-                    _shakeTween = null;
-                }).SetTarget(this);
         }
 
         private Vector3 GetTargetPosition()

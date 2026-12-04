@@ -1,8 +1,8 @@
 using System;
-using UnityEngine;
+using DG.Tweening;
 using GameManagers;
 using Loot;
-using DG.Tweening;
+using UnityEngine;
 
 namespace GameResources
 {
@@ -15,8 +15,12 @@ namespace GameResources
 
         [SerializeField] private ResourceConfig _config;
         [SerializeField] private LootFactory _lootFactory;
-        [SerializeField, Min(0.01f)] private float _sinkDuration = 0.9f;
-        [SerializeField, Min(0f)] private float _sinkPadding = 0.15f;
+        [SerializeField]
+        [Min(0.01f)]
+        private float _sinkDuration = 0.9f;
+        [SerializeField]
+        [Min(0f)]
+        private float _sinkPadding = 0.15f;
 
         private Renderer[] _renderers;
         private Tween _sinkTween;
@@ -52,58 +56,6 @@ namespace GameResources
                 ResourceRespawnPoint respawnPoint = GetComponentInParent<ResourceRespawnPoint>();
 
                 return respawnPoint != null ? respawnPoint.GetExtractionPoint() : null;
-            }
-        }
-
-        private void Awake()
-        {
-            _startLocalPosition = transform.localPosition;
-            _startLocalRotation = transform.localRotation;
-            _startLocalScale = transform.localScale;
-
-            _renderers = GetComponentsInChildren<Renderer>(true);
-            _visual = GetComponent<IResourceVisual>();
-            _outline = GetComponent<Outline>();
-
-            if (_outline == null)
-            {
-                Debug.LogWarning($"Resource {name}: Outline component is missing; resource highlighting is disabled.",
-                    this);
-            }
-
-            if (_visual == null)
-            {
-                Debug.LogWarning($"Resource {name}: resource visual is missing.", this);
-            }
-
-            if (_config == null)
-            {
-                Debug.LogError($"Resource {name}: ResourceConfig is missing.", this);
-
-                enabled = false;
-                return;
-            }
-
-            _health = Mathf.Max(MinimumHealth, _config.MaxHealth);
-        }
-
-        private void OnDisable()
-        {
-            _sinkTween?.Kill();
-            _sinkTween = null;
-            IsDestroyAnimationPlaying = false;
-            _reservedBy = null;
-
-            _lootBatch?.Close();
-
-            Unavailable?.Invoke(this);
-        }
-
-        private void OnEnable()
-        {
-            if (!_isDestroyed && _lootBatch != null && _lootBatch.IsClosed)
-            {
-                _lootBatch = null;
             }
         }
 
@@ -192,6 +144,65 @@ namespace GameResources
             _visual?.ResetToStart();
         }
 
+        private static bool IsVisibleMesh(Renderer renderer)
+        {
+            return renderer != null && renderer.enabled && renderer.gameObject.activeInHierarchy &&
+                   (renderer is MeshRenderer || renderer is SkinnedMeshRenderer);
+        }
+
+        private void Awake()
+        {
+            _startLocalPosition = transform.localPosition;
+            _startLocalRotation = transform.localRotation;
+            _startLocalScale = transform.localScale;
+
+            _renderers = GetComponentsInChildren<Renderer>(true);
+            _visual = GetComponent<IResourceVisual>();
+            _outline = GetComponent<Outline>();
+
+            if (_outline == null)
+            {
+                Debug.LogWarning(
+                    $"Resource {name}: Outline component is missing; resource highlighting is disabled.",
+                    this);
+            }
+
+            if (_visual == null)
+            {
+                Debug.LogWarning($"Resource {name}: resource visual is missing.", this);
+            }
+
+            if (_config == null)
+            {
+                Debug.LogError($"Resource {name}: ResourceConfig is missing.", this);
+
+                enabled = false;
+                return;
+            }
+
+            _health = Mathf.Max(MinimumHealth, _config.MaxHealth);
+        }
+
+        private void OnDisable()
+        {
+            _sinkTween?.Kill();
+            _sinkTween = null;
+            IsDestroyAnimationPlaying = false;
+            _reservedBy = null;
+
+            _lootBatch?.Close();
+
+            Unavailable?.Invoke(this);
+        }
+
+        private void OnEnable()
+        {
+            if (!_isDestroyed && _lootBatch != null && _lootBatch.IsClosed)
+            {
+                _lootBatch = null;
+            }
+        }
+
         private void DestroyResource()
         {
             if (_isDestroyed)
@@ -233,12 +244,6 @@ namespace GameResources
             {
                 DestroyObject();
             }
-        }
-
-        private static bool IsVisibleMesh(Renderer renderer)
-        {
-            return renderer != null && renderer.enabled && renderer.gameObject.activeInHierarchy &&
-                   (renderer is MeshRenderer || renderer is SkinnedMeshRenderer);
         }
 
         private void BeginSink()
@@ -290,8 +295,14 @@ namespace GameResources
                 return;
             }
 
-            _lootFactory.SpawnManyAround(_config.LootType, transform.position, count, _config.AmountPerLoot,
-                _config.DropRadius, _config.DropHeight, LootBatch);
+            _lootFactory.SpawnManyAround(
+                _config.LootType,
+                transform.position,
+                count,
+                _config.AmountPerLoot,
+                _config.DropRadius,
+                _config.DropHeight,
+                LootBatch);
         }
 
         private void PlayHitSound()

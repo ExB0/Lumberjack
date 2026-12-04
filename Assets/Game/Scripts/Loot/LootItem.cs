@@ -1,8 +1,8 @@
 using System;
-using UnityEngine;
+using Animations;
 using Player;
 using UI;
-using Animations;
+using UnityEngine;
 
 namespace Loot
 {
@@ -12,7 +12,9 @@ namespace Loot
         private const float MinimumHeight = 0.02f;
 
         [SerializeField] private LootType _lootType;
-        [SerializeField, Min(1)] private int _amount = 1;
+        [SerializeField]
+        [Min(1)]
+        private int _amount = 1;
 
         private Collider _collider;
         private CollectionAnimator _collectionAnimator;
@@ -34,29 +36,6 @@ namespace Loot
         public bool IsAvailable => IsReady() && _stack == null;
 
         public bool CanTransfer => IsReady() && _stack != null;
-
-        private void Awake()
-        {
-            _collider = GetComponent<Collider>();
-            _rigidbody = GetComponent<Rigidbody>();
-            _collectionAnimator = GetComponent<CollectionAnimator>();
-            _levitationAnimation = GetComponent<LevitationAnimation>();
-
-            ValidateComponents();
-
-            if (_rigidbody != null)
-            {
-                _initialKinematicState = _rigidbody.isKinematic;
-            }
-
-            Height = Mathf.Max(MinimumHeight, _collider.bounds.size.y);
-        }
-
-        private void OnDisable()
-        {
-            _collectionAnimator?.Cancel();
-            _isMoving = false;
-        }
 
         public void Initialize(LootType type, int amount)
         {
@@ -110,7 +89,12 @@ namespace Loot
             _amount = Mathf.Max(0, _amount - Mathf.Max(0, amount));
         }
 
-        public void Move(object owner, Transform target, Vector3 localPosition, float height, float duration,
+        public void Move(
+            object owner,
+            Transform target,
+            Vector3 localPosition,
+            float height,
+            float duration,
             Action<bool> onCompleted = null)
         {
             if (!ReferenceEquals(_owner, owner) || _isMoving || _collectionAnimator == null)
@@ -121,7 +105,12 @@ namespace Loot
 
             _isMoving = true;
 
-            _collectionAnimator.Move(target, localPosition, height, duration, success =>
+            _collectionAnimator.Move(
+                target,
+                localPosition,
+                height,
+                duration,
+                success =>
                 {
                     _isMoving = false;
 
@@ -154,6 +143,29 @@ namespace Loot
             }
 
             _levitationAnimation.Stop();
+        }
+
+        private void Awake()
+        {
+            _collider = GetComponent<Collider>();
+            _rigidbody = GetComponent<Rigidbody>();
+            _collectionAnimator = GetComponent<CollectionAnimator>();
+            _levitationAnimation = GetComponent<LevitationAnimation>();
+
+            ValidateComponents();
+
+            if (_rigidbody != null)
+            {
+                _initialKinematicState = _rigidbody.isKinematic;
+            }
+
+            Height = Mathf.Max(MinimumHeight, _collider.bounds.size.y);
+        }
+
+        private void OnDisable()
+        {
+            _collectionAnimator?.Cancel();
+            _isMoving = false;
         }
 
         private void UpdateFreeState()

@@ -1,6 +1,6 @@
+using System.Collections;
 using Animations;
 using DG.Tweening;
-using System.Collections;
 using UnityEngine;
 
 namespace Gameplay

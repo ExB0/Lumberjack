@@ -33,9 +33,41 @@ namespace Paths
         private bool _isPlaying = false;
 
         public event Action<Segment> SegmentLanded;
+
         public event Action<Segment> SegmentLandedEnd;
 
         internal bool IsBuilding => _isPlaying || _remainingLandings > 0;
+
+        public void CollectSegments()
+        {
+            _segments.Clear();
+            _startPositions.Clear();
+            _startRotations.Clear();
+
+            Segment[] foundSegments = GetComponentsInChildren<Segment>(true);
+
+            foreach (Segment segment in foundSegments)
+            {
+                _startPositions[segment] = segment.transform.position;
+                _startRotations[segment] = segment.transform.rotation;
+
+                _segments.Add(segment);
+
+                segment.transform.position = segment.transform.position + (Vector3.up * _liftHeight);
+
+                segment.gameObject.SetActive(false);
+            }
+        }
+
+        public void StartFall()
+        {
+            if (IsBuilding)
+            {
+                return;
+            }
+
+            StartCoroutine(FallSequence());
+        }
 
         private void Awake()
         {
@@ -74,37 +106,6 @@ namespace Paths
             }
         }
 
-        public void CollectSegments()
-        {
-            _segments.Clear();
-            _startPositions.Clear();
-            _startRotations.Clear();
-
-            Segment[] foundSegments = GetComponentsInChildren<Segment>(true);
-
-            foreach (Segment segment in foundSegments)
-            {
-                _startPositions[segment] = segment.transform.position;
-                _startRotations[segment] = segment.transform.rotation;
-
-                _segments.Add(segment);
-
-                segment.transform.position = segment.transform.position + Vector3.up * _liftHeight;
-
-                segment.gameObject.SetActive(false);
-            }
-        }
-
-        public void StartFall()
-        {
-            if (IsBuilding)
-            {
-                return;
-            }
-
-            StartCoroutine(FallSequence());
-        }
-
         private IEnumerator FallSequence()
         {
             _isPlaying = true;
@@ -119,7 +120,7 @@ namespace Paths
 
                 segment.gameObject.SetActive(true);
 
-                Vector3 liftedPos = _startPositions[segment] + Vector3.up * _liftHeight;
+                Vector3 liftedPos = _startPositions[segment] + (Vector3.up * _liftHeight);
                 Vector3 targetPos = _startPositions[segment];
 
                 segment.transform.SetPositionAndRotation(liftedPos, _startRotations[segment]);
@@ -187,7 +188,7 @@ namespace Paths
                 else
                 {
                     float extraTime = tClamped - timeToMaxSpeed;
-                    currentFallDistance = distanceAtMaxSpeed + _maxFallSpeed * extraTime;
+                    currentFallDistance = distanceAtMaxSpeed + (_maxFallSpeed * extraTime);
                 }
 
                 currentFallDistance = Mathf.Min(currentFallDistance, distance);
@@ -198,7 +199,9 @@ namespace Paths
                 if (_addRotation)
                 {
                     Quaternion spinRot = startRot * Quaternion.Euler(_rotationSpeed * elapsed * progress);
-                    segment.transform.rotation = Quaternion.Slerp(spinRot, _startRotations[segment],
+                    segment.transform.rotation = Quaternion.Slerp(
+                        spinRot,
+                        _startRotations[segment],
                         progress * progress);
                 }
 
@@ -232,7 +235,7 @@ namespace Paths
 
         private IEnumerator ImpactSquash(Segment segment, Vector3 groundPos)
         {
-            Vector3 squashedPos = groundPos + Vector3.down * _impactSquash;
+            Vector3 squashedPos = groundPos + (Vector3.down * _impactSquash);
             float half = _impactDuration * 0.5f;
             float elapsed = 0f;
 
@@ -279,7 +282,8 @@ namespace Paths
 
             ParticleSystem particles = Instantiate(_landParticlesPrefab, segment.transform);
 
-            particles.transform.SetLocalPositionAndRotation(_particleLocalPosition,
+            particles.transform.SetLocalPositionAndRotation(
+                _particleLocalPosition,
                 Quaternion.Euler(_particleLocalRotation));
             particles.transform.localScale = _particleLocalScale;
 

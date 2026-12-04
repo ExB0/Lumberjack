@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Spawners.Footprints 
+namespace Spawners.Footprints
 {
     public class LegSpawnersControler : MonoBehaviour
     {

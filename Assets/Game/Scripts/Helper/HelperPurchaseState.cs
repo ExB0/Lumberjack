@@ -4,6 +4,6 @@ namespace Helper
     {
         Locked,
         Available,
-        Purchased
+        Purchased,
     }
 }

@@ -12,11 +12,6 @@ namespace Tutorial.TutorialUI
 
         public abstract bool IsSatisfied { get; }
 
-        private void OnDisable()
-        {
-            StopMonitoring();
-        }
-
         public void StartMonitoring()
         {
             if (_hasCompleted)
@@ -60,6 +55,19 @@ namespace Tutorial.TutorialUI
             }
         }
 
+        protected virtual void OnStartMonitoring()
+        {
+        }
+
+        protected virtual void OnStopMonitoring()
+        {
+        }
+
+        private void OnDisable()
+        {
+            StopMonitoring();
+        }
+
         private void Complete()
         {
             if (_hasCompleted)
@@ -70,14 +78,6 @@ namespace Tutorial.TutorialUI
             _hasCompleted = true;
             StopMonitoring();
             Satisfied?.Invoke();
-        }
-
-        protected virtual void OnStartMonitoring()
-        {
-        }
-
-        protected virtual void OnStopMonitoring()
-        {
         }
     }
 }

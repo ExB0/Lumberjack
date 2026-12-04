@@ -4,6 +4,10 @@ namespace Interfaces
 {
     public interface IPresentationElement
     {
+        bool IsActive { get; }
+
+        Vector2 AnchoredPosition { get; }
+
         void SetAlpha(float alpha);
 
         void SetScale(float scale);
@@ -13,9 +17,5 @@ namespace Interfaces
         void SetRotation(float zDegrees);
 
         void SetActive(bool active);
-
-        bool IsActive { get; }
-
-        Vector2 AnchoredPosition { get; }
     }
 }

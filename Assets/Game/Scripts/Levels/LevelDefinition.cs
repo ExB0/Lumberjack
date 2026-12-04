@@ -5,10 +5,14 @@ namespace Levels
     [CreateAssetMenu(menuName = "Game/Level/Level Definition")]
     public class LevelDefinition : ScriptableObject
     {
-        [SerializeField, Min(1)] private int _index = 1;
+        [SerializeField]
+        [Min(1)]
+        private int _index = 1;
         [SerializeField] private string _sceneName;
         [SerializeField] private Sprite _preview;
-        [SerializeField, Min(0)] private int _completionScore = 100;
+        [SerializeField]
+        [Min(0)]
+        private int _completionScore = 100;
         [SerializeField] private LevelObjectiveDefinition[] _objectives =
             System.Array.Empty<LevelObjectiveDefinition>();
 

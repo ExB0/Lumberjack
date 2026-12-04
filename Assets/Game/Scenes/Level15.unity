@@ -128700,7 +128700,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: df85197a1f895234c90c537cff58fbd9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  textComponent: {fileID: 810260000000000011}
+  _textComponent: {fileID: 810260000000000011}
   _typingDuration: 1
 --- !u!1 &810260000000000020 stripped
 GameObject:
@@ -128730,7 +128730,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: df85197a1f895234c90c537cff58fbd9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  textComponent: {fileID: 810260000000000021}
+  _textComponent: {fileID: 810260000000000021}
   _typingDuration: 1
 --- !u!1 &810260000000000030 stripped
 GameObject:
@@ -128760,7 +128760,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: df85197a1f895234c90c537cff58fbd9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  textComponent: {fileID: 810260000000000031}
+  _textComponent: {fileID: 810260000000000031}
   _typingDuration: 1
 --- !u!114 &810260000000000041
 MonoBehaviour:
@@ -128774,7 +128774,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: df85197a1f895234c90c537cff58fbd9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  textComponent: {fileID: 392461833}
+  _textComponent: {fileID: 392461833}
   _typingDuration: 1
 --- !u!33 &816035740922388726
 MeshFilter:
@@ -151672,10 +151672,10 @@ MonoBehaviour:
   _radii: {x: 29, y: 28}
   _edgeFade: 0.3
   _layers:
-  - particles: {fileID: 7352577647382757549}
-    rate: 20
-  - particles: {fileID: 4451615636039812098}
-    rate: 4
+  - _particles: {fileID: 7352577647382757549}
+    _rate: 20
+  - _particles: {fileID: 4451615636039812098}
+    _rate: 4
   _gusts: 1
 --- !u!33 &3894927000263663707
 MeshFilter:
@@ -158473,7 +158473,7 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 0}
     - target: {fileID: 1745106863923162080, guid: cc84314de7fb1f6418db32304ee62ed2, type: 3}
-      propertyPath: _layers.Array.data[0].particles
+      propertyPath: _layers.Array.data[0]._particles
       value: 
       objectReference: {fileID: 0}
     - target: {fileID: 1771575893153760598, guid: cc84314de7fb1f6418db32304ee62ed2, type: 3}
@@ -173319,12 +173319,12 @@ MonoBehaviour:
   _radii: {x: 31, y: 29}
   _edgeFade: 0.3
   _layers:
-  - particles: {fileID: 818522546145714340}
-    rate: 3
-  - particles: {fileID: 2973987885187005819}
-    rate: 1.5
-  - particles: {fileID: 913452283}
-    rate: 0.5
+  - _particles: {fileID: 818522546145714340}
+    _rate: 3
+  - _particles: {fileID: 2973987885187005819}
+    _rate: 1.5
+  - _particles: {fileID: 913452283}
+    _rate: 0.5
   _gusts: 1
 --- !u!23 &7940742891747248958
 MeshRenderer:
@@ -175060,8 +175060,8 @@ MonoBehaviour:
   _radii: {x: 30, y: 31}
   _edgeFade: 0.3
   _layers:
-  - particles: {fileID: 3509545873666421581}
-    rate: 3.5
+  - _particles: {fileID: 3509545873666421581}
+    _rate: 3.5
   _gusts: 1
 --- !u!33 &8979701656639746908
 MeshFilter:

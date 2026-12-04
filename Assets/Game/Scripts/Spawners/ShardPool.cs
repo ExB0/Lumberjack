@@ -13,8 +13,14 @@ namespace Spawners
         {
             _prefab = prefab;
             _parent = parent;
-            _pool = new ObjectPool<Shard>(CreateInstance, OnGet, OnRelease, OnDestroyInstance, collectionCheck: true,
-                defaultCapacity: initialSize, maxSize: maxSize);
+            _pool = new ObjectPool<Shard>(
+                CreateInstance,
+                OnGet,
+                OnRelease,
+                OnDestroyInstance,
+                collectionCheck: true,
+                defaultCapacity: initialSize,
+                maxSize: maxSize);
         }
 
         public Shard Get() => _pool.Get();

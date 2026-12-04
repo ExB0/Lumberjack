@@ -4,43 +4,20 @@ using UnityEngine.Pool;
 
 namespace Spawners
 {
-    public abstract class ComponentPool<T> : MonoBehaviour where T : Component
+    public abstract class ComponentPool<T> : MonoBehaviour
+        where T : Component
     {
-        [SerializeField] private T _prefab;
-        [SerializeField, Min(1)] private int _defaultCapacity = 20;
-        [SerializeField, Min(1)] private int _maxSize = 100;
-
-        private ObjectPool<T> _pool;
-
         private readonly List<T> _active = new();
 
-        protected virtual void Awake()
-        {
-            if (_prefab == null)
-            {
-                Debug.LogError($"{GetType().Name}: не назначен префаб.", this);
-                enabled = false;
+        [SerializeField] private T _prefab;
+        [SerializeField]
+        [Min(1)]
+        private int _defaultCapacity = 20;
+        [SerializeField]
+        [Min(1)]
+        private int _maxSize = 100;
 
-                return;
-            }
-
-            _pool = new ObjectPool<T>(createFunc: CreateInstance, actionOnGet: OnGet, actionOnRelease: OnRelease,
-                actionOnDestroy: OnDestroyInstance, collectionCheck: false, defaultCapacity: _defaultCapacity,
-                maxSize: _maxSize);
-        }
-
-        private void OnDestroy()
-        {
-            foreach (T instance in _active)
-            {
-                if (instance != null)
-                {
-                    Destroy(instance.gameObject);
-                }
-            }
-
-            _active.Clear();
-        }
+        private ObjectPool<T> _pool;
 
         public T Get()
         {
@@ -60,12 +37,24 @@ namespace Spawners
             _pool.Release(instance);
         }
 
-        private T CreateInstance()
+        protected virtual void Awake()
         {
-            T instance = Instantiate(_prefab, transform);
-            instance.gameObject.SetActive(false);
-            OnCreated(instance);
-            return instance;
+            if (_prefab == null)
+            {
+                Debug.LogError($"{GetType().Name}: не назначен префаб.", this);
+                enabled = false;
+
+                return;
+            }
+
+            _pool = new ObjectPool<T>(
+                createFunc: CreateInstance,
+                actionOnGet: OnGet,
+                actionOnRelease: OnRelease,
+                actionOnDestroy: OnDestroyInstance,
+                collectionCheck: false,
+                defaultCapacity: _defaultCapacity,
+                maxSize: _maxSize);
         }
 
         protected virtual void OnCreated(T instance)
@@ -89,6 +78,27 @@ namespace Spawners
             {
                 Destroy(instance.gameObject);
             }
+        }
+
+        private void OnDestroy()
+        {
+            foreach (T instance in _active)
+            {
+                if (instance != null)
+                {
+                    Destroy(instance.gameObject);
+                }
+            }
+
+            _active.Clear();
+        }
+
+        private T CreateInstance()
+        {
+            T instance = Instantiate(_prefab, transform);
+            instance.gameObject.SetActive(false);
+            OnCreated(instance);
+            return instance;
         }
     }
 }

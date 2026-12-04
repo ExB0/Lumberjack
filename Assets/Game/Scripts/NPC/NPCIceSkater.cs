@@ -14,15 +14,33 @@ namespace NPC
 
         [SerializeField] private Animator _animator;
         [SerializeField] private IceSkatingPoint[] _pathPoints;
-        [SerializeField, Min(0.1f)] private float _maxSpeed = 8f;
-        [SerializeField, Min(0.1f)] private float _turnDuration = 0.8f;
-        [SerializeField, Min(0.01f)] private float _arrivalThreshold = 0.2f;
-        [SerializeField, Min(0.1f)] private float _retryDelay = 0.5f;
-        [SerializeField, Min(1f)] private float _spinSpeed = 360f;
-        [SerializeField, Min(0f)] private float _spinBeginTime = 0.7f;
-        [SerializeField, Min(0.1f)] private float _spinDuration = 3f;
-        [SerializeField, Min(0f)] private float _spinStopTime = 0.5f;
-        [SerializeField, Range(0f, 1f)] private float _spinChance = 0.7f;
+        [SerializeField]
+        [Min(0.1f)]
+        private float _maxSpeed = 8f;
+        [SerializeField]
+        [Min(0.1f)]
+        private float _turnDuration = 0.8f;
+        [SerializeField]
+        [Min(0.01f)]
+        private float _arrivalThreshold = 0.2f;
+        [SerializeField]
+        [Min(0.1f)]
+        private float _retryDelay = 0.5f;
+        [SerializeField]
+        [Min(1f)]
+        private float _spinSpeed = 360f;
+        [SerializeField]
+        [Min(0f)]
+        private float _spinBeginTime = 0.7f;
+        [SerializeField]
+        [Min(0.1f)]
+        private float _spinDuration = 3f;
+        [SerializeField]
+        [Min(0f)]
+        private float _spinStopTime = 0.5f;
+        [SerializeField]
+        [Range(0f, 1f)]
+        private float _spinChance = 0.7f;
         [SerializeField] private Ease _moveEase = Ease.InOutQuad;
         [SerializeField] private Ease _turnEase = Ease.OutQuad;
 

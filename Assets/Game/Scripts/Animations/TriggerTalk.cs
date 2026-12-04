@@ -1,6 +1,6 @@
 using Controller;
-using UnityEngine;
 using DG.Tweening;
+using UnityEngine;
 
 namespace Animations
 {
@@ -9,7 +9,7 @@ namespace Animations
         private const string IsPlayTalk = nameof(IsPlayTalk);
 
         [SerializeField] private float _rotationSpeed = 5f;
-        [SerializeField] private float _returnDuration = 1.5f; 
+        [SerializeField] private float _returnDuration = 1.5f;
 
         private Animator _npcAnimator;
         private Transform _playerTransform;
@@ -56,16 +56,18 @@ namespace Animations
             while (_isInZone && _playerTransform != null)
             {
                 Vector3 direction = _playerTransform.position - transform.position;
-                direction.y = 0; 
+                direction.y = 0;
 
                 if (direction != Vector3.zero)
                 {
                     Quaternion targetRotation = Quaternion.LookRotation(direction);
-                    transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation,
+                    transform.rotation = Quaternion.Slerp(
+                        transform.rotation,
+                        targetRotation,
                         _rotationSpeed * Time.deltaTime);
                 }
 
-                yield return null; 
+                yield return null;
             }
         }
 

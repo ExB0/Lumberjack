@@ -1,5 +1,5 @@
-using UnityEngine;
 using DG.Tweening;
+using UnityEngine;
 
 namespace Butterfly
 {
@@ -15,7 +15,9 @@ namespace Butterfly
         {
             Vector3 startRot = transform.localEulerAngles;
 
-            _wingTween = DOTween.Sequence().Append(transform.DOLocalRotate(startRot + (_rotationAxis * _flapAngle),
+            _wingTween = DOTween.Sequence().Append(
+                transform.DOLocalRotate(
+                    startRot + (_rotationAxis * _flapAngle),
                     _flapDuration / 2).SetEase(Ease.InOutSine))
                 .Append(transform.DOLocalRotate(startRot, _flapDuration / 2).SetEase(Ease.InOutSine))
                 .SetLoops(-1, LoopType.Restart);

@@ -10,6 +10,7 @@ namespace Levels
             {
                 return;
             }
+
             SceneManager.LoadScene(level.SceneName);
         }
     }

@@ -19,6 +19,17 @@ namespace Movement
 
         public event Action DestinationReached;
 
+        public void OnCraneActionCompleted()
+        {
+            MoveTo(_target.position, shouldHammer: true);
+        }
+
+        public void OnHammeringCompleted()
+        {
+            MoveTo(_startPosition, shouldHammer: false);
+            _craneController.RemoveFinishedStone();
+        }
+
         private void Awake()
         {
             _mover = GetComponent<CharacterMover>();
@@ -32,25 +43,14 @@ namespace Movement
 
         private void OnEnable()
         {
-            _craneController.CraneActionCompleted += StartWalkingToTarget;
-            _hammerSequence.StopHammered += ReturnToStartPosition;
+            _craneController.CraneActionCompleted += OnCraneActionCompleted;
+            _hammerSequence.HammeringCompleted += OnHammeringCompleted;
         }
 
         private void OnDisable()
         {
-            _craneController.CraneActionCompleted -= StartWalkingToTarget;
-            _hammerSequence.StopHammered -= ReturnToStartPosition;
-        }
-
-        public void StartWalkingToTarget()
-        {
-            MoveTo(_target.position, shouldHammer: true);
-        }
-
-        public void ReturnToStartPosition()
-        {
-            MoveTo(_startPosition, shouldHammer: false);
-            _craneController.RemoveFinishedStone();
+            _craneController.CraneActionCompleted -= OnCraneActionCompleted;
+            _hammerSequence.HammeringCompleted -= OnHammeringCompleted;
         }
 
         private void MoveTo(Vector3 destination, bool shouldHammer)

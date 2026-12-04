@@ -14,11 +14,42 @@ namespace Spawners
         [Header("Particle")]
         [SerializeField] private ParticleSystem _prefab;
         [Header("Pool")]
-        [SerializeField, Min(MinimumPoolSize)] private int _initialSize = 8;
-        [SerializeField, Min(MinimumPoolSize)] private int _maxSize = 32;
+        [SerializeField]
+        [Min(MinimumPoolSize)]
+        private int _initialSize = 8;
+        [SerializeField]
+        [Min(MinimumPoolSize)]
+        private int _maxSize = 32;
 
         private ParticlePool _pool;
         private WaitForSeconds _particleCheckWait;
+
+        public ParticleSystem Play(Vector3 position)
+        {
+            return Play(position, Quaternion.identity);
+        }
+
+        public ParticleSystem PlayAttached(Transform parent, Vector3 localPosition)
+        {
+            if (!CanPlay() || parent == null)
+            {
+                return null;
+            }
+
+            ParticleSystem particle = GetParticle();
+
+            if (particle == null)
+            {
+                return null;
+            }
+
+            particle.transform.SetParent(parent, false);
+            particle.transform.SetLocalPositionAndRotation(localPosition, Quaternion.identity);
+
+            StartParticle(particle);
+
+            return particle;
+        }
 
         private void Awake()
         {
@@ -53,33 +84,6 @@ namespace Spawners
             _pool = null;
 
             _activeParticles.Clear();
-        }
-
-        public ParticleSystem Play(Vector3 position)
-        {
-            return Play(position, Quaternion.identity);
-        }
-
-        public ParticleSystem PlayAttached(Transform parent, Vector3 localPosition)
-        {
-            if (!CanPlay() || parent == null)
-            {
-                return null;
-            }
-
-            ParticleSystem particle = GetParticle();
-
-            if (particle == null)
-            {
-                return null;
-            }
-
-            particle.transform.SetParent(parent, false);
-            particle.transform.SetLocalPositionAndRotation(localPosition, Quaternion.identity);
-
-            StartParticle(particle);
-
-            return particle;
         }
 
         private ParticleSystem Play(Vector3 position, Quaternion rotation)

@@ -24,21 +24,14 @@ namespace Movement
         private bool _isWalking;
         private WaitUntil _destinationReached;
 
-        private void Awake()
-        {
-            _animator = GetComponent<Animator>();
-            _agent = GetComponent<NavMeshAgent>();
-
-            _agent.updateRotation = false;
-            _destinationReached = new WaitUntil(() => !_agent.pathPending &&
-                _agent.remainingDistance <= _agent.stoppingDistance + ArrivalThreshold);
-        }
-
         public void WarpToNavMesh()
         {
             _agent.enabled = false;
 
-            if (NavMesh.SamplePosition(transform.position, out NavMeshHit hit, InitialNavMeshSearchRadius,
+            if (NavMesh.SamplePosition(
+                transform.position,
+                out NavMeshHit hit,
+                InitialNavMeshSearchRadius,
                 NavMesh.AllAreas))
             {
                 transform.position = hit.position;
@@ -87,6 +80,17 @@ namespace Movement
             }
         }
 
+        private void Awake()
+        {
+            _animator = GetComponent<Animator>();
+            _agent = GetComponent<NavMeshAgent>();
+
+            _agent.updateRotation = false;
+            _destinationReached = new WaitUntil(
+                () => !_agent.pathPending &&
+                _agent.remainingDistance <= _agent.stoppingDistance + ArrivalThreshold);
+        }
+
         private bool TrySetOnNavMesh()
         {
             if (_agent.isOnNavMesh)
@@ -94,12 +98,16 @@ namespace Movement
                 return true;
             }
 
-            if (NavMesh.SamplePosition(transform.position, out NavMeshHit hit, RecoveryNavMeshSearchRadius,
+            if (NavMesh.SamplePosition(
+                transform.position,
+                out NavMeshHit hit,
+                RecoveryNavMeshSearchRadius,
                 NavMesh.AllAreas))
             {
                 _agent.Warp(hit.position);
                 return true;
             }
+
             return false;
         }
 

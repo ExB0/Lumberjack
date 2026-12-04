@@ -9,6 +9,13 @@ namespace UI.MainMenu.Buttons
         private Button _button;
         private SmoothCanvas _smoothCanvas;
 
+        public void SetOwnCanvas(SmoothCanvas smoothCanvas) => _smoothCanvas = smoothCanvas;
+
+        public virtual void OnClick()
+        {
+            _smoothCanvas.Hide();
+        }
+
         protected virtual void Awake()
         {
             _button = GetComponent<Button>();
@@ -31,8 +38,6 @@ namespace UI.MainMenu.Buttons
             }
         }
 
-        public void SetOwnCanvas(SmoothCanvas smoothCanvas) => _smoothCanvas = smoothCanvas;
-
         protected void SwitchTo(SmoothCanvas target)
         {
             if (target == null)
@@ -50,11 +55,6 @@ namespace UI.MainMenu.Buttons
             }
 
             own.Hide(onComplete: () => target.Show());
-        }
-
-        public virtual void OnClick()
-        {
-            _smoothCanvas.Hide();
         }
     }
 }

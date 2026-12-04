@@ -6,7 +6,9 @@ namespace Tutorial.TutorialUI
     public class TutorialMoneyCondition : TutorialActivationCondition
     {
         [SerializeField] private PlayerWallet _wallet;
-        [SerializeField, Min(0)] private int _requiredMoney;
+        [SerializeField]
+        [Min(0)]
+        private int _requiredMoney;
 
         public override bool IsSatisfied => _wallet != null && _wallet.Money >= _requiredMoney;
 
@@ -29,7 +31,7 @@ namespace Tutorial.TutorialUI
             }
         }
 
-        private void OnMoneyChanged(int _)
+        private void OnMoneyChanged(int amount)
         {
             CheckCondition();
         }

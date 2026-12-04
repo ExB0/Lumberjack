@@ -1,6 +1,6 @@
-﻿using UnityEngine;
+﻿using System;
 using DG.Tweening;
-using System;
+using UnityEngine;
 
 namespace UI
 {
@@ -18,6 +18,14 @@ namespace UI
 
         public bool IsVisible { get; private set; }
 
+        public void Show() => Show(_fadeDuration, null);
+
+        public void Hide() => Hide(_fadeDuration, null);
+
+        public void Hide(Action onComplete) => Hide(_fadeDuration, onComplete);
+
+        public void ShowImmediate() => SetImmediate(visible: true);
+
         private void Awake()
         {
             _canvasGroup = GetComponent<CanvasGroup>();
@@ -31,14 +39,6 @@ namespace UI
         private void OnDisable() => KillTween();
 
         private void OnDestroy() => KillTween();
-
-        public void Show() => Show(_fadeDuration, null);
-
-        public void Hide() => Hide(_fadeDuration, null);
-
-        public void Hide(Action onComplete) => Hide(_fadeDuration, onComplete);
-
-        public void ShowImmediate() => SetImmediate(visible: true);
 
         private void Show(float duration, Action onComplete)
         {

@@ -10,7 +10,9 @@ namespace Paths
         [SerializeField] private Vector3 _spawnOffset = Vector3.zero;
         [SerializeField] private Vector2 _outerSize = new(3f, 3f);
         [SerializeField] private Vector2 _innerSize = new(1f, 1f);
-        [SerializeField, Min(0f)] private float _heightScatter = 0.2f;
+        [SerializeField]
+        [Min(0f)]
+        private float _heightScatter = 0.2f;
 
         private enum RectSide
         {
@@ -27,29 +29,6 @@ namespace Paths
             Vector3 localOffset = new(point.x, GetRandomHeight(), point.y);
 
             return transform.TransformPoint(_spawnOffset + localOffset);
-        }
-
-        private Vector2 GetRandomPointInRectRing(Vector2 inner, Vector2 outer)
-        {
-            Vector2 innerHalf = ClampInnerToOuter(inner, outer) * 0.5f;
-            Vector2 outerHalf = outer * 0.5f;
-
-            for (int i = 0; i < MaxRejectionAttempts; i++)
-            {
-                Vector2 point = GetRandomPointInRect(outerHalf);
-
-                if (IsOutsideInnerRect(point, innerHalf))
-                {
-                    return point;
-                }
-            }
-
-            return GetRandomPointOnRectBorder(outerHalf);
-        }
-
-        private float GetRandomHeight()
-        {
-            return Random.Range(-_heightScatter, _heightScatter);
         }
 
         private static Vector2 GetRandomPointInRect(Vector2 halfSize)
@@ -88,6 +67,29 @@ namespace Paths
         private static Vector2 ClampInnerToOuter(Vector2 inner, Vector2 outer)
         {
             return new Vector2(Mathf.Min(inner.x, outer.x), Mathf.Min(inner.y, outer.y));
+        }
+
+        private Vector2 GetRandomPointInRectRing(Vector2 inner, Vector2 outer)
+        {
+            Vector2 innerHalf = ClampInnerToOuter(inner, outer) * 0.5f;
+            Vector2 outerHalf = outer * 0.5f;
+
+            for (int i = 0; i < MaxRejectionAttempts; i++)
+            {
+                Vector2 point = GetRandomPointInRect(outerHalf);
+
+                if (IsOutsideInnerRect(point, innerHalf))
+                {
+                    return point;
+                }
+            }
+
+            return GetRandomPointOnRectBorder(outerHalf);
+        }
+
+        private float GetRandomHeight()
+        {
+            return Random.Range(-_heightScatter, _heightScatter);
         }
     }
 }

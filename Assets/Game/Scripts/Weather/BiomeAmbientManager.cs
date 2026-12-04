@@ -26,6 +26,38 @@ namespace Weather
 
         public event Action<BiomeType> BiomeChanged;
 
+        private static void UpdatePlaybackState(ParticleSystem particles, float intensity)
+        {
+            bool shouldPlay = intensity > IntensityEpsilon;
+
+            if (shouldPlay && !particles.isPlaying)
+            {
+                particles.Play(false);
+            }
+            else if (!shouldPlay && particles.isPlaying)
+            {
+                particles.Stop(false, ParticleSystemStopBehavior.StopEmitting);
+            }
+        }
+
+        private static void ForEachLayer(BiomeAmbientData biome, Action<Layer> action)
+        {
+            if (biome.Layers == null || action == null)
+            {
+                return;
+            }
+
+            foreach (var layer in biome.Layers)
+            {
+                if (!layer.Particle)
+                {
+                    continue;
+                }
+
+                action(layer);
+            }
+        }
+
         private void Awake()
         {
             _biomes = new List<BiomeAmbientData>();
@@ -98,7 +130,9 @@ namespace Weather
 
             foreach (var biome in _biomes)
             {
-                ForEachLayer(biome, layer =>
+                ForEachLayer(
+                    biome,
+                    layer =>
                 {
                     layer.Particle.Stop(false, ParticleSystemStopBehavior.StopEmittingAndClear);
                 });
@@ -131,7 +165,7 @@ namespace Weather
                 return 1f;
             }
 
-            float wave = 0.5f + 0.5f * Mathf.Sin(Time.time * GustAngularSpeed);
+            float wave = 0.5f + (0.5f * Mathf.Sin(Time.time * GustAngularSpeed));
 
             return Mathf.Lerp(MinimumGustMultiplier, 1f, Mathf.Pow(wave, GustSharpness));
         }
@@ -170,7 +204,9 @@ namespace Weather
 
                 float targetIntensity = CalculateIntensity(position, biome.ZoneCollider);
 
-                _currentIntensities[i] = Mathf.MoveTowards(_currentIntensities[i], targetIntensity,
+                _currentIntensities[i] = Mathf.MoveTowards(
+                    _currentIntensities[i],
+                    targetIntensity,
                     Time.deltaTime * IntensityChangePerSecond);
 
                 ApplyToBiome(biome, _currentIntensities[i], gust, position);
@@ -181,7 +217,9 @@ namespace Weather
         {
             Vector3 particlePosition = basePosition + new Vector3(0f, biome.HeightOffset, 0f);
 
-            ForEachLayer(biome, layer =>
+            ForEachLayer(
+                biome,
+                layer =>
             {
                 layer.SetPositionParticleSystem(particlePosition);
                 var emission = layer.Particle.emission;
@@ -189,38 +227,6 @@ namespace Weather
 
                 UpdatePlaybackState(layer.Particle, intensity);
             });
-        }
-
-        private static void UpdatePlaybackState(ParticleSystem particles, float intensity)
-        {
-            bool shouldPlay = intensity > IntensityEpsilon;
-
-            if (shouldPlay && !particles.isPlaying)
-            {
-                particles.Play(false);
-            }
-            else if (!shouldPlay && particles.isPlaying)
-            {
-                particles.Stop(false, ParticleSystemStopBehavior.StopEmitting);
-            }
-        }
-
-        private static void ForEachLayer(BiomeAmbientData biome, Action<Layer> action)
-        {
-            if (biome.Layers == null || action == null)
-            {
-                return;
-            }
-
-            foreach (var layer in biome.Layers)
-            {
-                if (!layer.Particle)
-                {
-                    continue;
-                }
-
-                action(layer);
-            }
         }
 
         private float CalculateIntensity(Vector3 position, Collider col)

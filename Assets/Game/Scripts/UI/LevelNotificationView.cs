@@ -1,10 +1,10 @@
 using System;
 using System.Collections;
-using UnityEngine;
-using Levels;
-using UnityEngine.UI;
-using UnityEngine.Events;
 using Animations;
+using Levels;
+using UnityEngine;
+using UnityEngine.Events;
+using UnityEngine.UI;
 
 namespace UI
 {
@@ -15,7 +15,7 @@ namespace UI
         [SerializeField] private Image _messageText;
         [SerializeField] private float _showDuration = 2f;
         [SerializeField] private bool _useUnscaledTime = true;
-        [SerializeField] private UnityEvent _onHidden = new ();
+        [SerializeField] private UnityEvent _onHidden = new();
 
         private WaitForSeconds _showDurationWait;
         private WaitForSecondsRealtime _unscaledShowDurationWait;
@@ -26,6 +26,23 @@ namespace UI
         public event Action Hidden;
 
         public bool IsVisible { get; private set; }
+
+        public void Advance()
+        {
+            if (!IsVisible)
+            {
+                return;
+            }
+
+            if (_typewriterEffect != null && _typewriterEffect.IsTyping)
+            {
+                _typewriterEffect.CompleteTyping();
+            }
+            else
+            {
+                Close();
+            }
+        }
 
         private void Update()
         {
@@ -66,7 +83,7 @@ namespace UI
             {
                 _typewriterEffect = _messageText.GetComponent<TypewriterEffect>();
             }
-           
+
             SetVisible(false);
         }
 
@@ -92,23 +109,6 @@ namespace UI
             }
 
             SetVisible(false);
-        }
-
-        public void Advance()
-        {
-            if (!IsVisible)
-            {
-                return;
-            }
-
-            if (_typewriterEffect != null && _typewriterEffect.IsTyping)
-            {
-                _typewriterEffect.CompleteTyping();
-            }
-            else
-            {
-                Close();
-            }
         }
 
         private void Close()

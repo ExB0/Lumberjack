@@ -25,26 +25,6 @@ namespace GameResources
         private Tween _destroyTween;
         private bool _isDestroying;
 
-        private void Awake()
-        {
-            _fracture = new RockFractureAnimation(transform, _fracturedPrefab);
-            _startLocalPosition = transform.localPosition;
-            _startLocalRotation = transform.localRotation;
-            _startLocalScale = transform.localScale;
-            _hitParticlesSpawner = GetComponentInChildren<ParticleSpawner>();
-            _shardSpawner = GetComponentInChildren<ShardSpawner>();
-        }
-
-        private void OnDisable()
-        {
-            StopTweens();
-        }
-
-        private void OnDestroy()
-        {
-            StopTweens();
-        }
-
         public void PlayHit()
         {
             if (_isDestroying)
@@ -55,8 +35,10 @@ namespace GameResources
             _hitTween?.Kill();
             transform.localPosition = _startLocalPosition;
 
-            _hitTween = transform.DOShakePosition(Mathf.Max(MinimumShakeDuration, _shakeDuration), _shakeStrength,
-                                             Mathf.Max(1, _shakeVibrato)).SetRecyclable(false);
+            _hitTween = transform.DOShakePosition(
+                Mathf.Max(MinimumShakeDuration, _shakeDuration),
+                _shakeStrength,
+                Mathf.Max(1, _shakeVibrato)).SetRecyclable(false);
 
             if (_hitParticlesSpawner != null)
             {
@@ -77,7 +59,7 @@ namespace GameResources
             }
 
             _isDestroying = true;
-            
+
             _hitTween?.Kill();
             _hitTween = null;
             transform.localPosition = _startLocalPosition;
@@ -93,6 +75,26 @@ namespace GameResources
             transform.localPosition = _startLocalPosition;
             transform.localRotation = _startLocalRotation;
             transform.localScale = _startLocalScale;
+        }
+
+        private void Awake()
+        {
+            _fracture = new RockFractureAnimation(transform, _fracturedPrefab);
+            _startLocalPosition = transform.localPosition;
+            _startLocalRotation = transform.localRotation;
+            _startLocalScale = transform.localScale;
+            _hitParticlesSpawner = GetComponentInChildren<ParticleSpawner>();
+            _shardSpawner = GetComponentInChildren<ShardSpawner>();
+        }
+
+        private void OnDisable()
+        {
+            StopTweens();
+        }
+
+        private void OnDestroy()
+        {
+            StopTweens();
         }
 
         private void StopTweens()

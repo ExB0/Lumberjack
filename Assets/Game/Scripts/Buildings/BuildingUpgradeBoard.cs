@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using UI;
+using UI.MainMenu.Buttons;
 using UnityEngine;
 using UnloadingArea;
-using UI.MainMenu.Buttons;
 
 namespace Buildings
 {
@@ -14,8 +14,6 @@ namespace Buildings
 
         private UpgradableBuilding _building;
         private SmoothCanvas _smoothCanvas;
-
-        private void OnDestroy() => ReleaseBuilding();
 
         public void Show(UpgradableBuilding building)
         {
@@ -94,6 +92,7 @@ namespace Buildings
             {
                 return;
             }
+
             _building.TryUpgrade();
             _smoothCanvas.Hide();
         }
@@ -105,6 +104,8 @@ namespace Buildings
                 _upgradeIcon.SetUpgradableBuilding(upgradableBuilding);
             }
         }
+
+        private void OnDestroy() => ReleaseBuilding();
 
         private void ReleaseBuilding()
         {

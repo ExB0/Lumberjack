@@ -1,6 +1,6 @@
-﻿using UnityEngine;
+﻿using Audio;
 using DG.Tweening;
-using Audio;
+using UnityEngine;
 
 namespace Room
 {
@@ -27,33 +27,12 @@ namespace Room
             Idle,
             FlyingToCenter,
             Inspecting,
-            FlyingAway
+            FlyingAway,
         }
-
-        public ItemState CurrentState { get; private set; } = ItemState.Idle;
 
         public static FindableItem CurrentInspectedItem { get; private set; }
 
-        private void Awake()
-        {
-            _voiceover = GetComponent<Voiceover>();
-            _collider = GetComponent<Collider>();
-            _rb = GetComponent<Rigidbody>();
-
-            _worldScale = transform.lossyScale;
-        }
-
-        private void Update()
-        {
-            if (CurrentState == ItemState.Inspecting)
-            {
-                float mouseX = Input.GetAxis("Mouse X");
-                float mouseY = Input.GetAxis("Mouse Y");
-
-                transform.Rotate(_roomCamera.transform.up, -mouseX * InspectRotationSensitivity, Space.World);
-                transform.Rotate(_roomCamera.transform.right, mouseY * InspectRotationSensitivity, Space.World);
-            }
-        }
+        public ItemState CurrentState { get; private set; } = ItemState.Idle;
 
         public void Setup(RoomSearchManager manager, Camera roomCamera)
         {
@@ -141,6 +120,27 @@ namespace Room
                 _manager.OnItemDestroyed(this);
                 Destroy(gameObject);
             });
+        }
+
+        private void Awake()
+        {
+            _voiceover = GetComponent<Voiceover>();
+            _collider = GetComponent<Collider>();
+            _rb = GetComponent<Rigidbody>();
+
+            _worldScale = transform.lossyScale;
+        }
+
+        private void Update()
+        {
+            if (CurrentState == ItemState.Inspecting)
+            {
+                float mouseX = Input.GetAxis("Mouse X");
+                float mouseY = Input.GetAxis("Mouse Y");
+
+                transform.Rotate(_roomCamera.transform.up, -mouseX * InspectRotationSensitivity, Space.World);
+                transform.Rotate(_roomCamera.transform.right, mouseY * InspectRotationSensitivity, Space.World);
+            }
         }
     }
 }

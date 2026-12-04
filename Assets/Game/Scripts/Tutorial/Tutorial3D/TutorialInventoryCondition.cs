@@ -16,6 +16,7 @@ namespace Tutorial.Tutorial3D
         }
 
         public bool IsComplete => _backpack != null && _backpack.GetAmount(_lootType) >= _amount;
+
         public void Dispose()
         {
         }

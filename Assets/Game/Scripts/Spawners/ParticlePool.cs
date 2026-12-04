@@ -14,9 +14,14 @@ namespace Spawners
             _prefab = prefab;
             _parent = parent;
 
-            _pool = new ObjectPool<ParticleSystem>(createFunc: CreateInstance, actionOnGet: OnGet,
-                actionOnRelease: OnRelease, actionOnDestroy: OnDestroyInstance, collectionCheck: true,
-                defaultCapacity: initialSize, maxSize: maxSize);
+            _pool = new ObjectPool<ParticleSystem>(
+                createFunc: CreateInstance,
+                actionOnGet: OnGet,
+                actionOnRelease: OnRelease,
+                actionOnDestroy: OnDestroyInstance,
+                collectionCheck: true,
+                defaultCapacity: initialSize,
+                maxSize: maxSize);
         }
 
         public ParticleSystem Get()

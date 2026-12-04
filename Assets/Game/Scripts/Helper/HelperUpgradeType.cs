@@ -4,6 +4,6 @@ namespace Helper
     {
         Speed,
         Backpack,
-        Damage
+        Damage,
     }
 }

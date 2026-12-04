@@ -1,8 +1,8 @@
+using System.Collections;
 using Controller;
 using GameResources;
 using Loot;
 using Player.Toolkit;
-using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -13,18 +13,26 @@ namespace Player
     {
         private const float DirectionThresholdSquared = 0.0001f;
         private const float CancelDelaySeconds = 0.05f;
-        private readonly WaitForSeconds _cancelDelay = new(CancelDelaySeconds);
         private const float RayHeight = 0.5f;
+        private readonly WaitForSeconds _cancelDelay = new(CancelDelaySeconds);
 
-        private static readonly int s_harvestParameter = Animator.StringToHash("Harvest");
-        private static readonly int s_isPickaxeParameter = Animator.StringToHash("IsPickaxe");
+        private static readonly int HarvestParameter = Animator.StringToHash("Harvest");
+        private static readonly int IsPickaxeParameter = Animator.StringToHash("IsPickaxe");
 
-        [SerializeField, Min(0.1f)] private float _detectRange = 2f;
-        [SerializeField, Range(1f, 120f)] private float _detectHalfAngle = 60f;
+        [SerializeField]
+        [Min(0.1f)]
+        private float _detectRange = 2f;
+        [SerializeField]
+        [Range(1f, 120f)]
+        private float _detectHalfAngle = 60f;
         [SerializeField] private LayerMask _resourceLayerMask;
-        [SerializeField, Min(1)] private int _damagePerHit = 1;
+        [SerializeField]
+        [Min(1)]
+        private int _damagePerHit = 1;
         [SerializeField] private bool _logHarvestIssues = true;
-        [SerializeField, Min(0.01f)] private float _hitWindowDuration = 0.15f;
+        [SerializeField]
+        [Min(0.01f)]
+        private float _hitWindowDuration = 0.15f;
         [SerializeField] private bool _requiresAxe = true;
         [SerializeField] private string _axeRequiredSceneName = "Level01";
 
@@ -39,6 +47,74 @@ namespace Player
         private bool _isHitWindowOpen;
         private bool _hasHitThisWindow;
         private WaitForSeconds _hitWindowDurationWait;
+
+        public void EquipAxe()
+        {
+            if (_hasAxe)
+            {
+                return;
+            }
+
+            _toolSelector.ShowFor(LootType.Wood);
+
+            _hasAxe = true;
+        }
+
+        public void AnimationHit()
+        {
+            if (!_isHarvesting || _mover.IsMoving)
+            {
+                return;
+            }
+
+            if (!IsCurrentResourceValid())
+            {
+                StopHarvesting();
+                return;
+            }
+
+            CloseHitWindow();
+
+            if (_toolSelector == null || !_toolSelector.SetHitWindow(true))
+            {
+                LogHarvestIssue("Could not open tool hit window: selected tool or its hitbox is missing.", this);
+                return;
+            }
+
+            _isHitWindowOpen = true;
+            _hasHitThisWindow = false;
+            _hitWindowCoroutine = StartCoroutine(CloseHitWindowAfterDelay());
+        }
+
+        public void HitAndCancel()
+        {
+            if (!_isHarvesting)
+            {
+                return;
+            }
+
+            AnimationHit();
+
+            if (_cancelAfterHitCoroutine != null)
+            {
+                StopCoroutine(_cancelAfterHitCoroutine);
+            }
+
+            _cancelAfterHitCoroutine = StartCoroutine(CancelAfterOneFrame());
+        }
+
+        public void TryApplyToolDamage(ToolDamageHitbox hitbox, Resource resource)
+        {
+            if (!_isHarvesting || !_isHitWindowOpen || _hasHitThisWindow || _mover == null || _mover.IsMoving ||
+                hitbox == null || _toolSelector == null || !_toolSelector.IsSelected(hitbox) || resource == null ||
+                resource != _currentResource || !resource.IsAvailable)
+            {
+                return;
+            }
+
+            _hasHitThisWindow = true;
+            resource.TakeDamage(_damagePerHit);
+        }
 
         private void Awake()
         {
@@ -125,74 +201,6 @@ namespace Player
             Gizmos.DrawRay(GetRayOrigin(), transform.forward * _detectRange);
         }
 
-        public void EquipAxe()
-        {
-            if (_hasAxe)
-            {
-                return;
-            }
-
-            _toolSelector.ShowFor(LootType.Wood);
-
-            _hasAxe = true;
-        }
-
-        public void AnimationHit()
-        {
-            if (!_isHarvesting || _mover.IsMoving)
-            {
-                return;
-            }
-
-            if (!IsCurrentResourceValid())
-            {
-                StopHarvesting();
-                return;
-            }
-
-            CloseHitWindow();
-
-            if (_toolSelector == null || !_toolSelector.SetHitWindow(true))
-            {
-                LogHarvestIssue("Could not open tool hit window: selected tool or its hitbox is missing.", this);
-                return;
-            }
-
-            _isHitWindowOpen = true;
-            _hasHitThisWindow = false;
-            _hitWindowCoroutine = StartCoroutine(CloseHitWindowAfterDelay());
-        }
-
-        public void HitAndCancel()
-        {
-            if (!_isHarvesting)
-            {
-                return;
-            }
-
-            AnimationHit();
-
-            if (_cancelAfterHitCoroutine != null)
-            {
-                StopCoroutine(_cancelAfterHitCoroutine);
-            }
-
-            _cancelAfterHitCoroutine = StartCoroutine(CancelAfterOneFrame());
-        }
-
-        public void TryApplyToolDamage(ToolDamageHitbox hitbox, Resource resource)
-        {
-            if (!_isHarvesting || !_isHitWindowOpen || _hasHitThisWindow || _mover == null || _mover.IsMoving ||
-                hitbox == null || _toolSelector == null || !_toolSelector.IsSelected(hitbox) || resource == null ||
-                resource != _currentResource || !resource.IsAvailable)
-            {
-                return;
-            }
-
-            _hasHitThisWindow = true;
-            resource.TakeDamage(_damagePerHit);
-        }
-
         private IEnumerator CancelAfterOneFrame()
         {
             yield return _cancelDelay;
@@ -231,13 +239,13 @@ namespace Player
             if (resource.LootType is LootType.Wood or LootType.Bamboo or LootType.Birch or LootType.Palm
                 or LootType.Spruce)
             {
-                _animator.SetBool(s_harvestParameter, true);
+                _animator.SetBool(HarvestParameter, true);
             }
 
             if (resource.LootType is LootType.Stone or LootType.Iron or LootType.Amber or LootType.Crystal
                 or LootType.Gold)
             {
-                _animator.SetBool(s_isPickaxeParameter, true);
+                _animator.SetBool(IsPickaxeParameter, true);
             }
         }
 
@@ -301,8 +309,8 @@ namespace Player
 
             if (_animator != null)
             {
-                _animator.SetBool(s_harvestParameter, false);
-                _animator.SetBool(s_isPickaxeParameter, false);
+                _animator.SetBool(HarvestParameter, false);
+                _animator.SetBool(IsPickaxeParameter, false);
             }
         }
 
@@ -340,7 +348,10 @@ namespace Player
             float bestDot = minDot;
             Resource best = null;
 
-            Collider[] hits = Physics.OverlapSphere(origin, _detectRange, _resourceLayerMask,
+            Collider[] hits = Physics.OverlapSphere(
+                origin,
+                _detectRange,
+                _resourceLayerMask,
                 QueryTriggerInteraction.Collide);
 
             foreach (Collider hit in hits)
@@ -377,7 +388,7 @@ namespace Player
 
         private Vector3 GetRayOrigin()
         {
-            return transform.position + Vector3.up * RayHeight;
+            return transform.position + (Vector3.up * RayHeight);
         }
 
         private void LogHarvestIssue(string message, UnityEngine.Object context)

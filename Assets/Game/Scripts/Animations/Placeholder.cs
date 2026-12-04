@@ -1,5 +1,5 @@
-﻿using UnityEngine;
-using DG.Tweening;
+﻿using DG.Tweening;
+using UnityEngine;
 
 namespace Animations
 {
@@ -25,17 +25,6 @@ namespace Animations
         private Tween _currentTween;
         private SpriteRenderer _spriteRenderer;
         private SpriteRenderer _zoneRenderer;
-
-        private void Awake()
-        {
-            EnsureInitialized();
-            UpdateBar(0f);
-        }
-
-        private void OnDestroy()
-        {
-            KillTween();
-        }
 
         public void SetProgress(float current, float max)
         {
@@ -64,6 +53,17 @@ namespace Animations
             float targetValue = Mathf.Clamp(baseValue + amount, 0f, _maxValue);
 
             AnimateToValue(targetValue, duration);
+        }
+
+        private void Awake()
+        {
+            EnsureInitialized();
+            UpdateBar(0f);
+        }
+
+        private void OnDestroy()
+        {
+            KillTween();
         }
 
         private void AnimateToValue(float targetValue, float duration)

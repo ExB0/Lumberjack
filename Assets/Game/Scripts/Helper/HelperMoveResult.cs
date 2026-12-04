@@ -9,6 +9,6 @@ namespace Helper
         Stuck,
         TimedOut,
         Interrupted,
-        Busy
+        Busy,
     }
 }

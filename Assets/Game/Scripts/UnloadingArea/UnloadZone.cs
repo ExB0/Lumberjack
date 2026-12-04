@@ -1,11 +1,11 @@
+using System;
+using System.Collections.Generic;
 using Animations;
 using Audio;
 using Buildings;
 using DG.Tweening;
 using Environment;
 using Player;
-using System;
-using System.Collections.Generic;
 using UI;
 using UnityEngine;
 using UnloadingArea.Trading;
@@ -35,6 +35,7 @@ namespace UnloadingArea
         private SoundEffecter _finalSoundEffect;
 
         public event Action<Trader> Loaded;
+
         public event Action<GameObject> Built;
 
         public GameObject BuiltStructure { get; private set; }
@@ -45,11 +46,39 @@ namespace UnloadingArea
 
         public string ObjectiveId => _objectiveId;
 
+        public void SetSoundEffects(SoundEffecter finalSoundEffect)
+        {
+            _finalSoundEffect = finalSoundEffect;
+        }
+
+        public Quaternion GetBuildingRotation()
+        {
+            Vector3 right = Vector3.ProjectOnPlane(transform.right, Vector3.up);
+            return right.sqrMagnitude > RightVectorThresholdSquared
+                ? Quaternion.LookRotation(Vector3.Cross(right.normalized, Vector3.up), Vector3.up)
+                : Quaternion.identity;
+        }
+
         protected override void OnDisable()
         {
             StopUnloading();
 
             base.OnDisable();
+        }
+
+        protected override void OnAccepted(LootRequirementBase requirement, int amount, PlayerWallet wallet)
+        {
+            if (requirement is not UnloadRequirement unloadRequirement)
+            {
+                return;
+            }
+
+            unloadRequirement.AddUnloaded(amount);
+
+            if (_view != null)
+            {
+                _view.OnItemUnloaded(amount, Duration);
+            }
         }
 
         private void Awake()
@@ -83,19 +112,6 @@ namespace UnloadingArea
             }
 
             StopUnloading();
-        }
-
-        public void SetSoundEffects(SoundEffecter finalSoundEffect)
-        {
-            _finalSoundEffect = finalSoundEffect;
-        }
-
-        public Quaternion GetBuildingRotation()
-        {
-            Vector3 right = Vector3.ProjectOnPlane(transform.right, Vector3.up);
-            return right.sqrMagnitude > RightVectorThresholdSquared
-                ? Quaternion.LookRotation(Vector3.Cross(right.normalized, Vector3.up), Vector3.up)
-                : Quaternion.identity;
         }
 
         private void TryStartUnloading(Collider other)
@@ -327,21 +343,6 @@ namespace UnloadingArea
         private bool IsCollectorLayer(int layer)
         {
             return (_collectorLayer.value & (1 << layer)) != 0;
-        }
-
-        protected override void OnAccepted(LootRequirementBase requirement, int amount, PlayerWallet wallet)
-        {
-            if (requirement is not UnloadRequirement unloadRequirement)
-            {
-                return;
-            }
-
-            unloadRequirement.AddUnloaded(amount);
-
-            if (_view != null)
-            {
-                _view.OnItemUnloaded(amount, Duration);
-            }
         }
 
         private void OnTransferCompleted(bool success)

@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using UnityEngine;
 using Levels;
 using Player;
+using UnityEngine;
 
 namespace Helper
 {
@@ -12,25 +12,45 @@ namespace Helper
         private const float MinimumBaseSpeed = 0.1f;
         private const float MinimumSpeedPerLevel = 0.01f;
 
+        private readonly int[] _levels = new int[UpgradeCategoryCount];
+        private readonly HashSet<Helper> _helpers = new();
+
         [Header("Scene")]
         [SerializeField] private PlayerWallet _wallet;
         [SerializeField] private LevelCompletionTracker _levelTracker;
         [Header("Initial stats")]
-        [SerializeField, Min(0.1f)] private float _baseSpeed = 3.5f;
-        [SerializeField, Min(1)] private int _baseCapacity = 10;
-        [SerializeField, Min(1)] private int _baseDamage = 1;
+        [SerializeField]
+        [Min(0.1f)]
+        private float _baseSpeed = 3.5f;
+        [SerializeField]
+        [Min(1)]
+        private int _baseCapacity = 10;
+        [SerializeField]
+        [Min(1)]
+        private int _baseDamage = 1;
         [Header("Increase per level")]
-        [SerializeField, Min(0.01f)] private float _speedPerLevel = 0.5f;
-        [SerializeField, Min(1)] private int _capacityPerLevel = 1;
-        [SerializeField, Min(1)] private int _damagePerLevel = 1;
+        [SerializeField]
+        [Min(0.01f)]
+        private float _speedPerLevel = 0.5f;
+        [SerializeField]
+        [Min(1)]
+        private int _capacityPerLevel = 1;
+        [SerializeField]
+        [Min(1)]
+        private int _damagePerLevel = 1;
         [Header("First upgrade price")]
-        [SerializeField, Min(1)] private int _speedPrice = 50;
-        [SerializeField, Min(1)] private int _backpackPrice = 75;
-        [SerializeField, Min(1)] private int _damagePrice = 100;
-        [SerializeField, Min(1)] private int _maximumLevel = 10;
-
-        private readonly int[] _levels = new int[UpgradeCategoryCount];
-        private readonly HashSet<Helper> _helpers = new();
+        [SerializeField]
+        [Min(1)]
+        private int _speedPrice = 50;
+        [SerializeField]
+        [Min(1)]
+        private int _backpackPrice = 75;
+        [SerializeField]
+        [Min(1)]
+        private int _damagePrice = 100;
+        [SerializeField]
+        [Min(1)]
+        private int _maximumLevel = 10;
 
         private bool _isBuying;
 
@@ -40,48 +60,12 @@ namespace Helper
 
         public int MaximumLevel => Mathf.Max(1, _maximumLevel);
 
-        public float Speed => Mathf.Max(MinimumBaseSpeed, _baseSpeed) + GetLevel(HelperUpgradeType.Speed) *
-            Mathf.Max(MinimumSpeedPerLevel, _speedPerLevel);
+        public float Speed => Mathf.Max(MinimumBaseSpeed, _baseSpeed) + (GetLevel(HelperUpgradeType.Speed) *
+            Mathf.Max(MinimumSpeedPerLevel, _speedPerLevel));
 
         public int Capacity => CalculateIntStat(_baseCapacity, _capacityPerLevel, GetLevel(HelperUpgradeType.Backpack));
 
         public int Damage => CalculateIntStat(_baseDamage, _damagePerLevel, GetLevel(HelperUpgradeType.Damage));
-
-        private void OnEnable()
-        {
-            if (_wallet != null)
-            {
-                _wallet.MoneyChanged += OnMoneyChanged;
-            }
-
-            if (_levelTracker != null)
-            {
-                _levelTracker.Completed += OnLevelCompleted;
-            }
-        }
-
-        private void Start()
-        {
-            if (!IsConfigured)
-            {
-                Debug.LogError("HelperUpgrades: assign Wallet and Level Tracker.", this);
-            }
-
-            Changed?.Invoke();
-        }
-
-        private void OnDisable()
-        {
-            if (_wallet != null)
-            {
-                _wallet.MoneyChanged -= OnMoneyChanged;
-            }
-
-            if (_levelTracker != null)
-            {
-                _levelTracker.Completed -= OnLevelCompleted;
-            }
-        }
 
         public void Register(Helper helper)
         {
@@ -155,7 +139,8 @@ namespace Helper
                     ApplyTo(helper);
                 }
 
-                int lowestSkillLevel = Mathf.Min(GetLevel(HelperUpgradeType.Speed),
+                int lowestSkillLevel = Mathf.Min(
+                    GetLevel(HelperUpgradeType.Speed),
                     Mathf.Min(GetLevel(HelperUpgradeType.Backpack), GetLevel(HelperUpgradeType.Damage))) + 1;
                 _levelTracker.NotifyHelperUpgraded(GetLevel(type) + 1, lowestSkillLevel);
                 return true;
@@ -164,6 +149,54 @@ namespace Helper
             {
                 _isBuying = false;
                 Changed?.Invoke();
+            }
+        }
+
+        private static bool IsValidType(HelperUpgradeType type)
+        {
+            return type >= HelperUpgradeType.Speed && type <= HelperUpgradeType.Damage;
+        }
+
+        private static int CalculateIntStat(int initial, int increase, int level)
+        {
+            long result = (long)Mathf.Max(1, initial) + ((long)Mathf.Max(1, increase) * level);
+
+            return (int)Math.Min(result, int.MaxValue);
+        }
+
+        private void OnEnable()
+        {
+            if (_wallet != null)
+            {
+                _wallet.MoneyChanged += OnMoneyChanged;
+            }
+
+            if (_levelTracker != null)
+            {
+                _levelTracker.Completed += OnLevelCompleted;
+            }
+        }
+
+        private void Start()
+        {
+            if (!IsConfigured)
+            {
+                Debug.LogError("HelperUpgrades: assign Wallet and Level Tracker.", this);
+            }
+
+            Changed?.Invoke();
+        }
+
+        private void OnDisable()
+        {
+            if (_wallet != null)
+            {
+                _wallet.MoneyChanged -= OnMoneyChanged;
+            }
+
+            if (_levelTracker != null)
+            {
+                _levelTracker.Completed -= OnLevelCompleted;
             }
         }
 
@@ -183,18 +216,6 @@ namespace Helper
             }
 
             return false;
-        }
-
-        private static bool IsValidType(HelperUpgradeType type)
-        {
-            return type >= HelperUpgradeType.Speed && type <= HelperUpgradeType.Damage;
-        }
-
-        private static int CalculateIntStat(int initial, int increase, int level)
-        {
-            long result = (long)Mathf.Max(1, initial) + (long)Mathf.Max(1, increase) * level;
-
-            return (int)Math.Min(result, int.MaxValue);
         }
 
         private void OnMoneyChanged(int amount)

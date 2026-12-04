@@ -1,7 +1,7 @@
 using System;
 using System.Collections;
-using UnityEngine;
 using DG.Tweening;
+using UnityEngine;
 
 namespace Player.Toolkit
 {
@@ -10,11 +10,11 @@ namespace Player.Toolkit
         private const int DegreesPerTurn = 360;
 
         [Header("Настройки полета")]
-        public float flyDuration = 0.8f;
-        public float spinSpeed = 720f;
-        public Ease flyEase = Ease.InQuad;
+        [SerializeField] private float _flyDuration = 0.8f;
+        [SerializeField] private float _spinSpeed = 720f;
+        [SerializeField] private Ease _flyEase = Ease.InQuad;
         [Header("Эффекты")]
-        public GameObject hitParticles;
+        [SerializeField] private GameObject _hitParticles;
 
         private Transform _target;
         private bool _isFlying = false;
@@ -31,7 +31,7 @@ namespace Player.Toolkit
             _onHitCallback = callbackOnHit;
             _isFlying = true;
 
-            float timeForOneSpin = 1f / (spinSpeed / DegreesPerTurn);
+            float timeForOneSpin = 1f / (_spinSpeed / DegreesPerTurn);
             transform.DORotate(new Vector3(0, 0, DegreesPerTurn), timeForOneSpin, RotateMode.FastBeyond360)
                 .SetLoops(-1, LoopType.Restart).SetEase(Ease.Linear);
 
@@ -43,7 +43,7 @@ namespace Player.Toolkit
             float elapsedTime = 0f;
             Vector3 startPos = transform.position;
 
-            while (elapsedTime < flyDuration)
+            while (elapsedTime < _flyDuration)
             {
                 if (_target == null)
                 {
@@ -51,7 +51,7 @@ namespace Player.Toolkit
                 }
 
                 elapsedTime += Time.deltaTime;
-                float progress = DOVirtual.EasedValue(0f, 1f, elapsedTime / flyDuration, flyEase);
+                float progress = DOVirtual.EasedValue(0f, 1f, elapsedTime / _flyDuration, _flyEase);
 
                 transform.position = Vector3.Lerp(startPos, _target.position, progress);
                 yield return null;
@@ -65,9 +65,9 @@ namespace Player.Toolkit
             _isFlying = false;
             transform.DOKill();
 
-            if (hitParticles != null)
+            if (_hitParticles != null)
             {
-                Instantiate(hitParticles, transform.position, Quaternion.identity);
+                Instantiate(_hitParticles, transform.position, Quaternion.identity);
             }
 
             _onHitCallback?.Invoke();

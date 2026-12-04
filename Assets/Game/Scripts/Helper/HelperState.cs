@@ -10,6 +10,6 @@ namespace Helper
         Returning,
         Delivering,
         Waiting,
-        Stopped
+        Stopped,
     }
 }

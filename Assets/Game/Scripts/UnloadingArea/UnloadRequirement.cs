@@ -1,5 +1,5 @@
-using Loot;
 using System;
+using Loot;
 using UnityEngine;
 
 namespace UnloadingArea
@@ -9,7 +9,8 @@ namespace UnloadingArea
     {
         [SerializeField] private int _requiredAmount = 10;
 
-        public UnloadRequirement(LootType targetLootType, int amountToTake) : base()
+        public UnloadRequirement(LootType targetLootType, int amountToTake)
+            : base()
         {
             LootType = targetLootType;
             _requiredAmount = amountToTake;

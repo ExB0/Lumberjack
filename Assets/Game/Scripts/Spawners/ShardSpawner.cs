@@ -8,30 +8,33 @@ namespace Spawners
         private const float LaunchDirectionThresholdSquared = 0.001f;
         private const int MinimumPoolSize = 1;
 
-        [SerializeField] private Shard[] _prefabs;
-        [SerializeField, Min(1)] private int _minShardCount = 3;
-        [SerializeField, Min(1)] private int _maxShardCount = 6;
-        [SerializeField, Min(0f)] private float _horizontalSpeed = 3f;
-        [SerializeField, Min(0f)] private float _upwardSpeed = 3f;
-        [SerializeField, Min(0f)] private float _randomSpeed = 1f;
-        [SerializeField, Min(0f)] private float _lifetime = 3f;
-        [SerializeField, Min(MinimumPoolSize)] private int _initialSizePerPrefab = 4;
-        [SerializeField, Min(MinimumPoolSize)] private int _maxSizePerPrefab = 16;
-
         private readonly List<ShardPool> _pools = new();
 
-        private void Awake()
-        {
-            if (!InitializePools())
-            {
-                enabled = false;
-            }
-        }
-
-        private void OnDestroy()
-        {
-            ClearPools();
-        }
+        [SerializeField] private Shard[] _prefabs;
+        [SerializeField]
+        [Min(1)]
+        private int _minShardCount = 3;
+        [SerializeField]
+        [Min(1)]
+        private int _maxShardCount = 6;
+        [SerializeField]
+        [Min(0f)]
+        private float _horizontalSpeed = 3f;
+        [SerializeField]
+        [Min(0f)]
+        private float _upwardSpeed = 3f;
+        [SerializeField]
+        [Min(0f)]
+        private float _randomSpeed = 1f;
+        [SerializeField]
+        [Min(0f)]
+        private float _lifetime = 3f;
+        [SerializeField]
+        [Min(MinimumPoolSize)]
+        private int _initialSizePerPrefab = 4;
+        [SerializeField]
+        [Min(MinimumPoolSize)]
+        private int _maxSizePerPrefab = 16;
 
         public void Play(Vector3 position)
         {
@@ -47,6 +50,19 @@ namespace Spawners
             {
                 SpawnShard(position, sourceColliders);
             }
+        }
+
+        private void Awake()
+        {
+            if (!InitializePools())
+            {
+                enabled = false;
+            }
+        }
+
+        private void OnDestroy()
+        {
+            ClearPools();
         }
 
         private bool InitializePools()
@@ -114,7 +130,11 @@ namespace Spawners
 
             shard.transform.SetPositionAndRotation(position, Random.rotation);
 
-            shard.Launch(GetLaunchVelocity(), _lifetime, sourceColliders, returnedShard =>
+            shard.Launch(
+                GetLaunchVelocity(),
+                _lifetime,
+                sourceColliders,
+                returnedShard =>
                 ReturnShard(pool, returnedShard));
         }
 
@@ -135,9 +155,11 @@ namespace Spawners
             }
 
             Vector3 direction = new Vector3(randomDirection.x, 0f, randomDirection.y).normalized;
-            Vector3 velocity = direction * _horizontalSpeed + Vector3.up * _upwardSpeed;
+            Vector3 velocity = (direction * _horizontalSpeed) + (Vector3.up * _upwardSpeed);
 
-            velocity += new Vector3(Random.Range(-_randomSpeed, _randomSpeed), Random.Range(0f, _randomSpeed),
+            velocity += new Vector3(
+                Random.Range(-_randomSpeed, _randomSpeed),
+                Random.Range(0f, _randomSpeed),
                 Random.Range(-_randomSpeed, _randomSpeed));
 
             return velocity;

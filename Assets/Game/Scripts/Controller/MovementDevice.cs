@@ -6,13 +6,9 @@ namespace Controller
     public static class MovementDevice
     {
 #if UNITY_EDITOR
-        public static bool? EditorTouchOverride;
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetOverride() => EditorTouchOverride = null;
+        public static bool? EditorTouchOverride { get; set; }
 #endif
-#if UNITY_WEBGL && !UNITY_EDITOR
-        [DllImport("__Internal")] private static extern int LumberjackIsTouchDevice();
-#endif
+
         public static bool UseTouch
         {
             get
@@ -34,5 +30,14 @@ namespace Controller
 #endif
             }
         }
+
+#if UNITY_EDITOR
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetOverride() => EditorTouchOverride = null;
+#endif
+
+#if UNITY_WEBGL && !UNITY_EDITOR
+        [DllImport("__Internal")] private static extern int LumberjackIsTouchDevice();
+#endif
     }
 }

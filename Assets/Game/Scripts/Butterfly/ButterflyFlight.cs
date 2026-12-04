@@ -33,10 +33,29 @@ namespace Butterfly
         private Vector3 _previousPosition;
         private bool _initialized;
 
+        private static float RandomAngle()
+        {
+            return Random.Range(0f, Mathf.PI * Max);
+        }
+
+        private static bool TryGetFacingDirection(Vector3 delta, out Vector3 facing)
+        {
+            if (delta.sqrMagnitude < MinimumFacingDirectionSquared)
+            {
+                facing = Vector3.zero;
+                return false;
+            }
+
+            facing = delta.normalized;
+            return true;
+        }
+
         private void Start()
         {
             if (_zoneCenter == null)
+            {
                 _zoneCenter = transform;
+            }
 
             InitializeRandomState();
             _previousPosition = transform.position;
@@ -46,7 +65,9 @@ namespace Butterfly
         private void Update()
         {
             if (!_initialized)
+            {
                 return;
+            }
 
             MoveButterfly();
             RotateButterfly();
@@ -55,7 +76,9 @@ namespace Butterfly
         private void OnDrawGizmosSelected()
         {
             if (_zoneCenter == null)
+            {
                 return;
+            }
 
             Gizmos.color = Color.yellow;
             Gizmos.DrawWireSphere(_zoneCenter.position, _flightRadius);
@@ -68,19 +91,16 @@ namespace Butterfly
             _noiseOffset = Random.Range(0f, NoiseSeedRange);
         }
 
-        private static float RandomAngle()
-        {
-            return Random.Range(0f, Mathf.PI * Max);
-        }
-
         private void MoveButterfly()
         {
             AdvancePhase();
 
             float currentRadius = CalculateCurrentRadius();
 
-            Vector3 offset = new(Mathf.Cos(_phase) * currentRadius + CalculateHorizontalDriftX(), CalculateHeight(),
-                Mathf.Sin(_phase) * currentRadius + CalculateHorizontalDriftZ());
+            Vector3 offset = new(
+                (Mathf.Cos(_phase) * currentRadius) + CalculateHorizontalDriftX(),
+                CalculateHeight(),
+                (Mathf.Sin(_phase) * currentRadius) + CalculateHorizontalDriftZ());
 
             transform.position = _zoneCenter.position + offset;
         }
@@ -119,7 +139,7 @@ namespace Butterfly
         {
             float amplitude = Mathf.Min(_floatAmplitude, _flightRadius * MaximumFloatRadiusFraction);
 
-            return Mathf.Sin(_phase * _verticalLoops + _verticalOffset) * amplitude;
+            return Mathf.Sin((_phase * _verticalLoops) + _verticalOffset) * amplitude;
         }
 
         private float CalculateVerticalBob()
@@ -133,7 +153,9 @@ namespace Butterfly
             _previousPosition = transform.position;
 
             if (!TryGetFacingDirection(delta, out Vector3 facing))
+            {
                 return;
+            }
 
             Quaternion targetRotation = Quaternion.LookRotation(facing, Vector3.up)
                 * Quaternion.Euler(_modelForwardOffset);
@@ -142,26 +164,14 @@ namespace Butterfly
             transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, t);
         }
 
-        private static bool TryGetFacingDirection(Vector3 delta, out Vector3 facing)
-        {
-            if (delta.sqrMagnitude < MinimumFacingDirectionSquared)
-            {
-                facing = Vector3.zero;
-                return false;
-            }
-
-            facing = delta.normalized;
-            return true;
-        }
-
         private float SinWave(float frequency, float phaseOffset, float amplitudeFraction)
         {
-            return Mathf.Sin(_phase * frequency + phaseOffset) * _flightRadius * amplitudeFraction;
+            return Mathf.Sin((_phase * frequency) + phaseOffset) * _flightRadius * amplitudeFraction;
         }
 
         private float CosWave(float frequency, float phaseOffset, float amplitudeFraction)
         {
-            return Mathf.Cos(_phase * frequency + phaseOffset) * _flightRadius * amplitudeFraction;
+            return Mathf.Cos((_phase * frequency) + phaseOffset) * _flightRadius * amplitudeFraction;
         }
     }
 }

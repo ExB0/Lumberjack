@@ -1,14 +1,14 @@
-using Cysharp.Threading.Tasks;
-using Loot;
-using Player;
 using System;
 using System.Collections.Generic;
 using System.Threading;
+using Cysharp.Threading.Tasks;
+using GameResources;
+using Loot;
+using Player;
+using Player.Toolkit;
 using UnityEngine;
 using UnityEngine.AI;
 using UnloadingArea.Trading;
-using GameResources;
-using Player.Toolkit;
 
 namespace Helper
 {
@@ -19,19 +19,29 @@ namespace Helper
         private const float ExcludedResetInterval = 10f;
         private const float MinimumRetryDelay = 0.1f;
 
-        private static readonly int s_runParameter = Animator.StringToHash("Run");
-        private static readonly int s_harvestParameter = Animator.StringToHash("Harvest");
-        private static readonly int s_isPickaxeParameter = Animator.StringToHash("IsPickaxe");
+        private static readonly int RunParameter = Animator.StringToHash("Run");
+        private static readonly int HarvestParameter = Animator.StringToHash("Harvest");
+        private static readonly int IsPickaxeParameter = Animator.StringToHash("IsPickaxe");
+
+        private readonly HashSet<Resource> _excludedResources = new();
 
         [SerializeField] private Collector _collector;
         [SerializeField] private Animator _animator;
-        [SerializeField, Min(1)] private int _damagePerHit = 1;
-        [SerializeField, Min(0.05f)] private float _approachDistance = 0.2f;
-        [SerializeField, Min(1f)] private float _missingHitTimeout = 5f;
-        [SerializeField, Min(0.1f)] private float _harvestRange = 2f;
-        [SerializeField, Min(MinimumRetryDelay)] private float _retryDelay = 0.2f;
-
-        private readonly HashSet<Resource> _excludedResources = new();
+        [SerializeField]
+        [Min(1)]
+        private int _damagePerHit = 1;
+        [SerializeField]
+        [Min(0.05f)]
+        private float _approachDistance = 0.2f;
+        [SerializeField]
+        [Min(1f)]
+        private float _missingHitTimeout = 5f;
+        [SerializeField]
+        [Min(0.1f)]
+        private float _harvestRange = 2f;
+        [SerializeField]
+        [Min(MinimumRetryDelay)]
+        private float _retryDelay = 0.2f;
 
         private HelperMovement _movement;
         private ResourceRegistry _registry;
@@ -51,18 +61,6 @@ namespace Helper
 
         public Collector Collector => _collector;
 
-        private void Awake()
-        {
-            _movement = GetComponent<HelperMovement>();
-
-            InitializeToolSelector();
-        }
-
-        private void OnDisable()
-        {
-            StopWork();
-        }
-
         public bool Initialize(ResourceRegistry registry, Trader trader, PlayerWallet wallet, LootType lootType)
         {
             if (_toolSelector == null)
@@ -80,8 +78,15 @@ namespace Helper
             _registry = registry;
             _trader = trader;
             _harvest = new HelperHarvest(GetComponent<NavMeshAgent>(), _toolSelector, SetState);
-            _hauling = new HelperHauling(_movement, _collector, trader, wallet, lootType,
-                _approachDistance, SetState, RetryAsync);
+            _hauling = new HelperHauling(
+                _movement,
+                _collector,
+                trader,
+                wallet,
+                lootType,
+                _approachDistance,
+                SetState,
+                RetryAsync);
             _lootType = lootType;
 
             GetComponentInChildren<HelperCloakPrint>(true)?.Show(lootType);
@@ -153,6 +158,18 @@ namespace Helper
             }
         }
 
+        private void Awake()
+        {
+            _movement = GetComponent<HelperMovement>();
+
+            InitializeToolSelector();
+        }
+
+        private void OnDisable()
+        {
+            StopWork();
+        }
+
         private void InitializeToolSelector()
         {
             HelperToolHolder holder = GetComponentInChildren<HelperToolHolder>(true);
@@ -198,7 +215,11 @@ namespace Helper
                     ResetExcludedResourcesIfNeeded();
 
                     bool resourceFound = _registry.TryReserveNearest(
-                        _lootType, transform.position, this, _excludedResources, out _targetResource);
+                        _lootType,
+                        transform.position,
+                        this,
+                        _excludedResources,
+                        out _targetResource);
 
                     if (!resourceFound)
                     {
@@ -273,7 +294,10 @@ namespace Helper
             SetState(HelperState.Moving);
 
             HelperMoveResult moveResult = await _movement.MoveToAsync(
-                _targetExtractionPoint, 0f, token, IsTargetResourceAvailable);
+                _targetExtractionPoint,
+                0f,
+                token,
+                IsTargetResourceAvailable);
 
             if (moveResult == HelperMoveResult.Arrived && IsTargetResourceAvailable())
             {
@@ -347,13 +371,14 @@ namespace Helper
             bool isMoving = state == HelperState.Moving || state == HelperState.Returning ||
                 state == HelperState.Collecting;
 
-            _animator.SetBool(s_runParameter, isMoving);
+            _animator.SetBool(RunParameter, isMoving);
 
             bool isHarvesting = state == HelperState.Harvesting;
 
-            _animator.SetBool(s_isPickaxeParameter,
+            _animator.SetBool(
+                IsPickaxeParameter,
                 isHarvesting && _toolSelector != null && _toolSelector.IsPickaxeSelected);
-            _animator.SetBool(s_harvestParameter, isHarvesting);
+            _animator.SetBool(HarvestParameter, isHarvesting);
         }
     }
 }

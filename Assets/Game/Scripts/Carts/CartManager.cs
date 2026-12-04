@@ -38,13 +38,17 @@ namespace Carts
         private void OnEnable()
         {
             if (_cart != null)
+            {
                 _cart.Emptied += OnCartEmptied;
+            }
         }
 
         private void OnDisable()
         {
             if (_cart != null)
+            {
                 _cart.Emptied -= OnCartEmptied;
+            }
 
             KillSequence();
         }
@@ -52,13 +56,17 @@ namespace Carts
         private void CaptureInitialCartPosition()
         {
             if (_cart != null)
+            {
                 _initialCartX = _cart.transform.position.x;
+            }
         }
 
         private void OnCartEmptied()
         {
             if (_isProcessing)
+            {
                 return;
+            }
 
             if (_cart == null || _unloadPoint == null)
             {
@@ -111,13 +119,17 @@ namespace Carts
         private void PlayVoiceover()
         {
             if (_voiceover != null)
+            {
                 _voiceover.Play();
+            }
         }
 
         private void StopVoiceover()
         {
             if (_voiceover != null)
+            {
                 _voiceover.Stop();
+            }
         }
 
         private void KillSequence()

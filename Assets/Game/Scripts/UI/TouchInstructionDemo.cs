@@ -17,9 +17,9 @@ namespace UI
         private const float InitialRippleAlpha = .4f;
         private const float FinalRippleScale = 1.25f;
         private const float RippleDuration = 1.4f;
-        private static readonly Vector2 s_fingerRestPosition = new(22, -32);
-        private static readonly Vector2 s_knobDragPosition = new(28, 24);
-        private static readonly Vector2 s_fingerDragPosition = new(50, -8);
+        private static readonly Vector2 FingerRestPosition = new(22, -32);
+        private static readonly Vector2 KnobDragPosition = new(28, 24);
+        private static readonly Vector2 FingerDragPosition = new(50, -8);
 
         [SerializeField] private RectTransform _knob;
         [SerializeField] private RectTransform _finger;
@@ -28,11 +28,16 @@ namespace UI
 
         private Sequence _demoSequence;
 
+        public void SetVisible(bool visible)
+        {
+            gameObject.SetActive(visible);
+        }
+
         private void OnEnable()
         {
             _demoSequence?.Kill();
             _knob.anchoredPosition = Vector2.zero;
-            _finger.anchoredPosition = s_fingerRestPosition;
+            _finger.anchoredPosition = FingerRestPosition;
             _finger.localScale = Vector3.one * InitialFingerScale;
             _ripple.localScale = Vector3.one * InitialRippleScale;
             _rippleGroup.alpha = InitialRippleAlpha;
@@ -40,18 +45,20 @@ namespace UI
             _demoSequence = DOTween.Sequence()
                 .Append(_finger.DOScale(Vector3.one, TouchDownDuration).SetEase(Ease.OutQuad))
                 .AppendInterval(BeforeDragDelay)
-                .Join(_knob.DOAnchorPos(s_knobDragPosition, DragDuration).SetEase(Ease.InOutSine))
-                .Join(_finger.DOAnchorPos(s_fingerDragPosition, DragDuration).SetEase(Ease.InOutSine))
+                .Join(_knob.DOAnchorPos(KnobDragPosition, DragDuration).SetEase(Ease.InOutSine))
+                .Join(_finger.DOAnchorPos(FingerDragPosition, DragDuration).SetEase(Ease.InOutSine))
                 .AppendInterval(HoldDuration)
                 .Append(_knob.DOAnchorPos(Vector2.zero, ReturnDuration).SetEase(Ease.OutSine))
-                .Join(_finger.DOAnchorPos(s_fingerRestPosition, ReturnDuration).SetEase(Ease.OutSine))
+                .Join(_finger.DOAnchorPos(FingerRestPosition, ReturnDuration).SetEase(Ease.OutSine))
                 .AppendInterval(RepeatDelay).SetLoops(-1, LoopType.Restart).SetUpdate(true).SetLink(gameObject);
 
             _ripple.localScale = Vector3.one * InitialRippleScale;
             _rippleGroup.alpha = InitialRippleAlpha;
-            _ripple.DOScale(FinalRippleScale, RippleDuration).SetEase(Ease.Linear).SetLoops(-1,
+            _ripple.DOScale(FinalRippleScale, RippleDuration).SetEase(Ease.Linear).SetLoops(
+                -1,
                 LoopType.Restart).SetUpdate(true).SetLink(gameObject);
-            _rippleGroup.DOFade(0, RippleDuration).SetEase(Ease.Linear).SetLoops(-1,
+            _rippleGroup.DOFade(0, RippleDuration).SetEase(Ease.Linear).SetLoops(
+                -1,
                 LoopType.Restart).SetUpdate(true).SetLink(gameObject);
         }
 
@@ -63,15 +70,10 @@ namespace UI
             _ripple.DOKill();
             _rippleGroup.DOKill();
             _knob.anchoredPosition = Vector2.zero;
-            _finger.anchoredPosition = s_fingerRestPosition;
+            _finger.anchoredPosition = FingerRestPosition;
             _finger.localScale = Vector3.one;
             _ripple.localScale = Vector3.one;
             _rippleGroup.alpha = 0;
-        }
-
-        public void SetVisible(bool visible)
-        {
-            gameObject.SetActive(visible);
         }
     }
 }

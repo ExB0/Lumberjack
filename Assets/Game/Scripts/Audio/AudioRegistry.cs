@@ -6,27 +6,28 @@ namespace Audio
 {
     public static class AudioRegistry
     {
-        private static readonly List<Voiceover> s_all = new List<Voiceover>();
+        private static readonly List<Voiceover> RegisteredVoices = new List<Voiceover>();
 
         public static event Action<Voiceover> Registered;
+
         public static event Action<Voiceover> Unregistered;
 
-        public static IReadOnlyList<Voiceover> All => s_all;
+        public static IReadOnlyList<Voiceover> All => RegisteredVoices;
 
         public static void Register(Voiceover voiceover)
         {
-            if (voiceover == null || s_all.Contains(voiceover))
+            if (voiceover == null || RegisteredVoices.Contains(voiceover))
             {
                 return;
             }
 
-            s_all.Add(voiceover);
+            RegisteredVoices.Add(voiceover);
             Registered?.Invoke(voiceover);
         }
 
         public static void Unregister(Voiceover voiceover)
         {
-            if (voiceover == null || !s_all.Remove(voiceover))
+            if (voiceover == null || !RegisteredVoices.Remove(voiceover))
             {
                 return;
             }
@@ -37,7 +38,7 @@ namespace Audio
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
         {
-            s_all.Clear();
+            RegisteredVoices.Clear();
             Registered = null;
             Unregistered = null;
         }

@@ -2272,7 +2272,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: df85197a1f895234c90c537cff58fbd9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  textComponent: {fileID: 59233241}
+  _textComponent: {fileID: 59233241}
   _typingDuration: 1
 --- !u!1001 &59786760
 PrefabInstance:
@@ -8284,7 +8284,7 @@ MonoBehaviour:
     _wallet: {fileID: 0}
     _requiredMoney: 0
     _button: {fileID: 0}
-    completionDistance: 0
+    _completionDistance: 0
     _saleLootType: 0
     _requiredSaleAmount: 0
     _inventoryLootType: 0
@@ -67965,7 +67965,7 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 0}
     - target: {fileID: 1745106863923162080, guid: cc84314de7fb1f6418db32304ee62ed2, type: 3}
-      propertyPath: _layers.Array.data[0].particles
+      propertyPath: _layers.Array.data[0]._particles
       value: 
       objectReference: {fileID: 0}
     - target: {fileID: 1771575893153760598, guid: cc84314de7fb1f6418db32304ee62ed2, type: 3}

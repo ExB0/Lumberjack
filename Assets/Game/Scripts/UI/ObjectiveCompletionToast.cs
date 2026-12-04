@@ -1,7 +1,7 @@
-using Levels;
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using Levels;
 using TMPro;
 using UnityEngine;
 
@@ -15,7 +15,7 @@ namespace UI
         private const float EnterDuration = .3f;
         private const float ExitDuration = .25f;
         private const int SlideOffset = 28;
-        private readonly Queue<(LevelObjectiveState state, float from)> _pending = new();
+        private readonly Queue<(LevelObjectiveState State, float From)> _pending = new();
         private readonly Dictionary<string, float> _lastProgress = new();
         private readonly HashSet<string> _seen = new();
         private readonly WaitForSecondsRealtime _holdWait = new(0f);
@@ -28,7 +28,9 @@ namespace UI
         [SerializeField] private UnityEngine.UI.Image _fill;
         [SerializeField] private GameObject _check;
         [SerializeField] private TMP_Text _progress;
-        [SerializeField, Min(1)] private float _holdSeconds = 2f;
+        [SerializeField]
+        [Min(1)]
+        private float _holdSeconds = 2f;
 
         private Coroutine _routine;
         private Vector2 _rest;
@@ -140,9 +142,10 @@ namespace UI
                 float value = Mathf.SmoothStep(0, 1, time / duration);
                 float visibility = entering ? value : 1 - value;
                 _group.alpha = visibility;
-                _panel.anchoredPosition = _rest + Vector2.up * (SlideOffset * (1 - visibility));
+                _panel.anchoredPosition = _rest + (Vector2.up * (SlideOffset * (1 - visibility)));
                 yield return null;
             }
+
             _group.alpha = entering ? 1 : 0;
             _panel.anchoredPosition = _rest;
         }
@@ -155,6 +158,7 @@ namespace UI
             {
                 return;
             }
+
             _pending.Enqueue((state, from));
             if (_routine == null)
             {

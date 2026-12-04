@@ -1,9 +1,0 @@
-# Level06 cumulative earnings guidance — 2026-11-08
-
-User clarified that spending must not prevent the island arrow once 200 coins have been earned. Existing Level06 earn_money objective is EarnMoneyFromSales with required200, already cumulative and independent of PlayerWallet.Money. Tutorial Waypoint step0 correctly waits for that objective. HelperPurchaseObjectiveReporter registers purchased helper Collectors with the same tracker, allowing their sales to count as well (verified code/configuration, not an additional live helper-sales test).
-
-Changed only the second tutorial step: ReachTarget with distance10 -> CompleteObjective(unlock_island), preserving BridgeActivationArea as arrow target. This prevents the arrow disappearing on proximity while the player has spent the money and cannot yet buy the island. Existing earning accounting required no code changes.
-
-Live Level06 test used an actual TraderWood prefab and Collector.TryCollect/Trader.StartInteraction sales with a temporary trader registered to the tracker. First sale:30 wood ->150 coins, earnings150, no arrow. Spend100: wallet50, earnings still150. Second sale:10 wood ->50 coins; earnings200, wallet100; arrow targets BridgeActivationArea with81 rendered vertices. Spend90: wallet10, completed earnings goal and arrow remain intact. Controlled same-call player reposition to the island target plus TutorialController.Update does not finish the island step; original position restored before the next physics tick. Island purchase/level completion was not invoked, so no completion save awarded. No Console errors. No WebGL build tested.
-
-Stopped Play Mode; test money/items/trader removed; background frames restored; Level06 open with Tutorial Waypoint selected. Saved scene changes; backups contain disk and in-memory pre-change scenes. Previous coin-pool fix and user-edited collection amount200 were preserved.

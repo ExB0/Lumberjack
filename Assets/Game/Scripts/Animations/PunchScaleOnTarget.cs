@@ -5,8 +5,12 @@ namespace Animations
 {
     public class PunchScaleOnTarget : MonoBehaviour
     {
-        [SerializeField, Min(0.01f)] private float _upDuration = 0.12f;
-        [SerializeField, Min(0.01f)] private float _downDuration = 0.18f;
+        [SerializeField]
+        [Min(0.01f)]
+        private float _upDuration = 0.12f;
+        [SerializeField]
+        [Min(0.01f)]
+        private float _downDuration = 0.18f;
         [SerializeField] private float _scaleFactor = 1.25f;
         [SerializeField] private Ease _upEase = Ease.OutQuad;
         [SerializeField] private Ease _downEase = Ease.InQuad;
@@ -16,17 +20,6 @@ namespace Animations
         private Vector3 _baseScale;
 
         private bool IsPlaying => _pulseTween != null && _pulseTween.IsActive() && _pulseTween.IsPlaying();
-
-        private void Awake()
-        {
-            _transform = transform;
-            _baseScale = transform.localScale;
-        }
-
-        private void OnDisable()
-        {
-            Kill();
-        }
 
         public void Play()
         {
@@ -49,6 +42,17 @@ namespace Animations
         {
             _pulseTween?.Kill();
             _pulseTween = null;
+        }
+
+        private void Awake()
+        {
+            _transform = transform;
+            _baseScale = transform.localScale;
+        }
+
+        private void OnDisable()
+        {
+            Kill();
         }
     }
 }

@@ -1,7 +1,7 @@
 using System;
-using UnityEngine;
 using DG.Tweening;
 using Spawners;
+using UnityEngine;
 
 namespace GameResources
 {
@@ -13,12 +13,22 @@ namespace GameResources
         private const float MinimumDirectionSquaredMagnitude = 0.001f;
         private const float FullCircleRadians = Mathf.PI * 2f;
 
-        [SerializeField, Min(0f)] private float _shakeAngle = 8f;
-        [SerializeField, Min(0f)] private float _fallAngle = 90f;
-        [SerializeField, Min(0f)] private float _destroyDelay = 0.3f;
-        [SerializeField, Min(MinimumTweenDuration)] private float _shakeDuration = 0.15f;
-        [SerializeField, Min(MinimumTweenDuration)] private float _fallDuration = 0.6f;
-        [SerializeField] GameObject _destroyedVisual;
+        [SerializeField]
+        [Min(0f)]
+        private float _shakeAngle = 8f;
+        [SerializeField]
+        [Min(0f)]
+        private float _fallAngle = 90f;
+        [SerializeField]
+        [Min(0f)]
+        private float _destroyDelay = 0.3f;
+        [SerializeField]
+        [Min(MinimumTweenDuration)]
+        private float _shakeDuration = 0.15f;
+        [SerializeField]
+        [Min(MinimumTweenDuration)]
+        private float _fallDuration = 0.6f;
+        [SerializeField] private GameObject _destroyedVisual;
         [SerializeField] private ParticleSpawner _snowParticles;
         [SerializeField] private Vector3 _hitLocalPosition = new(0f, 3f, 0f);
         [SerializeField] private Vector3 _snowLocalPosition = new(0f, 3.7f, 0f);
@@ -32,26 +42,6 @@ namespace GameResources
         private ParticleSpawner _hitParticleSpawner;
         private ShardSpawner _shardSpawner;
         private bool _isDestroying;
-
-        private void Awake()
-        {
-            _startLocalRotation = transform.localRotation;
-            _startLocalPosition = transform.localPosition;
-            _startLocalScale = transform.localScale;
-
-            _hitParticleSpawner = GetComponentInChildren<ParticleSpawner>();
-            _shardSpawner = GetComponentInChildren<ShardSpawner>();
-        }
-
-        private void OnDisable()
-        {
-            StopTweens();
-        }
-
-        private void OnDestroy()
-        {
-            StopTweens();
-        }
 
         public void PlayHit()
         {
@@ -123,6 +113,26 @@ namespace GameResources
             transform.localPosition = _startLocalPosition;
             transform.localRotation = _startLocalRotation;
             transform.localScale = _startLocalScale;
+        }
+
+        private void Awake()
+        {
+            _startLocalRotation = transform.localRotation;
+            _startLocalPosition = transform.localPosition;
+            _startLocalScale = transform.localScale;
+
+            _hitParticleSpawner = GetComponentInChildren<ParticleSpawner>();
+            _shardSpawner = GetComponentInChildren<ShardSpawner>();
+        }
+
+        private void OnDisable()
+        {
+            StopTweens();
+        }
+
+        private void OnDestroy()
+        {
+            StopTweens();
         }
 
         private void PlaySnow(bool falling)

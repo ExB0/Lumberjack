@@ -42,15 +42,22 @@ namespace Controller
 
             float radius = Mathf.Max(MinimumCapsuleRadius, _agent.radius - Clearance);
 
-            float halfSegment = Mathf.Max(0f, _agent.height * 0.5f - radius);
+            float halfSegment = Mathf.Max(0f, (_agent.height * 0.5f) - radius);
 
-            Vector3 center = _moverTransform.position + Vector3.up * (_agent.baseOffset + _agent.height * 0.5f);
+            Vector3 center = _moverTransform.position + (Vector3.up * (_agent.baseOffset + (_agent.height * 0.5f)));
 
-            Vector3 point1 = center + Vector3.up * halfSegment;
-            Vector3 point2 = center - Vector3.up * halfSegment;
+            Vector3 point1 = center + (Vector3.up * halfSegment);
+            Vector3 point2 = center - (Vector3.up * halfSegment);
 
-            int hitCount = Physics.CapsuleCastNonAlloc(point1, point2, radius, direction, _hits, distance + Clearance,
-                _obstacleMask, QueryTriggerInteraction.Ignore);
+            int hitCount = Physics.CapsuleCastNonAlloc(
+                point1,
+                point2,
+                radius,
+                direction,
+                _hits,
+                distance + Clearance,
+                _obstacleMask,
+                QueryTriggerInteraction.Ignore);
 
             float nearestDistance = distance + Clearance;
 

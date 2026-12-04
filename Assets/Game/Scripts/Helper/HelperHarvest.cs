@@ -27,7 +27,10 @@ namespace Helper
         }
 
         public async UniTask<bool> HarvestAsync(
-            Resource resource, LootType type, float hitTimeout, CancellationToken token)
+            Resource resource,
+            LootType type,
+            float hitTimeout,
+            CancellationToken token)
         {
             _lastHitTime = Time.time;
 
@@ -52,7 +55,8 @@ namespace Helper
 
                     if (Time.time - _lastHitTime > hitTimeout)
                     {
-                        Debug.LogWarning("Helper: no animation hit applied to the target resource during harvest.",
+                        Debug.LogWarning(
+                            "Helper: no animation hit applied to the target resource during harvest.",
                             _agent);
 
                         return false;

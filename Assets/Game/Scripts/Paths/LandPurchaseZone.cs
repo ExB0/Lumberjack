@@ -1,5 +1,5 @@
-using Player;
 using System;
+using Player;
 using UnityEngine;
 
 namespace Paths
@@ -63,7 +63,7 @@ namespace Paths
 
             if (!_isPlayerInside || !_purchaseData.CanPurchase)
             {
-                ResetProgress();  
+                ResetProgress();
                 return;
             }
 

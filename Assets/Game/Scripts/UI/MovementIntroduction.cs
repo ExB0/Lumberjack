@@ -48,6 +48,25 @@ namespace UI
         public bool IsComplete => _finished;
         public bool IsVisible => gameObject.activeSelf;
 
+        public void RefreshDevice()
+        {
+            _touchMode = DeviceDetector.IsTouchDevice;
+
+            SetTogglesVisible(!_finished);
+        }
+
+        private static float NormalizedTime(float time, float duration)
+        {
+            return Mathf.Clamp01(time / duration);
+        }
+
+        private static float EaseOutBack(float t)
+        {
+            float offset = t - 1f;
+
+            return 1f + (OvershootShift * offset * offset * offset) + (OvershootStrength * offset * offset);
+        }
+
         private void Awake()
         {
             _group = GetComponent<CanvasGroup>();
@@ -77,7 +96,7 @@ namespace UI
             _success.SetActive(false);
 
             RefreshDevice();
-            
+
             gameObject.SetActive(!_finished);
         }
 
@@ -102,13 +121,6 @@ namespace UI
             TrackTravel();
             UpdateEntrance();
             _glint.Tick(_elapsed);
-        }
-
-        public void RefreshDevice()
-        {
-            _touchMode = DeviceDetector.IsTouchDevice;
-
-            SetTogglesVisible(!_finished);
         }
 
         private void TrackTravel()
@@ -141,7 +153,7 @@ namespace UI
 
             _group.alpha = 1 - exit;
 
-            SetCardOffset(exit * exit * ExitOffset, 1 - exit * ExitScale);
+            SetCardOffset(exit * exit * ExitOffset, 1 - (exit * ExitScale));
 
             if (exit >= 1)
             {
@@ -155,7 +167,8 @@ namespace UI
             float enter = NormalizedTime(_elapsed, EntranceMoveDuration);
             _group.alpha = NormalizedTime(_elapsed, EntranceFadeDuration);
 
-            SetCardOffset(EntranceOffset * (1 - enter) * (1 - enter),
+            SetCardOffset(
+                EntranceOffset * (1 - enter) * (1 - enter),
                 Mathf.LerpUnclamped(EntranceScale, 1f, EaseOutBack(enter)));
         }
 
@@ -177,20 +190,8 @@ namespace UI
 
         private void SetCardOffset(float verticalOffset, float scale)
         {
-            _card.anchoredPosition = _origin + Vector2.up * verticalOffset;
+            _card.anchoredPosition = _origin + (Vector2.up * verticalOffset);
             _card.localScale = Vector3.one * scale;
-        }
-
-        private static float NormalizedTime(float time, float duration)
-        {
-            return Mathf.Clamp01(time / duration);
-        }
-
-        private static float EaseOutBack(float t)
-        {
-            float offset = t - 1f;
-
-            return 1f + OvershootShift * offset * offset * offset + OvershootStrength * offset * offset;
         }
     }
 }

@@ -29,12 +29,24 @@ namespace Controller
 
         [SerializeField] private LayerMask _groundLayers = 1 << GroundLayerIndex;
         [SerializeField] private Vector2 _circleSize = Vector2.one;
-        [SerializeField, Min(MinimumRayStartHeight)] private float _rayStartHeight = 3f;
-        [SerializeField, Min(MinimumRayDistance)] private float _rayDistance = 8f;
-        [SerializeField, Min(MinimumSurfaceOffset)] private float _surfaceOffset = 0.025f;
-        [SerializeField, Range(MinimumInspectorSegmentCount, MaximumSegmentCount)] private int _segments;
-        [SerializeField, Range(MinimumInnerRadius, MaximumInnerRadius)] private float _innerRadius = 0.15f;
-        [SerializeField, Range(MinimumOuterRadius, MaximumOuterRadius)] private float _outerRadius = 0.5f;
+        [SerializeField]
+        [Min(MinimumRayStartHeight)]
+        private float _rayStartHeight = 3f;
+        [SerializeField]
+        [Min(MinimumRayDistance)]
+        private float _rayDistance = 8f;
+        [SerializeField]
+        [Min(MinimumSurfaceOffset)]
+        private float _surfaceOffset = 0.025f;
+        [SerializeField]
+        [Range(MinimumInspectorSegmentCount, MaximumSegmentCount)]
+        private int _segments;
+        [SerializeField]
+        [Range(MinimumInnerRadius, MaximumInnerRadius)]
+        private float _innerRadius = 0.15f;
+        [SerializeField]
+        [Range(MinimumOuterRadius, MaximumOuterRadius)]
+        private float _outerRadius = 0.5f;
 
         private MeshFilter _meshFilter;
         private MeshRenderer _meshRenderer;
@@ -43,6 +55,23 @@ namespace Controller
         private Vector2[] _uvs;
         private Vector3 _lastPosition;
         private float _nextRefresh;
+
+        private static void SetSegmentTriangles(int[] triangles, int segment)
+        {
+            int inner = segment * VerticesPerSegment;
+            int triangle = segment * TriangleIndicesPerSegment;
+            int outer = inner + OuterVertexOffset;
+            int nextInner = inner + VerticesPerSegment;
+            int nextOuter = nextInner + OuterVertexOffset;
+            int secondTriangle = triangle + SecondTriangleOffset;
+
+            triangles[triangle] = inner;
+            triangles[triangle + 1] = nextInner;
+            triangles[triangle + 2] = outer;
+            triangles[secondTriangle] = nextInner;
+            triangles[secondTriangle + 1] = nextOuter;
+            triangles[secondTriangle + 2] = outer;
+        }
 
         private void Awake()
         {
@@ -91,7 +120,8 @@ namespace Controller
                 return true;
             }
 
-            Debug.LogError($"{nameof(GroundProjectedCircle)} requires assigned MeshFilter, MeshRenderer, and material.",
+            Debug.LogError(
+                $"{nameof(GroundProjectedCircle)} requires assigned MeshFilter, MeshRenderer, and material.",
                 this);
             return false;
         }
@@ -157,23 +187,6 @@ namespace Controller
             return triangles;
         }
 
-        private static void SetSegmentTriangles(int[] triangles, int segment)
-        {
-            int inner = segment * VerticesPerSegment;
-            int triangle = segment * TriangleIndicesPerSegment;
-            int outer = inner + OuterVertexOffset;
-            int nextInner = inner + VerticesPerSegment;
-            int nextOuter = nextInner + OuterVertexOffset;
-            int secondTriangle = triangle + SecondTriangleOffset;
-
-            triangles[triangle] = inner;
-            triangles[triangle + 1] = nextInner;
-            triangles[triangle + 2] = outer;
-            triangles[secondTriangle] = nextInner;
-            triangles[secondTriangle + 1] = nextOuter;
-            triangles[secondTriangle + 2] = outer;
-        }
-
         private void RefreshProjection()
         {
             for (int i = 0; i < _vertices.Length; i++)
@@ -188,15 +201,20 @@ namespace Controller
         private Vector3 ProjectVertex(Vector3 localVertex)
         {
             Vector3 flatVertex = new Vector3(localVertex.x, localVertex.y, PlaneLocalZ);
-            Vector3 rayOrigin = transform.TransformPoint(flatVertex) + Vector3.up * _rayStartHeight;
+            Vector3 rayOrigin = transform.TransformPoint(flatVertex) + (Vector3.up * _rayStartHeight);
 
-            if (!Physics.Raycast(rayOrigin, Vector3.down, out RaycastHit hit, _rayDistance,
-                    _groundLayers, QueryTriggerInteraction.Ignore))
+            if (!Physics.Raycast(
+                rayOrigin,
+                Vector3.down,
+                out RaycastHit hit,
+                _rayDistance,
+                _groundLayers,
+                QueryTriggerInteraction.Ignore))
             {
                 return flatVertex;
             }
 
-            Vector3 surfacePoint = hit.point + hit.normal * _surfaceOffset;
+            Vector3 surfacePoint = hit.point + (hit.normal * _surfaceOffset);
             float localHeight = transform.InverseTransformPoint(surfacePoint).z;
             return new Vector3(localVertex.x, localVertex.y, localHeight);
         }

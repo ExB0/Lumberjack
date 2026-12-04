@@ -5,6 +5,6 @@ namespace UI
         Up,
         Left,
         Down,
-        Right
+        Right,
     }
 }

@@ -1,9 +1,9 @@
+using System;
 using Audio;
 using Buildings;
 using DG.Tweening;
 using Environment;
 using Player;
-using System;
 using UnityEngine;
 using UnloadingArea;
 
@@ -14,11 +14,21 @@ namespace Animations
     {
         private const float MinimumDuration = 0.01f;
 
-        [SerializeField, Min(MinimumDuration)] private float _scaleDuration = 0.5f;
-        [SerializeField, Min(MinimumDuration)] private float _rotationDuration = 0.5f;
-        [SerializeField, Min(MinimumDuration)] private float _jumpDuration = 0.3f;
-        [SerializeField, Min(MinimumDuration)] private float _fallDuration = 0.1f;
-        [SerializeField, Min(0f)] private float _jumpHeight = 2f;
+        [SerializeField]
+        [Min(MinimumDuration)]
+        private float _scaleDuration = 0.5f;
+        [SerializeField]
+        [Min(MinimumDuration)]
+        private float _rotationDuration = 0.5f;
+        [SerializeField]
+        [Min(MinimumDuration)]
+        private float _jumpDuration = 0.3f;
+        [SerializeField]
+        [Min(MinimumDuration)]
+        private float _fallDuration = 0.1f;
+        [SerializeField]
+        [Min(0f)]
+        private float _jumpHeight = 2f;
         [SerializeField] private float _rotationAngle = 360f;
         [SerializeField] private float _verticalOffset = 1f;
         [SerializeField] private Ease _jumpEase = Ease.OutQuad;
@@ -40,27 +50,6 @@ namespace Animations
         private Quaternion _placementRotation = Quaternion.identity;
 
         public event Action<BackpackStacks, BuildingUpgradeBoard> Builted;
-
-        private void Awake()
-        {
-            _prefabRotation = transform.localRotation;
-            _cameraShaker = GetComponent<CameraShaker>();
-            _unitSwitcher = GetComponent<UnitSwitcher>();
-            _spawnPointer = GetComponentInChildren<SpawnPointer>();
-
-            ValidateDependencies();
-            ResetToInitialState();
-        }
-
-        private void OnDisable()
-        {
-            StopAnimation();
-        }
-
-        private void OnDestroy()
-        {
-            StopAnimation();
-        }
 
         public void SetBackpackStacks(BackpackStacks backpackStacks, BuildingUpgradeBoard upgradeBoard)
         {
@@ -102,7 +91,8 @@ namespace Animations
                 animation.AddTo(_currentSequence, transform);
             }
 
-            _currentSequence.SetRecyclable(false).OnComplete(() =>
+            _currentSequence.SetRecyclable(false).OnComplete(
+                () =>
                 {
                     CompleteAnimation(onCreated);
 
@@ -113,7 +103,10 @@ namespace Animations
                 });
         }
 
-        public void PlayWithPrefab(GameObject prefab, Vector3 position, Quaternion rotation,
+        public void PlayWithPrefab(
+            GameObject prefab,
+            Vector3 position,
+            Quaternion rotation,
             Action<GameObject> onCreated = null)
         {
             if (!ValidateDependencies())
@@ -152,15 +145,44 @@ namespace Animations
             _currentSequence = null;
         }
 
+        private void Awake()
+        {
+            _prefabRotation = transform.localRotation;
+            _cameraShaker = GetComponent<CameraShaker>();
+            _unitSwitcher = GetComponent<UnitSwitcher>();
+            _spawnPointer = GetComponentInChildren<SpawnPointer>();
+
+            ValidateDependencies();
+            ResetToInitialState();
+        }
+
+        private void OnDisable()
+        {
+            StopAnimation();
+        }
+
+        private void OnDestroy()
+        {
+            StopAnimation();
+        }
+
         private IAppearAnimation[] CreateAnimations()
         {
             return new IAppearAnimation[]
             {
                 new ScaleAppearAnimation(_targetScale, Mathf.Max(MinimumDuration, _scaleDuration), _scaleEase),
-                new RotationAppearAnimation(_placementRotation, Quaternion.Euler(_initialRotation), _rotationAngle,
-                    Mathf.Max(MinimumDuration, _rotationDuration), _rotationEase),
-                new JumpAppearAnimation(_jumpHeight, Mathf.Max(MinimumDuration, _jumpDuration), _jumpEase,
-                    Mathf.Max(MinimumDuration, _fallDuration), _fallEase)
+                new RotationAppearAnimation(
+                    _placementRotation,
+                    Quaternion.Euler(_initialRotation),
+                    _rotationAngle,
+                    Mathf.Max(MinimumDuration, _rotationDuration),
+                    _rotationEase),
+                new JumpAppearAnimation(
+                    _jumpHeight,
+                    Mathf.Max(MinimumDuration, _jumpDuration),
+                    _jumpEase,
+                    Mathf.Max(MinimumDuration, _fallDuration),
+                    _fallEase),
             };
         }
 
@@ -173,7 +195,8 @@ namespace Animations
 
             if (createdObject == null)
             {
-                createdObject = TryGetComponent(out TradingTable table) ? table.CreateTrader(_spawnPointer.transform)
+                createdObject = TryGetComponent(out TradingTable table)
+                    ? table.CreateTrader(_spawnPointer.transform)
                     : _unitSwitcher.Create(_spawnPointer.transform, transform);
             }
             else

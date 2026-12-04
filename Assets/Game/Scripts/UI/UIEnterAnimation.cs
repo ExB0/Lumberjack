@@ -21,7 +21,22 @@ namespace UI
             Left,
             Right,
             Top,
-            Bottom
+            Bottom,
+        }
+
+        public void Play()
+        {
+            if (_canvas == null)
+            {
+                return;
+            }
+
+            _rectTransform.anchoredPosition = CalculateOffscreenPosition();
+
+            _rectTransform.DOKill();
+
+            _rectTransform.DOAnchorPos(_originalPosition, _duration).SetDelay(_delay).SetEase(_easeType)
+                .SetUpdate(true);
         }
 
         private void Awake()
@@ -45,21 +60,6 @@ namespace UI
             }
         }
 
-        public void Play()
-        {
-            if (_canvas == null)
-            {
-                return;
-            }
-
-            _rectTransform.anchoredPosition = CalculateOffscreenPosition();
-
-            _rectTransform.DOKill();
-
-            _rectTransform.DOAnchorPos(_originalPosition, _duration).SetDelay(_delay).SetEase(_easeType)
-                .SetUpdate(true);
-        }
-
         private Vector2 CalculateOffscreenPosition()
         {
             Rect canvasRect = _canvas.GetComponent<RectTransform>().rect;
@@ -69,16 +69,16 @@ namespace UI
 
             return _enterFrom switch
             {
-                EnterSide.Left => 
+                EnterSide.Left =>
                 new Vector2(_originalPosition.x - (canvasRect.width + elementWidth), _originalPosition.y),
 
-                EnterSide.Right => 
+                EnterSide.Right =>
                 new Vector2(_originalPosition.x + (canvasRect.width + elementWidth), _originalPosition.y),
 
-                EnterSide.Top => 
+                EnterSide.Top =>
                 new Vector2(_originalPosition.x, _originalPosition.y + (canvasRect.height + elementHeight)),
 
-                EnterSide.Bottom => 
+                EnterSide.Bottom =>
                 new Vector2(_originalPosition.x, _originalPosition.y - (canvasRect.height + elementHeight)),
 
                 _ => _originalPosition,

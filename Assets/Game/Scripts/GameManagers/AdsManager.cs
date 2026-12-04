@@ -18,20 +18,6 @@ namespace GameManagers
         private bool _adClosed;
         private bool _adFailed;
 
-        private void OnEnable()
-        {
-            YG2.onCloseInterAdv += OnAdClosed;
-            YG2.onErrorInterAdv += OnAdError;
-        }
-
-        private void OnDisable()
-        {
-            YG2.onCloseInterAdv -= OnAdClosed;
-            YG2.onErrorInterAdv -= OnAdError;
-            StopAllCoroutines();
-            YG2.SetModalPause(this, false);
-        }
-
         public void RunAfterInterstitial(Action continueTransition)
         {
             _actionsSinceAd = Mathf.Min(_actionsSinceAd + 1, ActionsBeforeAd);
@@ -46,6 +32,20 @@ namespace GameManagers
             _actionsSinceAd = 0;
             _nextAdTime = now + AdCooldownSeconds;
             StartCoroutine(WaitForInterstitial(continueTransition));
+        }
+
+        private void OnEnable()
+        {
+            YG2.onCloseInterAdv += OnAdClosed;
+            YG2.onErrorInterAdv += OnAdError;
+        }
+
+        private void OnDisable()
+        {
+            YG2.onCloseInterAdv -= OnAdClosed;
+            YG2.onErrorInterAdv -= OnAdError;
+            StopAllCoroutines();
+            YG2.SetModalPause(this, false);
         }
 
         private static bool CanRequestAd()

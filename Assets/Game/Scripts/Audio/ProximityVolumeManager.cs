@@ -8,6 +8,8 @@ namespace Audio
         private const float DecibelBase = 10f;
         private const float AmplitudeDecibelDivisor = 20f;
 
+        private readonly List<ProximityVoice> _entries = new();
+
         [SerializeField] private Transform _target;
         [SerializeField] private float _minDistance = 2f;
         [SerializeField] private float _maxDistance = 15f;
@@ -16,8 +18,6 @@ namespace Audio
         [SerializeField] private float _silenceThresholdDB = -70f;
         [SerializeField] private AnimationCurve _falloff = AnimationCurve.EaseInOut(0f, 1f, 1f, 0f);
         [SerializeField] private bool _pauseWhenSilent = true;
-
-        private readonly List<ProximityVoice> _entries = new();
 
         private bool _initialized;
 

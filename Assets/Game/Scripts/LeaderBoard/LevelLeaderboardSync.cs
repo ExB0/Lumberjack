@@ -15,7 +15,13 @@ namespace LeaderBoard
         private const float MinimumRetryDelay = 5f;
 
         [SerializeField] private string _leaderboardName = "LeaderboardScores";
-        [SerializeField, Min(MinimumRetryDelay)] private float _retryDelay = 30f;
+        [SerializeField]
+        [Min(MinimumRetryDelay)]
+        private float _retryDelay = 30f;
+
+        private bool HasLeaderboardName => !string.IsNullOrWhiteSpace(_leaderboardName);
+
+        private float RetryDelay => Mathf.Max(MinimumRetryDelay, _retryDelay);
 
 #if UNITY_WEBGL && !UNITY_EDITOR && YandexGamesPlatform_yg
         private const float ResponseTimeout = 10f;
@@ -43,7 +49,7 @@ namespace LeaderBoard
         private void Update()
         {
             if (!YG2.isSDKEnabled || SaveManager.Instance == null ||
-                !YG2.infoYG.Leaderboards.enable || string.IsNullOrWhiteSpace(_leaderboardName))
+                !YG2.infoYG.Leaderboards.enable || !HasLeaderboardName)
             {
                 return;
             }
@@ -111,7 +117,7 @@ namespace LeaderBoard
         private void Retry()
         {
             _pendingRequest = 0;
-            _nextAttemptTime = Time.unscaledTime + Mathf.Max(MinimumRetryDelay, _retryDelay);
+            _nextAttemptTime = Time.unscaledTime + RetryDelay;
         }
 #endif
     }

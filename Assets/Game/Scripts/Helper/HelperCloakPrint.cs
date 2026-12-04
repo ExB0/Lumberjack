@@ -9,15 +9,8 @@ namespace Helper
         private const int AtlasColumns = 4;
         private const float TileSize = 1f / AtlasColumns;
         private const float TileInset = TileSize / 32f;
-        private const float PrintScale = TileSize - 2f * TileInset;
-        private static readonly int s_textureTransform = Shader.PropertyToID("_MainTex_ST");
-
-        [Serializable]
-        private struct ResourcePrint
-        {
-            public LootType Type;
-            public int Tile;
-        }
+        private const float PrintScale = TileSize - (2f * TileInset);
+        private static readonly int TextureTransform = Shader.PropertyToID("_MainTex_ST");
 
         [SerializeField] private SkinnedMeshRenderer _cloak;
         [SerializeField] private int _plainTile;
@@ -41,9 +34,21 @@ namespace Helper
 
             _cloak.GetPropertyBlock(_properties);
 
-            _properties.SetVector(s_textureTransform, new Vector4(PrintScale, PrintScale,
-                (tile % AtlasColumns) * TileSize + TileInset, (tile / AtlasColumns) * TileSize + TileInset));
+            _properties.SetVector(
+                TextureTransform,
+                new Vector4(
+                    PrintScale,
+                    PrintScale,
+                    ((tile % AtlasColumns) * TileSize) + TileInset,
+                    ((tile / AtlasColumns) * TileSize) + TileInset));
             _cloak.SetPropertyBlock(_properties);
+        }
+
+        [Serializable]
+        private struct ResourcePrint
+        {
+            public LootType Type;
+            public int Tile;
         }
     }
 }

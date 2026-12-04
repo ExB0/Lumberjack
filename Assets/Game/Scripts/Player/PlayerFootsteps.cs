@@ -14,35 +14,19 @@ namespace Player
         private const float MinimumVolumeMultiplier = 0.92f;
         private const float MinimumGroundNormalUp = 0.5f;
 
-        [SerializeField] private LayerMask _groundLayers;
-        [SerializeField, Min(0.01f)] private float _rayHeight = 0.6f;
-        [SerializeField, Min(0.01f)] private float _rayDistance = 1.8f;
-
         private readonly RaycastHit[] _hits = new RaycastHit[GroundHitBufferCapacity];
+
+        [SerializeField] private LayerMask _groundLayers;
+        [SerializeField]
+        [Min(0.01f)]
+        private float _rayHeight = 0.6f;
+        [SerializeField]
+        [Min(0.01f)]
+        private float _rayDistance = 1.8f;
         private Mover _mover;
         private FootstepProfile _previousProfile;
         private int _previousClip = -1;
         private Vector3 _lastStepPosition;
-
-        private void Awake()
-        {
-            _mover = GetComponent<Mover>();
-        }
-
-        private void OnEnable()
-        {
-            _lastStepPosition = transform.position;
-            _previousProfile = null;
-            _previousClip = -1;
-        }
-
-        private void OnDisable()
-        {
-            if (SoundManager.Instance != null)
-            {
-                SoundManager.Instance.StopFootstepSound();
-            }
-        }
 
         public void PlayStep()
         {
@@ -83,13 +67,40 @@ namespace Player
             _previousProfile = profile;
 
             SoundManager.Instance.PlayFootstepSound(
-                clip, profile.Volume * Random.Range(MinimumVolumeMultiplier, 1f), profile.RandomPitch);
+                clip,
+                profile.Volume * Random.Range(MinimumVolumeMultiplier, 1f),
+                profile.RandomPitch);
+        }
+
+        private void Awake()
+        {
+            _mover = GetComponent<Mover>();
+        }
+
+        private void OnEnable()
+        {
+            _lastStepPosition = transform.position;
+            _previousProfile = null;
+            _previousClip = -1;
+        }
+
+        private void OnDisable()
+        {
+            if (SoundManager.Instance != null)
+            {
+                SoundManager.Instance.StopFootstepSound();
+            }
         }
 
         private FootstepProfile FindSurface()
         {
-            int count = Physics.RaycastNonAlloc(transform.position + Vector3.up * _rayHeight, Vector3.down,
-                _hits, _rayDistance, _groundLayers, QueryTriggerInteraction.Ignore);
+            int count = Physics.RaycastNonAlloc(
+                transform.position + (Vector3.up * _rayHeight),
+                Vector3.down,
+                _hits,
+                _rayDistance,
+                _groundLayers,
+                QueryTriggerInteraction.Ignore);
 
             float nearestDistance = float.MaxValue;
             Collider nearest = null;

@@ -1,7 +1,7 @@
-﻿using Environment;
-using Spawners;
-using System;
+﻿using System;
 using System.Collections.Generic;
+using Environment;
+using Spawners;
 using UnityEngine;
 using UnloadingArea.Trading;
 
@@ -16,20 +16,6 @@ namespace UI
         private RewardPool _rewardPool;
         private RectTransform _targetUiPoint;
         private Camera _camera;
-
-        private void Awake()
-        {
-            _spawnPoint = GetComponentInChildren<SpawnPointer>();
-            _camera = Camera.main;
-        }
-
-        private void Start()
-        {
-            foreach (var requirementText in _requirementTexts)
-            {
-                requirementText.SetPrice(_requirements);
-            }
-        }
 
         public void Bind(IReadOnlyList<TraderRequirement> requirements)
         {
@@ -57,6 +43,20 @@ namespace UI
             }
 
             _rewardPool.Spawn(_spawnPoint.transform.position, _camera, () => onComplete?.Invoke());
+        }
+
+        private void Awake()
+        {
+            _spawnPoint = GetComponentInChildren<SpawnPointer>();
+            _camera = Camera.main;
+        }
+
+        private void Start()
+        {
+            foreach (var requirementText in _requirementTexts)
+            {
+                requirementText.SetPrice(_requirements);
+            }
         }
     }
 }

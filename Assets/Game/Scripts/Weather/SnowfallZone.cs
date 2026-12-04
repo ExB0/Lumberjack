@@ -12,9 +12,15 @@ namespace Weather
         [SerializeField] private ParticleSystem _particles;
         [SerializeField] private Vector2 _biomeCenter = new Vector2(-44f, 53f);
         [SerializeField] private Vector2 _biomeRadii = new Vector2(36f, 34f);
-        [SerializeField, Min(0f)] private float _emissionRate = 48f;
-        [SerializeField, Min(1f)] private float _heightAbovePlayer = 12f;
-        [SerializeField, Range(0.1f, 0.5f)] private float _edgeFade = 0.25f;
+        [SerializeField]
+        [Min(0f)]
+        private float _emissionRate = 48f;
+        [SerializeField]
+        [Min(1f)]
+        private float _heightAbovePlayer = 12f;
+        [SerializeField]
+        [Range(0.1f, 0.5f)]
+        private float _edgeFade = 0.25f;
 
         private Vector3 _previousTarget;
         private bool _hasPreviousTarget;
@@ -73,7 +79,7 @@ namespace Weather
 
         private void UpdateTransform(Vector3 position)
         {
-            transform.position = position + Vector3.up * _heightAbovePlayer;
+            transform.position = position + (Vector3.up * _heightAbovePlayer);
         }
 
         private void UpdateEmission(Vector3 position)
@@ -88,7 +94,8 @@ namespace Weather
 
         private float CalculateIntensity(Vector3 position)
         {
-            Vector2 delta = new Vector2((position.x - _biomeCenter.x) / Mathf.Max(1f, _biomeRadii.x),
+            Vector2 delta = new Vector2(
+                (position.x - _biomeCenter.x) / Mathf.Max(1f, _biomeRadii.x),
                 (position.z - _biomeCenter.y) / Mathf.Max(1f, _biomeRadii.y));
 
             return 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(1f - _edgeFade, OuterFadeRadius, delta.magnitude));

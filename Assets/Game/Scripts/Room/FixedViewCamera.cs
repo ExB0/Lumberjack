@@ -15,7 +15,11 @@ namespace Room
         private int _lastScreenWidth;
         private int _lastScreenHeight;
 
-        public enum LockMode { LockWidth, LockHeight }
+        public enum LockMode
+        {
+            LockWidth,
+            LockHeight
+        }
 
         private void Awake()
         {

@@ -4,23 +4,10 @@ using UnityEngine.EventSystems;
 
 namespace Controller
 {
-    public class JoystickArea : MonoBehaviour,IPointerDownHandler,IPointerUpHandler, IDragHandler
+    public class JoystickArea : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IDragHandler
     {
         [SerializeField] private Joystick _joystick;
 
-        private void OnEnable()
-        {
-            RefreshDeviceMode();
-            YG.YG2.onGetSDKData += RefreshDeviceMode;
-        }
-        private void OnDisable()
-        {
-            YG.YG2.onGetSDKData -= RefreshDeviceMode;
-            if (_joystick != null)
-            {
-                _joystick.ResetInput();
-            }
-        }
         public void RefreshDeviceMode()
         {
             var graphic = GetComponent<UnityEngine.UI.Graphic>();
@@ -36,6 +23,7 @@ namespace Controller
                 _joystick.ResetInput();
             }
         }
+
         public void OnPointerDown(PointerEventData eventData)
         {
             if (_joystick == null || !DeviceDetector.IsTouchDevice)
@@ -64,6 +52,21 @@ namespace Controller
             }
 
             _joystick.OnUp(eventData);
+        }
+
+        private void OnEnable()
+        {
+            RefreshDeviceMode();
+            YG.YG2.onGetSDKData += RefreshDeviceMode;
+        }
+
+        private void OnDisable()
+        {
+            YG.YG2.onGetSDKData -= RefreshDeviceMode;
+            if (_joystick != null)
+            {
+                _joystick.ResetInput();
+            }
         }
     }
 }

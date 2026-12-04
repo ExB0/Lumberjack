@@ -1,7 +1,7 @@
 using System;
-using UnityEngine;
 using GameManagers;
 using UI;
+using UnityEngine;
 using UnloadingArea;
 using UnloadingArea.Trading;
 
@@ -15,8 +15,12 @@ namespace Levels
         private const float SpeedBonusReferenceSeconds = 300f;
 
         [SerializeField] private LevelCatalog _catalog;
-        [SerializeField, Min(MinimumLevelIndex)] private int _levelIndex = MinimumLevelIndex;
-        [SerializeField, Min(MinimumRequiredCount)] private int _requiredCount = MinimumRequiredCount;
+        [SerializeField]
+        [Min(MinimumLevelIndex)]
+        private int _levelIndex = MinimumLevelIndex;
+        [SerializeField]
+        [Min(MinimumRequiredCount)]
+        private int _requiredCount = MinimumRequiredCount;
         [SerializeField] private LevelObjectivesTracker _objectivesTracker;
         [SerializeField] private ObjectiveCompletionToast _objectiveCompletionToast;
 
@@ -27,6 +31,14 @@ namespace Levels
         public event Action Completed;
 
         public bool IsCompleted => _isCompleted;
+
+        public void NotifyHelperUpgraded(int skillLevel, int lowestSkillLevel)
+        {
+            if (_objectivesTracker != null)
+            {
+                _objectivesTracker.ReportHelperUpgraded(skillLevel, lowestSkillLevel);
+            }
+        }
 
         private void Awake()
         {
@@ -57,6 +69,7 @@ namespace Levels
                 {
                     continue;
                 }
+
                 zone.Loaded += NotifyZoneCompleted;
             }
         }
@@ -74,6 +87,7 @@ namespace Levels
                 {
                     continue;
                 }
+
                 zone.Loaded -= NotifyZoneCompleted;
             }
 
@@ -83,15 +97,7 @@ namespace Levels
             }
         }
 
-        public void NotifyHelperUpgraded(int skillLevel, int lowestSkillLevel)
-        {
-            if (_objectivesTracker != null)
-            {
-                _objectivesTracker.ReportHelperUpgraded(skillLevel, lowestSkillLevel);
-            }
-        }
-
-        private void NotifyZoneCompleted(Trader _)
+        private void NotifyZoneCompleted(Trader trader)
         {
             if (_objectivesTracker != null && _objectivesTracker.HasObjectives)
             {
@@ -147,7 +153,7 @@ namespace Levels
         private void CompleteLevel(LevelDefinition level)
         {
             int speedBonus = Mathf.FloorToInt(
-                MaximumSpeedBonus / (1f + Time.timeSinceLevelLoad / SpeedBonusReferenceSeconds));
+                MaximumSpeedBonus / (1f + (Time.timeSinceLevelLoad / SpeedBonusReferenceSeconds)));
 
             int score = (int)Math.Min((long)level.CompletionScore + speedBonus, int.MaxValue);
 

@@ -8,12 +8,6 @@ namespace NPC
 
         public bool IsOccupied { get; private set; } = false;
 
-        private void OnDrawGizmos()
-        {
-            Gizmos.color = IsOccupied ? Color.red : Color.green;
-            Gizmos.DrawSphere(transform.position, SkatingPointGizmoRadius);
-        }
-
         public bool TryReserve()
         {
             if (IsOccupied)
@@ -28,6 +22,12 @@ namespace NPC
         public void Release()
         {
             IsOccupied = false;
+        }
+
+        private void OnDrawGizmos()
+        {
+            Gizmos.color = IsOccupied ? Color.red : Color.green;
+            Gizmos.DrawSphere(transform.position, SkatingPointGizmoRadius);
         }
     }
 }

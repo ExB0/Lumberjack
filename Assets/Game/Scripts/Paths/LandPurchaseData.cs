@@ -9,7 +9,9 @@ namespace Paths
         private const float MinimumLoadingDuration = 0.01f;
 
         [SerializeField] private PlayerWallet _wallet;
-        [SerializeField, Min(MinimumLoadingDuration)] private float _loadingDuration = 3f;
+        [SerializeField]
+        [Min(MinimumLoadingDuration)]
+        private float _loadingDuration = 3f;
         [SerializeField] private Transform _passageBlockersRoot;
 
         private Collider[] _blockerColliders;
@@ -32,46 +34,6 @@ namespace Paths
         protected bool IsProcessing { get; set; }
         protected BridgeActivationAreaColor ActivationAreaColor { get; set; }
         protected PlayerWallet Wallet => _wallet;
-
-        protected virtual void Awake()
-        {
-            _path = GetComponentInChildren<PathSpawner>(true);
-            ActivationAreaColor = GetComponentInChildren<BridgeActivationAreaColor>(true);
-
-            IsConfigured = _wallet != null && _path != null && TryCacheBlockers();
-
-            if (!IsConfigured)
-            {
-                Debug.LogError("LandPurchaseData: проверь Wallet, PathSpawner и PassageBlockers. " +
-                    "PassageBlockers должен содержать хотя бы один обычный Collider.", this);
-
-                enabled = false;
-                return;
-            }
-
-            foreach (Collider blocker in _blockerColliders)
-            {
-                blocker.enabled = true;
-            }
-        }
-
-        protected virtual void OnEnable()
-        {
-            if (!IsConfigured)
-            {
-                return;
-            }
-
-            _wallet.MoneyChanged += OnMoneyChanged;
-        }
-
-        protected virtual void OnDisable()
-        {
-            if (_wallet != null)
-            {
-                _wallet.MoneyChanged -= OnMoneyChanged;
-            }
-        }
 
         public virtual bool TryPurchase()
         {
@@ -117,9 +79,56 @@ namespace Paths
             return true;
         }
 
+        protected virtual void Awake()
+        {
+            _path = GetComponentInChildren<PathSpawner>(true);
+            ActivationAreaColor = GetComponentInChildren<BridgeActivationAreaColor>(true);
+
+            IsConfigured = _wallet != null && _path != null && TryCacheBlockers();
+
+            if (!IsConfigured)
+            {
+                Debug.LogError(
+                    "LandPurchaseData: проверь Wallet, PathSpawner и PassageBlockers. " +
+                    "PassageBlockers должен содержать хотя бы один обычный Collider.",
+                    this);
+
+                enabled = false;
+                return;
+            }
+
+            foreach (Collider blocker in _blockerColliders)
+            {
+                blocker.enabled = true;
+            }
+        }
+
+        protected virtual void OnEnable()
+        {
+            if (!IsConfigured)
+            {
+                return;
+            }
+
+            _wallet.MoneyChanged += OnMoneyChanged;
+        }
+
+        protected virtual void OnDisable()
+        {
+            if (_wallet != null)
+            {
+                _wallet.MoneyChanged -= OnMoneyChanged;
+            }
+        }
+
         protected void FinishProcessing()
         {
             IsProcessing = false;
+            StateChanged?.Invoke();
+        }
+
+        protected virtual void OnMoneyChanged(int money)
+        {
             StateChanged?.Invoke();
         }
 
@@ -159,11 +168,6 @@ namespace Paths
             }
 
             return true;
-        }
-
-        protected virtual void OnMoneyChanged(int money)
-        {
-            StateChanged?.Invoke();
         }
     }
 }

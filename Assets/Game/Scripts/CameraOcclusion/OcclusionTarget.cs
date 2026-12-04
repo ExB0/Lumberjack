@@ -7,31 +7,57 @@ namespace CameraOcclusion
     public class OcclusionTarget : MonoBehaviour
     {
         private const int TransparentRenderQueue = 3000;
-        private static readonly int s_colorId = Shader.PropertyToID("_Color");
-        private static readonly int s_mainTexId = Shader.PropertyToID("_MainTex");
-        private static readonly int s_cutoffId = Shader.PropertyToID("_Cutoff");
-        private static readonly int s_metallicId = Shader.PropertyToID("_Metallic");
-        private static readonly int s_metallicMapId = Shader.PropertyToID("_MetallicGlossMap");
-        private static readonly int s_glossinessId = Shader.PropertyToID("_Glossiness");
-        private static readonly int s_bumpMapId = Shader.PropertyToID("_BumpMap");
-        private static readonly int s_bumpScaleId = Shader.PropertyToID("_BumpScale");
-        private static readonly int s_occlusionMapId = Shader.PropertyToID("_OcclusionMap");
-        private static readonly int s_occlusionStrengthId = Shader.PropertyToID("_OcclusionStrength");
-        private static readonly int s_emissionMapId = Shader.PropertyToID("_EmissionMap");
-        private static readonly int s_emissionColorId = Shader.PropertyToID("_EmissionColor");
-        private static readonly int s_fadeAlphaId = Shader.PropertyToID("_OcclusionAlpha");
-        private static readonly int s_alphaClipId = Shader.PropertyToID("_UseAlphaClip");
-
-        [SerializeField, Range(0.05f, 0.9f)] private float _fadeAlpha = 0.2f;
-        [SerializeField, Min(0f)] private float _fadeDuration = 0.2f;
-        [SerializeField] private Shader _fadeShader;
+        private static readonly int ColorId = Shader.PropertyToID("_Color");
+        private static readonly int MainTexId = Shader.PropertyToID("_MainTex");
+        private static readonly int CutoffId = Shader.PropertyToID("_Cutoff");
+        private static readonly int MetallicId = Shader.PropertyToID("_Metallic");
+        private static readonly int MetallicMapId = Shader.PropertyToID("_MetallicGlossMap");
+        private static readonly int GlossinessId = Shader.PropertyToID("_Glossiness");
+        private static readonly int BumpMapId = Shader.PropertyToID("_BumpMap");
+        private static readonly int BumpScaleId = Shader.PropertyToID("_BumpScale");
+        private static readonly int OcclusionMapId = Shader.PropertyToID("_OcclusionMap");
+        private static readonly int OcclusionStrengthId = Shader.PropertyToID("_OcclusionStrength");
+        private static readonly int EmissionMapId = Shader.PropertyToID("_EmissionMap");
+        private static readonly int EmissionColorId = Shader.PropertyToID("_EmissionColor");
+        private static readonly int FadeAlphaId = Shader.PropertyToID("_OcclusionAlpha");
+        private static readonly int AlphaClipId = Shader.PropertyToID("_UseAlphaClip");
 
         private readonly List<OcclusionRenderer> _renderers = new();
+
+        [SerializeField]
+        [Range(0.05f, 0.9f)]
+        private float _fadeAlpha = 0.2f;
+        [SerializeField]
+        [Min(0f)]
+        private float _fadeDuration = 0.2f;
+        [SerializeField] private Shader _fadeShader;
 
         private Tween _fadeTween;
         private float _currentAlpha = 1f;
         private bool _isFaded;
         private bool _initialized;
+
+        public void SetFaded(bool faded)
+        {
+            if (!_initialized || _isFaded == faded)
+            {
+                return;
+            }
+
+            _isFaded = faded;
+
+            _fadeTween?.Kill();
+
+            if (faded)
+            {
+                SetMaterials(true);
+            }
+
+            float targetAlpha = faded ? _fadeAlpha : 1f;
+
+            _fadeTween = DOTween.To(() => _currentAlpha, SetAlpha, targetAlpha, _fadeDuration).SetEase(Ease.OutQuad)
+                .OnComplete(OnFadeComplete);
+        }
 
         private void Awake()
         {
@@ -71,28 +97,6 @@ namespace CameraOcclusion
             }
 
             _renderers.Clear();
-        }
-
-        public void SetFaded(bool faded)
-        {
-            if (!_initialized || _isFaded == faded)
-            {
-                return;
-            }
-
-            _isFaded = faded;
-
-            _fadeTween?.Kill();
-
-            if (faded)
-            {
-                SetMaterials(true);
-            }
-
-            float targetAlpha = faded ? _fadeAlpha : 1f;
-
-            _fadeTween = DOTween.To(() => _currentAlpha, SetAlpha, targetAlpha, _fadeDuration).SetEase(Ease.OutQuad)
-                .OnComplete(OnFadeComplete);
         }
 
         private bool ValidateShader()
@@ -159,33 +163,33 @@ namespace CameraOcclusion
             {
                 name = $"{source.name} (Occlusion Fade)",
                 enableInstancing = source.enableInstancing,
-                renderQueue = TransparentRenderQueue
+                renderQueue = TransparentRenderQueue,
             };
 
             CopyProperties(source, material);
             SetupAlphaClipping(source, material);
 
-            material.SetFloat(s_fadeAlphaId, 1f);
+            material.SetFloat(FadeAlphaId, 1f);
 
             return material;
         }
 
         private void CopyProperties(Material source, Material target)
         {
-            CopyColor(source, target, s_colorId);
-            CopyColor(source, target, s_emissionColorId);
+            CopyColor(source, target, ColorId);
+            CopyColor(source, target, EmissionColorId);
 
-            CopyTexture(source, target, s_mainTexId);
-            CopyTexture(source, target, s_metallicMapId);
-            CopyTexture(source, target, s_bumpMapId);
-            CopyTexture(source, target, s_occlusionMapId);
-            CopyTexture(source, target, s_emissionMapId);
+            CopyTexture(source, target, MainTexId);
+            CopyTexture(source, target, MetallicMapId);
+            CopyTexture(source, target, BumpMapId);
+            CopyTexture(source, target, OcclusionMapId);
+            CopyTexture(source, target, EmissionMapId);
 
-            CopyFloat(source, target, s_cutoffId);
-            CopyFloat(source, target, s_metallicId);
-            CopyFloat(source, target, s_glossinessId);
-            CopyFloat(source, target, s_bumpScaleId);
-            CopyFloat(source, target, s_occlusionStrengthId);
+            CopyFloat(source, target, CutoffId);
+            CopyFloat(source, target, MetallicId);
+            CopyFloat(source, target, GlossinessId);
+            CopyFloat(source, target, BumpScaleId);
+            CopyFloat(source, target, OcclusionStrengthId);
         }
 
         private void CopyColor(Material source, Material target, int propertyId)
@@ -230,11 +234,11 @@ namespace CameraOcclusion
             bool useAlphaClip = source.IsKeywordEnabled("_ALPHATEST_ON") || (source.HasProperty("_Mode") &&
                  Mathf.RoundToInt(source.GetFloat("_Mode")) == 1);
 
-            target.SetFloat(s_alphaClipId, useAlphaClip ? 1f : 0f);
+            target.SetFloat(AlphaClipId, useAlphaClip ? 1f : 0f);
 
-            if (source.HasProperty(s_cutoffId))
+            if (source.HasProperty(CutoffId))
             {
-                target.SetFloat(s_cutoffId, source.GetFloat(s_cutoffId));
+                target.SetFloat(CutoffId, source.GetFloat(CutoffId));
             }
         }
 
@@ -253,7 +257,7 @@ namespace CameraOcclusion
                 {
                     if (material != null)
                     {
-                        material.SetFloat(s_fadeAlphaId, alpha);
+                        material.SetFloat(FadeAlphaId, alpha);
                     }
                 }
             }

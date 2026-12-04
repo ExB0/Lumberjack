@@ -1,7 +1,7 @@
 using Loot;
 using Player;
-using UnloadingArea.Trading;
 using UnloadingArea;
+using UnloadingArea.Trading;
 
 namespace Tutorial.Tutorial3D
 {
@@ -15,8 +15,12 @@ namespace Tutorial.Tutorial3D
         private Trader _trader;
         private int _soldAmount;
 
-        public TutorialSaleCondition(Trader trader, BackpackStacks playerBackpack, LootType lootType,
-            int requiredAmount, UnloadZone zone = null)
+        public TutorialSaleCondition(
+            Trader trader,
+            BackpackStacks playerBackpack,
+            LootType lootType,
+            int requiredAmount,
+            UnloadZone zone = null)
         {
             _zone = zone;
             _playerBackpack = playerBackpack;
@@ -54,6 +58,7 @@ namespace Tutorial.Tutorial3D
             {
                 return;
             }
+
             if (_trader != null)
             {
                 _trader.SaleCommitted -= OnSaleCommitted;
@@ -67,7 +72,7 @@ namespace Tutorial.Tutorial3D
             }
         }
 
-        private void OnSaleCommitted(BackpackStacks sourceBackpack, LootType lootType, int amount, int _)
+        private void OnSaleCommitted(BackpackStacks sourceBackpack, LootType lootType, int amount, int earnings)
         {
             if (_playerBackpack == null || sourceBackpack != _playerBackpack || lootType != _lootType || amount <= 0)
             {

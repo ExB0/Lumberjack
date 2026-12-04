@@ -13,13 +13,27 @@ namespace Helper
         private const float MinimumInterval = 0.1f;
         private const float MinimumTimeout = 1f;
 
-        [SerializeField, Min(MinimumDistance)] private float _sampleRadius = 1f;
-        [SerializeField, Min(MinimumDistance)] private float _arrivalTolerance = 0.1f;
-        [SerializeField, Min(MinimumInterval)] private float _repathInterval = 0.5f;
-        [SerializeField, Min(MinimumDistance)] private float _targetMoveThreshold = 0.25f;
-        [SerializeField, Min(MinimumDistance)] private float _progressDistance = 0.05f;
-        [SerializeField, Min(MinimumTimeout)] private float _stuckTimeout = 5f;
-        [SerializeField, Min(MinimumTimeout)] private float _moveTimeout = 60f;
+        [SerializeField]
+        [Min(MinimumDistance)]
+        private float _sampleRadius = 1f;
+        [SerializeField]
+        [Min(MinimumDistance)]
+        private float _arrivalTolerance = 0.1f;
+        [SerializeField]
+        [Min(MinimumInterval)]
+        private float _repathInterval = 0.5f;
+        [SerializeField]
+        [Min(MinimumDistance)]
+        private float _targetMoveThreshold = 0.25f;
+        [SerializeField]
+        [Min(MinimumDistance)]
+        private float _progressDistance = 0.05f;
+        [SerializeField]
+        [Min(MinimumTimeout)]
+        private float _stuckTimeout = 5f;
+        [SerializeField]
+        [Min(MinimumTimeout)]
+        private float _moveTimeout = 60f;
 
         private NavMeshAgent _agent;
         private NavMeshPath _path;
@@ -35,6 +49,94 @@ namespace Helper
         private bool _isMoving;
 
         private bool AgentReady => _agent != null && _agent.isActiveAndEnabled && _agent.isOnNavMesh;
+
+        public void MoveTo(
+            Transform targetPoint,
+            float stoppingDistance,
+            Func<bool> canContinue,
+            Action<HelperMoveResult> onCompleted)
+        {
+            if (_isMoving)
+            {
+                onCompleted?.Invoke(HelperMoveResult.Busy);
+
+                return;
+            }
+
+            if (!isActiveAndEnabled || !AgentReady)
+            {
+                onCompleted?.Invoke(HelperMoveResult.AgentUnavailable);
+
+                return;
+            }
+
+            if (targetPoint == null ||
+                !targetPoint.gameObject.activeInHierarchy || (canContinue != null && !canContinue()))
+            {
+                onCompleted?.Invoke(HelperMoveResult.TargetUnavailable);
+
+                return;
+            }
+
+            _targetPoint = targetPoint;
+            _canContinue = canContinue;
+            _onCompleted = onCompleted;
+
+            _agent.stoppingDistance = Mathf.Max(0f, stoppingDistance);
+
+            _agent.autoBraking = true;
+
+            _targetPosition = targetPoint.position;
+
+            if (!TrySetPath(_targetPosition, out _destination))
+            {
+                ClearMovement();
+
+                onCompleted?.Invoke(HelperMoveResult.PathUnavailable);
+
+                return;
+            }
+
+            float currentTime = Time.time;
+
+            _startedTime = currentTime;
+            _lastProgressTime = currentTime;
+            _nextRepathTime = currentTime + _repathInterval;
+
+            _lastProgressPosition = transform.position;
+
+            _isMoving = true;
+        }
+
+        public void Stop()
+        {
+            if (!_isMoving)
+            {
+                StopAgent();
+                return;
+            }
+
+            CompleteMovement(HelperMoveResult.Interrupted);
+        }
+
+        internal async UniTask<HelperMoveResult> MoveToAsync(
+            Transform target,
+            float stoppingDistance,
+            CancellationToken token,
+            Func<bool> canContinue)
+        {
+            token.ThrowIfCancellationRequested();
+            UniTaskCompletionSource<HelperMoveResult> completion = new();
+            using var registration = token.Register(
+                () =>
+            {
+                completion.TrySetCanceled(token);
+                Stop();
+            });
+
+            MoveTo(target, stoppingDistance, canContinue, result => completion.TrySetResult(result));
+            return await completion.Task;
+        }
 
         private void Awake()
         {
@@ -116,87 +218,6 @@ namespace Helper
             CheckMovementProgress(currentTime);
         }
 
-        internal async UniTask<HelperMoveResult> MoveToAsync(
-            Transform target, float stoppingDistance, CancellationToken token, Func<bool> canContinue)
-        {
-            token.ThrowIfCancellationRequested();
-            UniTaskCompletionSource<HelperMoveResult> completion = new();
-            using var registration = token.Register(() =>
-            {
-                completion.TrySetCanceled(token);
-                Stop();
-            });
-
-            MoveTo(target, stoppingDistance, canContinue, result => completion.TrySetResult(result));
-            return await completion.Task;
-        }
-
-        public void MoveTo(Transform targetPoint, float stoppingDistance, Func<bool> canContinue,
-            Action<HelperMoveResult> onCompleted)
-        {
-            if (_isMoving)
-            {
-                onCompleted?.Invoke(HelperMoveResult.Busy);
-
-                return;
-            }
-
-            if (!isActiveAndEnabled || !AgentReady)
-            {
-                onCompleted?.Invoke(HelperMoveResult.AgentUnavailable);
-
-                return;
-            }
-
-            if (targetPoint == null ||
-                !targetPoint.gameObject.activeInHierarchy || (canContinue != null && !canContinue()))
-            {
-                onCompleted?.Invoke(HelperMoveResult.TargetUnavailable);
-
-                return;
-            }
-
-            _targetPoint = targetPoint;
-            _canContinue = canContinue;
-            _onCompleted = onCompleted;
-
-            _agent.stoppingDistance = Mathf.Max(0f, stoppingDistance);
-
-            _agent.autoBraking = true;
-
-            _targetPosition = targetPoint.position;
-
-            if (!TrySetPath(_targetPosition, out _destination))
-            {
-                ClearMovement();
-
-                onCompleted?.Invoke(HelperMoveResult.PathUnavailable);
-
-                return;
-            }
-
-            float currentTime = Time.time;
-
-            _startedTime = currentTime;
-            _lastProgressTime = currentTime;
-            _nextRepathTime = currentTime + _repathInterval;
-
-            _lastProgressPosition = transform.position;
-
-            _isMoving = true;
-        }
-
-        public void Stop()
-        {
-            if (!_isMoving)
-            {
-                StopAgent();
-                return;
-            }
-
-            CompleteMovement(HelperMoveResult.Interrupted);
-        }
-
         private void UpdatePath(float currentTime)
         {
             _nextRepathTime = currentTime + _repathInterval;
@@ -266,7 +287,7 @@ namespace Helper
             NavMeshQueryFilter filter = new NavMeshQueryFilter
                 {
                     agentTypeID = _agent.agentTypeID,
-                    areaMask = _agent.areaMask
+                    areaMask = _agent.areaMask,
                 };
 
             bool positionFound = NavMesh.SamplePosition(targetPosition, out NavMeshHit hit, _sampleRadius, filter);

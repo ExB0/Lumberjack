@@ -8992,7 +8992,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: df85197a1f895234c90c537cff58fbd9, type: 3}
   m_Name:
   m_EditorClassIdentifier:
-  textComponent: {fileID: 1283724564}
+  _textComponent: {fileID: 1283724564}
   _typingDuration: 1
 --- !u!222 &794603329
 CanvasRenderer:
@@ -10012,7 +10012,7 @@ MonoBehaviour:
     _wallet: {fileID: 0}
     _requiredMoney: 200
     _button: {fileID: 0}
-    completionDistance: 3
+    _completionDistance: 3
     _saleLootType: 0
     _requiredSaleAmount: 0
     _inventoryLootType: 0
@@ -10027,7 +10027,7 @@ MonoBehaviour:
     _wallet: {fileID: 0}
     _requiredMoney: 200
     _button: {fileID: 0}
-    completionDistance: 3
+    _completionDistance: 3
     _saleLootType: 0
     _requiredSaleAmount: 0
     _inventoryLootType: 0
@@ -10042,7 +10042,7 @@ MonoBehaviour:
     _wallet: {fileID: 0}
     _requiredMoney: 200
     _button: {fileID: 0}
-    completionDistance: 3
+    _completionDistance: 3
     _saleLootType: 0
     _requiredSaleAmount: 0
     _inventoryLootType: 0
@@ -10057,7 +10057,7 @@ MonoBehaviour:
     _wallet: {fileID: 0}
     _requiredMoney: 200
     _button: {fileID: 0}
-    completionDistance: 3
+    _completionDistance: 3
     _saleLootType: 0
     _requiredSaleAmount: 0
     _inventoryLootType: 0
@@ -10072,7 +10072,7 @@ MonoBehaviour:
     _wallet: {fileID: 0}
     _requiredMoney: 200
     _button: {fileID: 0}
-    completionDistance: 3
+    _completionDistance: 3
     _saleLootType: 0
     _requiredSaleAmount: 0
     _inventoryLootType: 0
@@ -10087,7 +10087,7 @@ MonoBehaviour:
     _wallet: {fileID: 0}
     _requiredMoney: 200
     _button: {fileID: 0}
-    completionDistance: 3
+    _completionDistance: 3
     _saleLootType: 0
     _requiredSaleAmount: 0
     _inventoryLootType: 0
@@ -10102,7 +10102,7 @@ MonoBehaviour:
     _wallet: {fileID: 0}
     _requiredMoney: 200
     _button: {fileID: 0}
-    completionDistance: 3
+    _completionDistance: 3
     _saleLootType: 0
     _requiredSaleAmount: 0
     _inventoryLootType: 0
@@ -12772,7 +12772,7 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 1972668068}
     - target: {fileID: 5054025329061628200, guid: c985eb614526b4e2180fa6f83f314c75, type: 3}
-      propertyPath: followSurface
+      propertyPath: _followSurface
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6012489221805250658, guid: c985eb614526b4e2180fa6f83f314c75, type: 3}
@@ -16741,8 +16741,8 @@ MonoBehaviour:
   _radii: {x: 30, y: 31}
   _edgeFade: 0.3
   _layers:
-  - particles: {fileID: 1474844063}
-    rate: 3.5
+  - _particles: {fileID: 1474844063}
+    _rate: 3.5
   _gusts: 0
 --- !u!1001 &1415833508
 PrefabInstance:

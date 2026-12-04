@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
+using Crane;
 using DG.Tweening;
 using UnityEngine;
-using Crane;
 
 namespace Carts
 {
@@ -15,11 +15,6 @@ namespace Carts
         private Queue<Block> _blocksQueue;
 
         public event Action Emptied;
-
-        private void Awake()
-        {
-            _blocksQueue = new Queue<Block>(_initialBlocks);
-        }
 
         public bool TryDequeue(out Block block)
         {
@@ -55,6 +50,11 @@ namespace Carts
                     block.gameObject.SetActive(false);
                 }
             }
+        }
+
+        private void Awake()
+        {
+            _blocksQueue = new Queue<Block>(_initialBlocks);
         }
 
         private void MoveToNextBlock()

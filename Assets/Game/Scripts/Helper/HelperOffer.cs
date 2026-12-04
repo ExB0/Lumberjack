@@ -1,6 +1,6 @@
 using System;
-using UnityEngine;
 using Loot;
+using UnityEngine;
 using UnloadingArea;
 using UnloadingArea.Trading;
 
@@ -12,9 +12,12 @@ namespace Helper
         private const int MinimumPrice = 0;
 
         [SerializeField] private LootType _type;
-        [SerializeField, Tooltip("Prefab used for traders without a TradingTable.")]
+        [SerializeField]
+        [Tooltip("Prefab used for traders without a TradingTable.")]
         private Helper _prefab;
-        [SerializeField, Min(MinimumPrice)] private int _price = 100;
+        [SerializeField]
+        [Min(MinimumPrice)]
+        private int _price = 100;
         [SerializeField] private UnloadZone _buildingZone;
         [SerializeField] private Trader _alreadyBuiltTrader;
         [SerializeField] private bool _startHired;

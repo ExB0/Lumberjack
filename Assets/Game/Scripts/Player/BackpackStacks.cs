@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
-using UnityEngine;
 using Loot;
+using UnityEngine;
 
 namespace Player
 {
@@ -9,8 +9,12 @@ namespace Player
     {
         private readonly Dictionary<LootType, ResourceStack> _stacks = new();
 
-        [SerializeField, Min(1)] private int _capacity = 2;
-        [SerializeField, Min(1)] private int _maxResourceTypes = 2;
+        [SerializeField]
+        [Min(1)]
+        private int _capacity = 2;
+        [SerializeField]
+        [Min(1)]
+        private int _maxResourceTypes = 2;
 
         private Transform _stacksRoot;
         private int _runtimeCapacity;
@@ -57,11 +61,6 @@ namespace Player
 
                 return remaining;
             }
-        }
-
-        private void Awake()
-        {
-            _stacksRoot = transform;
         }
 
         public bool CanFit(int amount)
@@ -148,6 +147,11 @@ namespace Player
         public bool TryGetStack(LootType lootType, out ResourceStack stack)
         {
             return _stacks.TryGetValue(lootType, out stack);
+        }
+
+        private void Awake()
+        {
+            _stacksRoot = transform;
         }
 
         private ResourceStack CreateStack(LootType lootType)

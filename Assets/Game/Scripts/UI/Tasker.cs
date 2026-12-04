@@ -7,6 +7,6 @@ namespace UI
     {
         [SerializeField] private LevelObjectivesView _view;
 
-        public LevelObjectivesView View  => _view;
+        public LevelObjectivesView View => _view;
     }
 }

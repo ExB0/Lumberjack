@@ -1,5 +1,5 @@
-using UnityEngine;
 using DG.Tweening;
+using UnityEngine;
 
 namespace Animations
 {
@@ -12,8 +12,12 @@ namespace Animations
         [SerializeField] private bool _rotateWhileLevitating = false;
         [SerializeField] private Ease _swayUpEase = Ease.InOutSine;
         [SerializeField] private Ease _tiltEase = Ease.InOutSine;
-        [SerializeField, Min(0.01f)] private float _swayDuration = 1.6f;
-        [SerializeField, Min(0.01f)] private float _tiltDuration = 2.2f;
+        [SerializeField]
+        [Min(0.01f)]
+        private float _swayDuration = 1.6f;
+        [SerializeField]
+        [Min(0.01f)]
+        private float _tiltDuration = 2.2f;
 
         private Vector3 _startLocalPosition;
         private Vector3 _startWorldPosition;
@@ -21,18 +25,6 @@ namespace Animations
         private Quaternion _startWorldRotation;
         private Tween _swayTween;
         private Tween _tiltTween;
-
-        private void Awake() => CacheStartTransform();
-
-        private void OnEnable()
-        {
-            if (_playOnEnable)
-            {
-                Play();
-            }
-        }
-
-        private void OnDisable() => Stop();
 
         public void Play()
         {
@@ -73,9 +65,21 @@ namespace Animations
             }
         }
 
+        private void Awake() => CacheStartTransform();
+
+        private void OnEnable()
+        {
+            if (_playOnEnable)
+            {
+                Play();
+            }
+        }
+
+        private void OnDisable() => Stop();
+
         private void PlaySway()
         {
-            Vector3 peak = GetStartPosition() + Vector3.up * _swayHeight;
+            Vector3 peak = GetStartPosition() + (Vector3.up * _swayHeight);
 
             _swayTween = CreatePositionTween(peak, _swayDuration * 0.5f).SetEase(_swayUpEase)
                 .SetLoops(-1, LoopType.Yoyo).SetLink(gameObject);

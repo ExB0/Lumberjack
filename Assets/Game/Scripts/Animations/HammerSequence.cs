@@ -7,16 +7,16 @@ namespace Animations
     [RequireComponent(typeof(Animator))]
     public class HammerSequence : MonoBehaviour
     {
-        private readonly WaitForSeconds _hammerReturnDelay = new(1f);
-
         private const string IsHammering = nameof(IsHammering);
+
+        private readonly WaitForSeconds _hammerReturnDelay = new(1f);
 
         [SerializeField] private ScaleDecreaser _scaleDecreaser;
 
         private Animator _animator;
         private Coroutine _returnCoroutine;
 
-        public event Action StopHammered;
+        public event Action HammeringCompleted;
 
         private void Awake()
         {
@@ -27,7 +27,7 @@ namespace Animations
         {
             if (_scaleDecreaser != null)
             {
-                _scaleDecreaser.TargetScaleReached += StopHammerRoutine;
+                _scaleDecreaser.TargetScaleReached += OnTargetScaleReached;
             }
         }
 
@@ -35,7 +35,7 @@ namespace Animations
         {
             if (_scaleDecreaser != null)
             {
-                _scaleDecreaser.TargetScaleReached -= StopHammerRoutine;
+                _scaleDecreaser.TargetScaleReached -= OnTargetScaleReached;
             }
         }
 
@@ -54,7 +54,13 @@ namespace Animations
             }
         }
 
-        private void StopHammerRoutine()
+        private IEnumerator WaitToReturn()
+        {
+            yield return _hammerReturnDelay;
+            HammeringCompleted?.Invoke();
+        }
+
+        private void OnTargetScaleReached()
         {
             if (_returnCoroutine != null)
             {
@@ -64,12 +70,6 @@ namespace Animations
             _animator.SetBool(IsHammering, false);
 
             _returnCoroutine = StartCoroutine(WaitToReturn());
-        }
-
-        private IEnumerator WaitToReturn()
-        {
-            yield return _hammerReturnDelay;
-            StopHammered?.Invoke();
         }
     }
 }

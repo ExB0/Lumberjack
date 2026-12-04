@@ -8,11 +8,6 @@ namespace UI
         [SerializeField] private GameObject _desktopInstruction;
         [SerializeField] private GameObject _mobileInstruction;
 
-        private void OnEnable()
-        {
-            Refresh();
-        }
-
         public void Refresh()
         {
             bool isMobile = DeviceDetector.IsTouchDevice;
@@ -26,6 +21,11 @@ namespace UI
             {
                 _mobileInstruction.SetActive(isMobile);
             }
+        }
+
+        private void OnEnable()
+        {
+            Refresh();
         }
     }
 }

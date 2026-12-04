@@ -12,7 +12,7 @@ namespace Utils
         {
             Destroy,
             Deactivate,
-            Detach
+            Detach,
         }
 
         private void OnEnable()

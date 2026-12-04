@@ -10,6 +10,11 @@ namespace UI.MainMenu.Buttons
 
         protected virtual bool HideWithoutTarget => true;
 
+        public override void OnClick()
+        {
+            SwitchTo(_targetCanvas);
+        }
+
         protected override void Awake()
         {
             base.Awake();
@@ -33,11 +38,6 @@ namespace UI.MainMenu.Buttons
             {
                 Debug.LogError($"[{name}] На {target.name} нет SmoothCanvas.", this);
             }
-        }
-
-        public override void OnClick()
-        {
-            SwitchTo(_targetCanvas);
         }
     }
 }

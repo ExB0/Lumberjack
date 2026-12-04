@@ -1,9 +1,9 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
+using Levels;
+using Player;
 using TMPro;
 using UnityEngine;
-using Player;
-using Levels;
 
 namespace Room
 {
@@ -26,23 +26,6 @@ namespace Room
         private List<FindableItem> _activeItems;
         private bool _isSearching = false;
 
-        private void Awake()
-        {
-            _activeItems = new();
-        }
-
-        private void Start()
-        {
-            _activeItems.AddRange(_itemsToFind);
-
-            foreach (var item in _activeItems)
-            {
-                item.Setup(this, _roomCamera);
-            }
-
-            _bridge.SetActive(true);
-        }
-
         public void StartSearch()
         {
             if (_isSearching)
@@ -64,6 +47,36 @@ namespace Room
             {
                 _playerModel.SetActive(false);
             }
+        }
+
+        public void OnItemDestroyed(FindableItem destroyedItem)
+        {
+            if (_activeItems.Contains(destroyedItem))
+            {
+                _activeItems.Remove(destroyedItem);
+            }
+
+            if (_activeItems.Count == 0)
+            {
+                StartCoroutine(EndSearchRoutine());
+            }
+        }
+
+        private void Awake()
+        {
+            _activeItems = new();
+        }
+
+        private void Start()
+        {
+            _activeItems.AddRange(_itemsToFind);
+
+            foreach (var item in _activeItems)
+            {
+                item.Setup(this, _roomCamera);
+            }
+
+            _bridge.SetActive(true);
         }
 
         private IEnumerator EndSearchRoutine()
@@ -99,19 +112,6 @@ namespace Room
             }
 
             gameObject.SetActive(false);
-        }
-
-        public void OnItemDestroyed(FindableItem destroyedItem)
-        {
-            if (_activeItems.Contains(destroyedItem))
-            {
-                _activeItems.Remove(destroyedItem);
-            }
-
-            if (_activeItems.Count == 0)
-            {
-                StartCoroutine(EndSearchRoutine());
-            }
         }
     }
 }

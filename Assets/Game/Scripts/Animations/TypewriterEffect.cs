@@ -1,30 +1,19 @@
-using UnityEngine;
 using DG.Tweening;
 using TMPro;
+using UnityEngine;
 
 namespace Animations
 {
     public class TypewriterEffect : MonoBehaviour
     {
-        [SerializeField] private TextMeshProUGUI textComponent;
-        [SerializeField, Min(0f)] private float _typingDuration;
+        [SerializeField] private TextMeshProUGUI _textComponent;
+        [SerializeField]
+        [Min(0f)]
+        private float _typingDuration;
 
         private Tween _typingTween;
 
         public bool IsTyping { get; private set; }
-
-        private void Awake()
-        {
-            if (textComponent == null)
-            {
-                textComponent = GetComponent<TextMeshProUGUI>();
-            }
-        }
-
-        private void OnDisable()
-        {
-            CompleteTyping();
-        }
 
         public void CompleteTyping()
         {
@@ -33,9 +22,9 @@ namespace Animations
             _typingTween = null;
             IsTyping = false;
 
-            if (textComponent != null)
+            if (_textComponent != null)
             {
-                textComponent.maxVisibleCharacters = int.MaxValue;
+                _textComponent.maxVisibleCharacters = int.MaxValue;
             }
         }
 
@@ -43,7 +32,7 @@ namespace Animations
         {
             CompleteTyping();
 
-            if (textComponent == null)
+            if (_textComponent == null)
             {
                 return;
             }
@@ -53,17 +42,34 @@ namespace Animations
 
             if (duration <= 0f)
             {
-                textComponent.maxVisibleCharacters = int.MaxValue;
+                _textComponent.maxVisibleCharacters = int.MaxValue;
                 return;
             }
 
-            textComponent.maxVisibleCharacters = 0;
-            textComponent.ForceMeshUpdate();
+            _textComponent.maxVisibleCharacters = 0;
+            _textComponent.ForceMeshUpdate();
             IsTyping = true;
 
-            _typingTween = DOTween.To(() => textComponent.maxVisibleCharacters, visibleCharacters =>
-            textComponent.maxVisibleCharacters = visibleCharacters, textComponent.textInfo.characterCount, duration)
+            _typingTween = DOTween.To(
+                () => _textComponent.maxVisibleCharacters,
+                visibleCharacters =>
+                    _textComponent.maxVisibleCharacters = visibleCharacters,
+                _textComponent.textInfo.characterCount,
+                duration)
                 .SetEase(Ease.Linear).SetUpdate(useUnscaledTime).OnComplete(() => IsTyping = false);
+        }
+
+        private void Awake()
+        {
+            if (_textComponent == null)
+            {
+                _textComponent = GetComponent<TextMeshProUGUI>();
+            }
+        }
+
+        private void OnDisable()
+        {
+            CompleteTyping();
         }
     }
 }

@@ -5,8 +5,8 @@ namespace Controller
     public sealed class MoverAnimation
     {
         private const float SpeedDampTime = 0.1f;
-        private static readonly int s_runParameter = Animator.StringToHash("Run");
-        private static readonly int s_speedParameter = Animator.StringToHash("Speed");
+        private static readonly int RunParameter = Animator.StringToHash("Run");
+        private static readonly int SpeedParameter = Animator.StringToHash("Speed");
 
         private readonly Animator _animator;
 
@@ -22,15 +22,15 @@ namespace Controller
                 return;
             }
 
-            _animator.SetBool(s_runParameter, isMoving);
+            _animator.SetBool(RunParameter, isMoving);
 
-            if (speed >= _animator.GetFloat(s_speedParameter))
+            if (speed >= _animator.GetFloat(SpeedParameter))
             {
-                _animator.SetFloat(s_speedParameter, speed);
+                _animator.SetFloat(SpeedParameter, speed);
                 return;
             }
 
-            _animator.SetFloat(s_speedParameter, speed, SpeedDampTime, deltaTime);
+            _animator.SetFloat(SpeedParameter, speed, SpeedDampTime, deltaTime);
         }
 
         public void Stop()
@@ -40,8 +40,8 @@ namespace Controller
                 return;
             }
 
-            _animator.SetBool(s_runParameter, false);
-            _animator.SetFloat(s_speedParameter, 0f);
+            _animator.SetBool(RunParameter, false);
+            _animator.SetFloat(SpeedParameter, 0f);
         }
     }
 }

@@ -1,6 +1,6 @@
 using System.Collections.Generic;
-using UnityEngine;
 using Loot;
+using UnityEngine;
 
 namespace GameResources
 {
@@ -26,6 +26,7 @@ namespace GameResources
             {
                 return;
             }
+
             if (!_resources.Contains(resource))
             {
                 _resources.Add(resource);
@@ -42,8 +43,12 @@ namespace GameResources
             _resources.Remove(resource);
         }
 
-        public bool TryReserveNearest(LootType lootType, Vector3 origin, MonoBehaviour owner,
-            ISet<Resource> excludedResources, out Resource result)
+        public bool TryReserveNearest(
+            LootType lootType,
+            Vector3 origin,
+            MonoBehaviour owner,
+            ISet<Resource> excludedResources,
+            out Resource result)
         {
             result = null;
 

@@ -14,12 +14,6 @@ namespace Tutorial
 
         public Vector2 AnchoredPosition => _rect.anchoredPosition;
 
-        private void Awake()
-        {
-            _rect = GetComponent<RectTransform>();
-            _group = GetComponent<CanvasGroup>();
-        }
-
         public void SetAlpha(float alpha)
         {
             if (_group != null)
@@ -57,6 +51,12 @@ namespace Tutorial
         protected static float NormalizedTime(float time, float duration)
         {
             return Mathf.Clamp01(time / duration);
+        }
+
+        private void Awake()
+        {
+            _rect = GetComponent<RectTransform>();
+            _group = GetComponent<CanvasGroup>();
         }
     }
 }

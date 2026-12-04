@@ -4002,7 +4002,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: df85197a1f895234c90c537cff58fbd9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  textComponent: {fileID: 2136055548}
+  _textComponent: {fileID: 2136055548}
   _typingDuration: 0
 --- !u!1001 &291157793
 PrefabInstance:
@@ -13228,7 +13228,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: df85197a1f895234c90c537cff58fbd9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  textComponent: {fileID: 1738047066}
+  _textComponent: {fileID: 1738047066}
   _typingDuration: 0
 --- !u!1001 &990904484
 PrefabInstance:
@@ -14176,43 +14176,43 @@ PrefabInstance:
       value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 5054025329061628200, guid: c985eb614526b4e2180fa6f83f314c75, type: 3}
-      propertyPath: gradientSegments
+      propertyPath: _gradientSegments
       value: 10
       objectReference: {fileID: 0}
     - target: {fileID: 5054025329061628200, guid: c985eb614526b4e2180fa6f83f314c75, type: 3}
-      propertyPath: lineGradient.atime0
+      propertyPath: _lineGradient.atime0
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5054025329061628200, guid: c985eb614526b4e2180fa6f83f314c75, type: 3}
-      propertyPath: lineGradient.atime1
+      propertyPath: _lineGradient.atime1
       value: 16384
       objectReference: {fileID: 0}
     - target: {fileID: 5054025329061628200, guid: c985eb614526b4e2180fa6f83f314c75, type: 3}
-      propertyPath: lineGradient.atime2
+      propertyPath: _lineGradient.atime2
       value: 49151
       objectReference: {fileID: 0}
     - target: {fileID: 5054025329061628200, guid: c985eb614526b4e2180fa6f83f314c75, type: 3}
-      propertyPath: lineGradient.atime3
+      propertyPath: _lineGradient.atime3
       value: 65535
       objectReference: {fileID: 0}
     - target: {fileID: 5054025329061628200, guid: c985eb614526b4e2180fa6f83f314c75, type: 3}
-      propertyPath: lineGradient.atime4
+      propertyPath: _lineGradient.atime4
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5054025329061628200, guid: c985eb614526b4e2180fa6f83f314c75, type: 3}
-      propertyPath: lineGradient.key1.a
+      propertyPath: _lineGradient.key1.a
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5054025329061628200, guid: c985eb614526b4e2180fa6f83f314c75, type: 3}
-      propertyPath: lineGradient.key2.a
+      propertyPath: _lineGradient.key2.a
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5054025329061628200, guid: c985eb614526b4e2180fa6f83f314c75, type: 3}
-      propertyPath: lineGradient.key3.a
+      propertyPath: _lineGradient.key3.a
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5054025329061628200, guid: c985eb614526b4e2180fa6f83f314c75, type: 3}
-      propertyPath: lineGradient.m_NumAlphaKeys
+      propertyPath: _lineGradient.m_NumAlphaKeys
       value: 4
       objectReference: {fileID: 0}
     - target: {fileID: 6012489221805250658, guid: c985eb614526b4e2180fa6f83f314c75, type: 3}
@@ -18682,8 +18682,8 @@ MonoBehaviour:
   _radii: {x: 30, y: 31}
   _edgeFade: 0.3
   _layers:
-  - particles: {fileID: 1474844063}
-    rate: 3.5
+  - _particles: {fileID: 1474844063}
+    _rate: 3.5
   _gusts: 0
 --- !u!4 &1414569281 stripped
 Transform:
@@ -29454,7 +29454,7 @@ MonoBehaviour:
     _wallet: {fileID: 0}
     _requiredMoney: 0
     _button: {fileID: 0}
-    completionDistance: 3
+    _completionDistance: 3
     _saleLootType: 0
     _requiredSaleAmount: 0
     _inventoryLootType: 0
@@ -29469,7 +29469,7 @@ MonoBehaviour:
     _wallet: {fileID: 0}
     _requiredMoney: 0
     _button: {fileID: 0}
-    completionDistance: 3
+    _completionDistance: 3
     _saleLootType: 0
     _requiredSaleAmount: 0
     _inventoryLootType: 0
@@ -29484,7 +29484,7 @@ MonoBehaviour:
     _wallet: {fileID: 0}
     _requiredMoney: 0
     _button: {fileID: 0}
-    completionDistance: 3
+    _completionDistance: 3
     _saleLootType: 0
     _requiredSaleAmount: 0
     _inventoryLootType: 0
@@ -29499,7 +29499,7 @@ MonoBehaviour:
     _wallet: {fileID: 0}
     _requiredMoney: 0
     _button: {fileID: 0}
-    completionDistance: 3
+    _completionDistance: 3
     _saleLootType: 0
     _requiredSaleAmount: 0
     _inventoryLootType: 0
@@ -29514,7 +29514,7 @@ MonoBehaviour:
     _wallet: {fileID: 0}
     _requiredMoney: 0
     _button: {fileID: 0}
-    completionDistance: 3
+    _completionDistance: 3
     _saleLootType: 0
     _requiredSaleAmount: 0
     _inventoryLootType: 1
@@ -32199,10 +32199,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a9302593a43884d4c841c264b6848412, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  flyDuration: 0.3
-  spinSpeed: 360
-  flyEase: 5
-  hitParticles: {fileID: 2708598583397607911, guid: 6398d43fe79ea0140913dc5530c646af, type: 3}
+  _flyDuration: 0.3
+  _spinSpeed: 360
+  _flyEase: 5
+  _hitParticles: {fileID: 2708598583397607911, guid: 6398d43fe79ea0140913dc5530c646af, type: 3}
 --- !u!1 &2082460910 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 4689327298697070338, guid: dd7325279495a1948a726cbe1777d6b4, type: 3}

@@ -1,7 +1,7 @@
+using System;
 using GameResources;
 using Levels;
 using Player;
-using System;
 using Tutorial.TutorialUI;
 using UnityEngine;
 using UnloadingArea;
@@ -35,6 +35,37 @@ namespace Tutorial.Tutorial3D
 
         private bool CanShowWorldArrow => _balanceWallet == null ||
             _balanceWallet.Money >= _steps[_currentStepIndex].RequiredMoney;
+
+        public void Begin()
+        {
+            enabled = true;
+            if (_steps == null || _steps.Length == 0)
+            {
+                Finish();
+                return;
+            }
+
+            ShowStep(0);
+        }
+
+        public void CompleteCurrentStep()
+        {
+            if (!IsRunning)
+            {
+                return;
+            }
+
+            int nextIndex = _currentStepIndex + 1;
+
+            if (nextIndex >= _steps.Length)
+            {
+                Finish();
+            }
+            else
+            {
+                ShowStep(nextIndex);
+            }
+        }
 
         private void Awake()
         {
@@ -102,37 +133,6 @@ namespace Tutorial.Tutorial3D
             }
         }
 
-        public void Begin()
-        {
-            enabled = true;
-            if (_steps == null || _steps.Length == 0)
-            {
-                Finish();
-                return;
-            }
-
-            ShowStep(0);
-        }
-
-        public void CompleteCurrentStep()
-        {
-            if (!IsRunning)
-            {
-                return;
-            }
-
-            int nextIndex = _currentStepIndex + 1;
-
-            if (nextIndex >= _steps.Length)
-            {
-                Finish();
-            }
-            else
-            {
-                ShowStep(nextIndex);
-            }
-        }
-
         private void ShowStep(int index)
         {
             DisposeCurrentCondition();
@@ -143,7 +143,10 @@ namespace Tutorial.Tutorial3D
             _guidedResource = null;
             _nextResourceSearch = 0;
 
-            var factory = new TutorialConditionFactory(_harvester, _objectivesTracker, _uiArrow != null,
+            var factory = new TutorialConditionFactory(
+                _harvester,
+                _objectivesTracker,
+                _uiArrow != null,
                 ReportInvalidStep);
 
             _currentCondition = factory.Create(step);

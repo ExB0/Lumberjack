@@ -6,7 +6,9 @@ namespace Animations
     {
         [SerializeField] private BillboardMode _mode = BillboardMode.Full;
         [SerializeField] private bool _invertForward = false;
-        [SerializeField, Min(0f)] private float _smoothSpeed = 0f;
+        [SerializeField]
+        [Min(0f)]
+        private float _smoothSpeed = 0f;
         [SerializeField] private bool _useLateUpdate = true;
 
         private Transform _cameraTransform;
@@ -15,7 +17,7 @@ namespace Animations
         private enum BillboardMode
         {
             Full,
-            YAxisOnly
+            YAxisOnly,
         }
 
         private void Awake()
@@ -72,7 +74,8 @@ namespace Animations
                 ? Quaternion.LookRotation(forward, _cameraTransform.up)
                 : Quaternion.LookRotation(new Vector3(forward.x, 0f, forward.z), Vector3.up);
 
-            transform.rotation = _smoothSpeed <= 0f ? targetRotation
+            transform.rotation = _smoothSpeed <= 0f
+                ? targetRotation
                 : Quaternion.Slerp(transform.rotation, targetRotation, 1f - Mathf.Exp(-_smoothSpeed * Time.deltaTime));
         }
     }

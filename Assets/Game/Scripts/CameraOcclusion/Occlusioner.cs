@@ -7,12 +7,14 @@ namespace CameraOcclusion
     {
         private const float MinimumOcclusionRayDistance = 0.01f;
 
-        [SerializeField] private Transform _target;
-        [SerializeField] private Vector3 _targetOffset = new(0f, 1f, 0f);
-        [SerializeField, Min(0.02f)] private float _checkInterval = 0.05f;
-
         private readonly HashSet<OcclusionTarget> _currentTargets = new();
         private readonly HashSet<OcclusionTarget> _nextTargets = new();
+
+        [SerializeField] private Transform _target;
+        [SerializeField] private Vector3 _targetOffset = new(0f, 1f, 0f);
+        [SerializeField]
+        [Min(0.02f)]
+        private float _checkInterval = 0.05f;
 
         private float _timer;
 
@@ -57,7 +59,11 @@ namespace CameraOcclusion
                 return;
             }
 
-            RaycastHit[] hits = Physics.RaycastAll(origin, direction.normalized, distance, Physics.AllLayers,
+            RaycastHit[] hits = Physics.RaycastAll(
+                origin,
+                direction.normalized,
+                distance,
+                Physics.AllLayers,
                 QueryTriggerInteraction.Ignore);
 
             foreach (var hit in hits)

@@ -17,25 +17,6 @@ namespace UI
         private int _totalRequired;
         private int _totalUnloaded;
 
-        private void Awake()
-        {
-            _listNecessarySupplies = GetComponent<ListNecessarySupplies>();
-
-            if (_listNecessarySupplies == null)
-            {
-                return;
-            }
-
-            _requirements = _listNecessarySupplies.Requirements;
-
-            Bind();
-        }
-
-        private void OnDisable()
-        {
-            TurnOffText();
-        }
-
         public void SetResourceAmount(Loot.LootType type, int currentAmount, int requiredAmount)
         {
             if (_requirementText != null)
@@ -71,6 +52,42 @@ namespace UI
             }
         }
 
+        public void OnItemUnloaded(int amount, float animationDuration)
+        {
+            _totalUnloaded += amount;
+
+            if (_totalUnloaded > _totalRequired)
+            {
+                _totalUnloaded = _totalRequired;
+            }
+
+            RefreshText();
+
+            if (_placeholder != null)
+            {
+                _placeholder.AddAmountSmooth(amount, animationDuration * _placeholderDuration);
+            }
+        }
+
+        private void Awake()
+        {
+            _listNecessarySupplies = GetComponent<ListNecessarySupplies>();
+
+            if (_listNecessarySupplies == null)
+            {
+                return;
+            }
+
+            _requirements = _listNecessarySupplies.Requirements;
+
+            Bind();
+        }
+
+        private void OnDisable()
+        {
+            TurnOffText();
+        }
+
         private void RefreshText()
         {
             if (_requirementText == null || _requirements == null)
@@ -95,23 +112,6 @@ namespace UI
 
                 _totalRequired += requirement.RequiredAmount;
                 _totalUnloaded += requirement.UnloadedAmount;
-            }
-        }
-
-        public void OnItemUnloaded(int amount, float animationDuration)
-        {
-            _totalUnloaded += amount;
-
-            if (_totalUnloaded > _totalRequired)
-            {
-                _totalUnloaded = _totalRequired;
-            }
-
-            RefreshText();
-
-            if (_placeholder != null)
-            {
-                _placeholder.AddAmountSmooth(amount, animationDuration * _placeholderDuration);
             }
         }
     }

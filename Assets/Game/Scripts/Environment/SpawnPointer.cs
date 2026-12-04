@@ -2,5 +2,7 @@ using UnityEngine;
 
 namespace Environment
 {
-    public class SpawnPointer : MonoBehaviour { }
+    public class SpawnPointer : MonoBehaviour
+    {
+    }
 }

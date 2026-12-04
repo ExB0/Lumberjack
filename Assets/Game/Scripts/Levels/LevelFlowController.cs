@@ -1,8 +1,8 @@
 using System;
 using GameManagers;
 using UnityEngine;
-using UnityEngine.UI;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 using YG;
 
 namespace Levels
@@ -17,42 +17,6 @@ namespace Levels
         [SerializeField] private AdsManager _adsManager;
 
         private bool _transitionPending;
-
-        private void OnEnable()
-        {
-            SceneManager.sceneLoaded += OnSceneLoaded;
-            foreach (Button button in _restartButtons)
-            {
-                button.onClick.AddListener(RestartCurrentLevel);
-            }
-            foreach (Button button in _nextLevelButtons)
-            {
-                button.onClick.AddListener(LoadNextLevel);
-            }
-        }
-
-        private void OnDisable()
-        {
-            foreach (Button button in _restartButtons)
-            {
-                if (button != null)
-                {
-                    button.onClick.RemoveListener(RestartCurrentLevel);
-                }
-            }
-
-            foreach (Button button in _nextLevelButtons)
-            {
-                if (button != null)
-                {
-                    button.onClick.RemoveListener(LoadNextLevel);
-                }
-            }
-
-            SceneManager.sceneLoaded -= OnSceneLoaded;
-
-            _transitionPending = false;
-        }
 
         public void RestartCurrentLevel()
         {
@@ -92,6 +56,43 @@ namespace Levels
 
             LevelProgressService.SetCurrentLevelIndex(level.Index);
             LevelSceneLoader.Load(level);
+        }
+
+        private void OnEnable()
+        {
+            SceneManager.sceneLoaded += OnSceneLoaded;
+            foreach (Button button in _restartButtons)
+            {
+                button.onClick.AddListener(RestartCurrentLevel);
+            }
+
+            foreach (Button button in _nextLevelButtons)
+            {
+                button.onClick.AddListener(LoadNextLevel);
+            }
+        }
+
+        private void OnDisable()
+        {
+            foreach (Button button in _restartButtons)
+            {
+                if (button != null)
+                {
+                    button.onClick.RemoveListener(RestartCurrentLevel);
+                }
+            }
+
+            foreach (Button button in _nextLevelButtons)
+            {
+                if (button != null)
+                {
+                    button.onClick.RemoveListener(LoadNextLevel);
+                }
+            }
+
+            SceneManager.sceneLoaded -= OnSceneLoaded;
+
+            _transitionPending = false;
         }
 
         private void RequestLevelTransition(Action loadScene)

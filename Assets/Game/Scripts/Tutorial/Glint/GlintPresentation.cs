@@ -18,7 +18,7 @@ namespace Tutorial.Glint
             float alpha = shine < FlashDuration ? Mathf.Sin(shine / FlashDuration * Mathf.PI) * FlashAlpha : 0f;
 
             SetAlpha(alpha);
-            SetScale(BaseScale + alpha * ScaleGain);
+            SetScale(BaseScale + (alpha * ScaleGain));
             SetRotation(shine * RotationDegrees);
         }
     }

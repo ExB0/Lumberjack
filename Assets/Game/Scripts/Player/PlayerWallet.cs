@@ -1,6 +1,6 @@
 using System;
-using UnityEngine;
 using TMPro;
+using UnityEngine;
 
 namespace Player
 {
@@ -8,7 +8,9 @@ namespace Player
     {
         private const int MinimumMoney = 0;
 
-        [SerializeField, Min(MinimumMoney)] private int _money;
+        [SerializeField]
+        [Min(MinimumMoney)]
+        private int _money;
         [SerializeField] private TextMeshProUGUI _moneyText;
 
         public event Action<int> MoneyChanged;
@@ -16,13 +18,6 @@ namespace Player
         public int Money => _money;
 
         public RectTransform RectTransform => _moneyText != null ? _moneyText.rectTransform : null;
-
-        private void Awake()
-        {
-            _money = Mathf.Max(MinimumMoney, _money);
-
-            RefreshMoneyText();
-        }
 
         public bool CanAfford(int amount)
         {
@@ -60,6 +55,13 @@ namespace Player
             NotifyMoneyChanged();
 
             return true;
+        }
+
+        private void Awake()
+        {
+            _money = Mathf.Max(MinimumMoney, _money);
+
+            RefreshMoneyText();
         }
 
         private void NotifyMoneyChanged()

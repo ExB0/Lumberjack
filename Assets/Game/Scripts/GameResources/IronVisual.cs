@@ -24,29 +24,17 @@ namespace GameResources
         private Tween _destroyTween;
         private bool _destroying;
 
-        private void Awake()
-        {
-            _position = transform.localPosition;
-            _rotation = transform.localRotation;
-            _scale = transform.localScale;
-            _fracture = new RockFractureAnimation(transform, _fracturedPrefab);
-            _particles = GetComponentInChildren<ParticleSpawner>();
-            _shards = GetComponentInChildren<ShardSpawner>();
-        }
-
-        private void OnDisable() => StopTweens();
-
-        private void OnDestroy() => StopTweens();
-
         public void PlayHit()
         {
             if (_destroying)
             {
                 return;
             }
+
             _hitTween?.Kill();
             transform.localScale = _scale;
-            _hitTween = transform.DOPunchScale(Vector3.one * _hitScalePunch,
+            _hitTween = transform.DOPunchScale(
+                Vector3.one * _hitScalePunch,
                 Mathf.Max(MinimumHitTweenDuration, _hitDuration)).SetRecyclable(false);
             _particles?.PlayAttached(transform, transform.localPosition);
             _shards?.Play(transform.position);
@@ -58,6 +46,7 @@ namespace GameResources
             {
                 return;
             }
+
             _destroying = true;
             _hitTween?.Kill();
             _hitTween = null;
@@ -74,6 +63,20 @@ namespace GameResources
             transform.localRotation = _rotation;
             transform.localScale = _scale;
         }
+
+        private void Awake()
+        {
+            _position = transform.localPosition;
+            _rotation = transform.localRotation;
+            _scale = transform.localScale;
+            _fracture = new RockFractureAnimation(transform, _fracturedPrefab);
+            _particles = GetComponentInChildren<ParticleSpawner>();
+            _shards = GetComponentInChildren<ShardSpawner>();
+        }
+
+        private void OnDisable() => StopTweens();
+
+        private void OnDestroy() => StopTweens();
 
         private void StopTweens()
         {

@@ -17,6 +17,11 @@ namespace UI
 
         private bool _hasBuiltRows;
 
+        public void Open()
+        {
+            Refresh();
+        }
+
         private void Awake()
         {
             if (_tracker == null)
@@ -52,11 +57,6 @@ namespace UI
             {
                 _tracker.ProgressChanged -= OnProgressChanged;
             }
-        }
-
-        public void Open()
-        {
-            Refresh();
         }
 
         private void BuildRows()
@@ -116,7 +116,7 @@ namespace UI
             Refresh();
         }
 
-        private void OnProgressChanged(LevelObjectiveState _)
+        private void OnProgressChanged(LevelObjectiveState state)
         {
             Refresh();
         }

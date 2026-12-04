@@ -16,8 +16,11 @@ namespace Tutorial.Tutorial3D
         private readonly bool _hasUiArrow;
         private readonly Action<string> _reportError;
 
-        internal TutorialConditionFactory(Harvester harvester, LevelObjectivesTracker objectivesTracker,
-            bool hasUiArrow, Action<string> reportError)
+        internal TutorialConditionFactory(
+            Harvester harvester,
+            LevelObjectivesTracker objectivesTracker,
+            bool hasUiArrow,
+            Action<string> reportError)
         {
             _harvester = harvester;
             _objectivesTracker = objectivesTracker;
@@ -47,7 +50,7 @@ namespace Tutorial.Tutorial3D
                 TutorialStepType.ClickButton => InvalidStep("Assign Button and UI Arrow."),
 
                 TutorialStepType.ReachTarget when step.Target != null && _harvester != null =>
-                new TutorialDistanceCondition(step.Target, step.completionDistance, _harvester),
+                new TutorialDistanceCondition(step.Target, step.CompletionDistance, _harvester),
 
                 TutorialStepType.ReachTarget => InvalidStep("Assign a target Transform and Harvester."),
 
@@ -104,7 +107,9 @@ namespace Tutorial.Tutorial3D
 
             ResourceLootType = step.InventoryLootType;
 
-            return new TutorialInventoryCondition(collector.BackpackStacks, step.InventoryLootType,
+            return new TutorialInventoryCondition(
+                collector.BackpackStacks,
+                step.InventoryLootType,
                 step.RequiredInventoryAmount);
         }
 
@@ -128,8 +133,12 @@ namespace Tutorial.Tutorial3D
 
             IsSaleStep = true;
 
-            return new TutorialSaleCondition(trader, collector.BackpackStacks, step.SaleLootType,
-                step.RequiredSaleAmount, zone);
+            return new TutorialSaleCondition(
+                trader,
+                collector.BackpackStacks,
+                step.SaleLootType,
+                step.RequiredSaleAmount,
+                zone);
         }
 
         private ITutorialStepCondition CreateBalanceCondition(TutorialStep step)

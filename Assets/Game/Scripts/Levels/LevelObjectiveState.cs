@@ -24,7 +24,7 @@ namespace Levels
                 return false;
             }
 
-            CurrentAmount = (int)System.Math.Min(RequiredAmount,(long)CurrentAmount + amount);
+            CurrentAmount = (int)System.Math.Min(RequiredAmount,  (long)CurrentAmount + amount);
 
             return true;
         }

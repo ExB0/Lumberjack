@@ -1,6 +1,6 @@
+using DG.Tweening;
 using UnityEngine;
 using UnityEngine.EventSystems;
-using DG.Tweening;
 
 namespace UI
 {
@@ -13,6 +13,16 @@ namespace UI
 
         private Vector3 _defaultScale;
         private Tween _scaleTween;
+
+        public void OnPointerEnter(PointerEventData eventData)
+        {
+            AnimateScale(_defaultScale * _hoverScale, _easeIn);
+        }
+
+        public void OnPointerExit(PointerEventData eventData)
+        {
+            AnimateScale(_defaultScale, _easeOut);
+        }
 
         private void Awake()
         {
@@ -28,16 +38,6 @@ namespace UI
         private void OnDestroy()
         {
             _scaleTween?.Kill();
-        }
-
-        public void OnPointerEnter(PointerEventData eventData)
-        {
-            AnimateScale(_defaultScale * _hoverScale, _easeIn);
-        }
-
-        public void OnPointerExit(PointerEventData eventData)
-        {
-            AnimateScale(_defaultScale, _easeOut);
         }
 
         private void AnimateScale(Vector3 targetScale, Ease ease)

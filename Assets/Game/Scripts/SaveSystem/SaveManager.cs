@@ -16,6 +16,29 @@ namespace SaveSystem
         public static SaveManager Instance { get; private set; }
         public GameSaveData Data { get; private set; }
 
+        public void Save()
+        {
+            File.WriteAllText(_filePath, JsonUtility.ToJson(Data));
+            if (_playerKey == null || !YG2.isSDKEnabled)
+            {
+                _changedBeforeSync = true;
+                return;
+            }
+
+            YG2.saves.PlayerSaveKey = _playerKey;
+            YG2.saves.PlayerProgress = Data;
+
+            YG2.SaveProgress();
+        }
+
+        [ContextMenu("ResetProgress")]
+        public void ResetProgress()
+        {
+            Data = new GameSaveData();
+            Save();
+            LevelProgressService.NotifyProgressChanged();
+        }
+
         private void Awake()
         {
             if (Instance != null && Instance != this)
@@ -52,29 +75,6 @@ namespace SaveSystem
             YG2.onGetSDKData -= OnSdkDataReceived;
         }
 
-        public void Save()
-        {
-            File.WriteAllText(_filePath, JsonUtility.ToJson(Data));
-            if (_playerKey == null || !YG2.isSDKEnabled)
-            {
-                _changedBeforeSync = true;
-                return;
-            }
-
-            YG2.saves.LumberjackPlayerKey = _playerKey;
-            YG2.saves.LumberjackProgress = Data;
-
-            YG2.SaveProgress();
-        }
-
-        [ContextMenu("ResetProgress")]
-        public void ResetProgress()
-        {
-            Data = new GameSaveData();
-            Save();
-            LevelProgressService.NotifyProgressChanged();
-        }
-
         private static GameSaveData ReadLocal(string path)
         {
             if (!File.Exists(path))
@@ -101,12 +101,13 @@ namespace SaveSystem
             }
 
             string key = YG2.player.auth && !string.IsNullOrEmpty(YG2.player.id)
-                ? "player-" + Uri.EscapeDataString(YG2.player.id) : "guest";
+                ? "player-" + Uri.EscapeDataString(YG2.player.id)
+                : "guest";
             string legacyPath = Path.Combine(Application.persistentDataPath, "save.json");
             bool migrate = _playerKey == null && File.Exists(legacyPath);
             _filePath = Path.Combine(Application.persistentDataPath, "progress-" + key + ".json");
 
-            GameSaveData cloud = YG2.saves.LumberjackPlayerKey == key ? YG2.saves.LumberjackProgress : null;
+            GameSaveData cloud = YG2.saves.PlayerSaveKey == key ? YG2.saves.PlayerProgress : null;
             GameSaveData local = ReadLocal(_filePath);
             GameSaveData progress = cloud ?? local ?? (migrate ? Data : new GameSaveData());
             string previous = cloud == null ? null : JsonUtility.ToJson(cloud);
@@ -116,7 +117,7 @@ namespace SaveSystem
                 progress.MergeCompletedLevels(Data);
                 if (_changedBeforeSync)
                 {
-                    progress.CurrentLevelIndex = Data.CurrentLevelIndex;
+                    progress.ActiveLevelIndex = Data.ActiveLevelIndex;
                 }
             }
 
@@ -125,10 +126,10 @@ namespace SaveSystem
             Data = progress;
             string json = JsonUtility.ToJson(Data);
             File.WriteAllText(_filePath, json);
-            if (json != previous && (cloud != null || migrate || local != null || Data.Levels.Count > 0))
+            if (json != previous && (cloud != null || migrate || local != null || Data.LevelEntries.Count > 0))
             {
-                YG2.saves.LumberjackPlayerKey = key;
-                YG2.saves.LumberjackProgress = Data;
+                YG2.saves.PlayerSaveKey = key;
+                YG2.saves.PlayerProgress = Data;
                 YG2.SaveProgress();
             }
 

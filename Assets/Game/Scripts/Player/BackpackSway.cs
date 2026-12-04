@@ -1,5 +1,5 @@
-using DG.Tweening;
 using Controller;
+using DG.Tweening;
 using UnityEngine;
 
 namespace Player
@@ -68,7 +68,7 @@ namespace Player
 
             _returnTween?.Kill();
             _swayTween?.Kill();
-            
+
             Quaternion targetRotation = _startLocalRotation * Quaternion.Euler(_maxAngle, 0f, 0f);
             float duration = 1f / Mathf.Max(MinimumSwaySpeed, _swaySpeed);
 

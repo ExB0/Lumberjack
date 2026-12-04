@@ -1,20 +1,26 @@
-using UnityEngine;
 using System.Collections;
+using UnityEngine;
 
 namespace NPC
 {
     public class NPCFisher : MonoBehaviour
     {
-        private static readonly int s_castHash = Animator.StringToHash("Cast");
-        private static readonly int s_biteHash = Animator.StringToHash("Bite");
+        private static readonly int CastHash = Animator.StringToHash("Cast");
+        private static readonly int BiteHash = Animator.StringToHash("Bite");
 
         [SerializeField] private Animator _animator;
         [SerializeField] private GameObject _fishingRod;
-        [SerializeField] private Vector2 _waitBeforeCast = new (2f, 5f);
-        [SerializeField] private Vector2 _waitForBite = new (5f, 15f);
-        [SerializeField, Min(0.1f)] private float _durationOfPulling = 4f;
-        [SerializeField, Min(0f)] private float _rodEquipDelay = 0.3f;
-        [SerializeField, Min(0.1f)] private float _castAnimationTime = 2.5f;
+        [SerializeField] private Vector2 _waitBeforeCast = new(2f, 5f);
+        [SerializeField] private Vector2 _waitForBite = new(5f, 15f);
+        [SerializeField]
+        [Min(0.1f)]
+        private float _durationOfPulling = 4f;
+        [SerializeField]
+        [Min(0f)]
+        private float _rodEquipDelay = 0.3f;
+        [SerializeField]
+        [Min(0.1f)]
+        private float _castAnimationTime = 2.5f;
 
         private Coroutine _fishingRoutine;
         private WaitForSeconds _castAnimationTimeWait;
@@ -66,7 +72,7 @@ namespace NPC
 
                 yield return _rodEquipDelayWait;
 
-                _animator.SetTrigger(s_castHash);
+                _animator.SetTrigger(CastHash);
 
                 yield return _castAnimationTimeWait;
 
@@ -74,7 +80,7 @@ namespace NPC
 
                 yield return new WaitForSeconds(biteDelay);
 
-                _animator.SetTrigger(s_biteHash);
+                _animator.SetTrigger(BiteHash);
 
                 yield return _durationOfPullingWait;
 

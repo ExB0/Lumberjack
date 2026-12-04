@@ -1,24 +1,38 @@
+using Loot;
 using UnityEngine;
 using UnityEngine.Scripting.APIUpdating;
 
-using Loot;
-
 namespace GameResources
 {
-    [CreateAssetMenu(fileName = "ResourceConfig",
+    [CreateAssetMenu(
+        fileName = "ResourceConfig",
         menuName = "Resources/Resource Config")]
     [MovedFrom("Trees")]
     public class ResourceConfig : ScriptableObject
     {
         [SerializeField] private LootType _lootType;
-        [SerializeField, Min(1)] private int _maxHealth = 3;
-        [SerializeField, Min(0)] private int _lootPerHit = 1;
+        [SerializeField]
+        [Min(1)]
+        private int _maxHealth = 3;
+        [SerializeField]
+        [Min(0)]
+        private int _lootPerHit = 1;
         [SerializeField] private AudioClip _hitSound;
-        [SerializeField, Min(0)] private int _destroyLootMin = 2;
-        [SerializeField, Min(0)] private int _destroyLootMax = 5;
-        [SerializeField, Min(1)] private int _amountPerLoot = 1;
-        [SerializeField, Min(0f)] private float _dropRadius = 1.5f;
-        [SerializeField, Min(0f)] private float _dropHeight = 0.2f;
+        [SerializeField]
+        [Min(0)]
+        private int _destroyLootMin = 2;
+        [SerializeField]
+        [Min(0)]
+        private int _destroyLootMax = 5;
+        [SerializeField]
+        [Min(1)]
+        private int _amountPerLoot = 1;
+        [SerializeField]
+        [Min(0f)]
+        private float _dropRadius = 1.5f;
+        [SerializeField]
+        [Min(0f)]
+        private float _dropHeight = 0.2f;
         [SerializeField] private bool _lootOnEachHit;
         [SerializeField] private bool _lootOnDestroy = true;
         [SerializeField] private bool _destroyWithAnimation = true;

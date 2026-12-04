@@ -24,16 +24,26 @@ namespace GameResources
         private const float DegreesPerTurn = 360f;
         private const float RadiansPerTurn = Mathf.PI * 2f;
 
-        [SerializeField] private GameObject _stumpPrefab;
-        [SerializeField] private Vector3 _cutLocalPosition = new (0f, 0.35f, 0f);
-        [SerializeField] private Vector3 _hitLocalPosition = new (0f, 2f, 0f);
-        [SerializeField, Min(0f)] private float _shakeAngle = 4f;
-        [SerializeField, Min(0f)] private float _destroyDelay = 0.3f;
-        [SerializeField, Min(0.01f)] private float _fallDuration = 0.85f;
-        [SerializeField, Min(0.01f)] private float _shakeDuration = 0.18f;
-        [SerializeField, Range(30f, 110f)] private float _maximumFallAngle = 95f;
-
         private readonly List<Vector3> _contactSamples = new();
+
+        [SerializeField] private GameObject _stumpPrefab;
+        [SerializeField] private Vector3 _cutLocalPosition = new(0f, 0.35f, 0f);
+        [SerializeField] private Vector3 _hitLocalPosition = new(0f, 2f, 0f);
+        [SerializeField]
+        [Min(0f)]
+        private float _shakeAngle = 4f;
+        [SerializeField]
+        [Min(0f)]
+        private float _destroyDelay = 0.3f;
+        [SerializeField]
+        [Min(0.01f)]
+        private float _fallDuration = 0.85f;
+        [SerializeField]
+        [Min(0.01f)]
+        private float _shakeDuration = 0.18f;
+        [SerializeField]
+        [Range(30f, 110f)]
+        private float _maximumFallAngle = 95f;
 
         private Vector3 _startPosition;
         private Quaternion _startRotation;
@@ -46,52 +56,6 @@ namespace GameResources
         private Sequence _fall;
         private bool _destroying;
 
-        private void Awake()
-        {
-            _startPosition = transform.localPosition;
-            _startRotation = transform.localRotation;
-            _startScale = transform.localScale;
-            _particles = GetComponentInChildren<ParticleSpawner>(true);
-            _colliders = GetComponentsInChildren<Collider>(true);
-            _colliderEnabled = new bool[_colliders.Length];
-            for (int i = 0; i < _colliders.Length; i++)
-            {
-                _colliderEnabled[i] = _colliders[i].enabled;
-            }
-
-            foreach (MeshFilter filter in GetComponentsInChildren<MeshFilter>(true))
-            {
-                if (!filter.gameObject.activeInHierarchy || filter.sharedMesh == null || !filter.sharedMesh.isReadable)
-                {
-                    continue;
-                }
-
-                Vector3[] vertices = filter.sharedMesh.vertices;
-                int stride = Mathf.Max(1, vertices.Length / TargetContactSampleCount);
-
-                for (int i = 0; i < vertices.Length; i += stride)
-                {
-                    Vector3 point = transform.InverseTransformPoint(filter.transform.TransformPoint(vertices[i]));
-
-                    if (point.y > _cutLocalPosition.y + MinimumSampleHeightAboveCut)
-                    {
-                        _contactSamples.Add(point);
-                    }
-                }
-            }
-        }
-
-        private void OnDisable() => StopTweens();
-
-        private void OnDestroy()
-        {
-            StopTweens();
-            if (_stump != null)
-            {
-                Destroy(_stump);
-            }
-        }
-
         public void PlayHit()
         {
             if (_destroying)
@@ -102,11 +66,16 @@ namespace GameResources
             _shake?.Kill();
             transform.localRotation = _startRotation;
 
-            _shake = DOVirtual.Float(0f, 1f, _shakeDuration, progress =>
+            _shake = DOVirtual.Float(
+                0f,
+                1f,
+                _shakeDuration,
+                progress =>
             {
                 float angle = Mathf.Sin(progress * RadiansPerTurn) * _shakeAngle;
                 transform.localRotation = _startRotation * Quaternion.Euler(0f, 0f, angle);
-            }).SetEase(Ease.Linear).SetRecyclable(false).OnComplete(() =>
+            }).SetEase(Ease.Linear).SetRecyclable(false).OnComplete(
+                () =>
                 {
                     transform.localRotation = _startRotation;
                     _shake = null;
@@ -155,13 +124,19 @@ namespace GameResources
             float angle = FindContactAngle(pivot, axis, origin.y);
             _fall = DOTween.Sequence().SetRecyclable(false);
 
-            _fall.Append(DOVirtual.Float(0f, angle, Mathf.Max(MinimumFallDuration, _fallDuration), value =>
+            _fall.Append(
+                DOVirtual.Float(
+                    0f,
+                    angle,
+                    Mathf.Max(MinimumFallDuration, _fallDuration),
+                    value =>
             {
                 Quaternion delta = Quaternion.AngleAxis(value, axis);
-                transform.SetPositionAndRotation(pivot + delta * (origin - pivot), delta * rotation);
+                transform.SetPositionAndRotation(pivot + (delta * (origin - pivot)), delta * rotation);
             }).SetEase(Ease.InQuad));
             _fall.AppendInterval(Mathf.Max(0f, _destroyDelay));
-            _fall.OnComplete(() =>
+            _fall.OnComplete(
+                () =>
             {
                 _fall = null;
                 onComplete?.Invoke();
@@ -188,6 +163,66 @@ namespace GameResources
             }
         }
 
+        private static bool TouchesGround(float angle, Vector3 pivot, Vector3 axis, Vector3[] offsets, float groundY)
+        {
+            Quaternion delta = Quaternion.AngleAxis(angle, axis);
+            foreach (Vector3 offset in offsets)
+            {
+                if ((pivot + (delta * offset)).y < groundY + GroundContactClearance)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private void Awake()
+        {
+            _startPosition = transform.localPosition;
+            _startRotation = transform.localRotation;
+            _startScale = transform.localScale;
+            _particles = GetComponentInChildren<ParticleSpawner>(true);
+            _colliders = GetComponentsInChildren<Collider>(true);
+            _colliderEnabled = new bool[_colliders.Length];
+            for (int i = 0; i < _colliders.Length; i++)
+            {
+                _colliderEnabled[i] = _colliders[i].enabled;
+            }
+
+            foreach (MeshFilter filter in GetComponentsInChildren<MeshFilter>(true))
+            {
+                if (!filter.gameObject.activeInHierarchy || filter.sharedMesh == null || !filter.sharedMesh.isReadable)
+                {
+                    continue;
+                }
+
+                Vector3[] vertices = filter.sharedMesh.vertices;
+                int stride = Mathf.Max(1, vertices.Length / TargetContactSampleCount);
+
+                for (int i = 0; i < vertices.Length; i += stride)
+                {
+                    Vector3 point = transform.InverseTransformPoint(filter.transform.TransformPoint(vertices[i]));
+
+                    if (point.y > _cutLocalPosition.y + MinimumSampleHeightAboveCut)
+                    {
+                        _contactSamples.Add(point);
+                    }
+                }
+            }
+        }
+
+        private void OnDisable() => StopTweens();
+
+        private void OnDestroy()
+        {
+            StopTweens();
+            if (_stump != null)
+            {
+                Destroy(_stump);
+            }
+        }
+
         private Vector3 GetFallDirection(Vector3 pivot)
         {
             float top = _cutLocalPosition.y;
@@ -205,21 +240,26 @@ namespace GameResources
                 {
                     continue;
                 }
+
                 crown += transform.TransformPoint(point);
                 count++;
             }
+
             if (count > 0)
             {
-                Vector3 lean = crown / count - pivot;
+                Vector3 lean = (crown / count) - pivot;
                 float height = Mathf.Max(MinimumLeanHeight, lean.y);
                 lean.y = 0f;
+
                 // Bent trunks must fall with their existing centre of mass.
                 if (lean.magnitude > height * MinimumLeanToHeightRatio)
                 {
-                    return Quaternion.AngleAxis(UnityEngine.Random.Range(MinimumLeanYawDegrees, MaximumLeanYawDegrees),
+                    return Quaternion.AngleAxis(
+                        UnityEngine.Random.Range(MinimumLeanYawDegrees, MaximumLeanYawDegrees),
                         Vector3.up) * lean.normalized;
                 }
             }
+
             return Quaternion.Euler(0f, UnityEngine.Random.Range(0f, DegreesPerTurn), 0f) * Vector3.forward;
         }
 
@@ -255,25 +295,14 @@ namespace GameResources
                             previous = middle;
                         }
                     }
+
                     return previous;
                 }
+
                 previous = current;
             }
+
             return _maximumFallAngle;
-        }
-
-        private static bool TouchesGround(float angle, Vector3 pivot, Vector3 axis, Vector3[] offsets, float groundY)
-        {
-            Quaternion delta = Quaternion.AngleAxis(angle, axis);
-            foreach (Vector3 offset in offsets)
-            {
-                if ((pivot + delta * offset).y < groundY + GroundContactClearance)
-                {
-                    return true;
-                }
-            }
-
-            return false;
         }
 
         private void StopTweens()

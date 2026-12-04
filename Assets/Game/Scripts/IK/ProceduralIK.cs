@@ -22,6 +22,16 @@ namespace IK
 
         public Transform RightHandTarget => _rightHandTarget;
 
+        public void SetRightHandPositionWeight(float weight)
+        {
+            _rightPositionWeight = Mathf.Clamp01(weight);
+        }
+
+        public void SetRightHandTarget(Transform rightHandTarget)
+        {
+            _rightHandTarget = rightHandTarget;
+        }
+
         private void Awake()
         {
             _animator = GetComponent<Animator>();
@@ -38,16 +48,6 @@ namespace IK
             ApplyHand(AvatarIKGoal.LeftHand, _leftHandTarget, _leftPositionWeight, _leftRotationWeight);
 
             ApplyHead(_headTarget);
-        }
-
-        public void SetRightHandPositionWeight(float weight)
-        {
-            _rightPositionWeight = Mathf.Clamp01(weight);
-        }
-
-        public void SetRightHandTarget(Transform rightHandTarget)
-        {
-            _rightHandTarget = rightHandTarget;
         }
 
         private void ApplyHead(Transform target)

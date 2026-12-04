@@ -1,6 +1,6 @@
+using GameManagers;
 using UnityEngine;
 using UnityEngine.UI;
-using GameManagers;
 
 namespace UI
 {

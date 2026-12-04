@@ -1,9 +1,9 @@
-using Audio;
-using Interactables;
-using Player;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Audio;
+using Interactables;
+using Player;
 using UnityEngine;
 using UnloadingArea;
 using UnloadingArea.Trading;
@@ -46,96 +46,6 @@ namespace Levels
         public bool HasObjectives => _progress.HasObjectives;
 
         public bool AreAllObjectivesCompleted => _progress.AreAllObjectivesCompleted;
-
-        private void Awake()
-        {
-            Initialize();
-
-            _finalSoundEffect = GetComponentInChildren<SoundEffecter>(true);
-        }
-
-        private void OnEnable()
-        {
-            Initialize();
-
-            if (_playerCollector != null)
-            {
-                RegisterCollector(_playerCollector);
-            }
-            else
-            {
-                Debug.LogError("LevelObjectivesTracker: Player Collector is not assigned.", this);
-            }
-
-            foreach (Collector collector in _registeredCollectors)
-            {
-                SubscribeToCollector(collector);
-            }
-
-            if (_traders != null)
-            {
-                foreach (Trader trader in _traders)
-                {
-                    SubscribeToTrader(trader);
-                }
-            }
-
-            if (_buildZones == null || _buildZones.Length == 0)
-            {
-                _buildZones = GetComponentsInChildren<UnloadZone>(true);
-            }
-
-            foreach (UnloadZone zone in _buildZones)
-            {
-                SubscribeToBuildZone(zone);
-            }
-
-            if (_campfireResourceTaker != null)
-            {
-                _campfireResourceTaker.Fired += OnBonfireLit;
-            }
-        }
-
-        private void OnDisable()
-        {
-            foreach (Collector collector in _subscribedCollectors)
-            {
-                if (collector != null)
-                {
-                    collector.ItemCollected -= OnItemCollected;
-                }
-            }
-
-            _subscribedCollectors.Clear();
-
-            foreach (Trader trader in _subscribedTraders)
-            {
-                if (trader != null)
-                {
-                    trader.SaleCommitted -= OnSaleCommitted;
-                }
-            }
-
-            _subscribedTraders.Clear();
-
-            foreach (var subscription in _subscribedZones)
-            {
-                UnloadZone zone = subscription.Key;
-
-                if (zone != null)
-                {
-                    zone.Built -= subscription.Value;
-                    zone.Loaded -= SubscribeToTrader;
-                }
-            }
-
-            if (_campfireResourceTaker != null)
-            {
-                _campfireResourceTaker.Fired -= OnBonfireLit;
-            }
-
-            _subscribedZones.Clear();
-        }
 
         public void Initialize()
         {
@@ -246,6 +156,96 @@ namespace Levels
                     _progress.AddProgress(objective, lowestSkillLevel - objective.CurrentAmount);
                 }
             }
+        }
+
+        private void Awake()
+        {
+            Initialize();
+
+            _finalSoundEffect = GetComponentInChildren<SoundEffecter>(true);
+        }
+
+        private void OnEnable()
+        {
+            Initialize();
+
+            if (_playerCollector != null)
+            {
+                RegisterCollector(_playerCollector);
+            }
+            else
+            {
+                Debug.LogError("LevelObjectivesTracker: Player Collector is not assigned.", this);
+            }
+
+            foreach (Collector collector in _registeredCollectors)
+            {
+                SubscribeToCollector(collector);
+            }
+
+            if (_traders != null)
+            {
+                foreach (Trader trader in _traders)
+                {
+                    SubscribeToTrader(trader);
+                }
+            }
+
+            if (_buildZones == null || _buildZones.Length == 0)
+            {
+                _buildZones = GetComponentsInChildren<UnloadZone>(true);
+            }
+
+            foreach (UnloadZone zone in _buildZones)
+            {
+                SubscribeToBuildZone(zone);
+            }
+
+            if (_campfireResourceTaker != null)
+            {
+                _campfireResourceTaker.Fired += OnBonfireLit;
+            }
+        }
+
+        private void OnDisable()
+        {
+            foreach (Collector collector in _subscribedCollectors)
+            {
+                if (collector != null)
+                {
+                    collector.ItemCollected -= OnItemCollected;
+                }
+            }
+
+            _subscribedCollectors.Clear();
+
+            foreach (Trader trader in _subscribedTraders)
+            {
+                if (trader != null)
+                {
+                    trader.SaleCommitted -= OnSaleCommitted;
+                }
+            }
+
+            _subscribedTraders.Clear();
+
+            foreach (var subscription in _subscribedZones)
+            {
+                UnloadZone zone = subscription.Key;
+
+                if (zone != null)
+                {
+                    zone.Built -= subscription.Value;
+                    zone.Loaded -= SubscribeToTrader;
+                }
+            }
+
+            if (_campfireResourceTaker != null)
+            {
+                _campfireResourceTaker.Fired -= OnBonfireLit;
+            }
+
+            _subscribedZones.Clear();
         }
 
         private void SubscribeToCollector(Collector collector)

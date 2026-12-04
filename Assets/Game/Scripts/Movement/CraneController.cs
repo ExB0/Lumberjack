@@ -1,7 +1,7 @@
-using Audio;
-using DG.Tweening;
 using System;
 using System.Collections;
+using Audio;
+using DG.Tweening;
 using UnityEngine;
 
 namespace Movement
@@ -33,29 +33,16 @@ namespace Movement
         private bool _useAlternativeCycle;
 
         public event Action CraneActionCompleted;
+
         public event Action UnprocessedLoaded;
+
         public event Action UnprocessedUnloaded;
+
         public event Action ProcessedLoaded;
+
         public event Action ProcessedUnloaded;
+
         public event Action<float, float> WinchMoving;
-
-        private void Awake()
-        {
-            _loadTimeWait = new WaitForSeconds(_loadTime);
-            _unloadTimeWait = new WaitForSeconds(_unloadTime);
-
-            if (_winchTarget != null)
-            {
-                _initialWinchPosition = _winchTarget.localPosition;
-            }
-
-            _initialCraneRotation = transform.rotation;
-        }
-
-        private void OnDestroy()
-        {
-            _craneSequence?.Kill();
-        }
 
         public void PauseWork()
         {
@@ -169,6 +156,40 @@ namespace Movement
             _craneSequence.Append(CreateRaiseTween());
 
             return _craneSequence;
+        }
+
+        private static void PlayVoiceover(Voiceover voiceover)
+        {
+            if (voiceover != null)
+            {
+                voiceover.Play();
+            }
+        }
+
+        private static void StopVoiceover(Voiceover voiceover)
+        {
+            if (voiceover != null)
+            {
+                voiceover.Stop();
+            }
+        }
+
+        private void Awake()
+        {
+            _loadTimeWait = new WaitForSeconds(_loadTime);
+            _unloadTimeWait = new WaitForSeconds(_unloadTime);
+
+            if (_winchTarget != null)
+            {
+                _initialWinchPosition = _winchTarget.localPosition;
+            }
+
+            _initialCraneRotation = transform.rotation;
+        }
+
+        private void OnDestroy()
+        {
+            _craneSequence?.Kill();
         }
 
         private void CompletePause()
@@ -357,22 +378,6 @@ namespace Movement
             yield return ReturnToStart().WaitForCompletion();
 
             StopVoiceover(_voiceoverCrane);
-        }
-
-        private static void PlayVoiceover(Voiceover voiceover)
-        {
-            if (voiceover != null)
-            {
-                voiceover.Play();
-            }
-        }
-
-        private static void StopVoiceover(Voiceover voiceover)
-        {
-            if (voiceover != null)
-            {
-                voiceover.Stop();
-            }
         }
 
         private Tween CreateRotateTweenAngle(float targetAngle)

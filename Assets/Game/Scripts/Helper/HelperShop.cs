@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
-using Unity.AI.Navigation;
-using UnityEngine;
 using Environment;
 using GameResources;
 using Levels;
 using Loot;
 using Player;
 using Spawners;
+using Unity.AI.Navigation;
+using UnityEngine;
 
 namespace Helper
 {
@@ -25,72 +25,18 @@ namespace Helper
         [SerializeField] private Transform _helpersRoot;
         [SerializeField] private NavMeshSurface _navigationSurface;
         [SerializeField] private List<HelperOffer> _offers = new();
-        [SerializeField, Min(MinimumSpawnSampleRadius)] private float _spawnSampleRadius = 0.5f;
+        [SerializeField]
+        [Min(MinimumSpawnSampleRadius)]
+        private float _spawnSampleRadius = 0.5f;
 
         private bool _isPurchasing;
         private bool _isValid;
 
         public event Action Changed;
+
         public event Action<LootType, Helper> PurchaseCommitted;
 
         public IReadOnlyList<Helper> PurchasedHelpers => _helpers;
-
-        private void Awake()
-        {
-            _isValid = ValidateDependencies();
-
-            if (!BuildOfferLookup())
-            {
-                _isValid = false;
-            }
-
-            if (!_isValid)
-            {
-                Debug.LogError("HelperShop: assign Wallet, Registry, Level Tracker and use unique offer types.", this);
-            }
-        }
-
-        private void Start()
-        {
-            if (!_isValid)
-            {
-                return;
-            }
-
-            foreach (HelperOffer offer in _offersByType.Values)
-            {
-                if (!offer.StartHired || offer.Purchased || !IsTraderOpen(offer))
-                {
-                    continue;
-                }
-
-                Helper helper = CreateHelper(offer, offer.Type);
-                if (helper == null)
-                {
-                    continue;
-                }
-
-                ActivateHelper(offer, helper);
-                PurchaseCommitted?.Invoke(offer.Type, helper);
-                Changed?.Invoke();
-            }
-        }
-
-        private void OnEnable()
-        {
-            SubscribeToServices();
-            SubscribeToOffers();
-
-            Changed?.Invoke();
-        }
-
-        private void OnDisable()
-        {
-            UnsubscribeFromServices();
-            UnsubscribeFromOffers();
-
-            StopHelpers();
-        }
 
         public int GetPrice(LootType type)
         {
@@ -205,6 +151,63 @@ namespace Helper
 
                 Changed?.Invoke();
             }
+        }
+
+        private void Awake()
+        {
+            _isValid = ValidateDependencies();
+
+            if (!BuildOfferLookup())
+            {
+                _isValid = false;
+            }
+
+            if (!_isValid)
+            {
+                Debug.LogError("HelperShop: assign Wallet, Registry, Level Tracker and use unique offer types.", this);
+            }
+        }
+
+        private void Start()
+        {
+            if (!_isValid)
+            {
+                return;
+            }
+
+            foreach (HelperOffer offer in _offersByType.Values)
+            {
+                if (!offer.StartHired || offer.Purchased || !IsTraderOpen(offer))
+                {
+                    continue;
+                }
+
+                Helper helper = CreateHelper(offer, offer.Type);
+                if (helper == null)
+                {
+                    continue;
+                }
+
+                ActivateHelper(offer, helper);
+                PurchaseCommitted?.Invoke(offer.Type, helper);
+                Changed?.Invoke();
+            }
+        }
+
+        private void OnEnable()
+        {
+            SubscribeToServices();
+            SubscribeToOffers();
+
+            Changed?.Invoke();
+        }
+
+        private void OnDisable()
+        {
+            UnsubscribeFromServices();
+            UnsubscribeFromOffers();
+
+            StopHelpers();
         }
 
         private static bool IsTraderOpen(HelperOffer offer)

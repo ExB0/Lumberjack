@@ -16,7 +16,11 @@ namespace Helper
         private readonly int? _agentType;
         private readonly float _sampleRadius;
 
-        public HelperSpawnContext(ResourceRegistry registry, PlayerWallet wallet, Transform parent, int? agentType,
+        public HelperSpawnContext(
+            ResourceRegistry registry,
+            PlayerWallet wallet,
+            Transform parent,
+            int? agentType,
             float sampleRadius)
         {
             _registry = registry;
@@ -44,7 +48,7 @@ namespace Helper
             NavMeshQueryFilter filter = new()
             {
                 agentTypeID = agentType,
-                areaMask = template.areaMask
+                areaMask = template.areaMask,
             };
 
             Transform spawn = trader.HelperSpawnPoint;
@@ -56,7 +60,11 @@ namespace Helper
 
             Helper helper = agentType == template.agentTypeID
                 ? UnitSwitcher.Create(prefab, hit.position, spawn.rotation, _parent)
-                : UnitSwitcher.Create(prefab, hit.position, spawn.rotation, _parent,
+                : UnitSwitcher.Create(
+                    prefab,
+                    hit.position,
+                    spawn.rotation,
+                    _parent,
                     instance => instance.GetComponent<NavMeshAgent>().agentTypeID = agentType);
 
             helper.name = prefab.name;

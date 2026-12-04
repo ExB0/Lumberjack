@@ -1,6 +1,6 @@
+using System.Collections;
 using Audio;
 using Spawners;
-using System.Collections;
 using UnityEngine;
 
 namespace Paths
@@ -66,7 +66,7 @@ namespace Paths
             _isPlaying = true;
         }
 
-        private void StopSound(Segment _)
+        private void StopSound(Segment segment)
         {
             if (_stopSoundCoroutine != null)
             {

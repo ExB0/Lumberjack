@@ -1,5 +1,5 @@
-using UnityEngine;
 using DG.Tweening;
+using UnityEngine;
 
 namespace Room
 {
@@ -16,17 +16,6 @@ namespace Room
         private Quaternion _closedRotation;
         private Quaternion _openRotation;
         private bool _isAnimating = false;
-
-        private void Awake()
-        {
-            if (_doorTransform == null)
-            {
-                _doorTransform = transform;
-            }
-
-            _closedRotation = _doorTransform.localRotation;
-            _openRotation = _closedRotation * Quaternion.Euler(_openLocalEulerAngles);
-        }
 
         public void Toggle()
         {
@@ -45,6 +34,17 @@ namespace Room
 
             _doorTransform.DOLocalRotateQuaternion(targetRotation, _animationDuration).SetEase(targetEase)
                 .OnComplete(() => _isAnimating = false);
+        }
+
+        private void Awake()
+        {
+            if (_doorTransform == null)
+            {
+                _doorTransform = transform;
+            }
+
+            _closedRotation = _doorTransform.localRotation;
+            _openRotation = _closedRotation * Quaternion.Euler(_openLocalEulerAngles);
         }
     }
 }

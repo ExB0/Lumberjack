@@ -7,7 +7,7 @@ public sealed class TutorialStepDrawer : PropertyDrawer
 {
     private const float HelpHeight = 54f;
     private static readonly string[] Empty = { };
-    private static readonly string[] Reach = { "_target", "completionDistance" };
+    private static readonly string[] Reach = { "_target", "_completionDistance" };
     private static readonly string[] Collect = { "_target", "_collectionLootType", "_requiredCollectionAmount" };
     private static readonly string[] Inventory = { "_target", "_inventoryLootType", "_requiredInventoryAmount" };
     private static readonly string[] Build = { "_target" };
@@ -101,7 +101,7 @@ public sealed class TutorialStepDrawer : PropertyDrawer
                     case TutorialStepType.LightBonfire: return "Костёр (Transform)";
                     default: return "Цель (Transform)";
                 }
-            case "completionDistance": return "Дистанция завершения";
+            case "_completionDistance": return "Дистанция завершения";
             case "_button": return "Кнопка";
             case "_objectiveId": return "ID цели уровня";
             case "_wallet": return "Кошелёк игрока";

@@ -15,6 +15,6 @@ namespace Tutorial.Tutorial3D
         [InspectorName("Уничтожить объект ресурса")] DestroyResource = 8,
         [InspectorName("Улучшить здание")] ImproveBuilding = 9,
         [InspectorName("Разжечь костер")] LightBonfire = 10,
-        [InspectorName("Цель при нужном балансе")] ObjectiveWithBalance = 11
+        [InspectorName("Цель при нужном балансе")] ObjectiveWithBalance = 11,
     }
 }

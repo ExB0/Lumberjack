@@ -1,6 +1,6 @@
+using Interfaces;
 using UnityEngine;
 using UnityEngine.UI;
-using Interfaces;
 
 namespace Tutorial.TravelTrack
 {
@@ -10,14 +10,6 @@ namespace Tutorial.TravelTrack
         [SerializeField] private float _smoothingSpeed = 3f;
 
         public float Current => _progress != null ? _progress.fillAmount : 0f;
-
-        private void Awake()
-        {
-            if (_progress == null)
-            {
-                _progress = GetComponent<Image>();
-            }
-        }
 
         public void SetTarget(float normalizedProgress, float deltaTime)
         {
@@ -29,6 +21,14 @@ namespace Tutorial.TravelTrack
         public void SetImmediate(float normalizedProgress)
         {
             _progress.fillAmount = Mathf.Clamp01(normalizedProgress);
+        }
+
+        private void Awake()
+        {
+            if (_progress == null)
+            {
+                _progress = GetComponent<Image>();
+            }
         }
     }
 }

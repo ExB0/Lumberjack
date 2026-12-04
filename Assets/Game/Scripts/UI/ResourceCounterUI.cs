@@ -1,7 +1,7 @@
-using UnityEngine;
-using TMPro;
 using Loot;
 using Player;
+using TMPro;
+using UnityEngine;
 
 namespace UI
 {
@@ -25,7 +25,7 @@ namespace UI
 
             if (!TryGetComponent(out _layout))
             {
-                _layout = gameObject.AddComponent< UnityEngine.UI.LayoutElement>();
+                _layout = gameObject.AddComponent<UnityEngine.UI.LayoutElement>();
             }
 
             _amountText = GetComponentInChildren<TMP_Text>(true);

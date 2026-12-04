@@ -31,8 +31,14 @@ namespace Loot
             return lootItem;
         }
 
-        public void SpawnManyAround(LootType lootType, Vector3 center, int count, int amountPerItem, float radius,
-            float height, ResourceLootBatch batch)
+        public void SpawnManyAround(
+            LootType lootType,
+            Vector3 center,
+            int count,
+            int amountPerItem,
+            float radius,
+            float height,
+            ResourceLootBatch batch)
         {
             if (count <= 0 || amountPerItem <= 0)
             {

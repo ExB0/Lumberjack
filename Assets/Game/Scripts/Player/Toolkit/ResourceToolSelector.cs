@@ -15,11 +15,6 @@ namespace Player.Toolkit
         public bool IsPickaxeSelected => _selectedTool != null &&
             (_selectedTool == _stoneTool || _selectedTool == _crystalTool);
 
-        private void Awake()
-        {
-            HideAllTools();
-        }
-
         public void Configure(Transform woodTool, Transform stoneTool, Transform crystalTool)
         {
             Hide();
@@ -35,7 +30,8 @@ namespace Player.Toolkit
 
             if (tool == null)
             {
-                Debug.LogWarning($"{nameof(ResourceToolSelector)} on {name} has no tool assigned for {lootType}.",
+                Debug.LogWarning(
+                    $"{nameof(ResourceToolSelector)} on {name} has no tool assigned for {lootType}.",
                     this);
                 Hide();
                 return false;
@@ -90,6 +86,19 @@ namespace Player.Toolkit
             HideAllTools();
         }
 
+        private static void SetInactive(Transform tool)
+        {
+            if (tool != null && tool.gameObject.activeSelf)
+            {
+                tool.gameObject.SetActive(false);
+            }
+        }
+
+        private void Awake()
+        {
+            HideAllTools();
+        }
+
         private Transform GetTool(LootType lootType)
         {
             switch (lootType)
@@ -122,14 +131,6 @@ namespace Player.Toolkit
             SetInactive(_crystalTool);
 
             _selectedTool = null;
-        }
-
-        private static void SetInactive(Transform tool)
-        {
-            if (tool != null && tool.gameObject.activeSelf)
-            {
-                tool.gameObject.SetActive(false);
-            }
         }
     }
 }

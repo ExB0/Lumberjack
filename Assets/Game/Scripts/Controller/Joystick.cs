@@ -15,21 +15,6 @@ namespace Controller
 
         public Vector2 Value { get; private set; }
 
-        private void Awake()
-        {
-            _radius = _joystickRect.sizeDelta.x * 0.5f;
-
-            _joystickRect.gameObject.SetActive(false);
-        }
-
-        private void OnApplicationFocus(bool focused)
-        {
-            if (!focused)
-            {
-                ResetInput();
-            }
-        }
-
         public void ResetInput()
         {
             _joystickRect.gameObject.SetActive(false);
@@ -47,7 +32,7 @@ namespace Controller
 
             _joystickRect.position = _startPosition;
             _stickRect.position = _startPosition;
-            
+
             Value = Vector2.zero;
         }
 
@@ -71,6 +56,21 @@ namespace Controller
 
             _stickRect.anchoredPosition = Vector2.zero;
             Value = Vector2.zero;
+        }
+
+        private void Awake()
+        {
+            _radius = _joystickRect.sizeDelta.x * 0.5f;
+
+            _joystickRect.gameObject.SetActive(false);
+        }
+
+        private void OnApplicationFocus(bool focused)
+        {
+            if (!focused)
+            {
+                ResetInput();
+            }
         }
     }
 }

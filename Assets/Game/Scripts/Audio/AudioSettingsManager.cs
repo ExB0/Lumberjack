@@ -14,9 +14,11 @@ namespace Audio
         private bool _isSoundEnabled = true;
 
         public event Action<float> VolumeChanged;
+
         public event Action<bool> SoundEnabledChanged;
 
         public float CurrentVolume => _currentVolume;
+
         public bool IsSoundEnabled => _isSoundEnabled;
 
         public void LoadSettings()
@@ -55,11 +57,6 @@ namespace Audio
             AudioListener.volume = ReadSavedEnabled() ? ReadSavedVolume() : 0f;
         }
 
-        private void ApplyOutputVolume()
-        {
-            AudioListener.volume = _isSoundEnabled ? _currentVolume : 0f;
-        }
-
         private static float ReadSavedVolume()
         {
             float volume = PlayerPrefs.GetFloat(VolumeKey, DefaultVolume);
@@ -69,6 +66,11 @@ namespace Audio
         private static bool ReadSavedEnabled()
         {
             return PlayerPrefs.GetInt(EnabledKey, DefaultEnabled) == DefaultEnabled;
+        }
+
+        private void ApplyOutputVolume()
+        {
+            AudioListener.volume = _isSoundEnabled ? _currentVolume : 0f;
         }
     }
 }

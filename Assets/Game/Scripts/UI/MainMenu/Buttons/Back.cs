@@ -8,6 +8,17 @@ namespace UI.MainMenu.Buttons
 
         private SmoothCanvas _ownCanvas;
 
+        public override void OnClick()
+        {
+            if (_menuController == null || _ownCanvas == null)
+            {
+                Debug.LogError($"[{name}] Невозможно выполнить OnClick — не хватает ссылок!", this);
+                return;
+            }
+
+            _ownCanvas.Hide(onComplete: () => _menuController.Show());
+        }
+
         protected override void Awake()
         {
             base.Awake();
@@ -23,17 +34,6 @@ namespace UI.MainMenu.Buttons
             {
                 Debug.LogError($"[{name}] SmoothCanvas не найден в родителях!", this);
             }
-        }
-
-        public override void OnClick()
-        {
-            if (_menuController == null || _ownCanvas == null)
-            {
-                Debug.LogError($"[{name}] Невозможно выполнить OnClick — не хватает ссылок!", this);
-                return;
-            }
-
-            _ownCanvas.Hide(onComplete: () => _menuController.Show());
         }
     }
 }

@@ -36,7 +36,7 @@ namespace Player
             {
                 return;
             }
-            
+
             _legSpawnersControler.FootprintSpawner.SpawnLeftFootprint();
         }
 

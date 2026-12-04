@@ -1,7 +1,7 @@
-﻿using UI.MainMenu.Buttons;
+﻿using GameManagers;
+using UI.MainMenu.Buttons;
 using UnityEngine;
 using UnityEngine.UI;
-using GameManagers;
 
 namespace UI.MainMenu
 {
@@ -12,7 +12,20 @@ namespace UI.MainMenu
 
         private SmoothCanvas _canvas;
         private MenuButton[] _menuButtons;
-        
+
+        public void Show() => _canvas.ShowImmediate();
+
+        public void Hide() => _canvas.Hide();
+
+        public void PlayButtonClick()
+        {
+            var soundManager = SoundManager.Instance;
+            if (soundManager != null)
+            {
+                soundManager.PlayUiSound(_buttonClick);
+            }
+        }
+
         private void Awake()
         {
             foreach (Button button in _clickSoundButtons)
@@ -39,19 +52,6 @@ namespace UI.MainMenu
                 {
                     button.onClick.RemoveListener(PlayButtonClick);
                 }
-            }
-        }
-
-        public void Show() => _canvas.ShowImmediate();
-
-        public void Hide() => _canvas.Hide();
-
-        public void PlayButtonClick()
-        {
-            var soundManager = SoundManager.Instance;
-            if (soundManager != null)
-            {
-                soundManager.PlayUiSound(_buttonClick);
             }
         }
 

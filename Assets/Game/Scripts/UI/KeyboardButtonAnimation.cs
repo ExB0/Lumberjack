@@ -5,9 +5,12 @@ namespace UI
 {
     internal sealed class KeyboardButtonAnimation
     {
-        public KeyboardDemoButton Button;
-        public Vector2 StartPosition;
-        public Tween InputTween;
-        public bool WasPressed;
+        public KeyboardDemoButton Button { get; set; }
+
+        public Vector2 StartPosition { get; set; }
+
+        public Tween InputTween { get; set; }
+
+        public bool WasPressed { get; set; }
     }
 }

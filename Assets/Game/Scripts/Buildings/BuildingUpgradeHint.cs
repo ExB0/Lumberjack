@@ -8,15 +8,6 @@ namespace Buildings
 
         private Renderer[] _ownRenderers;
 
-        private void Awake()
-        {
-            if (_icon == null || _icon == gameObject)
-            {
-                _icon = gameObject;
-                _ownRenderers = GetComponentsInChildren<Renderer>(true);
-            }
-        }
-
         public void SetVisible(bool visible)
         {
             if (_icon == null)
@@ -33,6 +24,7 @@ namespace Buildings
                         renderer.enabled = visible;
                     }
                 }
+
                 return;
             }
 
@@ -45,6 +37,15 @@ namespace Buildings
         public void SetWorldPosition(Vector3 position)
         {
             transform.position = position;
+        }
+
+        private void Awake()
+        {
+            if (_icon == null || _icon == gameObject)
+            {
+                _icon = gameObject;
+                _ownRenderers = GetComponentsInChildren<Renderer>(true);
+            }
         }
     }
 }

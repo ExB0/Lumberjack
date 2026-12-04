@@ -8,12 +8,6 @@ namespace UnloadingArea
         private Camera _camera;
         private ThirdPerson _thirdPerson;
 
-        private void Awake()
-        {
-            _camera = Camera.main;
-            _thirdPerson = _camera.GetComponent<ThirdPerson>();
-        }
-
         public void Shake(float duration, float positionStrength = 0.3f, float rotationStrength = 5f, int vibrato = 20)
         {
             if (_thirdPerson == null)
@@ -23,6 +17,12 @@ namespace UnloadingArea
             }
 
             _thirdPerson.Shake(duration, positionStrength, rotationStrength, vibrato);
+        }
+
+        private void Awake()
+        {
+            _camera = Camera.main;
+            _thirdPerson = _camera.GetComponent<ThirdPerson>();
         }
     }
 }

@@ -1,7 +1,7 @@
 ﻿using System.Collections;
 using UnityEngine;
 
-namespace Player 
+namespace Player
 {
     public class BackpackHitSway : MonoBehaviour
     {
@@ -27,17 +27,6 @@ namespace Player
         private Quaternion _startLocalRotation;
         private Coroutine _swayCoroutine;
 
-        private void Awake()
-        {
-            if (_transform == null)
-            {
-                _transform = transform;
-            }
-
-            _startLocalPosition = _transform.localPosition;
-            _startLocalRotation = _transform.localRotation;
-        }
-
         public void TiltBack()
         {
             PlayRoutine(TiltTo(-_maxAngle, -_maxOffset, _tiltBackDuration));
@@ -56,6 +45,17 @@ namespace Player
         public void PlayHitSway()
         {
             PlayRoutine(FullSwayRoutine());
+        }
+
+        private void Awake()
+        {
+            if (_transform == null)
+            {
+                _transform = transform;
+            }
+
+            _startLocalPosition = _transform.localPosition;
+            _startLocalRotation = _transform.localRotation;
         }
 
         private void PlayRoutine(IEnumerator routine)
@@ -95,9 +95,10 @@ namespace Player
                 elapsed += Time.deltaTime;
 
                 float progress = Mathf.Clamp01(elapsed / duration);
-                float easedProgress = 1f - (1f - progress) * (1f - progress);
+                float easedProgress = 1f - ((1f - progress) * (1f - progress));
 
-                _transform.SetLocalPositionAndRotation(Vector3.Lerp(startPosition, _startLocalPosition, easedProgress),
+                _transform.SetLocalPositionAndRotation(
+                    Vector3.Lerp(startPosition, _startLocalPosition, easedProgress),
                     Quaternion.Slerp(startRotation, targetRotation, easedProgress));
 
                 yield return null;

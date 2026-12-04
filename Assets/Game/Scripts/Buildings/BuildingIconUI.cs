@@ -11,6 +11,24 @@ namespace Buildings
         private RawImage _rawImage;
         private UpgradableBuilding _building;
 
+        public void SetUpgradableBuilding(UpgradableBuilding upgradableBuilding)
+        {
+            _building = upgradableBuilding;
+
+            if (_building == null)
+            {
+                return;
+            }
+
+            if (_renderCamera.TryGetComponent(out ParentInstaller parentInstaller))
+            {
+                if (parentInstaller.Parent != null && _building.transform.parent != parentInstaller.Parent)
+                {
+                    _building.transform.SetParent(parentInstaller.Parent);
+                }
+            }
+        }
+
         private void Awake()
         {
             _rawImage = GetComponent<RawImage>();
@@ -36,24 +54,6 @@ namespace Buildings
             TurnOffRenderCamera();
         }
 
-        public void SetUpgradableBuilding(UpgradableBuilding upgradableBuilding)
-        {
-            _building = upgradableBuilding;
-
-            if (_building == null)
-            {
-                return;
-            }
-
-            if (_renderCamera.TryGetComponent(out ParentInstaller parentInstaller))
-            {
-                if (parentInstaller.Parent != null && _building.transform.parent != parentInstaller.Parent)
-                {
-                    _building.transform.SetParent(parentInstaller.Parent);
-                }
-            }
-        }
-
         private void SetFOV()
         {
             float fov = _building.GetFOV();
@@ -72,9 +72,9 @@ namespace Buildings
 
             position.y = _building.GetPositionY();
 
-            if(position.y == 0)
+            if (position.y == 0)
             {
-                return ;
+                return;
             }
 
             _renderCamera.transform.localPosition = position;

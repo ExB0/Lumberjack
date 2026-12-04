@@ -13,18 +13,13 @@ namespace UI
     {
         private const float PercentPerUnit = 100f;
 
+        private readonly StringBuilder _stringBuilder = new();
+
         [SerializeField] private float _spriteScale = 1.2f;
         [SerializeField] private float _spriteVerticalOffset = -0.05f;
         [SerializeField] private float _spriteTextGap = 0.3f;
 
-        private readonly StringBuilder _stringBuilder = new();
-
         private TMP_Text _textMeshPro;
-
-        private void Awake()
-        {
-            EnsureTextComponent();
-        }
 
         public void SetWhatNeed(IReadOnlyList<UnloadRequirement> requirements)
         {
@@ -120,6 +115,11 @@ namespace UI
             }
 
             ApplyText();
+        }
+
+        private void Awake()
+        {
+            EnsureTextComponent();
         }
 
         private void EnsureTextComponent()

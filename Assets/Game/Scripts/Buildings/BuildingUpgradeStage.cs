@@ -25,12 +25,16 @@ namespace Buildings
         public bool CanDeposit(BackpackStacks backpack)
         {
             if (!HasValidContext(backpack))
+            {
                 return false;
+            }
 
             foreach (var cost in _costs)
             {
                 if (IsPending(cost) && GetAvailableFor(backpack, cost) > 0)
+                {
                     return true;
+                }
             }
 
             return false;
@@ -39,25 +43,29 @@ namespace Buildings
         public bool Deposit(BackpackStacks backpack)
         {
             if (!HasValidContext(backpack))
+            {
                 return true;
+            }
 
             bool isFullyPaid = true;
 
             foreach (var cost in _costs)
             {
                 if (!IsPending(cost))
+                {
                     continue;
+                }
 
                 DepositIntoCost(backpack, cost);
 
                 if (!cost.IsComplete)
+                {
                     isFullyPaid = false;
+                }
             }
 
             return isFullyPaid;
         }
-
-        private bool HasValidContext(BackpackStacks backpack) => _costs != null && backpack != null;
 
         private static bool IsPending(UnloadRequirement cost) => cost != null && !cost.IsComplete;
 
@@ -69,12 +77,18 @@ namespace Buildings
             int available = GetAvailableFor(backpack, cost);
 
             if (available <= 0)
+            {
                 return;
+            }
 
             int amountToSpend = Mathf.Min(available, cost.Remaining);
 
             if (LootSpend.TrySpend(backpack, cost.LootType, amountToSpend))
+            {
                 cost.AddUnloaded(amountToSpend);
+            }
         }
+
+        private bool HasValidContext(BackpackStacks backpack) => _costs != null && backpack != null;
     }
 }

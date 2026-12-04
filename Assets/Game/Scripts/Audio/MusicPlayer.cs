@@ -7,47 +7,14 @@ namespace Audio
     public class MusicPlayer : MonoBehaviour
     {
         [SerializeField] private List<AudioSource> _musicSources;
-        [SerializeField, Min(0f)] private float _fadeDuration = 1.2f;
+        [SerializeField]
+        [Min(0f)]
+        private float _fadeDuration = 1.2f;
 
         private AudioSource _currentMusic;
         private Sequence _transition;
         private float[] _sourceVolumes;
         private bool _isPaused;
-
-        private void Awake()
-        {
-            int count = _musicSources != null ? _musicSources.Count : 0;
-
-            _sourceVolumes = new float[count];
-
-            for (int i = 0; i < count; i++)
-            {
-                if (_musicSources[i] != null)
-                {
-                    _sourceVolumes[i] = _musicSources[i].volume;
-                }
-            }
-        }
-
-        private void OnDisable()
-        {
-            _transition?.Kill();
-            _transition = null;
-
-            if (_musicSources != null)
-            {
-                foreach (AudioSource source in _musicSources)
-                {
-                    if (source != null)
-                    {
-                        source.Stop();
-                    }
-                }
-            }
-
-            _currentMusic = null;
-            _isPaused = false;
-        }
 
         public void PlayMusic(int index)
         {
@@ -142,6 +109,41 @@ namespace Audio
             }
 
             _transition?.Play();
+        }
+
+        private void Awake()
+        {
+            int count = _musicSources != null ? _musicSources.Count : 0;
+
+            _sourceVolumes = new float[count];
+
+            for (int i = 0; i < count; i++)
+            {
+                if (_musicSources[i] != null)
+                {
+                    _sourceVolumes[i] = _musicSources[i].volume;
+                }
+            }
+        }
+
+        private void OnDisable()
+        {
+            _transition?.Kill();
+            _transition = null;
+
+            if (_musicSources != null)
+            {
+                foreach (AudioSource source in _musicSources)
+                {
+                    if (source != null)
+                    {
+                        source.Stop();
+                    }
+                }
+            }
+
+            _currentMusic = null;
+            _isPaused = false;
         }
     }
 }

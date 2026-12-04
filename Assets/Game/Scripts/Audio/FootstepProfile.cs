@@ -6,8 +6,10 @@ namespace Audio
     public sealed class FootstepProfile : ScriptableObject
     {
         [SerializeField] private AudioClip[] _clips;
-        [SerializeField, Range(0f, 1f)] private float _volume = 0.65f;
-        [SerializeField] private Vector2 _pitchRange = new (0.96f, 1.04f);
+        [SerializeField]
+        [Range(0f, 1f)]
+        private float _volume = 0.65f;
+        [SerializeField] private Vector2 _pitchRange = new(0.96f, 1.04f);
 
         public float Volume => _volume;
 

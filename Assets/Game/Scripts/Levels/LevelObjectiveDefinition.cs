@@ -17,7 +17,9 @@ namespace Levels
         [SerializeField] private LevelObjectiveType _type;
         [SerializeField] private LootType _lootType;
         [SerializeField] private bool _anyLootType;
-        [SerializeField, Min(1)] private int _requiredAmount = 1;
+        [SerializeField]
+        [Min(1)]
+        private int _requiredAmount = 1;
 
         public string Description
         {

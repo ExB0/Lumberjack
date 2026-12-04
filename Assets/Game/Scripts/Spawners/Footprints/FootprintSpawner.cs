@@ -17,10 +17,16 @@ namespace Spawners.Footprints
         [SerializeField] private Transform _leftFoot;
         [SerializeField] private Transform _rightFoot;
         [SerializeField] private NavMeshAgent _agent;
-        [SerializeField, Min(0.001f)] private float _footprintScale = 0.08f;
-        [SerializeField, Min(0.01f)] private float _groundOffset = 0.015f;
+        [SerializeField]
+        [Min(0.001f)]
+        private float _footprintScale = 0.08f;
+        [SerializeField]
+        [Min(0.01f)]
+        private float _groundOffset = 0.015f;
         [SerializeField] private Color _color = new(1f, 1f, 1f, 0.65f);
-        [SerializeField, Min(0f)] private float _minVelocity = 0.05f;
+        [SerializeField]
+        [Min(0f)]
+        private float _minVelocity = 0.05f;
 
         private Mover _mover;
         private FootprintPool _pool;
@@ -43,6 +49,10 @@ namespace Spawners.Footprints
             }
         }
 
+        public void SpawnLeftFootprint() => Spawn(_leftFoot, _leftFootprint);
+
+        public void SpawnRightFootprint() => Spawn(_rightFoot, _rightFootprint);
+
         private void Awake()
         {
             _mover = GetComponentInParent<Mover>();
@@ -56,10 +66,6 @@ namespace Spawners.Footprints
 
         private void Start() => _pool = GetComponent<FootprintPool>();
 
-        public void SpawnLeftFootprint() => Spawn(_leftFoot, _leftFootprint);
-
-        public void SpawnRightFootprint() => Spawn(_rightFoot, _rightFootprint);
-
         private void Spawn(Transform foot, Sprite sprite)
         {
             if (!isActiveAndEnabled || _pool == null || !IsMoving || foot == null || sprite == null)
@@ -70,8 +76,13 @@ namespace Spawners.Footprints
             Vector3 position = foot.position;
             Vector3 normal = Vector3.up;
 
-            if (Physics.Raycast(foot.position + Vector3.up * GroundProbeStartOffset, Vector3.down,
-                                out RaycastHit hit, GroundProbeDistance, ~0, QueryTriggerInteraction.Ignore))
+            if (Physics.Raycast(
+                foot.position + (Vector3.up * GroundProbeStartOffset),
+                Vector3.down,
+                out RaycastHit hit,
+                GroundProbeDistance,
+                ~0,
+                QueryTriggerInteraction.Ignore))
             {
                 position = hit.point;
                 normal = hit.normal;

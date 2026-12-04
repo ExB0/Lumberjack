@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using UnityEngine;
 using DG.Tweening;
 using Loot;
+using UnityEngine;
 
 namespace GameResources
 {
@@ -9,10 +9,10 @@ namespace GameResources
     {
         private const float RespawnRetryDelay = 0.1f;
 
+        private readonly List<ResourceSpawnState> _states = new();
+
         [SerializeField] private ResourceRegistry _registry;
         [SerializeField] private LootFactory _lootFactory;
-
-        private readonly List<ResourceSpawnState> _states = new();
         private bool _isStarted;
         private bool _isQuitting;
 
@@ -187,6 +187,7 @@ namespace GameResources
             {
                 return;
             }
+
             if (state.DelayTween != null || state.EmergeTween != null)
             {
                 return;
@@ -203,8 +204,10 @@ namespace GameResources
                 state.Visual.SetActive(true);
             }
 
-            state.SetDelayTween(DOVirtual.DelayedCall(state.Point.RespawnDelay,
-                () => BeginRespawn(state)).SetRecyclable(false));
+            state.SetDelayTween(
+                DOVirtual.DelayedCall(
+                    state.Point.RespawnDelay,
+                    () => BeginRespawn(state)).SetRecyclable(false));
         }
 
         private void BeginRespawn(ResourceSpawnState state)
@@ -223,15 +226,18 @@ namespace GameResources
 
             if (state.Current.IsDestroyAnimationPlaying)
             {
-                state.SetDelayTween(DOVirtual.DelayedCall(RespawnRetryDelay,
-                    () => BeginRespawn(state), false).SetRecyclable(false));
+                state.SetDelayTween(
+                    DOVirtual.DelayedCall(
+                        RespawnRetryDelay,
+                        () => BeginRespawn(state),
+                        false).SetRecyclable(false));
                 return;
             }
 
             state.Current.ResetForRespawn();
 
             Vector3 target = state.Current.transform.position;
-            state.Current.transform.position = target - Vector3.up * state.Point.EmergeDepth;
+            state.Current.transform.position = target - (Vector3.up * state.Point.EmergeDepth);
             Configure(state, false);
             state.Current.gameObject.SetActive(true);
 
@@ -240,7 +246,8 @@ namespace GameResources
                 state.Visual.SetActive(false);
             }
 
-            state.SetEmergeTween(state.Current.transform.DOMove(target, state.Point.EmergeDuration)
+            state.SetEmergeTween(
+                state.Current.transform.DOMove(target, state.Point.EmergeDuration)
                 .SetEase(state.Point.EmergeEase).SetRecyclable(false).OnComplete(() => CompleteRespawn(state)));
         }
 

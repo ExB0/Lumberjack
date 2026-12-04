@@ -1,5 +1,5 @@
-using Spawners;
 using System.Collections;
+using Spawners;
 using UnityEngine;
 
 namespace Paths
@@ -12,14 +12,37 @@ namespace Paths
         private const float ParticleCleanupPadding = 0.1f;
 
         [SerializeField] private Sprinkler _particlePool;
-        [SerializeField, Min(1)] private int _particlesPerBurst = 3;
+        [SerializeField]
+        [Min(1)]
+        private int _particlesPerBurst = 3;
         [SerializeField] private bool _randomizeParticlesPerBurst = false;
-        [SerializeField, Min(0f)] private float _delayBetweenSpawns = 0.05f;
+        [SerializeField]
+        [Min(0f)]
+        private float _delayBetweenSpawns = 0.05f;
         [SerializeField] private bool _randomYRotation = true;
-        [SerializeField, Min(0.1f)] private float _maxLifetimeFallback = 5f;
+        [SerializeField]
+        [Min(0.1f)]
+        private float _maxLifetimeFallback = 5f;
 
         private FloorFallController _fallController;
         private WaitForSeconds _delayBetweenSpawnsWait;
+
+        public void SpawnBurst(Segment segment)
+        {
+            int count = _randomizeParticlesPerBurst ? Random.Range(1, _particlesPerBurst + 1) : _particlesPerBurst;
+
+            if (_delayBetweenSpawns <= 0f)
+            {
+                for (int i = 0; i < count; i++)
+                {
+                    SpawnSingle(segment);
+                }
+            }
+            else
+            {
+                StartCoroutine(SpawnWithDelay(segment, count));
+            }
+        }
 
         private void Awake()
         {
@@ -47,23 +70,6 @@ namespace Paths
             if (_fallController != null)
             {
                 _fallController.SegmentLanded -= OnSegmentLanded;
-            }
-        }
-
-        public void SpawnBurst(Segment segment)
-        {
-            int count = _randomizeParticlesPerBurst ? Random.Range(1, _particlesPerBurst + 1) : _particlesPerBurst;
-
-            if (_delayBetweenSpawns <= 0f)
-            {
-                for (int i = 0; i < count; i++)
-                {
-                    SpawnSingle(segment);
-                }
-            }
-            else
-            {
-                StartCoroutine(SpawnWithDelay(segment, count));
             }
         }
 
@@ -108,7 +114,8 @@ namespace Paths
                 float duration = main.duration;
 
                 float startLifetime = main.startLifetime.mode == ParticleSystemCurveMode.TwoConstants
-                    ? main.startLifetime.constantMax : main.startLifetime.constant;
+                    ? main.startLifetime.constantMax
+                    : main.startLifetime.constant;
 
                 lifetime = duration + startLifetime + ParticleCleanupPadding;
             }

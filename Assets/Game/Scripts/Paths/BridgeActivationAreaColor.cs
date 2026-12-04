@@ -4,8 +4,8 @@ namespace Paths
 {
     public class BridgeActivationAreaColor : MonoBehaviour
     {
-        private static readonly int s_baseColorId = Shader.PropertyToID("_BaseColor");
-        private static readonly int s_colorId = Shader.PropertyToID("_Color");
+        private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+        private static readonly int ColorId = Shader.PropertyToID("_Color");
 
         [SerializeField] private Color _notEnoughMoneyColor = Color.red;
         [SerializeField] private Color _enoughMoneyColor = Color.white;
@@ -16,6 +16,31 @@ namespace Paths
         private int _colorPropertyId;
         private SpriteRenderer _spriteRenderer;
         private bool _usesMaterialColor;
+
+        public void SetNotEnoughMoney()
+        {
+            SetColor(_notEnoughMoneyColor);
+        }
+
+        public void SetEnoughMoney()
+        {
+            SetColor(_enoughMoneyColor);
+        }
+
+        public void SetPlayerEntered()
+        {
+            SetColor(_playerEnteredColor);
+        }
+
+        public void DisableArea()
+        {
+            if (_targetRenderer != null)
+            {
+                _targetRenderer.gameObject.SetActive(false);
+            }
+
+            enabled = false;
+        }
 
         private void Awake()
         {
@@ -44,14 +69,14 @@ namespace Paths
                     return;
                 }
             }
-            else if (material.HasProperty(s_baseColorId))
+            else if (material.HasProperty(BaseColorId))
             {
-                _colorPropertyId = s_baseColorId;
+                _colorPropertyId = BaseColorId;
                 _usesMaterialColor = true;
             }
-            else if (material.HasProperty(s_colorId))
+            else if (material.HasProperty(ColorId))
             {
-                _colorPropertyId = s_colorId;
+                _colorPropertyId = ColorId;
                 _usesMaterialColor = true;
             }
             else
@@ -71,31 +96,6 @@ namespace Paths
             }
 
             _propertyBlock = new MaterialPropertyBlock();
-        }
-
-        public void SetNotEnoughMoney()
-        {
-            SetColor(_notEnoughMoneyColor);
-        }
-
-        public void SetEnoughMoney()
-        {
-            SetColor(_enoughMoneyColor);
-        }
-
-        public void SetPlayerEntered()
-        {
-            SetColor(_playerEnteredColor);
-        }
-
-        public void DisableArea()
-        {
-            if (_targetRenderer != null)
-            {
-                _targetRenderer.gameObject.SetActive(false);
-            }
-
-            enabled = false;
         }
 
         private void SetColor(Color color)

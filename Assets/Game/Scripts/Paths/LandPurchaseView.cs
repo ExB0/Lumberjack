@@ -22,7 +22,8 @@ namespace Paths
                     return _necessarySupplies.GetRequiredAmount(Loot.LootType.Coins);
                 }
 
-                UnloadRequirementView view = _unloadRequirementView != null ? _unloadRequirementView
+                UnloadRequirementView view = _unloadRequirementView != null
+                    ? _unloadRequirementView
                     : GetComponentInChildren<UnloadRequirementView>(true);
                 ListNecessarySupplies supplies = view != null ? view.GetComponent<ListNecessarySupplies>() : null;
 
@@ -47,7 +48,8 @@ namespace Paths
             {
                 Debug.LogError(
                     $"[{name}] Отсутствует компонент ListNecessarySupplies на {nameof(UnloadRequirementView)}. " +
-                    "Без него не будет отображаться цена.", this);
+                    "Без него не будет отображаться цена.",
+                    this);
                 return;
             }
 
@@ -56,7 +58,8 @@ namespace Paths
             {
                 Debug.LogError(
                     $"[{name}] Отсутствует компонент ListNecessarySupplies на {nameof(BridgeActivationAreaColor)}. " +
-                    "Без него не будет отображаться цена.", this);
+                    "Без него не будет отображаться цена.",
+                    this);
                 return;
             }
 
@@ -101,11 +104,20 @@ namespace Paths
         {
             bool isValid = true;
 
-            isValid &= RequireComponent(_purchaseData, typeof(LandPurchaseData), "без него нечего покупать",
+            isValid &= RequireComponent(
+                _purchaseData,
+                typeof(LandPurchaseData),
+                "без него нечего покупать",
                 ref isValid);
-            isValid &= RequireComponent(_zone, typeof(LandPurchaseZone), "без неё не отслеживается присутствие игрока",
+            isValid &= RequireComponent(
+                _zone,
+                typeof(LandPurchaseZone),
+                "без неё не отслеживается присутствие игрока",
                 ref isValid);
-            isValid &= RequireComponent(_unloadRequirementView, typeof(UnloadRequirementView), "без него нет цены",
+            isValid &= RequireComponent(
+                _unloadRequirementView,
+                typeof(UnloadRequirementView),
+                "без него нет цены",
                 ref isValid);
 
             if (_purchaseData != null && _purchaseData.LoadingDuration <= 0f)

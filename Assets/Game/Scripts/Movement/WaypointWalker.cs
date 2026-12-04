@@ -20,6 +20,63 @@ namespace Movement
         private Coroutine _patrolCoroutine;
         private WaitForSeconds _waitTimeAtPointWait;
 
+        public void StartPatrol(int startIndex = 0)
+        {
+            if (_patrolCoroutine != null)
+            {
+                StopCoroutine(_patrolCoroutine);
+            }
+
+            _patrolCoroutine = StartCoroutine(PatrolRoutine(startIndex));
+        }
+
+        public void StopPatrol()
+        {
+            if (_patrolCoroutine != null)
+            {
+                StopCoroutine(_patrolCoroutine);
+                _patrolCoroutine = null;
+                _mover.StopMovement();
+            }
+        }
+
+        public void GoToLastPointAndTalk()
+        {
+            if (_waypoints.Length == 0)
+            {
+                return;
+            }
+
+            StopPatrol();
+            StartCoroutine(GoToLastPointRoutine());
+        }
+
+        public void ReturnToPatrol()
+        {
+            StopAllCoroutines();
+
+            if (_animator != null)
+            {
+                _animator.SetBool(_talkAnimParam, false);
+            }
+
+            int closestIndex = 0;
+            float minDistance = float.MaxValue;
+            int patrolLength = _waypoints.Length - 1;
+
+            for (int i = 0; i < patrolLength; i++)
+            {
+                float dist = Vector3.Distance(transform.position, _waypoints[i].position);
+                if (dist < minDistance)
+                {
+                    minDistance = dist;
+                    closestIndex = i;
+                }
+            }
+
+            StartPatrol(closestIndex);
+        }
+
         private void Awake()
         {
             _waitTimeAtPointWait = new WaitForSeconds(_waitTimeAtPoint);
@@ -76,63 +133,6 @@ namespace Movement
                     }
                 }
             }
-        }
-
-        public void StartPatrol(int startIndex = 0)
-        {
-            if (_patrolCoroutine != null)
-            {
-                StopCoroutine(_patrolCoroutine);
-            }
-
-            _patrolCoroutine = StartCoroutine(PatrolRoutine(startIndex));
-        }
-
-        public void StopPatrol()
-        {
-            if (_patrolCoroutine != null)
-            {
-                StopCoroutine(_patrolCoroutine);
-                _patrolCoroutine = null;
-                _mover.StopMovement();
-            }
-        }
-
-        public void GoToLastPointAndTalk()
-        {
-            if (_waypoints.Length == 0)
-            {
-                return;
-            }
-
-            StopPatrol();
-            StartCoroutine(GoToLastPointRoutine());
-        }
-
-        public void ReturnToPatrol()
-        {
-            StopAllCoroutines();
-
-            if (_animator != null)
-            {
-                _animator.SetBool(_talkAnimParam, false);
-            }
-
-            int closestIndex = 0;
-            float minDistance = float.MaxValue;
-            int patrolLength = _waypoints.Length - 1;
-
-            for (int i = 0; i < patrolLength; i++)
-            {
-                float dist = Vector3.Distance(transform.position, _waypoints[i].position);
-                if (dist < minDistance)
-                {
-                    minDistance = dist;
-                    closestIndex = i;
-                }
-            }
-
-            StartPatrol(closestIndex);
         }
 
         private IEnumerator GoToLastPointRoutine()

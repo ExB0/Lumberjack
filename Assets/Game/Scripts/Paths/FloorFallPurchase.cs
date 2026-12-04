@@ -13,6 +13,35 @@ namespace Paths
             Wallet != null && _purchaseView != null && _purchaseView.enabled && Wallet.CanAfford(_price) &&
             _fallController != null;
 
+        public override bool TryPurchase()
+        {
+            if (!CanPurchase)
+            {
+                return false;
+            }
+
+            IsProcessing = true;
+
+            if (!Wallet.TrySpend(_price))
+            {
+                FinishProcessing();
+                return false;
+            }
+
+            IsPurchased = true;
+
+            _fallController.gameObject.SetActive(true);
+            _fallController.StartFall();
+
+            if (ActivationAreaColor != null)
+            {
+                ActivationAreaColor.DisableArea();
+            }
+
+            FinishProcessing();
+            return true;
+        }
+
         protected override void Awake()
         {
             _purchaseView = GetComponent<LandPurchaseView>();
@@ -56,35 +85,6 @@ namespace Paths
             {
                 Wallet.MoneyChanged -= OnMoneyChanged;
             }
-        }
-
-        public override bool TryPurchase()
-        {
-            if (!CanPurchase)
-            {
-                return false;
-            }
-
-            IsProcessing = true;
-
-            if (!Wallet.TrySpend(_price))
-            {
-                FinishProcessing();
-                return false;
-            }
-
-            IsPurchased = true;
-
-            _fallController.gameObject.SetActive(true);
-            _fallController.StartFall();
-
-            if (ActivationAreaColor != null)
-            {
-                ActivationAreaColor.DisableArea();
-            }
-
-            FinishProcessing();
-            return true;
         }
 
         private bool ValidateConfiguration()

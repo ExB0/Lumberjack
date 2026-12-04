@@ -10,31 +10,13 @@ namespace Audio
         [SerializeField] private bool _randomize = false;
         [SerializeField] private float _minPitch = 0.95f;
         [SerializeField] private float _maxPitch = 1.05f;
-        [SerializeField, Range(0f, 1f)] private float _maxVolume = 1f;
+        [SerializeField]
+        [Range(0f, 1f)]
+        private float _maxVolume = 1f;
 
         private AudioSource _audioSource;
         private float _currentVolume = 1f;
         private bool _playedOnRegistration;
-
-        protected virtual void OnEnable() => AudioRegistry.Register(this);
-
-        protected virtual void OnDisable() => AudioRegistry.Unregister(this);
-
-        private void Awake()
-        {
-            _audioSource = GetComponent<AudioSource>();
-            _audioSource.playOnAwake = false;
-
-            _audioSource.volume = _currentVolume * _maxVolume;
-        }
-
-        private void Start()
-        {
-            if (_playOnStart && !_playedOnRegistration)
-            {
-                Play();
-            }
-        }
 
         public void Play()
         {
@@ -78,6 +60,26 @@ namespace Audio
         {
             _playedOnRegistration = true;
             Play();
+        }
+
+        protected virtual void OnEnable() => AudioRegistry.Register(this);
+
+        protected virtual void OnDisable() => AudioRegistry.Unregister(this);
+
+        private void Awake()
+        {
+            _audioSource = GetComponent<AudioSource>();
+            _audioSource.playOnAwake = false;
+
+            _audioSource.volume = _currentVolume * _maxVolume;
+        }
+
+        private void Start()
+        {
+            if (_playOnStart && !_playedOnRegistration)
+            {
+                Play();
+            }
         }
     }
 }

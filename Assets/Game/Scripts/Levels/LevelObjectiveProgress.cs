@@ -16,6 +16,7 @@ namespace Levels
         }
 
         internal event Action<LevelObjectiveState> ProgressChanged;
+
         internal event Action AllObjectivesCompleted;
 
         internal IReadOnlyList<LevelObjectiveState> Objectives { get; }
@@ -94,7 +95,9 @@ namespace Levels
             AllObjectivesCompleted?.Invoke();
         }
 
-        private bool TryGetObjective(string objectiveId, LevelObjectiveType expectedType,
+        private bool TryGetObjective(
+            string objectiveId,
+            LevelObjectiveType expectedType,
             out LevelObjectiveState objective)
         {
             if (!string.IsNullOrWhiteSpace(objectiveId) && _objectivesById.TryGetValue(objectiveId, out objective) &&

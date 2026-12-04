@@ -15,11 +15,6 @@ namespace Helper
 
         public ResourceToolSelector Selector => _selector;
 
-        private void Awake()
-        {
-            InitializeHolder();
-        }
-
         public void InitializeHolder()
         {
             if (_isInitialized)
@@ -39,6 +34,11 @@ namespace Helper
             Transform crystalTool = InstantiateTool(_crystalToolPrefab, transform);
 
             _selector.Configure(woodTool, stoneTool, crystalTool);
+        }
+
+        private void Awake()
+        {
+            InitializeHolder();
         }
 
         private Transform InstantiateTool(GameObject prefab, Transform parent)

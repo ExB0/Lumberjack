@@ -1,6 +1,6 @@
-using UnityEngine;
 using DG.Tweening;
 using Room;
+using UnityEngine;
 
 namespace IK
 {
@@ -9,7 +9,6 @@ namespace IK
         [SerializeField] private ProceduralIK _ik;
         [SerializeField] private float _pickupSpeed = 0.5f;
         [SerializeField] private GameObject _targetToEnable;
-        [SerializeField] private bool _allowBurningHay = true;
 
         private Transform _originalHandTarget;
         private Transform _currentItem;
@@ -18,10 +17,14 @@ namespace IK
 
         private float PickupDuration => 1f / _pickupSpeed;
 
+        private static bool TryGetItem(Collider other, out Item item) => other.TryGetComponent(out item);
+
         private void Awake()
         {
             if (_ik == null)
+            {
                 _ik = GetComponent<ProceduralIK>();
+            }
 
             _originalHandTarget = _ik.RightHandTarget;
         }
@@ -29,10 +32,14 @@ namespace IK
         private void OnTriggerEnter(Collider other)
         {
             if (!TryGetItem(other, out Item item))
+            {
                 return;
+            }
 
             if (_currentItem != null)
+            {
                 return;
+            }
 
             _currentItem = item.transform;
             _ik.SetRightHandTarget(_currentItem);
@@ -43,10 +50,14 @@ namespace IK
         private void OnTriggerExit(Collider other)
         {
             if (!TryGetItem(other, out Item item))
+            {
                 return;
+            }
 
             if (_currentItem != item.transform)
+            {
                 return;
+            }
 
             _currentItem = null;
             _ik.SetRightHandTarget(_originalHandTarget);
@@ -62,10 +73,14 @@ namespace IK
         private void PickupComplete()
         {
             if (_currentItem != null)
+            {
                 Destroy(_currentItem.gameObject);
+            }
 
             if (_targetToEnable != null)
+            {
                 _targetToEnable.SetActive(true);
+            }
 
             ResetHand();
         }
@@ -77,7 +92,9 @@ namespace IK
             Tween tween = DOTween.To(() => _currentWeight, ApplyWeight, target, PickupDuration);
 
             if (onComplete != null)
+            {
                 tween.OnComplete(onComplete);
+            }
 
             _weightTween = tween;
         }
@@ -94,8 +111,6 @@ namespace IK
             _ik.SetRightHandTarget(_originalHandTarget);
             _currentItem = null;
         }
-
-        private static bool TryGetItem(Collider other, out Item item) => other.TryGetComponent(out item);
 
         private void KillWeightTween()
         {

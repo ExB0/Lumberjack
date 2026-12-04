@@ -1,10 +1,10 @@
-using DG.Tweening;
-using Player;
 using System;
 using System.Collections.Generic;
+using DG.Tweening;
+using Player;
+using UI;
 using UnityEngine;
 using UnloadingArea;
-using UI;
 
 namespace Interactables
 {
@@ -32,6 +32,21 @@ namespace Interactables
         {
             StopUnloading();
             base.OnDisable();
+        }
+
+        protected override void OnAccepted(LootRequirementBase requirement, int amount, PlayerWallet wallet)
+        {
+            if (requirement is not UnloadRequirement unloadRequirement)
+            {
+                return;
+            }
+
+            unloadRequirement.AddUnloaded(amount);
+
+            if (_view != null)
+            {
+                _view.OnItemUnloaded(amount, Duration);
+            }
         }
 
         private void Awake()
@@ -216,6 +231,7 @@ namespace Interactables
                     return false;
                 }
             }
+
             return true;
         }
 
@@ -240,21 +256,6 @@ namespace Interactables
             }
 
             return false;
-        }
-
-        protected override void OnAccepted(LootRequirementBase requirement, int amount, PlayerWallet wallet)
-        {
-            if (requirement is not UnloadRequirement unloadRequirement)
-            {
-                return;
-            }
-
-            unloadRequirement.AddUnloaded(amount);
-
-            if (_view != null)
-            {
-                _view.OnItemUnloaded(amount, Duration);
-            }
         }
 
         private void OnTransferCompleted(bool success)

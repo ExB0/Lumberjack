@@ -1,7 +1,7 @@
 using System.Collections;
-using UnityEngine;
 using Levels;
 using Movement;
+using UnityEngine;
 
 namespace Room
 {
@@ -16,6 +16,25 @@ namespace Room
         private ParticleSystem[] _fireParticles;
         private Coroutine _burnCoroutine;
         private WaitForSeconds _burnDurationWait;
+
+        [ContextMenu("Reset Hay (For Testing)")]
+        public void ResetHay()
+        {
+            if (_burnCoroutine != null)
+            {
+                StopCoroutine(_burnCoroutine);
+                _burnCoroutine = null;
+            }
+
+            SetNormalState();
+
+            if (_objectiveTarget != null && !_objectiveTarget.gameObject.activeSelf)
+            {
+                _objectiveTarget.gameObject.SetActive(true);
+            }
+
+            Debug.Log("<color=green>Сено успешно сброшено для тестирования!</color>");
+        }
 
         private void Awake()
         {
@@ -46,25 +65,6 @@ namespace Room
             {
                 _objectiveTarget.Reached -= OnTargetReached;
             }
-        }
-
-        [ContextMenu("Reset Hay (For Testing)")]
-        public void ResetHay()
-        {
-            if (_burnCoroutine != null)
-            {
-                StopCoroutine(_burnCoroutine);
-                _burnCoroutine = null;
-            }
-
-            SetNormalState();
-
-            if (_objectiveTarget != null && !_objectiveTarget.gameObject.activeSelf)
-            {
-                _objectiveTarget.gameObject.SetActive(true);
-            }
-
-            Debug.Log("<color=green>Сено успешно сброшено для тестирования!</color>");
         }
 
         private IEnumerator BurnRoutine()

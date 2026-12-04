@@ -1,11 +1,9 @@
 using System;
 using System.Collections.Generic;
-
-using UnityEngine;
-
+using GameManagers;
 using Loot;
 using Player;
-using GameManagers;
+using UnityEngine;
 
 namespace UnloadingArea
 {
@@ -13,11 +11,17 @@ namespace UnloadingArea
     {
         private const float MinimumDuration = 0.01f;
 
-        [SerializeField, Min(0f)] private float _jumpHeight = 2f;
-        [SerializeField, Min(MinimumDuration)] private float _duration = 0.3f;
-        [SerializeField, Min(MinimumDuration)] private float _betweenItemsDelay = 0.1f;
-
         private readonly List<LootItem> _activeItems = new();
+
+        [SerializeField]
+        [Min(0f)]
+        private float _jumpHeight = 2f;
+        [SerializeField]
+        [Min(MinimumDuration)]
+        private float _duration = 0.3f;
+        [SerializeField]
+        [Min(MinimumDuration)]
+        private float _betweenItemsDelay = 0.1f;
 
         private int _activeTransfers;
 
@@ -32,7 +36,10 @@ namespace UnloadingArea
             CancelTransfer();
         }
 
-        protected bool TryTransferOne(BackpackStacks backpack, LootRequirementBase requirement, PlayerWallet wallet,
+        protected bool TryTransferOne(
+            BackpackStacks backpack,
+            LootRequirementBase requirement,
+            PlayerWallet wallet,
             Action<bool> onCompleted = null)
         {
             if (!isActiveAndEnabled || backpack == null || requirement == null || requirement.Remaining <= 0)
@@ -70,7 +77,13 @@ namespace UnloadingArea
             _activeItems.Add(item);
             _activeTransfers++;
 
-            item.Move(this, transform, Vector3.zero, _jumpHeight, _duration, success =>
+            item.Move(
+                this,
+                transform,
+                Vector3.zero,
+                _jumpHeight,
+                _duration,
+                success =>
                 {
                     CompleteTransfer(backpack, stack, item, requirement, wallet, amount, success, onCompleted);
                 });
@@ -99,8 +112,24 @@ namespace UnloadingArea
             return true;
         }
 
-        private void CompleteTransfer(BackpackStacks backpack, ResourceStack stack, LootItem item,
-            LootRequirementBase requirement, PlayerWallet wallet, int amount, bool movementCompleted,
+        protected abstract void OnAccepted(LootRequirementBase requirement, int amount, PlayerWallet wallet);
+
+        protected virtual void OnTransferCommitted(
+            BackpackStacks backpack,
+            LootRequirementBase requirement,
+            int amount,
+            PlayerWallet wallet)
+        {
+        }
+
+        private void CompleteTransfer(
+            BackpackStacks backpack,
+            ResourceStack stack,
+            LootItem item,
+            LootRequirementBase requirement,
+            PlayerWallet wallet,
+            int amount,
+            bool movementCompleted,
             Action<bool> onCompleted)
         {
             bool isCommitted = false;
@@ -164,13 +193,6 @@ namespace UnloadingArea
             }
 
             onCompleted?.Invoke(isCommitted);
-        }
-
-        protected abstract void OnAccepted(LootRequirementBase requirement, int amount, PlayerWallet wallet);
-
-        protected virtual void OnTransferCommitted(BackpackStacks backpack, LootRequirementBase requirement, int amount,
-            PlayerWallet wallet)
-        {
         }
     }
 }

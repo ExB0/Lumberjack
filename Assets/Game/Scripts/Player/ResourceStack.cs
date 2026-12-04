@@ -1,6 +1,6 @@
 using System.Collections.Generic;
-using UnityEngine;
 using Loot;
+using UnityEngine;
 
 namespace Player
 {
@@ -137,7 +137,7 @@ namespace Player
                 }
             }
 
-            return new Vector3(0f, height + item.Height * 0.5f, 0f);
+            return new Vector3(0f, height + (item.Height * 0.5f), 0f);
         }
 
         public void Add(LootItem item)
@@ -214,7 +214,7 @@ namespace Player
 
                 if (i < visibleItemsCount)
                 {
-                    lastPositionY = height + item.Height * 0.5f;
+                    lastPositionY = height + (item.Height * 0.5f);
 
                     height += item.Height + _itemSpacing;
                 }

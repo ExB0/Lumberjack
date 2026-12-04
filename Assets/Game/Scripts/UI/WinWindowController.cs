@@ -10,6 +10,18 @@ namespace UI
 
         public static WinWindowController Instance { get; private set; }
 
+        public void Show()
+        {
+            YG2.SetModalPause(this, true);
+            _winWindow.SetActive(true);
+        }
+
+        public void Hide()
+        {
+            _winWindow.SetActive(false);
+            YG2.SetModalPause(this, false);
+        }
+
         private void Awake()
         {
             if (Instance != null && Instance != this)
@@ -44,18 +56,6 @@ namespace UI
             }
 
             Instance = null;
-        }
-
-        public void Show()
-        {
-            YG2.SetModalPause(this, true);
-            _winWindow.SetActive(true);
-        }
-
-        public void Hide()
-        {
-            _winWindow.SetActive(false);
-            YG2.SetModalPause(this, false);
         }
 
         private void OnSceneLoaded(Scene scene, LoadSceneMode mode)

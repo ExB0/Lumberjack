@@ -8,17 +8,27 @@ namespace UI
     public class UIOutlineController : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     {
         private const float IntensityTolerance = 0.01f;
-        private static readonly int s_outlineColorId = Shader.PropertyToID("_OutlineColor");
-        private static readonly int s_outlineWidthId = Shader.PropertyToID("_OutlineWidth");
-        private static readonly int s_outlineIntensityId = Shader.PropertyToID("_OutlineIntensity");
+        private static readonly int OutlineColorId = Shader.PropertyToID("_OutlineColor");
+        private static readonly int OutlineWidthId = Shader.PropertyToID("_OutlineWidth");
+        private static readonly int OutlineIntensityId = Shader.PropertyToID("_OutlineIntensity");
 
-        [SerializeField] private Color _outlineColor = new (1f, 0.84f, 0f, 1f);
+        [SerializeField] private Color _outlineColor = new(1f, 0.84f, 0f, 1f);
         [SerializeField] private float _outlineWidth = 3f;
         [SerializeField] private float _fadeSpeed = 10f;
 
         private Image _image;
         private float _currentIntensity;
         private float _targetIntensity;
+
+        public void OnPointerEnter(PointerEventData eventData)
+        {
+            _targetIntensity = 1f;
+        }
+
+        public void OnPointerExit(PointerEventData eventData)
+        {
+            _targetIntensity = 0f;
+        }
 
         private void Awake()
         {
@@ -77,19 +87,9 @@ namespace UI
                 return;
             }
 
-            _image.material.SetColor(s_outlineColorId, _outlineColor);
-            _image.material.SetFloat(s_outlineWidthId, _outlineWidth);
-            _image.material.SetFloat(s_outlineIntensityId, intensity);
-        }
-
-        public void OnPointerEnter(PointerEventData eventData)
-        {
-            _targetIntensity = 1f;
-        }
-
-        public void OnPointerExit(PointerEventData eventData)
-        {
-            _targetIntensity = 0f;
+            _image.material.SetColor(OutlineColorId, _outlineColor);
+            _image.material.SetFloat(OutlineWidthId, _outlineWidth);
+            _image.material.SetFloat(OutlineIntensityId, intensity);
         }
     }
 }

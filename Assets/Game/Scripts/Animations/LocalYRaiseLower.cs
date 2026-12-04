@@ -1,5 +1,5 @@
-using Audio;
 using System.Collections;
+using Audio;
 using UnityEngine;
 
 namespace Animations
@@ -9,12 +9,12 @@ namespace Animations
         [SerializeField] private ParticleSystem _particleSystem;
         [SerializeField] private ContinuousRotation _physicalContinuousRotation;
         [SerializeField] private ContinuousRotation _visuallyContinuousRotation;
-        [SerializeField] private float startDelay = 1f;
-        [SerializeField] private float holdAtTop = 0.5f;
-        [SerializeField] private float raiseHeight = 1f;
-        [SerializeField] private float raiseDuration = 1f;
-        [SerializeField] private float lowerDuration = 1f;
-        [SerializeField] private bool loop = true;
+        [SerializeField] private float _startDelay = 1f;
+        [SerializeField] private float _holdAtTop = 0.5f;
+        [SerializeField] private float _raiseHeight = 1f;
+        [SerializeField] private float _raiseDuration = 1f;
+        [SerializeField] private float _lowerDuration = 1f;
+        [SerializeField] private bool _loop = true;
 
         private Vector3 _startLocalPosition;
         private Coroutine _routine;
@@ -24,8 +24,8 @@ namespace Animations
 
         private void Awake()
         {
-            _holdAtTopWait = new WaitForSeconds(holdAtTop);
-            _startDelayWait = new WaitForSeconds(startDelay);
+            _holdAtTopWait = new WaitForSeconds(_holdAtTop);
+            _startDelayWait = new WaitForSeconds(_startDelay);
 
             _startLocalPosition = transform.localPosition;
             _voiceover = GetComponent<Voiceover>();
@@ -67,16 +67,16 @@ namespace Animations
                     _voiceover.Stop();
                 }
 
-                Vector3 topPosition = _startLocalPosition + Vector3.up * raiseHeight;
+                Vector3 topPosition = _startLocalPosition + (Vector3.up * _raiseHeight);
 
-                yield return MoveLocalY(_startLocalPosition, topPosition, raiseDuration);
+                yield return MoveLocalY(_startLocalPosition, topPosition, _raiseDuration);
 
-                if (holdAtTop > 0f)
+                if (_holdAtTop > 0f)
                 {
                     yield return _holdAtTopWait;
                 }
 
-                yield return MoveLocalY(topPosition, _startLocalPosition, lowerDuration);
+                yield return MoveLocalY(topPosition, _startLocalPosition, _lowerDuration);
 
                 if (_voiceover != null)
                 {
@@ -88,7 +88,7 @@ namespace Animations
                 _physicalContinuousRotation.TurnOn();
                 _visuallyContinuousRotation.Play();
 
-                if (!loop)
+                if (!_loop)
                 {
                     yield break;
                 }

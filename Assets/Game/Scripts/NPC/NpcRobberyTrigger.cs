@@ -1,11 +1,11 @@
 using System.Collections;
+using Controller;
+using DG.Tweening;
+using Levels;
+using Movement;
+using Player;
 using UnityEngine;
 using UnityEngine.UI;
-using DG.Tweening;
-using Controller;
-using Player;
-using Movement;
-using Levels;
 
 namespace NPC
 {
@@ -56,6 +56,7 @@ namespace NPC
                 {
                     return;
                 }
+
                 if (_hasTriggered)
                 {
                     return;

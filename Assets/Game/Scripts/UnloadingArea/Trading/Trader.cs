@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Threading;
-using UnityEngine;
 using Cysharp.Threading.Tasks;
 using Loot;
 using Player;
-using UI;
 using Spawners;
+using UI;
+using UnityEngine;
 
 namespace UnloadingArea.Trading
 {
@@ -33,23 +33,6 @@ namespace UnloadingArea.Trading
         private bool HasView => _view != null;
 
         private float TransferDelay => Mathf.Max(MinimumTransferDelay, BetweenItemsDelay);
-
-        private void Awake()
-        {
-            _view = GetComponent<TraderRequirementView>();
-
-            if (HasView)
-            {
-                _view.Bind(_requirements);
-            }
-        }
-
-        protected override void OnDisable()
-        {
-            StopInteraction();
-
-            base.OnDisable();
-        }
 
         public bool Supports(LootType lootType) => FindRequirement(lootType) != null;
 
@@ -91,7 +74,10 @@ namespace UnloadingArea.Trading
 
         public void StopInteraction() => _playerOperation?.Cancel();
 
-        public async UniTask<int> SellAllAsync(BackpackStacks backpack, PlayerWallet wallet, LootType lootType,
+        public async UniTask<int> SellAllAsync(
+            BackpackStacks backpack,
+            PlayerWallet wallet,
+            LootType lootType,
             CancellationToken token)
         {
             if (wallet == null || backpack == null)
@@ -129,7 +115,66 @@ namespace UnloadingArea.Trading
             return Mathf.Max(0, amountBefore - amountAfter);
         }
 
+        protected override void OnDisable()
+        {
+            StopInteraction();
+
+            base.OnDisable();
+        }
+
         protected override bool CanCommit(PlayerWallet wallet) => wallet != null;
+
+        protected override void OnAccepted(LootRequirementBase requirement, int amount, PlayerWallet wallet)
+        {
+            if (requirement is not TraderRequirement traderRequirement)
+            {
+                return;
+            }
+
+            traderRequirement.AddSold(amount);
+
+            wallet.AddMoney(CalculateReward(amount, traderRequirement.PricePerUnit));
+
+            if (_hasRewardView && HasView)
+            {
+                _view.OnItemTraded(null);
+            }
+        }
+
+        protected override void OnTransferCommitted(
+            BackpackStacks backpack,
+            LootRequirementBase requirement,
+            int amount,
+            PlayerWallet wallet)
+        {
+            if (requirement is not TraderRequirement traderRequirement || amount <= 0)
+            {
+                return;
+            }
+
+            SaleCommitted?.Invoke(
+                backpack,
+                traderRequirement.LootType,
+                amount,
+                CalculateReward(amount, traderRequirement.PricePerUnit));
+        }
+
+        private static int CalculateReward(int amount, int pricePerUnit)
+        {
+            long reward = (long)amount * Mathf.Max(0, pricePerUnit);
+
+            return (int)Math.Min(reward, int.MaxValue);
+        }
+
+        private void Awake()
+        {
+            _view = GetComponent<TraderRequirementView>();
+
+            if (HasView)
+            {
+                _view.Bind(_requirements);
+            }
+        }
 
         private async UniTask PlayerTradeAsync(UnloadingAreaImpacter impacter, CancellationTokenSource operation)
         {
@@ -208,42 +253,6 @@ namespace UnloadingArea.Trading
         private bool CanSell(TraderRequirement requirement, BackpackStacks backpack, LootType lootType)
         {
             return isActiveAndEnabled && requirement.Remaining > 0 && backpack.GetAmount(lootType) > 0;
-        }
-
-        private static int CalculateReward(int amount, int pricePerUnit)
-        {
-            long reward = (long)amount * Mathf.Max(0, pricePerUnit);
-
-            return (int)Math.Min(reward, int.MaxValue);
-        }
-
-        protected override void OnAccepted(LootRequirementBase requirement, int amount, PlayerWallet wallet)
-        {
-            if (requirement is not TraderRequirement traderRequirement)
-            {
-                return;
-            }
-
-            traderRequirement.AddSold(amount);
-
-            wallet.AddMoney(CalculateReward(amount, traderRequirement.PricePerUnit));
-
-            if (_hasRewardView && HasView)
-            {
-                _view.OnItemTraded(null);
-            }
-        }
-
-        protected override void OnTransferCommitted(BackpackStacks backpack, LootRequirementBase requirement,
-            int amount, PlayerWallet wallet)
-        {
-            if (requirement is not TraderRequirement traderRequirement || amount <= 0)
-            {
-                return;
-            }
-
-            SaleCommitted?.Invoke(backpack, traderRequirement.LootType, amount,
-                CalculateReward(amount, traderRequirement.PricePerUnit));
         }
     }
 }

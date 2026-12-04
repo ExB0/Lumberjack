@@ -13,7 +13,9 @@ namespace Controller
         private const float MovementThresholdSquared = 0.001f;
 
         [SerializeField] private Joystick _joystick;
-        [SerializeField, HideInInspector] private bool _isJoystick;
+        [SerializeField]
+        [HideInInspector]
+        private bool _isJoystick;
         [SerializeField] private float _baseSpeed = 5f;
         [SerializeField] private float _inputThreshold = 0.1f;
 
@@ -30,6 +32,37 @@ namespace Controller
         public bool IsMoving => _isMoving;
 
         public bool UsesJoystick => _isJoystick;
+
+        public void SetMovementBlocked(bool isBlocked)
+        {
+            _movementBlocked = isBlocked;
+
+            if (isBlocked)
+            {
+                _movement?.Stop();
+                _animation?.Stop();
+                UpdateMovementState(Vector3.zero);
+                PublishMovementChanged();
+            }
+        }
+
+        public void RefreshInputMode()
+        {
+            _isJoystick = DeviceDetector.IsTouchDevice;
+            _inputReader = new MoveInputReader(GetComponent<KeyboardInput>(), _joystick, _isJoystick, _inputThreshold);
+        }
+
+        public void FaceDirection(Vector3 worldDirection)
+        {
+            worldDirection.y = 0f;
+
+            if (worldDirection.sqrMagnitude <= InputDirectionThresholdSquared)
+            {
+                return;
+            }
+
+            _movement.Face(worldDirection.normalized);
+        }
 
         private void Awake()
         {
@@ -67,37 +100,6 @@ namespace Controller
                 _wasMoving = false;
                 MovingChanged?.Invoke(false);
             }
-        }
-
-        public void SetMovementBlocked(bool isBlocked)
-        {
-            _movementBlocked = isBlocked;
-
-            if (isBlocked)
-            {
-                _movement?.Stop();
-                _animation?.Stop();
-                UpdateMovementState(Vector3.zero);
-                PublishMovementChanged();
-            }
-        }
-
-        public void RefreshInputMode()
-        {
-            _isJoystick = DeviceDetector.IsTouchDevice;
-            _inputReader = new MoveInputReader(GetComponent<KeyboardInput>(), _joystick, _isJoystick, _inputThreshold);
-        }
-
-        public void FaceDirection(Vector3 worldDirection)
-        {
-            worldDirection.y = 0f;
-
-            if (worldDirection.sqrMagnitude <= InputDirectionThresholdSquared)
-            {
-                return;
-            }
-
-            _movement.Face(worldDirection.normalized);
         }
 
         private void UpdateMovement()
@@ -157,7 +159,8 @@ namespace Controller
 
         private void UpdateAnimation(Vector3 actualMovement, float expectedMovement, float deltaTime)
         {
-            float animationSpeed = expectedMovement > 0f ? Mathf.Clamp01(actualMovement.magnitude / expectedMovement)
+            float animationSpeed = expectedMovement > 0f
+                ? Mathf.Clamp01(actualMovement.magnitude / expectedMovement)
                 : 0f;
 
             _animation.Update(_isMoving, animationSpeed, deltaTime);

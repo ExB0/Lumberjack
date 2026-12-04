@@ -66,9 +66,9 @@ namespace Water
             Vector3[] originalVertices = mesh.vertices;
 
             int[] triangles = mesh.triangles;
- 
+
             Vector3[] vertices = new Vector3[triangles.Length];
-            
+
             for (int i = 0; i < triangles.Length; i++)
             {
                 vertices[i] = originalVertices[triangles[i]];
@@ -94,9 +94,9 @@ namespace Water
                 float distance = Vector3.Distance(v, _waveOriginPosition);
                 distance = (distance % _waveLength) / _waveLength;
 
-                v.y = _waveHeight * Mathf.Sin(Time.time * Mathf.PI * 2.0f * _waveFrequency
+                v.y = _waveHeight * Mathf.Sin((Time.time * Mathf.PI * 2.0f * _waveFrequency)
                 + (Mathf.PI * 2.0f * distance));
-                
+
                 _vertices[i] = v;
             }
 
